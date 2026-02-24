@@ -35,7 +35,7 @@ test.describe('Netzgrafik Editor', { tag: ['@op', '@nge'] }, () => {
   /** *************** Test 1 **************** */
   test('Verify NGE train data', async ({ ngePage }) => {
     await test.step('Verify nodes displayed on NGE graph', async () => {
-      await ngePage.expectNodes(['SWS/BV#…', 'MWS/BV…', 'MES/BV#…']);
+      await ngePage.expectNodes(['SWS/BV#FR', 'MWS/BV#FR', 'MES/BV#FR']);
     });
 
     await test.step('Verify train rows labels', async () => {

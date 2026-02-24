@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { NetzgrafikDto, Operation } from '@osrd-project/netzgrafik-frontend';
+import {
+  EMPTY_NETZGRAFIK_DTO,
+  type NetzgrafikDto,
+  type Operation,
+} from '@osrd-project/netzgrafik-frontend';
 import { useTranslation } from 'react-i18next';
 
 import { setFailure } from 'reducers/main';
 import { useAppDispatch } from 'store';
 import { castErrorToFailure, getErrorMessage } from 'utils/error';
-
-import { EMPTY_DTO } from './consts';
 
 type NGEElement = HTMLElement & {
   language: string;
@@ -57,7 +59,7 @@ const NGE = ({ activeFilterSettingId, dto, onOperation, onLoad }: NGEProps) => {
       // Set the initial DTO as an empty state to avoid blinking with the
       // default sample nodes
       const ngeRoot = frame.contentDocument!.createElement('sbb-root') as NGEElement;
-      ngeRoot.netzgrafikDto = EMPTY_DTO;
+      ngeRoot.netzgrafikDto = EMPTY_NETZGRAFIK_DTO;
       frame.contentDocument!.body.appendChild(ngeRoot);
       setNgeRootElement(ngeRoot);
 
