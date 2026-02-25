@@ -8,7 +8,7 @@ import type {
   TrainrunDeleteOperation,
   TrainrunUpdateOperation,
 } from '@osrd-project/netzgrafik-frontend';
-import { compact, uniq } from 'lodash';
+import { compact, omit, uniq } from 'lodash';
 
 import {
   type TrainSchedule,
@@ -439,12 +439,27 @@ export const createPacedAttributesFromTrainrun = (
 const handleCreateTrainSchedule = async (
   netzgrafikDto: NetzgrafikDto,
   trainrun: TrainrunDto,
+  duplicatedTrainrunId: number | undefined,
   trainScheduleSetId: number,
   infraId: number,
   state: MacroEditorState,
   dispatch: AppDispatch,
   addUpsertedTrainSchedules: (trainSchedules: TrainScheduleResponse[]) => void
 ) => {
+  const duplicatedTimetableItemIds = duplicatedTrainrunId
+    ? state.trainScheduleIdByNgeId.get(duplicatedTrainrunId)
+    : undefined;
+  const duplicatedForwardTimetableItem: Partial<TrainScheduleResponse> =
+    duplicatedTimetableItemIds?.[0]
+      ? await fetchTrainSchedule(duplicatedTimetableItemIds[0], state.timetableId, dispatch)
+      : {};
+  const duplicatedReturnTimetableItem: Partial<TrainScheduleResponse> =
+    duplicatedTimetableItemIds?.[1]
+      ? await fetchTrainSchedule(duplicatedTimetableItemIds[1], state.timetableId, dispatch)
+      : {};
+  const duplicatedForwardBase = omit(duplicatedForwardTimetableItem, ['id', 'train_name']);
+  const duplicatedReturnBase = omit(duplicatedReturnTimetableItem, ['id', 'train_name']);
+
   const trainrunSections = getContinuousTrainrunSectionsByTrainrunId(netzgrafikDto, trainrun.id);
   const labels = getTrainrunLabels(netzgrafikDto, trainrun);
 
@@ -460,7 +475,8 @@ const handleCreateTrainSchedule = async (
     baseStartTime,
     TRAINRUN_DIRECTIONS.FORWARD,
     paced,
-    state
+    state,
+    duplicatedForwardBase.path
   );
 
   const returnPathAndSchedule = generatePathAndSchedule(
@@ -469,7 +485,8 @@ const handleCreateTrainSchedule = async (
     baseStartTime,
     TRAINRUN_DIRECTIONS.BACKWARD,
     paced,
-    state
+    state,
+    duplicatedReturnBase.path
   );
 
   await populateSecondaryCodesInPath(
@@ -488,6 +505,7 @@ const handleCreateTrainSchedule = async (
     train_name: trainrun.name,
     labels,
     category,
+    ...duplicatedForwardBase,
     ...pathAndSchedule,
   };
 
@@ -495,7 +513,11 @@ const handleCreateTrainSchedule = async (
     trainrun.direction === 'round_trip'
       ? {
           ...forwardTrip,
+          ...duplicatedReturnBase,
           ...returnPathAndSchedule,
+          ...(duplicatedReturnTimetableItem.train_name && {
+            train_name: duplicatedReturnTimetableItem.train_name + ' COPY',
+          }),
         }
       : undefined;
 
@@ -761,6 +783,7 @@ export const handleTrainrunOperation = async ({
       await handleCreateTrainSchedule(
         netzgrafikDto,
         trainrun,
+        operation.duplicatedTrainrunId,
         trainScheduleSetId,
         infraId,
         state,
