@@ -584,6 +584,7 @@ export const handleUpdateTrainSchedule = async ({
   netzgrafikDto,
   trainrun,
   tags,
+  oneWayDirection,
   trainScheduleSetId,
   infraId,
   state,
@@ -594,6 +595,7 @@ export const handleUpdateTrainSchedule = async ({
   netzgrafikDto: NetzgrafikDto;
   trainrun: TrainrunDto;
   tags: TrainrunUpdateOperation['tags'];
+  oneWayDirection?: 'forward' | 'backward';
   infraId: number;
   trainScheduleSetId: number;
   state: MacroEditorState;
@@ -601,10 +603,18 @@ export const handleUpdateTrainSchedule = async ({
   addUpsertedTrainSchedules: (trainSchedules: TrainScheduleResponse[]) => void;
   addDeletedTrainScheduleIds: (trainScheduleIds: number[]) => void;
 }) => {
+  const updatedTags = new Set(tags);
   const trainScheduleIds = state.trainScheduleIdByNgeId.get(trainrun.id);
-  if (!trainScheduleIds) return;
+  if (!trainScheduleIds) throw new Error(`Train schedule ids missing for nge id ${trainrun.id}`);
+  let oldForwardId = trainScheduleIds[0];
+  if (oneWayDirection === 'backward') {
+    // Case 1: Switching from round trip to the return trip (now forward)
+    if (trainScheduleIds[1]) oldForwardId = trainScheduleIds[1];
+    // Case 2: Inverting the direction of a one way train (we sadly don't store the old return)
+    else updatedTags.add('nodes').add('times');
+  }
   const oldForwardTrainSchedule = await fetchTrainSchedule(
-    trainScheduleIds[0],
+    oldForwardId,
     state.timetableId,
     dispatch
   );
@@ -621,7 +631,7 @@ export const handleUpdateTrainSchedule = async ({
     TRAINRUN_DIRECTIONS.FORWARD,
     paced,
     state,
-    tags.includes('nodes') ? undefined : oldForwardTrainSchedule.path
+    updatedTags.has('nodes') ? undefined : oldForwardTrainSchedule.path
   );
   await populateSecondaryCodesInPath(forwardPath, infraId, dispatch);
 
@@ -634,18 +644,18 @@ export const handleUpdateTrainSchedule = async ({
 
   const newForwardTrainBase: Omit<TrainScheduleResponse, 'id'> = {
     ...trainScheduleBase,
-    ...(tags.includes('name') && { train_name: trainrun.name }),
-    ...(tags.includes('labelIds') && { labels }),
+    ...(updatedTags.has('name') && { train_name: trainrun.name }),
+    ...(updatedTags.has('labelIds') && { labels }),
     // Reset margins and power restrictions if the path changed because they contain references to path items
-    ...(tags.includes('nodes') && {
+    ...(updatedTags.has('nodes') && {
       path: forwardPath,
       margins: { boundaries: [], values: ['0%'] },
       power_restrictions: undefined,
       ...forwardSchedule,
     }),
-    ...(tags.includes('times') && { ...forwardSchedule }),
-    ...(tags.includes('frequencyId') && { paced }),
-    ...(tags.includes('categoryId') && { category }),
+    ...(updatedTags.has('times') && { ...forwardSchedule }),
+    ...(updatedTags.has('frequencyId') && { paced }),
+    ...(updatedTags.has('categoryId') && { category }),
   };
 
   if (paced && oldForwardTrainSchedule.paced) {
@@ -667,10 +677,10 @@ export const handleUpdateTrainSchedule = async ({
 
   if (trainrun.direction === 'one_way') {
     if (trainScheduleIds[1]) {
-      // NGE always selects the forward trip by default when going from round trip to one way trip,
-      // thus the trip that needs to be deleted is always the return trip
       await storeRoundTrip(dispatch, newForwardTrainSchedule.id);
-      await deleteTrainScheduleById(trainScheduleIds[1], dispatch, addDeletedTrainScheduleIds);
+      const returnIdToDelete =
+        oneWayDirection !== 'backward' ? trainScheduleIds[1] : trainScheduleIds[0];
+      await deleteTrainScheduleById(returnIdToDelete, dispatch, addDeletedTrainScheduleIds);
     }
 
     state.trainScheduleIdByNgeId.set(trainrun.id, [newForwardTrainSchedule.id, null]);
@@ -696,27 +706,27 @@ export const handleUpdateTrainSchedule = async ({
       TRAINRUN_DIRECTIONS.BACKWARD,
       paced,
       state,
-      tags.includes('nodes') ? undefined : oldReturnTrainSchedule.path
+      updatedTags.has('nodes') ? undefined : oldReturnTrainSchedule.path
     );
     await populateSecondaryCodesInPath(returnPath, infraId, dispatch);
 
     const newReturnTrainBase: Omit<TrainScheduleResponse, 'id'> = {
       ...oldReturnTrainBase,
-      ...(tags.includes('name') && { train_name: trainrun.name }),
-      ...(tags.includes('labelIds') && { labels }),
+      ...(updatedTags.has('name') && { train_name: trainrun.name }),
+      ...(updatedTags.has('labelIds') && { labels }),
       // Reset margins and power restrictions if the path changed because they contain references to path items
-      ...(tags.includes('nodes') && {
+      ...(updatedTags.has('nodes') && {
         path: returnPath,
         margins: { boundaries: [], values: ['0%'] },
         power_restrictions: undefined,
         ...returnSchedule,
       }),
-      ...(tags.includes('times') && {
+      ...(updatedTags.has('times') && {
         schedule: returnSchedule.schedule,
         start_time: returnSchedule.start_time,
       }),
-      ...(tags.includes('frequencyId') && { paced: returnPaced }),
-      ...(tags.includes('categoryId') && { category }),
+      ...(updatedTags.has('frequencyId') && { paced: returnPaced }),
+      ...(updatedTags.has('categoryId') && { category }),
     };
 
     if (returnPaced && oldReturnTrainSchedule.paced) {
@@ -813,6 +823,7 @@ export const handleTrainrunOperation = async ({
         netzgrafikDto,
         trainrun,
         tags: operation.tags,
+        oneWayDirection: operation.oneWayDirection,
         trainScheduleSetId,
         infraId,
         dispatch,
