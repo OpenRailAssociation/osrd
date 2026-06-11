@@ -101,6 +101,10 @@ impl ToTokens for RetrieveBatchImpl {
                     use futures_util::TryStreamExt;
                     use std::ops::DerefMut;
                     let ids = ids.into_iter().collect::<Vec<_>>();
+                    if ids.is_empty() {
+                        // We know the result of the SQL query is going to be empty, avoid sending it.
+                        return Ok(C::default());
+                    }
                     tracing::Span::current().record("query_ids", tracing::field::debug(&ids));
                     Ok({ #retrieve_loop })
                 }
@@ -122,6 +126,10 @@ impl ToTokens for RetrieveBatchImpl {
                     use futures_util::TryStreamExt;
                     use std::ops::DerefMut;
                     let ids = ids.into_iter().collect::<Vec<_>>();
+                    if ids.is_empty() {
+                        // We know the result of the SQL query is going to be empty, avoid sending it.
+                        return Ok(C::default());
+                    }
                     tracing::Span::current().record("query_ids", tracing::field::debug(&ids));
                     Ok({ #retrieve_with_key_loop })
                 }
