@@ -51,6 +51,10 @@
       &:has(.token-close-btn:active) {
         box-shadow: 0 0 0 1px inset var(--color-error-30);
         background-color: var(--color-white-100);
+
+        .token-close-btn {
+          @apply text-error-60;
+        }
       }
 
       &:hover {
