@@ -21,6 +21,7 @@ use schemas::rolling_stock::LoadingGaugeType;
 use schemas::rolling_stock::SupportedSignalingSystemVariant;
 use schemas::rolling_stock::hashing_supported_signaling_systems_variant;
 
+use crate::Cachable;
 use crate::CoreEnv;
 use crate::Correlated;
 use crate::Task;
@@ -433,7 +434,6 @@ fn build_request(
 }
 
 impl Task for core_client::pathfinding::PathfindingRequest {
-    type Output = core_client::pathfinding::PathfindingCoreResult;
     type Error = core_client::Error;
     type Context = CoreClient;
 
@@ -444,15 +444,18 @@ impl Task for core_client::pathfinding::PathfindingRequest {
     // Therefore, we can safely batch 250 to have around 1MB of data per request.
     const CACHE_READS_BATCH_SIZE: usize = 250;
 
+    async fn compute(self, ctx: Self::Context) -> Result<Self::Output, Self::Error> {
+        self.fetch(&ctx, Headers::default()).await
+    }
+}
+
+impl Cachable for core_client::pathfinding::PathfindingRequest {
+    type Output = core_client::pathfinding::PathfindingCoreResult;
     fn key(&self, app_version: &str) -> String {
         let mut hasher = DefaultHasher::new();
         self.hash(&mut hasher);
         let req_hash = hasher.finish().to_string();
         format!("editoast.{app_version}.pathfinding.{req_hash}")
-    }
-
-    async fn compute(self, ctx: Self::Context) -> Result<Self::Output, Self::Error> {
-        self.fetch(&ctx, Headers::default()).await
     }
 }
 
@@ -517,7 +520,7 @@ pub(crate) mod test_data {
         pub(crate) fn key(&self, id: usize) -> String {
             let input = self.inputs.train_input(&id).unwrap();
             let request = build_request(&self.core_env, &input);
-            use crate::Task as _;
+            use crate::Cachable as _;
             request.key("")
         }
     }

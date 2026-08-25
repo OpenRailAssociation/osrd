@@ -5,6 +5,7 @@ use core_client::AsCoreRequest as _;
 use core_client::CoreClient;
 use core_client::Headers;
 
+use crate::Cachable;
 use crate::CoreEnv;
 use crate::Task;
 use crate::envs::pathfinding;
@@ -125,7 +126,6 @@ pub(super) fn build_request(
 }
 
 impl Task for core_client::simulation::Request {
-    type Output = core_client::simulation::Response;
     type Error = core_client::Error;
     type Context = CoreClient;
 
@@ -136,16 +136,19 @@ impl Task for core_client::simulation::Request {
     // Therefore, we can safely batch 50 to have around 1MB of data per request.
     const CACHE_READS_BATCH_SIZE: usize = 50;
 
+    async fn compute(self, ctx: Self::Context) -> Result<Self::Output, Self::Error> {
+        self.fetch(&ctx, Headers::default()).await
+    }
+}
+
+impl Cachable for core_client::simulation::Request {
+    type Output = core_client::simulation::Response;
     fn key(&self, app_version: &str) -> String {
         use std::hash::Hasher as _;
         let mut hasher = DefaultHasher::new();
         self.hash(&mut hasher);
         let req_hash = hasher.finish().to_string();
         format!("editoast.{app_version}.simulation.{req_hash}")
-    }
-
-    async fn compute(self, ctx: Self::Context) -> Result<Self::Output, Self::Error> {
-        self.fetch(&ctx, Headers::default()).await
     }
 }
 
