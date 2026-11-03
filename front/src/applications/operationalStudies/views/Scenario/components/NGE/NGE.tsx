@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import {
   EMPTY_NETZGRAFIK_DTO,
+  type AppElementInterface,
   type NetzgrafikDto,
   type Operation,
 } from '@osrd-project/netzgrafik-frontend';
@@ -11,11 +12,7 @@ import { setFailure } from 'reducers/main';
 import { useAppDispatch } from 'store';
 import { castErrorToFailure, getErrorMessage } from 'utils/error';
 
-type NGEElement = HTMLElement & {
-  language: string;
-  netzgrafikDto: NetzgrafikDto;
-  activeFilterSettingId: number;
-};
+type NGEElement = HTMLElement & AppElementInterface;
 
 type NGEProps = {
   activeFilterSettingId?: number;
