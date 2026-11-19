@@ -217,6 +217,7 @@
         "other": "Other paths",
         "pathType": "Path type",
         "pdf": "PDF",
+        "placeholderInfoStatisticalCategory": "You will find the description of the selected statistical category",
         "posteriorTrain": "Next train",
         "referenceEngine": "reference engine",
         "requestedRoute": "REQUESTED ROUTE",
