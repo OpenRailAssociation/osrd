@@ -268,7 +268,7 @@ const ScenarioContent = ({ activeBoards, toggleBoard }: ScenarioContentProps) =>
           </div>
           <div className="center-column">
             {!isInfraLoaded && !itineraryModalOpen && <ScenarioLoaderMessage />}
-            <div className="scenario-results">
+            <div className="scenario-results" data-testid="scenario-results">
               {/* STD / TABLES / SDD / MAP */}
               {isInfraLoaded && isBoardSimulationResultsActive && (
                 <SimulationResults

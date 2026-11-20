@@ -1,143 +1,141 @@
 @use './scenario';
 
 .scenario-results {
-  .simulation-results {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 
-    /*
+  /*
      * Temporary style while waiting for the STD style to be updated
     */
-    .std-container {
-      display: flex;
-      flex-direction: row;
+  .std-container {
+    display: flex;
+    flex-direction: row;
 
-      .simulation-warped-map {
-        margin-right: 1px;
+    .simulation-warped-map {
+      margin-right: 1px;
 
-        .show-warped-map-button {
-          border: none;
-          cursor: pointer;
-          color: var(--black25);
-          background-color: var(--ambientB5);
+      .show-warped-map-button {
+        border: none;
+        cursor: pointer;
+        color: var(--black25);
+        background-color: var(--ambientB5);
 
-          &:active,
-          &:focus {
-            outline: none;
-          }
-        }
-
-        .warped-map-unavailable-message {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background-color: var(--ambientB5);
-          color: var(--black50);
-          text-align: center;
-          width: 300px;
-
-          p {
-            margin: 0;
-            font-style: italic;
-          }
-        }
-
-        .warped-map {
-          overflow: hidden;
-          transition: 0.2s;
-
-          .border {
-            border-radius: 0;
-            border-color: var(--black10) !important;
-            border-bottom: 0 !important;
-            border-top: 0 !important;
-            padding-left: 1px !important;
-          }
-
-          .buttons {
-            position: absolute;
-            bottom: 2em;
-            right: 2em;
-          }
+        &:active,
+        &:focus {
+          outline: none;
         }
       }
 
-      .osrd-simulation-container {
-        .ui-manchette-space-time-chart-wrapper {
+      .warped-map-unavailable-message {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--ambientB5);
+        color: var(--black50);
+        text-align: center;
+        width: 300px;
+
+        p {
+          margin: 0;
+          font-style: italic;
+        }
+      }
+
+      .warped-map {
+        overflow: hidden;
+        transition: 0.2s;
+
+        .border {
           border-radius: 0;
+          border-color: var(--black10) !important;
+          border-bottom: 0 !important;
+          border-top: 0 !important;
+          padding-left: 1px !important;
+        }
 
-          .ui-manchette-container {
-            > :first-child {
-              box-shadow: inset 1px 0 0 var(--white);
-              background-color: var(--ambientB15);
-            }
-
-            .manchette-actions {
-              border-radius: 0;
-              background-color: var(--ambientB15);
-              box-shadow:
-                inset 1px 0 0 var(--white),
-                inset 0 1px 0 var(--white);
-            }
-          }
+        .buttons {
+          position: absolute;
+          bottom: 2em;
+          right: 2em;
         }
       }
     }
 
     .osrd-simulation-container {
-      position: relative;
-      border-radius: 4px;
+      .ui-manchette-space-time-chart-wrapper {
+        border-radius: 0;
 
-      .speed-space-chart-wrapper {
-        overflow: hidden;
-      }
+        .ui-manchette-container {
+          > :first-child {
+            box-shadow: inset 1px 0 0 var(--white);
+            background-color: var(--ambientB15);
+          }
 
-      .no-data {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        color: rgba(121, 118, 113, 1);
-        font-size: 14px;
-        font-family: 'IBM Plex Sans-Regular', sans-serif;
-        line-height: 20px;
-      }
-    }
-
-    .simulation-map {
-      position: relative;
-      height: 720px;
-      width: 100%;
-      border-radius: 10px;
-      box-shadow:
-        0 1px 0 rgba(255, 255, 255, 1) inset,
-        0 4px 7px -3px rgba(255, 171, 88, 0.17),
-        0 2px 4px rgba(0, 0, 0, 0.22);
-    }
-
-    .simulation-sheet-container {
-      display: flex;
-      justify-content: space-between;
-      padding: 16px;
-      width: 100%;
-      background-color: var(--ambiantB15);
-
-      button {
-        background-color: var(--black5);
-        font-weight: 500;
-        font-size: 1rem;
-      }
-
-      svg {
-        color: var(--primary60);
+          .manchette-actions {
+            border-radius: 0;
+            background-color: var(--ambientB15);
+            box-shadow:
+              inset 1px 0 0 var(--white),
+              inset 0 1px 0 var(--white);
+          }
+        }
       }
     }
+  }
 
-    .times-stops-table-footer {
-      box-shadow: 0 1px 0 0 inset var(--white50);
-      border-top: 1px solid var(--color-grey-30);
-      border-radius: 0 0 8px 8px;
+  .osrd-simulation-container {
+    position: relative;
+    border-radius: 4px;
+
+    .speed-space-chart-wrapper {
+      overflow: hidden;
     }
+
+    .no-data {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: rgba(121, 118, 113, 1);
+      font-size: 14px;
+      font-family: 'IBM Plex Sans-Regular', sans-serif;
+      line-height: 20px;
+    }
+  }
+
+  .simulation-map {
+    position: relative;
+    height: 720px;
+    width: 100%;
+    border-radius: 10px;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 1) inset,
+      0 4px 7px -3px rgba(255, 171, 88, 0.17),
+      0 2px 4px rgba(0, 0, 0, 0.22);
+  }
+
+  .simulation-sheet-container {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px;
+    width: 100%;
+    background-color: var(--ambiantB15);
+
+    button {
+      background-color: var(--black5);
+      font-weight: 500;
+      font-size: 1rem;
+    }
+
+    svg {
+      color: var(--primary60);
+    }
+  }
+
+  .times-stops-table-footer {
+    box-shadow: 0 1px 0 0 inset var(--white50);
+    border-top: 1px solid var(--color-grey-30);
+    border-radius: 0 0 8px 8px;
   }
 }

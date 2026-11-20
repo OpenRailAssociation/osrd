@@ -41,7 +41,7 @@ class GetManchetteComponent extends OpSimulationResultPage {
     this.spaceTimeChartCloseSettingsButton = page.getByTestId('settings-panel-close-button');
     this.spaceTimeChartSettingsPanel = page.getByTestId('settings-panel');
     this.spaceTimeChartCheckboxItems = this.spaceTimeChartSettingsPanel.getByRole('checkbox');
-    this.manchetteMenuButton = this.simulationResults.getByTestId('board-header-button').first();
+    this.manchetteMenuButton = this.scenarioResults.getByTestId('board-header-button').first();
     this.manchetteVisibilityButton = page.getByTestId('manchette-waypoints-visibility-button');
     this.waypointsList = page.getByTestId('waypoint-base-info');
     this.waypointsPanel = page.getByTestId('waypoints-panel-dialog');

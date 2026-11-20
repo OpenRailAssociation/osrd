@@ -4,7 +4,7 @@ import { toggleByState } from '../../utils';
 import ScenarioPage from './scenario-page';
 
 class OpSimulationResultPage extends ScenarioPage {
-  readonly simulationResults: Locator;
+  readonly scenarioResults: Locator;
   private readonly speedSpaceChartSettingsButton: Locator;
   private readonly speedSpaceChartCheckboxItems: Locator;
   private readonly speedSpaceChartCloseSettingsButton: Locator;
@@ -21,7 +21,7 @@ class OpSimulationResultPage extends ScenarioPage {
 
   constructor(page: Page) {
     super(page);
-    this.simulationResults = page.getByTestId('simulation-results');
+    this.scenarioResults = page.getByTestId('scenario-results');
     this.manchetteSpaceTimeChart = page.getByTestId('manchette-space-time-chart');
     this.speedSpaceChart = page.getByTestId('speed-space-chart');
     this.spaceTimeChart = page.getByTestId('space-time-chart-container');
