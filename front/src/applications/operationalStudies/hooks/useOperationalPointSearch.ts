@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { uniqBy } from 'lodash';
 import { useSelector } from 'react-redux';
@@ -65,8 +65,45 @@ export const useSearchMacroNodes = (scenarioId: number, pageSize: number) => {
   );
 };
 
+/**
+ * Merges macro node suggestions sharing an id with an infra suggestion: missing secondary codes
+ * are added to the infra suggestion and the macro node duplicate is dropped.
+ * Returns the infra suggestions followed by the macro nodes that are not in the infra.
+ */
+export const mergeDuplicateSuggestions = (
+  infraOpSuggestions: OperationalPointSuggestion[],
+  macroNodeSuggestions: OperationalPointSuggestion[]
+) => {
+  const infraById = new Map(
+    infraOpSuggestions.map((suggestion) => [
+      suggestion.id,
+      { ...suggestion, secondaryCodeList: [...suggestion.secondaryCodeList] },
+    ])
+  );
+  const remainingMacroNodes: OperationalPointSuggestion[] = [];
+
+  macroNodeSuggestions.forEach((macroNode) => {
+    const infraOp = infraById.get(macroNode.id);
+    if (!infraOp) {
+      remainingMacroNodes.push(macroNode);
+      return;
+    }
+    macroNode.secondaryCodeList.forEach((secondaryCode) => {
+      if (!infraOp.secondaryCodeList.some(({ code }) => code === secondaryCode.code)) {
+        infraOp.secondaryCodeList.push(secondaryCode);
+      }
+    });
+  });
+
+  return [
+    ...infraOpSuggestions.map((suggestion) => infraById.get(suggestion.id)!),
+    ...remainingMacroNodes,
+  ];
+};
+
 type Params = {
   scenarioId: number;
+  extraSuggestions: OperationalPointSuggestion[];
   pageSize?: number;
   minChars?: number;
   debounceMs?: number;
@@ -74,6 +111,7 @@ type Params = {
 
 export const useOperationalPointSearch = ({
   scenarioId,
+  extraSuggestions,
   pageSize = 1000,
   minChars = 2,
   debounceMs = 300,
@@ -103,6 +141,16 @@ export const useOperationalPointSearch = ({
   );
 
   const [opSuggestions, setOpSuggestions] = useState<OperationalPointSuggestion[]>([]);
+
+  const query = rawActiveInput.trim().toLowerCase();
+  const mergedOpSuggestions = useMemo(() => {
+    const matchingExtraSuggestions = query
+      ? extraSuggestions.filter(
+          (op) => op.name.toLowerCase().includes(query) || op.mainCode.toLowerCase().includes(query)
+        )
+      : [];
+    return uniqBy([...matchingExtraSuggestions, ...opSuggestions], 'id');
+  }, [query, extraSuggestions, opSuggestions]);
 
   const [searchTrigger, setSearchTrigger] = useState(0);
 
@@ -239,7 +287,7 @@ export const useOperationalPointSearch = ({
     };
 
     const searchAll = async () => {
-      const [infraOpSuggestions, macroNodeSuggestions] = await Promise.all([
+      const [rawInfraOpSuggestions, rawMacroNodeSuggestions] = await Promise.all([
         searchOps(),
         unrecognizedWaypointsActivated
           ? searchMacroNodesToBuildSuggestions(debouncedTrimmedInput)
@@ -247,7 +295,7 @@ export const useOperationalPointSearch = ({
       ]);
       if (cancelled) return;
 
-      apply(uniqBy([...infraOpSuggestions, ...macroNodeSuggestions], 'id'));
+      apply(mergeDuplicateSuggestions(rawInfraOpSuggestions, rawMacroNodeSuggestions));
     };
 
     void searchAll();
@@ -275,7 +323,7 @@ export const useOperationalPointSearch = ({
     setActiveStepKey,
     getInputForStep,
     setInputForStep,
-    opSuggestions,
+    opSuggestions: mergedOpSuggestions,
     resetOpSuggestions,
     formatChosenValue,
     commitSelectionForStep,
