@@ -18,6 +18,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import useCategoryColors from 'applications/operationalStudies/hooks/useCategoryColors';
+import { useCustomOps } from 'applications/operationalStudies/hooks/useCustomOps';
 import {
   useItineraryModalContext,
   type TrainScheduleToEditData,
@@ -64,6 +65,7 @@ import { Duration, type StartTime } from 'utils/duration';
 import useModalFocusTrap from 'utils/hooks/useModalFocusTrap';
 import { msToKmh } from 'utils/physics';
 
+import { buildCustomOpSuggestion } from '../helpers/buildOpSuggestion';
 import {
   createEmptyPathStep,
   ensureTrailingEmptyStep,
@@ -81,6 +83,7 @@ import ItineraryModalFooter from './ItineraryModalFooter';
 import ItineraryModalFormHeader from './ItineraryModalFormHeader';
 import ItineraryModalMap from './ItineraryModalMap';
 import PathStepItem from './PathStepItem';
+import type { DomesticOperationalPointReference } from './PathStepSubForm';
 import { computePathStepCoordinates, formatOpLabel, getOpKey, isOpRefMetadata } from './utils';
 
 type ItineraryModalProps = {
@@ -295,6 +298,10 @@ const ItineraryModal = ({
     setSubmitAttempted(false);
   }, []);
 
+  const [subFormHasErrorsByStepKey, setSubFormHasErrorsByStepKey] = useState<
+    Record<string, boolean>
+  >({});
+
   const [categoryWarning, setCategoryWarning] = useState<string | undefined>(undefined);
   const [rollingStockMessage, setRollingStockMessage] = useState<string | undefined>(undefined);
   const [bannerWiggle, setBannerWiggle] = useState(0);
@@ -326,6 +333,17 @@ const ItineraryModal = ({
 
   useModalFocusTrap(modalRef, handleEscapeOrClose);
 
+  const { pathStepsMetadataByKey, setPathStepMetadata } = usePathStepsMetadata(
+    pathSteps,
+    pendingStepKeyRef
+  );
+
+  const { customOpSuggestions, upsertCustomOp, setUnknownOpName, findExistingOp } = useCustomOps({
+    scenarioId: scenario.id,
+    pathSteps,
+    pathStepsMetadataByKey,
+  });
+
   const {
     activeStepKey,
     setActiveStepKey,
@@ -337,12 +355,10 @@ const ItineraryModal = ({
     commitSelectionForStep,
     chooseSecondaryCodeForSuggestion,
     reopenSuggestionsForStep,
-  } = useOperationalPointSearch({ scenarioId: scenario.id });
-
-  const { pathStepsMetadataByKey, setPathStepMetadata } = usePathStepsMetadata(
-    pathSteps,
-    pendingStepKeyRef
-  );
+  } = useOperationalPointSearch({
+    scenarioId: scenario.id,
+    extraSuggestions: customOpSuggestions,
+  });
   const { launchPathfinding, resetPathfinding, pathProperties, pathfindingError } =
     usePathfinding();
   const { convertFeatureClickToLocation } = useMapTrackSelection(infraId);
@@ -377,6 +393,7 @@ const ItineraryModal = ({
     forcedCh?: string | null
   ) => {
     const chosenSecondaryCode = chooseSecondaryCodeForSuggestion(stepKey, suggestion, forcedCh);
+    setSubFormHasErrorsByStepKey((prev) => ({ ...prev, [stepKey]: false }));
     pendingStepKeyRef.current = stepKey;
     confirmedStepKeyRef.current = stepKey;
 
@@ -401,6 +418,18 @@ const ItineraryModal = ({
     commitSelectionForStep(stepKey, formatChosenValue(suggestion, chosenSecondaryCode));
     resetOpSuggestions();
   };
+
+  const handleCustomOpCreation = (
+    stepKey: string,
+    name: string,
+    opRef: DomesticOperationalPointReference,
+    existingOp: OperationalPointSuggestion | null
+  ) => {
+    const customOp = buildCustomOpSuggestion(name, opRef, existingOp);
+    upsertCustomOp(customOp);
+    applyOperationalPointToStep(stepKey, customOp, opRef.secondary_code ?? null);
+  };
+
   const isOnlyStep = pathSteps.length === 1;
 
   const hasInvalidPathStep = pathSteps.some((step) => {
@@ -457,8 +486,9 @@ const ItineraryModal = ({
       // coordinates:
       const geometry = pathProperties?.geometry;
       const coordinates = geometry
-        ? along(lineString(geometry.coordinates), op.position, { units: 'millimeters' }).geometry
-            .coordinates
+        ? along(lineString(geometry.coordinates), op.position, {
+            units: 'millimeters',
+          }).geometry.coordinates
         : undefined;
 
       // Pre-fill the metadata so the new step shows its name right away and
@@ -547,7 +577,12 @@ const ItineraryModal = ({
       if (metadata) {
         const coordinates = computePathStepCoordinates(metadata);
         if (coordinates.length > 0) {
-          dispatch(updateViewport({ longitude: coordinates[0][0], latitude: coordinates[0][1] }));
+          dispatch(
+            updateViewport({
+              longitude: coordinates[0][0],
+              latitude: coordinates[0][1],
+            })
+          );
         }
       }
     },
@@ -625,7 +660,9 @@ const ItineraryModal = ({
         type: 'MultiPoint',
         coordinates: allMarkersCoordinates,
       });
-      const newViewport = computeBBoxViewport(box, mapSettings.viewport, { padding: 64 });
+      const newViewport = computeBBoxViewport(box, mapSettings.viewport, {
+        padding: 64,
+      });
       dispatch(updateViewport(newViewport));
     }
   };
@@ -739,6 +776,11 @@ const ItineraryModal = ({
   };
 
   const submitItinerary = async (trainType?: EditingTrainType) => {
+    const hasSubFormErrors = pathSteps.some(
+      ({ key }) => expandedStepKeys.includes(key) && subFormHasErrorsByStepKey[key]
+    );
+    if (hasSubFormErrors) return;
+
     setSubmitAttempted(true);
     setBannerWiggle((c) => c + 1);
 
@@ -1025,6 +1067,28 @@ const ItineraryModal = ({
                           })
                         );
                       }}
+                      onAddCustomOp={() => {
+                        confirmedStepKeyRef.current = pathStep.key;
+                        setPathSteps((prev) =>
+                          prev.map((step) =>
+                            step.key === pathStep.key ? { ...step, location: null } : step
+                          )
+                        );
+                        if (!expandedStepKeys.includes(pathStep.key)) {
+                          setExpandedStepKeys([...expandedStepKeys, pathStep.key]);
+                        }
+                      }}
+                      onCustomOpCreation={(name, opRef, existingOp) =>
+                        handleCustomOpCreation(pathStep.key, name, opRef, existingOp)
+                      }
+                      findExistingOp={findExistingOp}
+                      onSubFormNameChange={(name) => setUnknownOpName(pathStep.key, name)}
+                      onSubFormHasErrors={(hasErrors) => {
+                        setSubFormHasErrorsByStepKey((prev) => ({
+                          ...prev,
+                          [pathStep.key]: hasErrors,
+                        }));
+                      }}
                       onOpBlur={() => {
                         // If the user focuses out on an input with a valid op, we display the last valid op of this input (or empty)
                         const valueOnFocus = focusValueRef.current[pathStep.key];
@@ -1079,6 +1143,7 @@ const ItineraryModal = ({
                         i === 0 ? false : expandedStepKeys.includes(pathSteps[i - 1].key)
                       }
                       onSubFormToggled={() => {
+                        if (isSubFormExpanded && subFormHasErrorsByStepKey[pathStep.key]) return;
                         setExpandedStepKeys(
                           isSubFormExpanded
                             ? expandedStepKeys.filter((key) => key !== pathStep.key)
