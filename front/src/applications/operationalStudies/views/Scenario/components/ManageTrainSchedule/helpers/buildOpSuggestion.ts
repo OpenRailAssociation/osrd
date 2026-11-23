@@ -20,13 +20,18 @@ const sortSecondaryCodeList = (secondaryCodeList: OpSecondaryCode[]) => {
   });
 };
 
+// TODO custom ops : build the id also with the name to handle cases like the overtake ops
+// Wait for the merge of #19363 because editing the name in the subform can lead to inconsistencies
+export const buildOperationalPointSuggestionId = (countryCode: string, mainCode: string) =>
+  `${countryCode}-${mainCode}`;
+
 export const buildOpSuggestion = (
   results: SearchResultItemOperationalPoint[]
 ): OperationalPointSuggestion[] => {
   const map = new Map<string, OperationalPointSuggestion>();
 
   for (const r of results) {
-    const key = `${r.main_code}||${r.name}`;
+    const key = buildOperationalPointSuggestionId(r.country_code, r.main_code);
     const existing = map.get(key);
     const secondaryCode = r.secondary_code ?? null;
     const secondaryEntry: OpSecondaryCode = { code: secondaryCode, name: r.secondary_name ?? null };
