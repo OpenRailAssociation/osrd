@@ -46,7 +46,7 @@ export default async function createScenario(
 
   // Create a new timetable result
   const timetableResult: TimetableResult = await postApiRequest(`/api/timetable`, {
-    timetable_type: 'CALENDAR',
+    type: 'CALENDAR',
   });
 
   // Create the sandbox
@@ -55,12 +55,12 @@ export default async function createScenario(
     description: '',
     catalog_entry_id: null,
     published: false,
-    timetable_type: 'CALENDAR',
+    type: 'CALENDAR',
   });
 
   // Link the timetable with the sandbox
   await postApiRequest(
-    `/api/timetable/${timetableResult.timetable_id}/train_schedule_sets`,
+    `/api/timetable/${timetableResult.id}/train_schedule_sets`,
     {
       train_schedule_set_ids: [trainScheduleSet.id],
     },
@@ -80,7 +80,7 @@ export default async function createScenario(
       study_id: study.id,
       name: scenarioNameFinal,
       infra_id: mediumInfra.id,
-      timetable_ids: [timetableResult.timetable_id],
+      timetable_ids: [timetableResult.id],
       electrical_profile_set_id: electricalProfileId,
     },
     undefined,

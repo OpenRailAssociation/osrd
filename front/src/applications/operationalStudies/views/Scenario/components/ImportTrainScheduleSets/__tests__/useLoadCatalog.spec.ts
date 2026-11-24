@@ -32,7 +32,7 @@ const trainScheduleSet1: TrainScheduleSetItem = {
   description: 'TrainScheduleSet 1',
   name: 'TrainScheduleSet 1',
   published: true,
-  timetable_type: 'CALENDAR',
+  type: 'CALENDAR',
   train_schedule_count: 5,
   timetable_id: 2,
 };
@@ -43,7 +43,7 @@ const trainScheduleSet2: TrainScheduleSetItem = {
   description: 'TrainScheduleSet 2',
   name: 'TrainScheduleSet 2',
   published: true,
-  timetable_type: 'CALENDAR',
+  type: 'CALENDAR',
   train_schedule_count: 2,
   timetable_id: 3,
 };
@@ -80,13 +80,13 @@ describe('useLoadCatalog', () => {
     expect(getTrainScheduleSets).toHaveBeenCalledWith({
       catalogEntryId: catalogEntryWithTrainScheduleSets.id,
       published: true,
-      timetableType: 'CALENDAR',
+      type: 'CALENDAR',
     });
 
     expect(getTrainScheduleSets).toHaveBeenCalledWith({
       catalogEntryId: catalogEntryWithoutTrainScheduleSets.id,
       published: true,
-      timetableType: 'CALENDAR',
+      type: 'CALENDAR',
     });
 
     // Entry with no train schedule sets should be skipped, so the catalog should only contain the entry with trains
@@ -123,11 +123,11 @@ describe('useLoadCatalog', () => {
     expect(getTrainScheduleSets).toHaveBeenCalledWith({
       catalogEntryId: catalogEntryWithTrainScheduleSets.id,
       published: true,
-      timetableType: 'HOURLY',
+      type: 'HOURLY',
     });
 
     expect(getTrainScheduleSets).not.toHaveBeenCalledWith(
-      expect.objectContaining({ timetableType: 'CALENDAR' })
+      expect.objectContaining({ type: 'CALENDAR' })
     );
   });
 
@@ -139,7 +139,7 @@ describe('useLoadCatalog', () => {
           catalog_entry_id: catalogEntryWithTrainScheduleSets.id,
           description: 'TrainScheduleSet 1',
           published: true,
-          timetable_type: 'CALENDAR',
+          type: 'CALENDAR',
           timetable_id: 1,
         },
         {
@@ -147,7 +147,7 @@ describe('useLoadCatalog', () => {
           catalog_entry_id: null,
           description: 'TrainScheduleSet 2',
           published: true,
-          timetable_type: 'CALENDAR',
+          type: 'CALENDAR',
           timetable_id: 2,
         },
       ],

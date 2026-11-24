@@ -4166,7 +4166,7 @@ class TrainScheduleSet(BaseModel):
     name: StrictStr | None = None
     published: StrictBool
     timetable_id: StrictInt
-    timetable_type: TimetableType
+    type: TimetableType
 
 
 class TrainScheduleSetForm(BaseModel):
@@ -4174,7 +4174,7 @@ class TrainScheduleSetForm(BaseModel):
     description: StrictStr
     name: StrictStr | None = None
     published: StrictBool
-    timetable_type: TimetableType
+    type: TimetableType
 
 
 class TrainScheduleSetResponse(TrainScheduleSet):
@@ -5865,17 +5865,17 @@ class Timetable(BaseModel):
     is_train_schedule_set: StrictBool
     name: StrictStr | None = None
     published: StrictBool
-    timetable_type: TimetableType
     train_schedule_set_id: StrictInt | None = None
+    type: TimetableType
 
 
 class TimetableForm(BaseModel):
     catalog_entry_id: StrictInt | None = None
     description: StrictStr | None = None
     is_train_schedule_set: StrictBool | None = None
+    name: StrictStr | None = None
     published: StrictBool | None = None
-    timetable_name: StrictStr | None = None
-    timetable_type: TimetableType
+    type: TimetableType
 
 
 class TimetableResult(BaseModel):
@@ -5885,11 +5885,11 @@ class TimetableResult(BaseModel):
 
     catalog_entry_id: StrictInt | None = None
     description: StrictStr
+    id: StrictInt
     is_train_schedule_set: StrictBool
+    name: StrictStr | None = None
     published: StrictBool
-    timetable_id: StrictInt
-    timetable_name: StrictStr | None = None
-    timetable_type: TimetableType
+    type: TimetableType
 
 
 class TimetableSummary(BaseModel):

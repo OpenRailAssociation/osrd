@@ -162,24 +162,24 @@ const AddOrEditScenarioModal = ({
         // With multiple timetables, the scenario is created without timetable:
         let timetableIds: number[] = [];
         if (!multipleTimetablesEnabled) {
-          const timetable_type = currentScenario.timetable_type || 'CALENDAR';
+          const timetableType = currentScenario.timetable_type || 'CALENDAR';
           // Creating a scenario requires to: create a sandbox, a timetable, link both and finally create the scenario
           const sandbox = await postTrainScheduleSets({
             trainScheduleSetForm: {
               name: null, // sandbox never has a name
               description: '',
               published: false,
-              timetable_type,
+              type: timetableType,
             },
           }).unwrap();
           const timetable = await postTimetable({
-            timetableForm: { timetable_type },
+            timetableForm: { type: timetableType },
           }).unwrap();
           await linkTrainScheduleSetToTimetable({
-            id: timetable.timetable_id,
+            id: timetable.id,
             body: { train_schedule_set_ids: [sandbox.id] },
           }).unwrap();
-          timetableIds = [timetable.timetable_id];
+          timetableIds = [timetable.id];
         }
         const newScenario = await postScenario({
           scenarioCreateForm: {
