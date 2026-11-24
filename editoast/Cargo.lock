@@ -4180,6 +4180,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
+name = "railjson"
+version = "0.1.0"
+dependencies = [
+ "common",
+ "editoast_derive",
+ "educe 0.8.2",
+ "enum-map",
+ "geos",
+ "schema-primitives",
+ "serde",
+ "serde_json",
+ "strum",
+ "utoipa",
+]
+
+[[package]]
 name = "rand"
 version = "0.8.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4733,6 +4749,7 @@ dependencies = [
  "itertools 0.15.0",
  "jiff",
  "proptest",
+ "railjson",
  "rand 0.10.4",
  "regex",
  "rstest",
