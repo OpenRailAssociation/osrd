@@ -6,9 +6,6 @@
 @import '../site-common/tools/mixins';
 @import '../site-common/tools/colors';
 
-// vendors
-@import 'ion-rangeslider/css/ion.rangeSlider';
-
 // generic
 @import 'bootstrap/scss/root';
 @import 'bootstrap/scss/reboot';
@@ -66,7 +63,6 @@
 @import '../site-common/components/chips';
 @import '../site-common/components/toolbar';
 @import '../site-common/components/form-toolbar';
-@import '../site-common/components/range-slider';
 @import '../site-common/components/tables';
 
 // trumps
