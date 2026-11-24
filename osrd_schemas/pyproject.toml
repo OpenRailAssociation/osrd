@@ -24,6 +24,5 @@ build-backend = "poetry.core.masonry.api"
 include = ["osrd_schemas"]
 exclude = ["**/__pycache__"]
 
-
 [tool.ruff]
 exclude = ["models.py"]

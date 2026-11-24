@@ -1276,7 +1276,7 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/timetable`,
           params: {
-            timetable_type: queryArg.timetableType,
+            type: queryArg['type'],
             is_train_schedule_set: queryArg.isTrainScheduleSet,
             catalog_entry_id: queryArg.catalogEntryId,
             published: queryArg.published,
@@ -1569,7 +1569,7 @@ const injectedRtkApi = api
           params: {
             catalog_entry_id: queryArg.catalogEntryId,
             published: queryArg.published,
-            timetable_type: queryArg.timetableType,
+            type: queryArg['type'],
           },
         }),
         providesTags: ["train_schedule_set"],
@@ -2848,7 +2848,7 @@ export type PostTemporarySpeedLimitGroupApiArg = {
 export type GetTimetableApiResponse =
   /** status 200 List of timetables */ ListTimetablesResponse;
 export type GetTimetableApiArg = {
-  timetableType?: TimetableType;
+  type?: TimetableType;
   isTrainScheduleSet?: boolean;
   catalogEntryId?: number;
   published?: boolean;
@@ -3013,7 +3013,7 @@ export type GetTimetableByIdTrainScheduleSetsApiResponse =
     name?: string | null;
     published: boolean;
     timetable_id: number;
-    timetable_type: TimetableType;
+    type: TimetableType;
   }[];
 export type GetTimetableByIdTrainScheduleSetsApiArg = {
   /** A timetable ID */
@@ -3107,7 +3107,7 @@ export type GetTrainScheduleSetsApiResponse =
 export type GetTrainScheduleSetsApiArg = {
   catalogEntryId?: number;
   published?: boolean;
-  timetableType?: TimetableType;
+  type?: TimetableType;
 };
 export type PostTrainScheduleSetsApiResponse =
   /** status 201 Train schedule set */ TrainScheduleSetResponse;
@@ -5387,8 +5387,8 @@ export type Timetable = {
   is_train_schedule_set: boolean;
   name?: string | null;
   published: boolean;
-  timetable_type: TimetableType;
   train_schedule_set_id?: number | null;
+  type: TimetableType;
 };
 export type StrictlyPositiveDuration = string;
 export type TimetableRange = {
@@ -5409,19 +5409,19 @@ export type ListTimetablesResponse = PaginationStats & {
 export type TimetableResult = {
   catalog_entry_id?: number | null;
   description: string;
+  id: number;
   is_train_schedule_set: boolean;
+  name?: string | null;
   published: boolean;
-  timetable_id: number;
-  timetable_name?: string | null;
-  timetable_type: TimetableType;
+  type: TimetableType;
 };
 export type TimetableForm = {
   catalog_entry_id?: number | null;
   description?: string;
   is_train_schedule_set?: boolean;
+  name?: string | null;
   published?: boolean;
-  timetable_name?: string | null;
-  timetable_type: TimetableType;
+  type: TimetableType;
 };
 export type TimetablePatchForm = {
   catalog_entry_id?: number | null;
@@ -5775,7 +5775,7 @@ export type TrainScheduleSet = {
   name?: string | null;
   published: boolean;
   timetable_id: number;
-  timetable_type: TimetableType;
+  type: TimetableType;
 };
 export type TrainScheduleSetResponse = TrainScheduleSet & {
   train_schedule_count: number;
@@ -5785,7 +5785,7 @@ export type TrainScheduleSetForm = {
   description: string;
   name?: string | null;
   published: boolean;
-  timetable_type: TimetableType;
+  type: TimetableType;
 };
 export type TrainScheduleSetUpdateForm = {
   catalog_entry_id?: number | null;

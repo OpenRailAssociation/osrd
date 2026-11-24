@@ -137,7 +137,7 @@ describe('useScenario', () => {
         name: null,
         description: '',
         published: false,
-        timetable_type: 'CALENDAR',
+        type: 'CALENDAR',
       },
     });
     expect(mocks.linkTrainScheduleSets).toHaveBeenCalledWith({
@@ -160,7 +160,7 @@ describe('useScenario', () => {
 
     await waitFor(() => expect(result.current.sandboxId).toBe(999));
     expect(mocks.postTrainScheduleSets).toHaveBeenCalledWith({
-      trainScheduleSetForm: expect.objectContaining({ timetable_type: 'HOURLY' }),
+      trainScheduleSetForm: expect.objectContaining({ type: 'HOURLY' }),
     });
   });
 
