@@ -7231,7 +7231,7 @@ paths:
       tags:
       - timetable
       parameters:
-      - name: timetable_type
+      - name: type
         in: query
         required: false
         schema:
@@ -8184,7 +8184,7 @@ paths:
                   - id
                   - description
                   - published
-                  - timetable_type
+                  - type
                   - timetable_id
                   properties:
                     catalog_entry_id:
@@ -8206,7 +8206,7 @@ paths:
                     timetable_id:
                       type: integer
                       format: int64
-                    timetable_type:
+                    type:
                       $ref: '#/components/schemas/TimetableType'
     post:
       tags:
@@ -8951,7 +8951,7 @@ paths:
         required: false
         schema:
           type: boolean
-      - name: timetable_type
+      - name: type
         in: query
         required: false
         schema:
@@ -21430,7 +21430,7 @@ components:
       type: object
       required:
       - id
-      - timetable_type
+      - type
       - is_train_schedule_set
       - description
       - published
@@ -21453,17 +21453,17 @@ components:
           - 'null'
         published:
           type: boolean
-        timetable_type:
-          $ref: '#/components/schemas/TimetableType'
         train_schedule_set_id:
           type:
           - integer
           - 'null'
           format: int64
+        type:
+          $ref: '#/components/schemas/TimetableType'
     TimetableForm:
       type: object
       required:
-      - timetable_type
+      - type
       properties:
         catalog_entry_id:
           type:
@@ -21474,13 +21474,13 @@ components:
           type: string
         is_train_schedule_set:
           type: boolean
-        published:
-          type: boolean
-        timetable_name:
+        name:
           type:
           - string
           - 'null'
-        timetable_type:
+        published:
+          type: boolean
+        type:
           $ref: '#/components/schemas/TimetableType'
     TimetablePatchForm:
       type: object
@@ -21537,8 +21537,8 @@ components:
       type: object
       description: A timetable with its data
       required:
-      - timetable_id
-      - timetable_type
+      - id
+      - type
       - is_train_schedule_set
       - description
       - published
@@ -21550,18 +21550,18 @@ components:
           format: int64
         description:
           type: string
-        is_train_schedule_set:
-          type: boolean
-        published:
-          type: boolean
-        timetable_id:
+        id:
           type: integer
           format: int64
-        timetable_name:
+        is_train_schedule_set:
+          type: boolean
+        name:
           type:
           - string
           - 'null'
-        timetable_type:
+        published:
+          type: boolean
+        type:
           $ref: '#/components/schemas/TimetableType'
     TimetableSummary:
       type: object
@@ -22079,7 +22079,7 @@ components:
       - id
       - description
       - published
-      - timetable_type
+      - type
       - timetable_id
       properties:
         catalog_entry_id:
@@ -22101,14 +22101,14 @@ components:
         timetable_id:
           type: integer
           format: int64
-        timetable_type:
+        type:
           $ref: '#/components/schemas/TimetableType'
     TrainScheduleSetForm:
       type: object
       required:
       - description
       - published
-      - timetable_type
+      - type
       properties:
         catalog_entry_id:
           type:
@@ -22123,7 +22123,7 @@ components:
           - 'null'
         published:
           type: boolean
-        timetable_type:
+        type:
           $ref: '#/components/schemas/TimetableType'
     TrainScheduleSetResponse:
       allOf:

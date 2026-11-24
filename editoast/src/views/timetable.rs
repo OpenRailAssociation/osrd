@@ -159,10 +159,11 @@ pub(in crate::views) struct TimetableNotFound {
 #[derive(Debug, Default, Serialize, Deserialize, ToSchema)]
 #[cfg_attr(test, derive(PartialEq))]
 pub(in crate::views) struct TimetableResult {
-    pub timetable_id: i64,
+    pub id: i64,
+    #[serde(rename = "type")]
     pub timetable_type: TimetableType,
     pub is_train_schedule_set: bool,
-    pub timetable_name: Option<String>,
+    pub name: Option<String>,
     pub catalog_entry_id: Option<i64>,
     pub description: String,
     pub published: bool,
@@ -171,10 +172,10 @@ pub(in crate::views) struct TimetableResult {
 impl From<Timetable> for TimetableResult {
     fn from(timetable: Timetable) -> Self {
         Self {
-            timetable_id: timetable.id,
+            id: timetable.id,
             timetable_type: timetable.timetable_type.0,
             is_train_schedule_set: timetable.is_train_schedule_set,
-            timetable_name: timetable.name,
+            name: timetable.name,
             catalog_entry_id: timetable.catalog_entry_id,
             description: timetable.description,
             published: timetable.published,
@@ -190,10 +191,11 @@ pub struct TimetableIdParam {
 
 #[derive(Serialize, Deserialize, ToSchema)]
 pub(in crate::views) struct TimetableForm {
+    #[serde(rename = "type")]
     timetable_type: schemas::timetable_type::TimetableType,
     #[serde(default)]
     is_train_schedule_set: bool,
-    timetable_name: Option<String>,
+    name: Option<String>,
     catalog_entry_id: Option<i64>,
     #[serde(default)]
     description: String,
@@ -206,7 +208,7 @@ impl TimetableForm {
         Timetable::changeset()
             .timetable_type(models::timetable_type::TimetableType(self.timetable_type))
             .is_train_schedule_set(self.is_train_schedule_set)
-            .name(self.timetable_name)
+            .name(self.name)
             .catalog_entry_id(self.catalog_entry_id)
             .description(self.description)
             .published(self.published)
@@ -235,7 +237,7 @@ pub(in crate::views) async fn post(
         } => return Err(TimetableError::InvalidType.into()),
         TimetableForm {
             catalog_entry_id: Some(_),
-            timetable_name: None,
+            name: None,
             ..
         } => return Err(TimetableError::MissingName.into()),
         TimetableForm {
@@ -396,6 +398,7 @@ pub(in crate::views) async fn get_by_id(
 #[derive(IntoParams, Deserialize)]
 #[into_params(parameter_in = Query)]
 pub(in crate::views) struct TimetableQueryParams {
+    #[serde(rename = "type")]
     timetable_type: Option<schemas::timetable_type::TimetableType>,
     is_train_schedule_set: Option<bool>,
     catalog_entry_id: Option<i64>,
@@ -1466,7 +1469,7 @@ mod tests {
             .json(&TimetableForm {
                 timetable_type: schemas::timetable_type::TimetableType::Hourly,
                 is_train_schedule_set: true,
-                timetable_name: Some("Name".into()),
+                name: Some("Name".into()),
                 catalog_entry_id: Some(catalog_entry.id),
                 description: "Description".into(),
                 published: true,
@@ -1476,35 +1479,34 @@ mod tests {
             .json();
 
         let expected = TimetableResult {
-            timetable_id: created_timetable.timetable_id,
+            id: created_timetable.id,
             timetable_type: schemas::timetable_type::TimetableType::Hourly,
             is_train_schedule_set: true,
-            timetable_name: Some("Name".into()),
+            name: Some("Name".into()),
             catalog_entry_id: Some(catalog_entry.id),
             description: "Description".into(),
             published: true,
         };
         assert_eq!(created_timetable, expected);
 
-        let retrieved_timetable =
-            Timetable::retrieve(pool.get_ok(), created_timetable.timetable_id)
-                .await
-                .expect("Failed to retrieve timetable")
-                .expect("Timetable not found");
+        let retrieved_timetable = Timetable::retrieve(pool.get_ok(), created_timetable.id)
+            .await
+            .expect("Failed to retrieve timetable")
+            .expect("Timetable not found");
         assert_eq!(TimetableResult::from(retrieved_timetable), expected);
     }
 
     #[rstest]
     #[case::published_without_catalog_entry(
-        json!({ "timetable_type": "CALENDAR", "is_train_schedule_set": true, "timetable_name": "Name", "published": true }),
+        json!({ "type": "CALENDAR", "is_train_schedule_set": true, "name": "Name", "published": true }),
         None,
         "editoast:timetable:MissingCatalogEntry")]
     #[case::catalog_entry_without_name(
-        json!({ "timetable_type": "CALENDAR", "is_train_schedule_set": true }),
+        json!({ "type": "CALENDAR", "is_train_schedule_set": true }),
         Some("catalog"),
         "editoast:timetable:MissingName")]
     #[case::catalog_entry_without_train_schedule_set(
-        json!({ "timetable_type": "CALENDAR", "is_train_schedule_set": false, "timetable_name": "Name" }),
+        json!({ "type": "CALENDAR", "is_train_schedule_set": false, "name": "Name" }),
         Some("catalog"),
         "editoast:timetable:InvalidType")]
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -1570,10 +1572,10 @@ mod tests {
             .json();
 
         let expected = TimetableResult {
-            timetable_id: timetable.id,
+            id: timetable.id,
             timetable_type: timetable.timetable_type.0,
             is_train_schedule_set: timetable.is_train_schedule_set,
-            timetable_name: expected_name.map(str::to_owned),
+            name: expected_name.map(str::to_owned),
             catalog_entry_id: Some(initial_catalog_entry.id),
             description: expected_description.to_owned(),
             published: expected_published,
@@ -2542,7 +2544,7 @@ mod tests {
     #[case::train_schedule_sets("is_train_schedule_set=true", vec!["inner"])]
     #[case::not_train_schedule_sets("is_train_schedule_set=false", vec!["outer"])]
     #[case::published("published=true", vec![])]
-    #[case::other_timetable_type("timetable_type=HOURLY", vec![])]
+    #[case::other_timetable_type("type=HOURLY", vec![])]
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn list_timetables_filtered(#[case] query: &str, #[case] expected_names: Vec<&str>) {
         let app = test_app!().skip_authz().build();
