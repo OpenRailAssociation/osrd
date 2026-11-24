@@ -20,7 +20,7 @@ jiff.workspace = true
 railjson.workspace = true
 rand.workspace = true
 regex.workspace = true
-schema-primitives.workspace = true
+schema-primitives = { workspace = true, features = ["utoipa"] }
 serde.workspace = true
 serde_json.workspace = true
 serde_with.workspace = true
