@@ -4707,6 +4707,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "schema-primitives"
+version = "0.1.0"
+dependencies = [
+ "geos",
+ "rand 0.10.4",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "utoipa",
+ "uuid",
+]
+
+[[package]]
 name = "schemas"
 version = "0.1.0"
 dependencies = [
@@ -4723,6 +4736,7 @@ dependencies = [
  "rand 0.10.4",
  "regex",
  "rstest",
+ "schema-primitives",
  "serde",
  "serde_json",
  "serde_with",

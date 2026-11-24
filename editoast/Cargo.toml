@@ -21,6 +21,7 @@ members = [
   "models",
   "osm_to_railjson",
   "profile_connection_scan",
+  "schema-primitives",
   "schemas",
   "search",
   "similar_trains",
@@ -164,6 +165,7 @@ regex = "1.12"
 reqwest = { version = "0.13.3", default-features = false, features = ["json"] }
 rstest = { version = "0.29.0", default-features = false }
 rustls-native-certs = "0.8.4"
+schema-primitives = { path = "./schema-primitives" }
 schemas = { path = "./schemas" }
 search = { path = "./search" }
 serde = { version = "1.0.228", features = ["derive", "rc"] }

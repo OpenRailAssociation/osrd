@@ -85,7 +85,7 @@ impl BoundingBox {
     /// # Examples
     ///
     /// ```
-    /// use schemas::primitives::BoundingBox;
+    /// use schema_primitives::BoundingBox;
     ///
     /// let bbox = BoundingBox {
     ///     min_lon: 40.0,

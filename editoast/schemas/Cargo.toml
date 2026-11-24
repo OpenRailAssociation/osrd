@@ -19,6 +19,7 @@ itertools.workspace = true
 jiff.workspace = true
 rand.workspace = true
 regex.workspace = true
+schema-primitives.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 serde_with.workspace = true
