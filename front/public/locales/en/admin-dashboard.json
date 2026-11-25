@@ -1,5 +1,9 @@
 {
   "addUser": "Add",
+  "deleteConfirmation": {
+    "message": "Are you sure you want to remove {{name}}? This will revoke their access.",
+    "title": "Caution"
+  },
   "roles": {
     "Admin": "Admin",
     "OperationalStudies": "Operational Studies",
