@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import { Button } from '@osrd-project/ui-core';
-import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -36,19 +35,16 @@ function Row({
   identities,
   groups,
   effective_roles,
-  clickable,
+  inert,
   onClick,
 }: GetAuthzUsersApiResponse[number] & {
-  clickable: boolean;
+  inert: boolean;
   onClick: () => void;
 }) {
   'use memo';
   const sortedRoles = effective_roles.toSorted((a, b) => ROLE_ORDER[a] - ROLE_ORDER[b]);
   return (
-    <tr
-      className={cx('user-row', clickable && 'user-row-selectable')}
-      onClick={() => clickable && onClick()}
-    >
+    <tr className="user-row" inert={inert} onClick={onClick}>
       <td>{name}</td>
       <td>
         <ul className="identities-list">
@@ -80,29 +76,47 @@ export function UserListTable() {
 
   const { t } = useTranslation('admin-dashboard');
   const dispatch = useAppDispatch();
-  const [createUser, { isLoading }] = osrdEditoastApi.endpoints.postAuthzUsers.useMutation();
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [initialFormState, setInitialFormState] = useState<UserEditFormState | null>(null);
+  const [createUser, { isLoading: isCreating }] =
+    osrdEditoastApi.endpoints.postAuthzUsers.useMutation();
+  const [updateUser, { isLoading: isUpdating }] =
+    osrdEditoastApi.endpoints.patchAuthzUsersByUserId.useMutation();
+  const [editionState, setEditionState] = useState<{
+    userId: number | null;
+    initialFormState: UserEditFormState;
+  } | null>(null);
+  const isFormOpen = editionState !== null;
   const { data: users } = osrdEditoastApi.endpoints.getAuthzUsers.useQuery();
   const sortedUsers = users?.toSorted((a, b) => b.id - a.id);
 
-  const saveUser = async ({ name, groups, roles, identities }: UserEditFormState) => {
+  const saveUser = async (
+    userId: number | null,
+    { name, groups, roles, identities }: UserEditFormState
+  ) => {
+    const body = {
+      name,
+      groups,
+      roles,
+      identities: identities.map(({ provider, identifier }) => `${provider}/${identifier}`),
+    };
     try {
-      await createUser({
-        body: {
-          name,
-          groups,
-          roles,
-          identities: identities.map(({ provider, identifier }) => `${provider}/${identifier}`),
-        },
-      }).unwrap();
-      dispatch(
-        setSuccess({
-          title: t('userCreated'),
-          text: t('userCreatedMessage', { name }),
-        })
-      );
-      setIsFormOpen(false);
+      if (userId !== null) {
+        await updateUser({ userId, body }).unwrap();
+        dispatch(
+          setSuccess({
+            title: t('userUpdated'),
+            text: t('userUpdatedMessage', { name }),
+          })
+        );
+      } else {
+        await createUser({ body }).unwrap();
+        dispatch(
+          setSuccess({
+            title: t('userCreated'),
+            text: t('userCreatedMessage', { name }),
+          })
+        );
+      }
+      setEditionState(null);
     } catch (error) {
       dispatch(setFailure(castErrorToFailure(error)));
     }
@@ -119,13 +133,15 @@ export function UserListTable() {
               size="small"
               variant="Quiet"
               onClick={() => {
-                setIsFormOpen(true);
-                setInitialFormState({
-                  mode: UserEditFormMode.Add,
-                  name: '',
-                  identities: [{ key: uuidv4(), provider: '', identifier: '' }],
-                  roles: [],
-                  groups: [],
+                setEditionState({
+                  userId: null,
+                  initialFormState: {
+                    mode: UserEditFormMode.Add,
+                    name: '',
+                    identities: [{ key: uuidv4(), provider: '', identifier: '' }],
+                    roles: [],
+                    groups: [],
+                  },
                 });
               }}
             />
@@ -142,29 +158,32 @@ export function UserListTable() {
       <tbody>
         {isFormOpen && (
           <UserEditForm
-            initialState={initialFormState!}
-            onSubmit={saveUser}
-            isLoading={isLoading}
-            onCancel={() => setIsFormOpen(false)}
+            initialState={editionState.initialFormState}
+            onSubmit={(form) => saveUser(editionState.userId, form)}
+            isLoading={isCreating || isUpdating}
+            onCancel={() => setEditionState(null)}
           />
         )}
         {sortedUsers?.map((user) => (
           <Row
             key={user.id}
             {...user}
-            clickable={!isFormOpen}
+            inert={isFormOpen}
             onClick={() => {
-              setIsFormOpen(true);
-              setInitialFormState({
-                mode: UserEditFormMode.Edit,
-                name: user.name,
-                identities: user.identities.map((identity) => ({
-                  key: uuidv4(),
-                  provider: identity.split('/', 2)[0],
-                  identifier: identity.split('/', 2)[1],
-                })),
-                roles: user.effective_roles,
-                groups: user.groups.map(({ id }) => id),
+              setEditionState({
+                userId: user.id,
+                initialFormState: {
+                  mode: UserEditFormMode.Edit,
+                  name: user.name,
+                  identities: user.identities.map((identity) => ({
+                    key: uuidv4(),
+                    provider: identity.split('/', 2)[0],
+                    // NOTE: identifiers theoretically can contain slashes
+                    identifier: identity.split('/').slice(1).join('/'),
+                  })),
+                  roles: user.direct_roles,
+                  groups: user.groups.map(({ id }) => id),
+                },
               });
             }}
           />
