@@ -160,6 +160,7 @@ export function UserListTable() {
           <UserEditForm
             initialState={editionState.initialFormState}
             onSubmit={(form) => saveUser(editionState.userId, form)}
+            onDelete={() => {}}
             isLoading={isCreating || isUpdating}
             onCancel={() => setEditionState(null)}
           />
