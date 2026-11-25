@@ -282,6 +282,7 @@ function InfoInput({
 
 type UserEditFormProps = {
   initialState: UserEditFormState;
+  canDelete: boolean;
   onSubmit: (form: UserEditFormState) => void;
   onDelete: () => void;
   isLoading: boolean;
@@ -290,6 +291,7 @@ type UserEditFormProps = {
 
 export default function UserEditForm({
   initialState,
+  canDelete,
   onSubmit,
   onDelete,
   isLoading,
