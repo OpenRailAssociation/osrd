@@ -1,5 +1,9 @@
 {
   "addUser": "Ajouter",
+  "deleteConfirmation": {
+    "message": "Êtes-vous sûr de vouloir supprimer {{name}} ? Cela révoquera ses accès.",
+    "title": "Attention"
+  },
   "roles": {
     "Admin": "Admin",
     "OperationalStudies": "Études d'exploitation",
