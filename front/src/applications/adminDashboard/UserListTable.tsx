@@ -20,7 +20,15 @@ import './styles/user-list-table.css';
 
 const ROLE_ORDER: Record<Role, number> = { Admin: 0, Stdcm: 1, OperationalStudies: 2 };
 
-function DeleteUserDialog({ onClose, onDelete }: { onClose: () => void; onDelete: () => void }) {
+function DeleteUserDialog({
+  onClose,
+  onDelete,
+  isDeleting,
+}: {
+  onClose: () => void;
+  onDelete: () => void;
+  isDeleting: boolean;
+}) {
   const { t } = useTranslation('admin-dashboard');
   const title = t('deleteConfirmation.title');
   const buttonsRef = useRef<HTMLDivElement>(null);
@@ -33,8 +41,18 @@ function DeleteUserDialog({ onClose, onDelete }: { onClose: () => void; onDelete
       header={<h5>{title}</h5>}
       footer={
         <div className="buttons" ref={buttonsRef}>
-          <Button variant="Cancel" label={t('userForm.cancel')} onClick={onClose} />
-          <Button variant="Destructive" label={t('userForm.deleteUser')} onClick={onDelete} />
+          <Button
+            variant="Cancel"
+            label={t('userForm.cancel')}
+            onClick={onClose}
+            isDisabled={isDeleting}
+          />
+          <Button
+            variant="Destructive"
+            label={t('userForm.deleteUser')}
+            onClick={onDelete}
+            isLoading={isDeleting}
+          />
         </div>
       }
     >
@@ -104,6 +122,8 @@ export function UserListTable() {
     osrdEditoastApi.endpoints.postAuthzUsers.useMutation();
   const [updateUser, { isLoading: isUpdating }] =
     osrdEditoastApi.endpoints.patchAuthzUsersByUserId.useMutation();
+  const [deleteUser, { isLoading: isDeleting }] =
+    osrdEditoastApi.endpoints.deleteAuthzUsersByUserId.useMutation();
   const [editionState, setEditionState] = useState<{
     userId: number | null;
     initialFormState: UserEditFormState;
@@ -112,6 +132,22 @@ export function UserListTable() {
   const isFormOpen = editionState !== null;
   const { data: users } = osrdEditoastApi.endpoints.getAuthzUsers.useQuery();
   const sortedUsers = users?.toSorted((a, b) => b.id - a.id);
+
+  const handleDeleteUser = async (userId: number) => {
+    try {
+      await deleteUser({ userId }).unwrap();
+      dispatch(
+        setSuccess({
+          title: t('userDeleted'),
+          text: t('userDeletedMessage'),
+        })
+      );
+      setIsDeleteDialogOpen(false);
+      setEditionState(null);
+    } catch (error) {
+      dispatch(setFailure(castErrorToFailure(error)));
+    }
+  };
 
   const saveUser = async (
     userId: number | null,
@@ -218,7 +254,13 @@ export function UserListTable() {
         </tbody>
       </table>
       {isDeleteDialogOpen && (
-        <DeleteUserDialog onClose={() => setIsDeleteDialogOpen(false)} onDelete={() => {}} />
+        <DeleteUserDialog
+          onClose={() => {
+            if (!isDeleting) setIsDeleteDialogOpen(false);
+          }}
+          onDelete={() => handleDeleteUser(editionState!.userId!)}
+          isDeleting={isDeleting}
+        />
       )}
     </>
   );
