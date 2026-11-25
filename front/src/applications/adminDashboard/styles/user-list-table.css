@@ -54,15 +54,15 @@
     --row-bg: var(--grey5);
   }
 
-  &.user-row-selectable:hover {
+  &:not([inert]):hover {
     background-color: var(--grey10);
   }
 
-  &.user-row-selectable:active {
+  &:not([inert]):active {
     background-color: var(--grey20);
   }
 
-  &.user-row-selectable > td {
+  &:not([inert]) > td {
     cursor: pointer;
   }
 
