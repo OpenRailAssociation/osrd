@@ -14,7 +14,6 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 use tracing::error;
 
-use crate::error::Result;
 use models::OperationalPointModel;
 use models::TrackSectionModel;
 
@@ -47,12 +46,14 @@ impl OperationalPointCache {
     /// how they were initially queried. This makes the cache API consistent:
     /// an operational point can be retrieved using any of its identifiers,
     /// not just the one used to build the cache.
+    /// Returns models::Error for compatibility with both ViewError and EditoastError,
+    /// should eventually return its own error.
     #[tracing::instrument(skip(conn, path_items), err)]
     pub async fn load_path_items<L: Borrow<PathItemLocation> + std::fmt::Debug + Sync>(
         mut conn: DbConnection,
         infra_id: i64,
         path_items: &[L],
-    ) -> Result<OperationalPointCache> {
+    ) -> Result<OperationalPointCache, models::Error> {
         if path_items.is_empty() {
             return Ok(OperationalPointCache::default());
         }
