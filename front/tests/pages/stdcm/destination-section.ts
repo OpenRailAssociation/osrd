@@ -195,6 +195,8 @@ class DestinationSection extends STDCMPage {
 
   async clearDestination(): Promise<void> {
     await this.clearButton.click();
+    // Clearing focuses the field and opens the suggestions list, which blocks the next outside click
+    await this.page.keyboard.press('Escape');
     await expect(this.destinationCiField).toHaveValue('');
   }
 }
