@@ -8,7 +8,7 @@ body:has(.admin-dashboard) {
 
 .admin-dashboard-header {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   font-size: 0.875rem;
 
@@ -21,6 +21,7 @@ body:has(.admin-dashboard) {
   }
 
   .header-tools {
+    grid-column: 3;
     display: flex;
     align-items: center;
   }
