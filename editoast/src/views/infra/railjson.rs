@@ -240,9 +240,12 @@ pub(in crate::views) async fn post_railjson(
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashMap;
     use std::iter::repeat_with;
 
     use pretty_assertions::assert_eq;
+    use schemas::infra::TrackSection;
+    use schemas::primitives::Identifier;
 
     use super::*;
     use crate::fixtures::create_empty_infra;
@@ -360,5 +363,37 @@ mod tests {
             .json(&RailJson::default())
             .await
             .assert_status_forbidden();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn extra_track_section_field_are_stored() {
+        let app = test_app!().build();
+        let user = app
+            .user("thomas", "Thomas")
+            .with_roles([authz::Role::OperationalStudies])
+            .create()
+            .await;
+        let infra = RailJson {
+            track_sections: vec![TrackSection {
+                id: Identifier("TAO".into()),
+                extras: HashMap::from([("extra_field".into(), serde_json::to_value(2).unwrap())]),
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let res: PostRailjsonResponse = app
+            .post("/infra/railjson?name=post_railjson_test")
+            .by_user(user.as_ref())
+            .json(&infra)
+            .await
+            .assert_status(StatusCode::CREATED)
+            .json();
+        let railjson: RailJson = app
+            .get(&format!("/infra/{}/railjson", res.infra))
+            .by_user(user.as_ref())
+            .await
+            .assert_status_ok()
+            .json();
+        assert_eq!(railjson.track_sections, infra.track_sections);
     }
 }
