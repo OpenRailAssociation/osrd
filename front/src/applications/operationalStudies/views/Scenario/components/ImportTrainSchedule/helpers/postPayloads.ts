@@ -80,7 +80,6 @@ const postMacroNodesIfNew = async (
 
 export const postFullImportPayload = async (
   trainScheduleSetId: number,
-  timetableId: number,
   scenarioId: number,
   timetableJsonPayload: TimetableJsonPayload,
   subCategories: SubCategory[],
@@ -107,11 +106,15 @@ export const postFullImportPayload = async (
 
     // TODO: when batch POST is available, replace this loop with a single batch call
     const exceptionsWithTrainIds = exceptions
-      .map((trainExceptions, i) => ({ trainExceptions, pacedTrainId: newtrainschedules[i].id }))
+      .map((trainExceptions, i) => ({
+        trainExceptions,
+        pacedTrain: newtrainschedules[i],
+      }))
       .filter(({ trainExceptions }) => trainExceptions.length > 0);
 
-    for (const { trainExceptions, pacedTrainId } of exceptionsWithTrainIds) {
-      const created = await createExceptions(dispatch, trainExceptions, pacedTrainId, timetableId);
+    for (const { trainExceptions, pacedTrain } of exceptionsWithTrainIds) {
+      // The exceptions belong to the timetable of their train schedule
+      const created = await createExceptions(dispatch, trainExceptions, pacedTrain);
 
       // TODO: remove this part when the back will be done inserting the new exception format in TrainSchedule
       const createdExceptions = created.map(
@@ -125,7 +128,7 @@ export const postFullImportPayload = async (
 
       // Update the trainSchedule with its exceptions
       const trainIndex = newtrainschedules.findIndex(
-        (trainSchedule) => trainSchedule.id === pacedTrainId
+        (trainSchedule) => trainSchedule.id === pacedTrain.id
       );
       if (trainIndex === -1) continue;
       const currentTrain = newtrainschedules[trainIndex];

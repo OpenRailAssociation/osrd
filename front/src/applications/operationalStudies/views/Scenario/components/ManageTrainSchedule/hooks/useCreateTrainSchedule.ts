@@ -24,7 +24,7 @@ export function useCreateTrainSchedule(setIsWorking: (isWorking: boolean) => voi
   const { t } = useTranslation('operational-studies', { keyPrefix: 'manageTrainSchedule' });
   const dateTimeLocale = useDateTimeLocale();
 
-  const { sandboxId, timetableId, scenario } = useScenarioContext();
+  const { sandboxId, scenario } = useScenarioContext();
   const { upsertTrainSchedules } = useTimetableContext();
 
   return async (trainState: ItineraryModalTrainState): Promise<boolean> => {
@@ -71,8 +71,8 @@ export function useCreateTrainSchedule(setIsWorking: (isWorking: boolean) => voi
         const newExceptions = await createExceptions(
           dispatch,
           newAddedExceptions,
-          formattedNewTrainSchedule.id,
-          timetableId
+          // The exceptions belong to the timetable of their train schedule
+          formattedNewTrainSchedule
         );
 
         // TODO : remove this part when the back will be done inserting the new exception format in TrainSchedule

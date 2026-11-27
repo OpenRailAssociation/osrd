@@ -104,12 +104,10 @@ export default function useOccupancyZoneDrop({
   trainSchedulesWithDetails,
   pathOperationalPoints,
   deployedWaypoints,
-  timetableId,
 }: {
   trainSchedulesWithDetails: TrainScheduleWithDetails[];
   pathOperationalPoints: ProjectionWaypoint[];
   deployedWaypoints: DeployedWaypoint[];
-  timetableId: number;
 }) {
   const dispatch = useAppDispatch();
   const { trainSchedules, upsertTrainSchedules } = useTimetableContext();
@@ -166,7 +164,6 @@ export default function useOccupancyZoneDrop({
           train_name: getOccurrenceTrainName(rawTrainSchedule, trainId),
         };
         const result = await updateTrainSchedule({
-          timetableId,
           trainScheduleId: rawTrainSchedule.id,
           originalTrainSchedule: trainSchedule,
           updatedTrainSchedule: updatedOccurrence,
@@ -185,7 +182,6 @@ export default function useOccupancyZoneDrop({
 
         if (!isPacedTrain(rawTrainSchedule)) {
           const result = await updateTrainSchedule({
-            timetableId,
             trainScheduleId: trainSchedule.id,
             originalTrainSchedule: trainSchedule,
             updatedTrainSchedule: updatedModelTrainSchedule,
@@ -238,7 +234,6 @@ export default function useOccupancyZoneDrop({
             : rawTrainSchedule.paced.exceptions;
 
         const result = await updateTrainSchedule({
-          timetableId,
           trainScheduleId: rawTrainSchedule.id,
           originalTrainSchedule: trainSchedule,
           updatedTrainSchedule: updatedModelTrainSchedule,
@@ -257,7 +252,6 @@ export default function useOccupancyZoneDrop({
       trainSchedulesWithDetails,
       pathOperationalPoints,
       deployedWaypoints,
-      timetableId,
       dispatch,
       upsertTrainSchedules,
     ]

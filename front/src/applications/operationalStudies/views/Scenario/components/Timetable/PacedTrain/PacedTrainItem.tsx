@@ -155,7 +155,6 @@ const PacedTrainItem = ({
     pacedTrain,
     occurrences,
     selectPacedTrainToEdit,
-    timetableId,
   });
 
   const [getTrainScheduleById] = osrdEditoastApi.endpoints.getTrainSchedulesById.useLazyQuery();
@@ -275,8 +274,8 @@ const PacedTrainItem = ({
         ? await createExceptions(
             dispatch,
             payloadExceptions,
-            formattedPacedTrainResponse.id,
-            timetableId
+            // The exceptions belong to the timetable of their train schedule
+            formattedPacedTrainResponse
           )
         : [];
 
