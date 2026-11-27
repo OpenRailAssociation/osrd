@@ -13,6 +13,7 @@ use database::DbConnectionPool;
 use derive_more::From;
 use editoast_derive::ViewError;
 use itertools::Itertools as _;
+use models::TimetableInheritance;
 use models::prelude::*;
 use models::round_trips::TrainScheduleRoundTrips;
 use models::timetable::Timetable;
@@ -207,8 +208,10 @@ pub(in crate::views) async fn list(
     })
     .await?;
 
+    let timetable_ids =
+        TimetableInheritance::list_timetable_ids_from_root(conn, timetable_id).await?;
     let (round_trips, count) =
-        TrainScheduleRoundTrips::list_paginated(conn, timetable_id, page, page_size).await?;
+        TrainScheduleRoundTrips::list_paginated(conn, timetable_ids, page, page_size).await?;
     let stats = PaginationStats::new(round_trips.len() as u64, count, page, page_size);
 
     let results = round_trips
@@ -366,8 +369,11 @@ mod tests {
             .await;
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
-        let train_schedules =
-            create_dummy_schedules(&mut db_pool.get_ok(), train_schedule_set.timetable_id, 6).await;
+        // Train schedules of the train schedule set and owned directly by the timetable
+        let mut train_schedules =
+            create_dummy_schedules(&mut db_pool.get_ok(), train_schedule_set.timetable_id, 4).await;
+        train_schedules
+            .extend(create_dummy_schedules(&mut db_pool.get_ok(), timetable.id, 2).await);
         let train_ids = train_schedules
             .iter()
             .map(|train_schedule| train_schedule.id)
