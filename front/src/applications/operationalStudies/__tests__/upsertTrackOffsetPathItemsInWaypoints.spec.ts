@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import i18next from 'i18next';
 import { describe, it, expect } from 'vitest';
 
 import type { PathItem, TrackSection } from 'common/api/osrdEditoastApi';
@@ -10,7 +10,10 @@ import { upsertTrackOffsetPathItemsInWaypoints } from '../helpers/upsertTrackOff
 Mocks the translation t function by stripping the namespace prefixes of the passed translation key and prefixing it with t_
 Example: tMock('main.requestedPoint') => 't_requestedPoint'
 */
-const tMock = ((key: string, _options?: unknown) => `t_${key.split('.').at(-1)}`) as TFunction;
+const tMock = i18next.createInstance(
+  { parseMissingKeyHandler: (key: string) => `t_${key.split('.').at(-1)}` },
+  () => {}
+).t;
 
 const buildTrackSection = (id: string, trackName: string): TrackSection => ({
   id,
