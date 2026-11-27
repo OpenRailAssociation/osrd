@@ -50,18 +50,20 @@ pub struct TimetableInheritance {
 }
 
 impl TimetableInheritance {
-    pub async fn list_inner_timetable_ids(
+    /// Returns the root timetable id and the ids of the timetables it includes
+    pub async fn list_timetable_ids_from_root(
         conn: &mut DbConnection,
-        outer_timetable_id: i64,
+        root_timetable_id: i64,
     ) -> Result<Vec<i64>, database::DatabaseError> {
         use database::tables::timetable_inheritance::dsl;
 
-        dsl::timetable_inheritance
-            .filter(dsl::outer_timetable_id.eq(outer_timetable_id))
+        let mut timetable_ids = dsl::timetable_inheritance
+            .filter(dsl::outer_timetable_id.eq(root_timetable_id))
             .select(dsl::inner_timetable_id)
             .load(conn.write().await.deref_mut())
-            .await
-            .map_err(Into::into)
+            .await?;
+        timetable_ids.push(root_timetable_id);
+        Ok(timetable_ids)
     }
 
     pub async fn set_inner_timetables(
