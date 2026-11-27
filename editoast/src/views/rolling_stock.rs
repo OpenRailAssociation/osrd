@@ -831,6 +831,7 @@ pub mod tests {
     use crate::fixtures::create_scenario;
     use crate::fixtures::create_small_infra;
     use crate::fixtures::create_study;
+    use crate::fixtures::create_timetable;
     use crate::fixtures::create_timetable_with_train_schedule_set;
     use crate::fixtures::simple_paced_train_changeset;
     use crate::views::test_app;
@@ -1094,8 +1095,7 @@ pub mod tests {
             let (timetable_1, train_schedule_set_1) =
                 create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
 
-            let (timetable_2, train_schedule_set_2) =
-                create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
+            let timetable_2 = create_timetable(&mut db_pool.get_ok()).await;
             let (timetable_3, train_schedule_set_3) =
                 create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
 
@@ -1131,7 +1131,7 @@ pub mod tests {
                 .create(&mut db_pool.get_ok())
                 .await
                 .unwrap();
-            simple_paced_train_changeset(train_schedule_set_2.timetable_id)
+            simple_paced_train_changeset(timetable_2.id)
                 .rolling_stock_name(rolling_stock.name)
                 .create(&mut db_pool.get_ok())
                 .await
