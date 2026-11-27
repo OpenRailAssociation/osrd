@@ -60,14 +60,16 @@ impl RollingStock {
             .inner_join(
                 rolling_stock::table.on(train_schedule::rolling_stock_name.eq(rolling_stock::name)),
             )
-            .inner_join(
+            .left_join(
                 timetable_inheritance::table
                     .on(train_schedule::timetable_id.eq(timetable_inheritance::inner_timetable_id)),
             )
             .inner_join(
                 scenario_timetable::table
-                    .on(timetable_inheritance::outer_timetable_id
-                        .eq(scenario_timetable::timetable_id))
+                    .on(scenario_timetable::timetable_id
+                        .eq(train_schedule::timetable_id)
+                        .or(timetable_inheritance::outer_timetable_id
+                            .eq(scenario_timetable::timetable_id)))
                     .inner_join(
                         scenario::table
                             .on(scenario_timetable::scenario_id.eq(scenario::id))
