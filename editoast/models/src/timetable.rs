@@ -160,21 +160,14 @@ impl Timetable {
     }
 
     pub async fn gather_start_times(
-        timetable_id: i64,
+        timetable_ids: Vec<i64>,
         conn: &mut DbConnection,
     ) -> Result<Vec<Offset>, database::DatabaseError> {
-        use database::tables::timetable_inheritance;
         use database::tables::train_schedule;
 
         let start_times_milliseconds = train_schedule::dsl::train_schedule
             .select(train_schedule::dsl::start_time)
-            .filter(
-                train_schedule::timetable_id.eq_any(
-                    timetable_inheritance::table
-                        .filter(timetable_inheritance::outer_timetable_id.eq(timetable_id))
-                        .select(timetable_inheritance::inner_timetable_id),
-                ),
-            )
+            .filter(train_schedule::timetable_id.eq_any(timetable_ids))
             .load(conn.write().await.deref_mut())
             .await
             .map_err(database::DatabaseError::from)?;
