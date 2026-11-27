@@ -34,7 +34,6 @@ const buildOccurrenceActionsArgs = (
   pacedTrain,
   occurrences,
   selectPacedTrainToEdit: mockSelectPacedTrainToEdit,
-  timetableId: 1,
 });
 
 const timetableContextWrapper = ({ children }: { children: ReactNode }) =>
@@ -349,7 +348,6 @@ describe('useOccurrenceActions', () => {
           pacedTrain: { ...pacedTrainSchedule },
           occurrences: [{ ...occurrence1 }, { ...occurrence2 }],
           selectPacedTrainToEdit: mockSelectPacedTrainToEdit,
-          timetableId: 1,
         }),
       { wrapper: timetableContextWrapper }
     );

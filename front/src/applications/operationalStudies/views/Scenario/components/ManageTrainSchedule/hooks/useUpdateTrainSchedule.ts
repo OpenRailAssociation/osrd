@@ -50,7 +50,6 @@ import {
 import type { ItineraryModalTrainState } from '../Itinerary/ItineraryModal';
 
 type UpdateTrainScheduleParams = {
-  timetableId: number;
   trainScheduleId: number;
   originalTrainSchedule: TrainScheduleWithDetails;
   updatedTrainSchedule: TrainSchedule;
@@ -77,7 +76,6 @@ type UpdateTrainScheduleResult =
   | { success: false; errorCodes: TrainScheduleConfErrorCode[] };
 
 export async function updateTrainSchedule({
-  timetableId,
   trainScheduleId,
   originalTrainSchedule,
   updatedTrainSchedule,
@@ -116,7 +114,8 @@ export async function updateTrainSchedule({
       existingException,
       occurrenceIndex,
       trainScheduleId,
-      timetableId
+      // The exceptions belong to the timetable of their train schedule
+      originalTrainSchedule.timetable_id
     );
 
     const updatedExceptions = updatePacedTrainExceptionsList(
@@ -175,7 +174,7 @@ export async function updateTrainSchedule({
       dispatch,
       newAddedExceptions,
       trainScheduleId,
-      timetableId
+      originalTrainSchedule.timetable_id
     );
 
     // TODO: remove this part when the back will be done inserting the new exception format in TrainSchedule
@@ -290,7 +289,7 @@ const useUpdateTrainSchedule = (setIsWorking: (isWorking: boolean) => void) => {
   const dispatch = useAppDispatch();
   const dateTimeLocale = useDateTimeLocale();
 
-  const { timetableId, scenario } = useScenarioContext();
+  const { scenario } = useScenarioContext();
 
   const trainIdUsedForProjection = useSelector(getTrainIdUsedForProjection);
 
@@ -341,7 +340,6 @@ const useUpdateTrainSchedule = (setIsWorking: (isWorking: boolean) => void) => {
           trainScheduleToEditData.parentPacedTrain ?? trainScheduleToEditData.trainSchedule,
         occurrenceId: trainScheduleToEditData.occurrenceId,
         dispatch,
-        timetableId,
         addedExceptions: trainState.addedExceptions,
         updatedTrainSchedule: formatTrainSchedulePayload(
           trainState,
