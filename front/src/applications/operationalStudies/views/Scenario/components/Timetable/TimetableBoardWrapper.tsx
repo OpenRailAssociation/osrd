@@ -221,7 +221,6 @@ const TimetableBoardWrapper = ({
 
       const newTrainSchedules = await postFullImportPayload(
         sandboxId,
-        timetableId,
         scenario.id,
         importedPayload,
         subCategories,
@@ -249,7 +248,6 @@ const TimetableBoardWrapper = ({
     upsertTrainSchedules,
     setSelectedTrainScheduleIds,
     t,
-    timetableId,
     timetableType,
     scenario.id,
     dispatch,

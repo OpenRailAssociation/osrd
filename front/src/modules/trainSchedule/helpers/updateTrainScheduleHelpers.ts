@@ -72,8 +72,7 @@ async function updateTrainSchedule(
 export async function createExceptions(
   dispatch: AppDispatch,
   exceptions: PacedTrainException[],
-  pacedTrainId: number,
-  timetableId: number
+  pacedTrain: Pick<TrainScheduleResponse, 'id' | 'timetable_id'>
 ): Promise<TrainScheduleException[]> {
   // TODO: use batch when it will be possible to batch post exceptions
   return await Promise.all(
@@ -82,12 +81,12 @@ export async function createExceptions(
       const { key: _key, occurrence_index, disabled, ...change_groups } = exception;
       return dispatch(
         osrdEditoastApi.endpoints.postTimetableByIdTrainScheduleException.initiate({
-          id: timetableId,
+          id: pacedTrain.timetable_id,
           body: {
             change_groups,
             disabled: disabled ?? false,
             occurrence_index,
-            train_schedule_id: pacedTrainId,
+            train_schedule_id: pacedTrain.id,
           },
         })
       ).unwrap();
@@ -147,8 +146,7 @@ export async function syncOccurrenceException(
   generatedException: Omit<PacedTrainException, 'key' | 'occurrence_index'>,
   existingException: PacedTrainException | undefined,
   occurrenceIndex: number | undefined,
-  pacedTrainId: number,
-  timetableId: number
+  pacedTrain: Pick<TrainScheduleResponse, 'id' | 'timetable_id'>
 ): Promise<PacedTrainException> {
   if (existingException) {
     if (isEmpty(generatedException) && !existingException.disabled) {
@@ -170,7 +168,7 @@ export async function syncOccurrenceException(
       key: '',
       occurrence_index: occurrenceIndex,
     };
-    await updateExceptions(dispatch, [toUpdate], pacedTrainId);
+    await updateExceptions(dispatch, [toUpdate], pacedTrain.id);
     return toUpdate;
   }
 
@@ -180,12 +178,7 @@ export async function syncOccurrenceException(
     key: '',
     occurrence_index: occurrenceIndex,
   };
-  const [created] = await createExceptions(
-    dispatch,
-    [exceptionToCreate],
-    pacedTrainId,
-    timetableId
-  );
+  const [created] = await createExceptions(dispatch, [exceptionToCreate], pacedTrain);
   return { ...exceptionToCreate, id: created.id };
 }
 

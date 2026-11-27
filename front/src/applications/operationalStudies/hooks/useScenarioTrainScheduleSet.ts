@@ -7,11 +7,15 @@ import {
   osrdEditoastApi,
   type CatalogEntry,
   type TrainSchedule,
+  type TrainScheduleResponse,
   type TrainScheduleSet,
 } from 'common/api/osrdEditoastApi';
-import { createTrainSchedules } from 'modules/trainSchedule/helpers/updateTrainScheduleHelpers';
+import {
+  createExceptions,
+  createTrainSchedules,
+} from 'modules/trainSchedule/helpers/updateTrainScheduleHelpers';
 import type { TrainScheduleWithDetails } from 'modules/trainSchedule/types';
-import { useAppDispatch } from 'store';
+import { useAppDispatch, type AppDispatch } from 'store';
 
 import type { TrainScheduleSetImportType } from '../views/Scenario/components/ImportTrainScheduleSets/types';
 import { sortTrainScheduleSets } from '../views/Scenario/components/Timetable/utils';
@@ -45,6 +49,62 @@ export type TrainScheduleSetManager = {
   updateSet: (trainScheduleSet: TrainScheduleSet, data: TrainScheduleSetFormData) => Promise<void>;
   removeSet: (trainScheduleSet: TrainScheduleSet) => Promise<void>;
 };
+
+/**
+ * Copy train schedules with their exceptions into a train schedule set.
+ */
+async function copyTrainSchedules(
+  dispatch: AppDispatch,
+  trainScheduleSetId: number,
+  sourceTrainSchedules: TrainScheduleResponse[]
+): Promise<TrainScheduleResponse[]> {
+  const trainsToCopy: TrainSchedule[] = sourceTrainSchedules.map(
+    // Remove id and timetable_id from payload
+    ({ id: _id, timetable_id: _timetable_id, ...train }) => train
+  );
+
+  const createdTrains = await createTrainSchedules(dispatch, trainScheduleSetId, trainsToCopy);
+
+  // The RTK response is frozen, so the trains with their exceptions go in a new array
+  const copiedTrains: TrainScheduleResponse[] = [];
+
+  // Copy exceptions
+  for (const [i, createdTrain] of createdTrains.entries()) {
+    if (!createdTrain.paced) {
+      copiedTrains.push(createdTrain);
+      continue;
+    }
+
+    const exceptions = trainsToCopy[i].paced?.exceptions ?? [];
+    const createdException = await createExceptions(
+      dispatch,
+      exceptions.map(({ id: _exceptionId, ...exception }) => exception),
+      createdTrain
+    );
+
+    copiedTrains.push({
+      ...createdTrain,
+      paced: {
+        ...createdTrain.paced,
+        exceptions: createdException.map(
+          ({
+            change_groups,
+            train_schedule_id: _train_schedule_id,
+            timetable_id: _timetable_id,
+            ...rest
+          }) => ({
+            ...change_groups,
+            ...rest,
+            // TODO_EXCEPTION: remove this when drop key in the model
+            key: '',
+          })
+        ),
+      },
+    });
+  }
+
+  return copiedTrains;
+}
 
 export default function useScenarioTrainScheduleSet(
   trainSchedulesWithDetails: TrainScheduleWithDetails[]
@@ -208,19 +268,12 @@ export default function useScenarioTrainScheduleSet(
       }).unwrap();
 
       // copy all the trains that were attached to the old published tss
-      const trainsToCopy: TrainSchedule[] = [...trainSchedules.values()]
-        .filter((trainSchedule) => trainSchedule.timetable_id === trainScheduleSet.timetable_id)
-        .map((trainSchedule) => {
-          // Remove id and timetable_id from payload
-          const { id: __id, timetable_id: _timetable_id, ...rest } = trainSchedule;
-
-          return {
-            ...rest,
-          };
-        });
+      const sourceTrainSchedules = [...trainSchedules.values()].filter(
+        (trainSchedule) => trainSchedule.timetable_id === trainScheduleSet.timetable_id
+      );
 
       // create the trains and attach them to the new local tss
-      const createdTrains = await createTrainSchedules(dispatch, newTss.id, trainsToCopy);
+      const createdTrains = await copyTrainSchedules(dispatch, newTss.id, sourceTrainSchedules);
 
       upsertTrainSchedules(createdTrains);
     },
@@ -314,12 +367,7 @@ export default function useScenarioTrainScheduleSet(
 
           newIds.push(newTss.id);
 
-          const trainsWithoutIds = sourceTrainSchedules.map(
-            // Remove id and timetable_id from payload
-            ({ id: _id, timetable_id: _timetable_id, ...train }) => train
-          );
-
-          const createdTrains = await createTrainSchedules(dispatch, newTss.id, trainsWithoutIds);
+          const createdTrains = await copyTrainSchedules(dispatch, newTss.id, sourceTrainSchedules);
 
           allTrainsToUpsert.push(...createdTrains);
         }

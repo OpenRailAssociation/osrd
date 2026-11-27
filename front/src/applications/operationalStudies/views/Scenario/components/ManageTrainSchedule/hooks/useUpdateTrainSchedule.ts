@@ -50,7 +50,6 @@ import {
 import type { ItineraryModalTrainState } from '../Itinerary/ItineraryModal';
 
 type UpdateTrainScheduleParams = {
-  timetableId: number;
   trainScheduleId: number;
   originalTrainSchedule: TrainScheduleWithDetails;
   updatedTrainSchedule: TrainSchedule;
@@ -77,7 +76,6 @@ type UpdateTrainScheduleResult =
   | { success: false; errorCodes: TrainScheduleConfErrorCode[] };
 
 export async function updateTrainSchedule({
-  timetableId,
   trainScheduleId,
   originalTrainSchedule,
   updatedTrainSchedule,
@@ -115,8 +113,7 @@ export async function updateTrainSchedule({
       generatedException,
       existingException,
       occurrenceIndex,
-      trainScheduleId,
-      timetableId
+      originalTrainSchedule
     );
 
     const updatedExceptions = updatePacedTrainExceptionsList(
@@ -171,12 +168,7 @@ export async function updateTrainSchedule({
   // Create new added exceptions (shared for both unique→paced conversion and paced train update)
   let createdExceptions: PacedTrainException[] = [];
   if (newAddedExceptions.length > 0) {
-    const created = await createExceptions(
-      dispatch,
-      newAddedExceptions,
-      trainScheduleId,
-      timetableId
-    );
+    const created = await createExceptions(dispatch, newAddedExceptions, originalTrainSchedule);
 
     // TODO: remove this part when the back will be done inserting the new exception format in TrainSchedule
     createdExceptions = created.map(
@@ -290,7 +282,7 @@ const useUpdateTrainSchedule = (setIsWorking: (isWorking: boolean) => void) => {
   const dispatch = useAppDispatch();
   const dateTimeLocale = useDateTimeLocale();
 
-  const { timetableId, scenario } = useScenarioContext();
+  const { scenario } = useScenarioContext();
 
   const trainIdUsedForProjection = useSelector(getTrainIdUsedForProjection);
 
@@ -341,7 +333,6 @@ const useUpdateTrainSchedule = (setIsWorking: (isWorking: boolean) => void) => {
           trainScheduleToEditData.parentPacedTrain ?? trainScheduleToEditData.trainSchedule,
         occurrenceId: trainScheduleToEditData.occurrenceId,
         dispatch,
-        timetableId,
         addedExceptions: trainState.addedExceptions,
         updatedTrainSchedule: formatTrainSchedulePayload(
           trainState,
