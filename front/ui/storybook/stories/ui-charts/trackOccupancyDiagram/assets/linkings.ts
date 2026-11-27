@@ -156,6 +156,47 @@ export const LINKING_OCCUPANCY_ZONES: OccupancyZone[] = [
     startTime: time(0, 48),
     endTime: time(0, 54),
   },
+  // Occupancies a minute or two apart, which leaves their linking too little room for its capsule:
+  {
+    pathId: '15',
+    trackId: '4',
+    trainName: '866303',
+    curveStyle: { color: PURPLE, opacity: 1 },
+    originStation: 'MMD',
+    destinationStation: 'AN',
+    startTime: time(0, 40),
+    endTime: time(0, 46),
+  },
+  {
+    pathId: '16',
+    trackId: '4',
+    trainName: '866304',
+    curveStyle: { color: ORANGE, opacity: 1 },
+    originStation: 'AN',
+    destinationStation: 'DRE',
+    startTime: time(0, 47),
+    endTime: time(0, 53),
+  },
+  {
+    pathId: '17',
+    trackId: '4',
+    trainName: '4657',
+    curveStyle: { color: BLUE, opacity: 1 },
+    originStation: 'PMP',
+    destinationStation: 'BX',
+    startTime: time(1, 0),
+    endTime: time(1, 6),
+  },
+  {
+    pathId: '18',
+    trackId: '4',
+    trainName: '8797',
+    curveStyle: { color: BLUE, opacity: 1 },
+    originStation: 'BX',
+    destinationStation: 'TE',
+    startTime: time(1, 8),
+    endTime: time(1, 14),
+  },
 ];
 
 export const LINKINGS: Linking[] = [
@@ -184,7 +225,7 @@ export const LINKINGS: Linking[] = [
     startTime: time(0, 10),
     endTime: time(0, 22),
   },
-  // Between two occupancies that touch, hence drawn over their ends:
+  // Between two occupancies that touch, hence tight: a symbol shows them below the minutes.
   {
     id: 'linking-3',
     trackId: '2',
@@ -235,6 +276,32 @@ export const LINKINGS: Linking[] = [
     },
     startTime: time(0, 48),
     endTime: time(0, 48),
+  },
+  // Tight as well, with a minute or two between their occupancies, see track 4:
+  {
+    id: 'linking-7',
+    trackId: '4',
+    colors: {
+      surface: 'rgb(255, 231, 214)',
+      soft: 'rgb(242, 180, 102)',
+      base: ORANGE,
+      strong: 'rgb(128, 53, 0)',
+    },
+    startTime: time(0, 46),
+    endTime: time(0, 47),
+  },
+  {
+    id: 'linking-8',
+    trackId: '4',
+    colors: {
+      surface: 'rgb(224, 237, 255)',
+      soft: 'rgb(129, 175, 241)',
+      base: BLUE,
+      strong: 'rgb(36, 76, 145)',
+    },
+    startTime: time(1, 6),
+    endTime: time(1, 8),
+    suggested: true,
   },
 ];
 
