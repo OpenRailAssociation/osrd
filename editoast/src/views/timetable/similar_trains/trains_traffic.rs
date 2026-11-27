@@ -94,7 +94,7 @@ impl TrainsTrafficPool {
     pub fn new() -> Self {
         TrainsTrafficPool::new_with_date(
             Timestamp::now()
-                .to_zoned(TimeZone::UTC)
+                .to_zoned_datetime(TimeZone::UTC)
                 .checked_sub(jiff::Span::new().months(6))
                 .expect("6 month ago date should be valid")
                 .timestamp(),
