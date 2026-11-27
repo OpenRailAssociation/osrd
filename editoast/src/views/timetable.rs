@@ -1426,7 +1426,6 @@ mod tests {
     use core_client::simulation::RoutingZoneRequirement;
     use database::DbConnection;
     use jiff::SignedDuration;
-    use models::TimetableInheritance;
     use models::train_schedule::TrainScheduleChangeset;
     use pretty_assertions::assert_eq;
     use rstest::rstest;
@@ -2665,12 +2664,14 @@ mod tests {
             .json();
         assert_eq!(&response.error_type, expected_error_type);
 
-        let included_timetables = TimetableInheritance::list_inner_timetable_ids(
+        let included_timetables = Timetable::list_inners_timetables_batch(
             &mut app.db_pool().get_ok(),
-            outer_timetable_id,
+            &[outer_timetable_id],
         )
         .await
-        .expect("Failed to retrieve inner timetables");
+        .expect("Failed to retrieve inner timetables")
+        .remove(&outer_timetable_id)
+        .unwrap_or_default();
         assert!(
             included_timetables.is_empty(),
             "nothing must have been included"
@@ -2709,10 +2710,13 @@ mod tests {
                 .assert_status_no_content();
 
             let included_timetables: HashSet<i64> =
-                TimetableInheritance::list_inner_timetable_ids(&mut conn, outer_timetable_id)
+                Timetable::list_inners_timetables_batch(&mut conn, &[outer_timetable_id])
                     .await
                     .expect("Failed to retrieve inner timetables")
+                    .remove(&outer_timetable_id)
+                    .unwrap_or_default()
                     .into_iter()
+                    .map(|inner| inner.timetable.id)
                     .collect();
             assert_eq!(included_timetables, select(inners));
         }
