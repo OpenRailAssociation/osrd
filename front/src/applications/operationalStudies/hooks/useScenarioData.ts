@@ -388,7 +388,8 @@ const useScenarioData = () => {
           exceptionToSync,
           occurrenceIndex,
           editoastId,
-          timetableId
+          // The exceptions belong to the timetable of their train schedule
+          trainSchedule.timetable_id
         );
         const updatedExceptions = updatePacedTrainExceptionsList(
           trainSchedule.paced.exceptions,
@@ -427,7 +428,6 @@ const useScenarioData = () => {
     [
       trainSchedules,
       dispatch,
-      timetableId,
       upsertTrainScheduleExceptions,
       setTrainScheduleDepartureTime,
       updateTrainSchedule,
