@@ -239,6 +239,7 @@ mod tests {
     use std::iter::repeat_with;
 
     use pretty_assertions::assert_eq;
+    use schemas::fixtures::small_infra;
 
     use super::*;
     use crate::fixtures::create_empty_infra;
@@ -356,5 +357,38 @@ mod tests {
             .json(&RailJson::default())
             .await
             .assert_status_forbidden();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn extra_track_section_field_are_stored() {
+        let app = test_app!().build();
+        let user = app
+            .user("thomas", "Thomas")
+            .with_roles([authz::Role::OperationalStudies])
+            .create()
+            .await;
+        let small_infra = small_infra();
+        let res: PostRailjsonResponse = app
+            .post("/infra/railjson?name=post_railjson_test")
+            .by_user(user.as_ref())
+            .json(&small_infra)
+            .await
+            .assert_status(StatusCode::CREATED)
+            .json();
+        let railjson: RailJson = app
+            .get(&format!("/infra/{}/railjson", res.infra))
+            .by_user(user.as_ref())
+            .await
+            .assert_status_ok()
+            .json();
+        let track_section = railjson
+            .track_sections
+            .iter()
+            .find(|track| track.id == "TA0".into())
+            .unwrap();
+        assert_eq!(
+            serde_json::to_value(2).unwrap(),
+            track_section.extras["extra_field"]
+        )
     }
 }
