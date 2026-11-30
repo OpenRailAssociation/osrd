@@ -10,7 +10,7 @@ import type {
 } from 'common/api/osrdEditoastApi';
 
 import { SCENARIO_DATA } from '../assets/operation-studies/scenario-const';
-import { postApiRequest, getInfra, getProject, getStudy } from './api-utils';
+import { postApiRequest, putApiRequest, getInfra, getProject, getStudy } from './api-utils';
 
 // Define the SetupResult type to structure the returned setup data.
 type SetupResult = {
@@ -59,14 +59,12 @@ export default async function createScenario(
   });
 
   // Link the timetable with the sandbox
-  await postApiRequest(
-    `/api/timetable/${timetableResult.id}/train_schedule_sets`,
+  await putApiRequest(
+    `/api/timetable/${timetableResult.id}/inners`,
     {
-      train_schedule_set_ids: [trainScheduleSet.id],
+      inner_timetable_ids: [trainScheduleSet.timetable_id],
     },
-    undefined,
-    'Failed to link timetable with train schedule set',
-    false
+    'Failed to link timetable with train schedule set'
   );
 
   // Create a new scenario with a unique name if not provided
