@@ -7,13 +7,8 @@ import type {
 } from 'applications/operationalStudies/types';
 import type { TrainScheduleResponse } from 'common/api/osrdEditoastApi';
 import { DEFAULT_HOURLY_TIMETABLE_DURATION } from 'modules/trainSchedule/helpers/hourlyTimetable';
-import { Duration } from 'utils/duration';
 
-import {
-  adaptCalendarExceptionToHourly,
-  adaptPayloadForTargetTimetable,
-  getPayloadTimetableType,
-} from '../adaptJsonImport';
+import { adaptPayloadForTargetTimetable, getPayloadTimetableType } from '../adaptJsonImport';
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -59,42 +54,6 @@ describe('getPayloadTimetableType', () => {
   });
 });
 
-describe('adaptCalendarExceptionToHourly', () => {
-  const interval = new Duration({ minutes: 30 });
-  const timeWindow = new Duration({ hours: 2 });
-
-  it('should shift the occurrence index by the number of removed occurrences', () => {
-    // 10:30 is 21 intervals of 30 min after midnight, and there are 4 occurrences in 2h
-    const timeOfDayMs = 10 * HOUR_MS + 30 * MINUTE_MS;
-    expect(
-      adaptCalendarExceptionToHourly(
-        { key: 'a', occurrence_index: 1 },
-        {
-          timeOfDayMs,
-          interval,
-          timeWindow,
-        }
-      ).occurrence_index
-    ).toBe((1 + 21) % 4);
-  });
-
-  it('should keep exceptions without occurrence index', () => {
-    const exception = { key: 'a' };
-    expect(
-      adaptCalendarExceptionToHourly(exception, { timeOfDayMs: HOUR_MS, interval, timeWindow })
-    ).toEqual(exception);
-  });
-
-  it('should bring the start time back to the time of day modulo the time window', () => {
-    expect(
-      adaptCalendarExceptionToHourly(
-        { key: 'a', start_time: { value: localTime('11:15:00') } },
-        { timeOfDayMs: 0, interval, timeWindow }
-      ).start_time
-    ).toEqual({ value: HOUR_MS + 15 * MINUTE_MS });
-  });
-});
-
 describe('adaptPayloadForTargetTimetable', () => {
   describe('CALENDAR → HOURLY', () => {
     it('should convert unique trains to paced trains spanning the hourly timetable duration', () => {
@@ -125,35 +84,31 @@ describe('adaptPayloadForTargetTimetable', () => {
       expect(result.train_schedules[0].start_time).toBe(30 * MINUTE_MS);
     });
 
-    it('should bring paced trains start time under their interval and adapt their exceptions', () => {
-      const payload = buildPayload([
-        {
-          ...baseTrain,
-          start_time: localTime('10:40:00'),
-          paced: {
-            interval: 'PT30M',
-            time_window: 'PT2H',
-            exceptions: [
-              { key: 'a', occurrence_index: 1 },
-              { key: 'b', start_time: { value: localTime('11:15:00') } },
-            ],
-          },
-        },
-      ]);
+    const buildPacedTrain = (interval: string): TrainScheduleFromJson => ({
+      ...baseTrain,
+      start_time: localTime('10:40:00'),
+      paced: {
+        interval,
+        time_window: 'PT5H',
+        exceptions: [
+          { key: 'a', occurrence_index: 1 },
+          { key: 'b', start_time: { value: localTime('11:15:00') } },
+        ],
+      },
+    });
 
-      const result = adaptPayloadForTargetTimetable(payload, 'HOURLY', []);
+    it('should drop exceptions and bring start time under the interval', () => {
+      const result = adaptPayloadForTargetTimetable(
+        buildPayload([buildPacedTrain('PT30M')]),
+        'HOURLY',
+        []
+      );
 
       expect(result.train_schedules[0]).toEqual({
         ...baseTrain,
+        // 10:40 % 30min
         start_time: 10 * MINUTE_MS,
-        paced: {
-          interval: 'PT30M',
-          time_window: 'PT2H',
-          exceptions: [
-            { key: 'a', occurrence_index: (1 + 21) % 4 },
-            { key: 'b', start_time: { value: HOUR_MS + 15 * MINUTE_MS } },
-          ],
-        },
+        paced: { interval: 'PT30M', time_window: 'PT5H', exceptions: [] },
       });
     });
   });
