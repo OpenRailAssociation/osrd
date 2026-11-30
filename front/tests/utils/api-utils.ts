@@ -140,15 +140,22 @@ export const postApiRequest = async <T, U>(
  * Send a DELETE request to the specified API endpoint.
  *
  * @param url - The API endpoint URL.
+ * @param errorMessage - Optional. Custom error message for failed requests.
+ * @param options - Optional. Query parameters, and whether a 404 (already deleted) is accepted.
  * @returns {Promise<Response>} - The API response.
  */
 export const deleteApiRequest = async (
   url: string,
-  errorMessage?: string
+  errorMessage?: string,
+  {
+    params,
+    ignoreNotFound = false,
+  }: { params?: { [key: string]: string | number | boolean }; ignoreNotFound?: boolean } = {}
 ): Promise<APIResponse> => {
   const apiContext = await getApiContext();
   try {
-    const response = await apiContext.delete(url);
+    const response = await apiContext.delete(url, { params });
+    if (ignoreNotFound && response.status() === 404) return response;
     handleErrorResponse(response, errorMessage);
     return response;
   } finally {

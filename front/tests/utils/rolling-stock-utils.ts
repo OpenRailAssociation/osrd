@@ -6,8 +6,9 @@ import { readJsonFile } from './file-utils';
 
 export async function forceDeleteRollingStock(rollingStockId: number): Promise<void> {
   await deleteApiRequest(
-    `/api/rolling_stock/${rollingStockId}?force=true`,
-    'Failed to delete the rolling stock'
+    `/api/rolling_stock/${rollingStockId}`,
+    'Failed to delete the rolling stock',
+    { params: { force: true }, ignoreNotFound: true }
   );
 }
 
