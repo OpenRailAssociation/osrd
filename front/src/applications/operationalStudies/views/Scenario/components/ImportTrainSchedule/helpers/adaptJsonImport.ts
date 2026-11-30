@@ -11,6 +11,7 @@ import type {
 } from 'common/api/osrdEditoastApi';
 import {
   computeHourlyTimetableDuration,
+  computeImportedHourlyPacedTrainTimeWindow,
   getHourlyUniqueTrainPacedAttributes,
 } from 'modules/trainSchedule/helpers/hourlyTimetable';
 import { Duration } from 'utils/duration';
@@ -33,7 +34,8 @@ const mapExceptionStartTime = (
 /**
  * Adapt a calendar-typed payload for import into an hourly timetable.
  *
- * - Paced trains keep their interval and duration, and lose their exceptions. Their start time
+ * - Paced trains keep their interval and lose their exceptions. Their duration becomes the hourly
+ *   timetable duration if the interval divides it, or the interval otherwise. Their start time
  *   becomes the local time of day modulo the interval (the database requires
  *   `start_time < interval` in hourly timetables).
  * - Unique trains become paced trains whose duration and interval are equal to the hourly
@@ -63,6 +65,10 @@ function calendarToHourly(
       start_time: timeOfDayMs % interval.ms,
       paced: {
         ...train.paced,
+        time_window: computeImportedHourlyPacedTrainTimeWindow(
+          hourlyTimetableDuration,
+          interval
+        ).toISOString(),
         exceptions: [],
       },
     };

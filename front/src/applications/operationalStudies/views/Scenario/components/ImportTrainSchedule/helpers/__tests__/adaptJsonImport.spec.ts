@@ -97,7 +97,7 @@ describe('adaptPayloadForTargetTimetable', () => {
       },
     });
 
-    it('should drop exceptions and bring start time under the interval', () => {
+    it('should drop exceptions, bring start time under the interval and use the 2h duration of an empty timetable', () => {
       const result = adaptPayloadForTargetTimetable(
         buildPayload([buildPacedTrain('PT30M')]),
         'HOURLY',
@@ -108,8 +108,42 @@ describe('adaptPayloadForTargetTimetable', () => {
         ...baseTrain,
         // 10:40 % 30min
         start_time: 10 * MINUTE_MS,
-        paced: { interval: 'PT30M', time_window: 'PT5H', exceptions: [] },
+        paced: { interval: 'PT30M', time_window: 'PT2H', exceptions: [] },
       });
+    });
+
+    it('should use the interval as duration when it does not divide the hourly timetable duration', () => {
+      const result = adaptPayloadForTargetTimetable(
+        buildPayload([buildPacedTrain('PT45M')]),
+        'HOURLY',
+        []
+      );
+
+      expect(result.train_schedules[0]).toEqual({
+        ...baseTrain,
+        // 10:40 % 45min
+        start_time: 10 * MINUTE_MS,
+        paced: { interval: 'PT45M', time_window: 'PT45M', exceptions: [] },
+      });
+    });
+
+    it('should use the hourly timetable duration if the interval divides it, the interval otherwise', () => {
+      const existingPacedTrain: TrainScheduleResponse = {
+        ...existingTrain,
+        start_time: 0,
+        paced: { interval: 'PT1H', time_window: 'PT3H', exceptions: [] },
+      };
+
+      const result = adaptPayloadForTargetTimetable(
+        buildPayload([buildPacedTrain('PT40M'), buildPacedTrain('PT1H30M')]),
+        'HOURLY',
+        [existingPacedTrain]
+      );
+
+      expect(result.train_schedules.map(({ paced }) => paced?.time_window)).toEqual([
+        'PT40M',
+        'PT3H',
+      ]);
     });
   });
 
