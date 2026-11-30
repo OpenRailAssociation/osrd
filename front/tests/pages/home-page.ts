@@ -3,6 +3,7 @@ import { expect } from '@playwright/test';
 
 import { HOME_URLS } from '../assets/constants/homepage-const';
 import type { E2EUser } from '../assets/constants/permission-const';
+import { filterItemsByName } from '../utils';
 import CommonPage from './common-page';
 
 class HomePage extends CommonPage {
@@ -11,7 +12,7 @@ class HomePage extends CommonPage {
   private readonly dropDown: Locator;
   private readonly userSettingsButton: Locator;
   private readonly impersonationInput: Locator;
-  private readonly impersonationList: Locator;
+  private readonly impersonationItems: Locator;
   private readonly impersonationUserItem: (userName: string) => Locator;
   private readonly stopImpersonationButton: Locator;
   private readonly notAuthorizedWarning: Locator;
@@ -35,9 +36,8 @@ class HomePage extends CommonPage {
     this.dropDown = page.getByTestId('dropdown-sncf');
     this.userSettingsButton = page.getByTestId('user-settings-btn');
     this.impersonationInput = page.getByTestId('impersonation-input');
-    this.impersonationList = page.getByTestId('impersonation-list');
-    this.impersonationUserItem = (userName) =>
-      this.impersonationList.getByTestId(`impersonation-user-${userName}`);
+    this.impersonationItems = page.getByTestId('impersonation-item');
+    this.impersonationUserItem = (userName) => filterItemsByName(this.impersonationItems, userName);
     this.stopImpersonationButton = page.getByTestId('stop-impersonation-btn');
     this.notAuthorizedWarning = page.getByTestId('not-authorized-warning');
     this.mapInfrasButton = page.getByTestId('map-infras-button');
@@ -61,6 +61,11 @@ class HomePage extends CommonPage {
     await this.impersonationInput.fill(name);
     await this.impersonationUserItem(name).click();
     await expect(this.stopImpersonationButton).toBeVisible();
+  }
+
+  async stopImpersonation(): Promise<void> {
+    await this.stopImpersonationButton.click();
+    await expect(this.stopImpersonationButton).toBeHidden();
   }
 
   async expectTileDisabled(tile: Locator): Promise<void> {

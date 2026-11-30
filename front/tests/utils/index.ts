@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { logger } from '../logging-fixture';
 import { getWorkerStatus } from './api-utils';
+import { escapeRegExp } from './data-normalizer';
 
 /**
  * Fill the input field identified by ID or TestID with the specified value and verifies it.
@@ -56,6 +57,10 @@ export const generateUniqueName = (baseName: string): string => {
 };
 
 export type ExpectedListing = { listed: string[]; notListed: string[] };
+
+// The item text is its name, optionally followed by ` - <details>`
+export const filterItemsByName = (items: Locator, name: string): Locator =>
+  items.filter({ hasText: new RegExp(`^${escapeRegExp(name)}( - .*)?$`) });
 
 // Pass at least one listed item, so that the list is loaded before checking the missing ones
 export async function expectListedItems(
@@ -223,6 +228,17 @@ export async function toggleByState(
     : (t: Locator) => expect(t).toBeVisible();
 
   await Promise.all(list.map(assertFn));
+}
+
+/**
+ * Waits for an API response matching the exact pathname and HTTP method.
+ * Call it before triggering the action so that the response cannot be missed.
+ */
+export function waitForApiResponse(page: Page, pathname: string, method: string) {
+  return page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === pathname && response.request().method() === method
+  );
 }
 
 /** Runs a train edit and waits for its recomputation, to avoid a stale timetable (#13066). */
