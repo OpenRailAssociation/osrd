@@ -7770,30 +7770,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/TrainScheduleSetResponse'
   /train_schedule_sets/{id}/train_schedules:
-    get:
-      tags:
-      - train_schedule_set
-      - train_schedule
-      summary: List train schedules for a train schedule set
-      parameters:
-      - name: id
-        in: path
-        description: A train schedule set ID
-        required: true
-        schema:
-          type: integer
-          format: int64
-      responses:
-        '200':
-          description: The train schedules
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/TrainScheduleResponse'
-        '404':
-          description: Train schedule set not found
     post:
       tags:
       - train_schedule_set

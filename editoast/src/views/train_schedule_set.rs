@@ -205,50 +205,11 @@ pub(in crate::views) async fn post_train_schedule(
     Ok((StatusCode::CREATED, Json(response)))
 }
 
-/// List train schedules for a train schedule set
-#[editoast_derive::route(authz::Role::OperationalStudies)]
-#[utoipa::path(
-    get, path = "",
-    tags = ["train_schedule_set", "train_schedule"],
-    params(TrainScheduleSetIdParam),
-    responses(
-        (status = 200, description = "The train schedules", body = Vec<TrainScheduleResponse>),
-        (status = 404, description = "Train schedule set not found"),
-    )
-)]
-pub(in crate::views) async fn get_train_schedules(
-    State(db_pool): State<Arc<DbConnectionPool>>,
-    Path(TrainScheduleSetIdParam {
-        id: train_schedule_set_id,
-    }): Path<TrainScheduleSetIdParam>,
-) -> Result<Json<Vec<TrainScheduleResponse>>> {
-    let conn = &mut db_pool.get().await?;
-
-    let train_schedule_set = TrainScheduleSetWithTimetable::retrieve(conn, train_schedule_set_id)
-        .await?
-        .ok_or(TrainScheduleSetError::NotFound {
-            train_schedule_set_id,
-        })?;
-    let timetable_id = train_schedule_set.timetable_id;
-
-    let settings = SelectionSettings::new()
-        .filter(move || models::TrainSchedule::TIMETABLE_ID.eq(timetable_id));
-
-    let train_schedules = models::TrainSchedule::list(conn, settings).await?;
-    Ok(Json(
-        train_schedules
-            .into_iter()
-            .map(TrainScheduleResponse::from)
-            .collect(),
-    ))
-}
-
 #[cfg(test)]
 mod tests {
 
     use crate::error::InternalError;
     use crate::fixtures::create_catalog_entry;
-    use crate::fixtures::create_simple_paced_train;
     use crate::fixtures::create_train_schedule_set;
     use crate::fixtures::simple_paced_train_base;
     use crate::views::test_app;
@@ -434,55 +395,6 @@ mod tests {
             .json();
 
         assert_eq!(&response.error_type, "editoast:ModelError")
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn get_paced_trains_for_train_schedule_set() {
-        let app = test_app!().skip_authz().build();
-        let pool = app.db_pool();
-
-        let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
-        // A train schedule of another train schedule set, which must not be listed
-        let other_train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
-        create_simple_paced_train(&mut pool.get_ok(), other_train_schedule_set.timetable_id).await;
-        let train_schedule_1 = simple_paced_train_base();
-        let mut train_schedule_2 = simple_paced_train_base();
-        train_schedule_2.paced.as_mut().unwrap().time_window =
-            SignedDuration::from_mins(90).try_into().unwrap();
-        train_schedule_2.paced.as_mut().unwrap().interval =
-            SignedDuration::from_secs(45).try_into().unwrap();
-
-        let _: Vec<TrainScheduleResponse> = app
-            .post(
-                format!(
-                    "/train_schedule_sets/{}/train_schedules",
-                    train_schedule_set.id
-                )
-                .as_str(),
-            )
-            .json(&vec![train_schedule_1, train_schedule_2])
-            .await
-            .assert_status(StatusCode::CREATED)
-            .json();
-
-        let response: Vec<TrainScheduleResponse> = app
-            .get(
-                format!(
-                    "/train_schedule_sets/{}/train_schedules",
-                    train_schedule_set.id
-                )
-                .as_str(),
-            )
-            .await
-            .assert_status_ok()
-            .json();
-
-        assert_eq!(response.len(), 2);
-        assert!(
-            response.iter().all(
-                |train_schedule| train_schedule.timetable_id == train_schedule_set.timetable_id
-            )
-        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
