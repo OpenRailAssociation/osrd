@@ -210,6 +210,18 @@ services:
       interval: 5s
       retries: 6
 
+  front:
+    image: ghcr.io/openrailassociation/osrd-${RELEASE_CHANNEL-edge}/osrd-front:${TAG-dev}
+    container_name: osrd-front
+    build:
+      context: front
+      dockerfile: docker/Dockerfile
+      args:
+        OSRD_GIT_DESCRIBE: development
+    environment:
+      OSRD_EDITOAST_URL: /api
+    command: ""
+
   gateway:
     image: ghcr.io/openrailassociation/osrd-${RELEASE_CHANNEL-edge}/osrd-gateway:${TAG-dev}-${GATEWAY_FLAVOR-front}
     container_name: osrd-gateway
@@ -220,7 +232,7 @@ services:
         OSRD_GIT_DESCRIBE: ${OSRD_GIT_DESCRIBE-}
         CARGO_PROFILE: dev
       additional_contexts:
-        front_src: front
+        front_build: "service:front"
     restart: unless-stopped
     ports: [ "4000:4000" ]
 
