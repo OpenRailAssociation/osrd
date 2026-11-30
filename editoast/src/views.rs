@@ -253,7 +253,7 @@ fn service_router() -> server::router::DocumentedRouter {
                 path.route(
                         "/move",
                         patch!(
-                            timetable::train_schedule::move_train_schedules_to_another_train_schedule_set
+                            timetable::train_schedule::move_train_schedules
                         ))
                     .route(
                         "/simulation_summary",

@@ -10224,6 +10224,7 @@ paths:
     patch:
       tags:
       - train_schedule
+      - timetable
       requestBody:
         content:
           application/json:
@@ -10231,20 +10232,20 @@ paths:
               type: object
               required:
               - train_schedule_ids
-              - train_schedule_set_id
+              - timetable_id
               properties:
+                timetable_id:
+                  type: integer
+                  format: int64
                 train_schedule_ids:
                   type: array
                   items:
                     type: integer
                     format: int64
-                train_schedule_set_id:
-                  type: integer
-                  format: int64
         required: true
       responses:
         '204':
-          description: The train schedule set is updated with the train schedules
+          description: The timetable is updated with the train schedules
         '401':
           description: ''
           content:
@@ -13788,7 +13789,7 @@ components:
       - $ref: '#/components/schemas/EditoastTrainScheduleErrorPathfindingFailed'
       - $ref: '#/components/schemas/EditoastTrainScheduleErrorRollingStockNotFound'
       - $ref: '#/components/schemas/EditoastTrainScheduleErrorSimulationFailed'
-      - $ref: '#/components/schemas/EditoastTrainScheduleErrorTrainScheduleSetNotFound'
+      - $ref: '#/components/schemas/EditoastTrainScheduleErrorTimetableNotFound'
       - $ref: '#/components/schemas/EditoastUnexpectedJoinError'
       - $ref: '#/components/schemas/EditoastWorkScheduleErrorDatabase'
       - $ref: '#/components/schemas/EditoastWorkScheduleErrorNameAlreadyUsed'
@@ -15872,7 +15873,7 @@ components:
           type: string
           enum:
           - editoast:train_schedule:SimulationFailed
-    EditoastTrainScheduleErrorTrainScheduleSetNotFound:
+    EditoastTrainScheduleErrorTimetableNotFound:
       type: object
       required:
       - type
@@ -15881,11 +15882,11 @@ components:
       properties:
         context:
           type: object
-          title: EditoastTrainScheduleErrorTrainScheduleSetNotFoundContext
+          title: EditoastTrainScheduleErrorTimetableNotFoundContext
           required:
-          - train_schedule_set_id
+          - timetable_id
           properties:
-            train_schedule_set_id:
+            timetable_id:
               type: integer
         message:
           type: string
@@ -15896,7 +15897,7 @@ components:
         type:
           type: string
           enum:
-          - editoast:train_schedule:TrainScheduleSetNotFound
+          - editoast:train_schedule:TimetableNotFound
     EditoastUnexpectedJoinError:
       type: object
       required:
