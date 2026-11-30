@@ -7769,43 +7769,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TrainScheduleSetResponse'
-  /train_schedule_sets/{id}:
-    get:
-      tags:
-      - train_schedule_set
-      parameters:
-      - name: id
-        in: path
-        description: A train schedule set ID
-        required: true
-        schema:
-          type: integer
-          format: int64
-      responses:
-        '200':
-          description: Train schedule set
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TrainScheduleSetResponse'
-        '404':
-          description: Train schedule set not found
-    delete:
-      tags:
-      - train_schedule_set
-      parameters:
-      - name: id
-        in: path
-        description: A train schedule set ID
-        required: true
-        schema:
-          type: integer
-          format: int64
-      responses:
-        '204':
-          description: the train schedule set is deleted
-        '404':
-          description: Train schedule set not found
   /train_schedule_sets/{id}/train_schedules:
     get:
       tags:
