@@ -46,7 +46,7 @@ export default async function createScenario(
 
   // Create a new timetable result
   const timetableResult: TimetableResult = await postApiRequest(`/api/timetable`, {
-    timetable_type: 'CALENDAR',
+    type: 'CALENDAR',
   });
 
   // Create the sandbox
@@ -55,7 +55,7 @@ export default async function createScenario(
     description: '',
     catalog_entry_id: null,
     published: false,
-    timetable_type: 'CALENDAR',
+    type: 'CALENDAR',
   });
 
   // Link the timetable with the sandbox

@@ -70,7 +70,7 @@ const AddOrEditTimetableModal = ({
         return;
       }
       const newTimetable = await postTimetable({
-        timetableForm: { timetable_type: timetableType, name: name.trim() },
+        timetableForm: { type: timetableType, name: name.trim() },
       }).unwrap();
       // No need to create the sandbox here, useScenario creates it once the timetable is selected
       // The patch replaces all the timetables of the scenario, so we keep the existing ones

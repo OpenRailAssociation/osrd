@@ -21,7 +21,7 @@ import { useScenarioContext } from './useScenarioContext';
 // it is created in, and it can never be updated afterwards (a set must stay homogeneous).
 export type TrainScheduleSetFormData = Omit<
   TrainScheduleSet,
-  'catalog_entry_id' | 'id' | 'timetable_type' | 'timetable_id'
+  'catalog_entry_id' | 'id' | 'type' | 'timetable_id'
 > & {
   catalog?: { id: number; type: 'selected' } | { name: string; type: 'create' };
 };
@@ -102,7 +102,7 @@ export default function useScenarioTrainScheduleSet(
         trainScheduleSetForm: {
           ...trainScheduleSetData,
           catalog_entry_id: catalogEntryId,
-          timetable_type: timetableType,
+          type: timetableType,
         },
       }).unwrap();
 
@@ -189,9 +189,9 @@ export default function useScenarioTrainScheduleSet(
   const localCopyTrainScheduleSet = useCallback(
     async (trainScheduleSet: TrainScheduleSet) => {
       // create a copy of the published train schedule set as unpublished
-      const { id: _id, ...tssWithoutId } = trainScheduleSet;
+      const { id: _id, type, ...tssWithoutId } = trainScheduleSet;
       const newTss = await createTrainScheduleSetMutation({
-        trainScheduleSetForm: { ...tssWithoutId, published: false },
+        trainScheduleSetForm: { ...tssWithoutId, type, published: false },
       }).unwrap();
 
       // link the new tss to the timetable and unlink the old published one
@@ -308,7 +308,7 @@ export default function useScenarioTrainScheduleSet(
               catalog_entry_id: item.trainScheduleSet.catalog_entry_id,
               published: false,
               description: item.trainScheduleSet.description,
-              timetable_type: timetableType,
+              type: timetableType,
             },
           }).unwrap();
 

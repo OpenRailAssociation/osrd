@@ -35,6 +35,7 @@ pub struct TrainScheduleSetWithTimetable {
     pub name: Option<String>,
     pub description: String,
     pub published: bool,
+    #[serde(rename = "type")]
     pub timetable_type: TimetableType,
     pub timetable_id: i64,
 }

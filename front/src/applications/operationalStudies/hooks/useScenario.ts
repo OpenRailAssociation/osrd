@@ -95,13 +95,13 @@ const useScenario = () => {
     const saveSandboxId = (timetableId: number, id: number) =>
       setSandboxIdByTimetableId((prev) => ({ ...prev, [timetableId]: id }));
 
-    const checkAndCreateSandbox = async (timetableId: number, timetableType: TimetableType) => {
+    const checkAndCreateSandbox = async (timetableId: number, type: TimetableType) => {
       const sandbox = await postTrainScheduleSets({
         trainScheduleSetForm: {
           name: null, // sandbox never has a name
           description: '',
           published: false,
-          timetable_type: timetableType,
+          type,
         },
       }).unwrap();
 

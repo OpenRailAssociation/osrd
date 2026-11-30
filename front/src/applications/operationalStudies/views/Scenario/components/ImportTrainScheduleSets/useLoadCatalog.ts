@@ -49,7 +49,7 @@ export default function useLoadCatalog() {
           getTrainScheduleSets({
             catalogEntryId: catalogEntry.id,
             published: true,
-            timetableType,
+            type: timetableType,
           }).unwrap()
         )
       );

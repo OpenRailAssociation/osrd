@@ -160,6 +160,7 @@ pub(in crate::views) struct TimetableNotFound {
 #[cfg_attr(test, derive(PartialEq))]
 pub(in crate::views) struct TimetableResult {
     pub id: i64,
+    #[serde(rename = "type")]
     pub timetable_type: TimetableType,
     pub is_train_schedule_set: bool,
     pub name: Option<String>,
@@ -190,6 +191,7 @@ pub struct TimetableIdParam {
 
 #[derive(Serialize, Deserialize, ToSchema)]
 pub(in crate::views) struct TimetableForm {
+    #[serde(rename = "type")]
     timetable_type: schemas::timetable_type::TimetableType,
     #[serde(default)]
     is_train_schedule_set: bool,
@@ -396,6 +398,7 @@ pub(in crate::views) async fn get_by_id(
 #[derive(IntoParams, Deserialize)]
 #[into_params(parameter_in = Query)]
 pub(in crate::views) struct TimetableQueryParams {
+    #[serde(rename = "type")]
     timetable_type: Option<schemas::timetable_type::TimetableType>,
     is_train_schedule_set: Option<bool>,
     catalog_entry_id: Option<i64>,
@@ -1506,15 +1509,15 @@ mod tests {
 
     #[rstest]
     #[case::published_without_catalog_entry(
-        json!({ "timetable_type": "CALENDAR", "is_train_schedule_set": true, "name": "Name", "published": true }),
+        json!({ "type": "CALENDAR", "is_train_schedule_set": true, "name": "Name", "published": true }),
         None,
         "editoast:timetable:MissingCatalogEntry")]
     #[case::catalog_entry_without_name(
-        json!({ "timetable_type": "CALENDAR", "is_train_schedule_set": true }),
+        json!({ "type": "CALENDAR", "is_train_schedule_set": true }),
         Some("catalog"),
         "editoast:timetable:MissingName")]
     #[case::catalog_entry_without_train_schedule_set(
-        json!({ "timetable_type": "CALENDAR", "is_train_schedule_set": false, "name": "Name" }),
+        json!({ "type": "CALENDAR", "is_train_schedule_set": false, "name": "Name" }),
         Some("catalog"),
         "editoast:timetable:InvalidType")]
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -2530,7 +2533,7 @@ mod tests {
     #[case::train_schedule_sets("is_train_schedule_set=true", vec!["inner"])]
     #[case::not_train_schedule_sets("is_train_schedule_set=false", vec!["outer"])]
     #[case::published("published=true", vec![])]
-    #[case::other_timetable_type("timetable_type=HOURLY", vec![])]
+    #[case::other_timetable_type("type=HOURLY", vec![])]
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn list_timetables_filtered(#[case] query: &str, #[case] expected_names: Vec<&str>) {
         let app = test_app!().skip_authz().build();
