@@ -46,6 +46,18 @@ export const computeDefaultHourlyPacedTrainTimeWindow = (
 ): Duration => new Duration({ milliseconds: lcm(hourlyTimetableDuration.ms, interval.ms) });
 
 /**
+ * Duration given to a paced train imported into an hourly timetable: the hourly timetable duration
+ * (2h when it contains no paced train) if the interval divides it, or the interval otherwise.
+ */
+export const computeImportedHourlyPacedTrainTimeWindow = (
+  hourlyTimetableDuration: Duration,
+  interval: Duration
+): Duration =>
+  interval.ms > 0 && hourlyTimetableDuration.ms % interval.ms === 0
+    ? hourlyTimetableDuration
+    : interval;
+
+/**
  * Paced attributes given to a unique train imported into an hourly timetable: its interval and
  * duration are both equal to the hourly timetable duration.
  */

@@ -6,6 +6,7 @@ import { Duration } from 'utils/duration';
 import {
   computeDefaultHourlyPacedTrainTimeWindow,
   computeHourlyTimetableDuration,
+  computeImportedHourlyPacedTrainTimeWindow,
   DEFAULT_HOURLY_TIMETABLE_DURATION,
   wrapHourlyStartTime,
 } from '../hourlyTimetable';
@@ -113,6 +114,44 @@ describe('computeDefaultHourlyPacedTrainTimeWindow', () => {
         new Duration({ minutes: 45 })
       )
     ).toEqual(new Duration({ hours: 6 }));
+  });
+});
+
+describe('computeImportedHourlyPacedTrainTimeWindow', () => {
+  it('should return the timetable duration when the interval divides it (2h and 30min -> 2h)', () => {
+    expect(
+      computeImportedHourlyPacedTrainTimeWindow(
+        new Duration({ hours: 2 }),
+        new Duration({ minutes: 30 })
+      )
+    ).toEqual(new Duration({ hours: 2 }));
+  });
+
+  it('should return the timetable duration when it is equal to the interval', () => {
+    expect(
+      computeImportedHourlyPacedTrainTimeWindow(
+        new Duration({ hours: 2 }),
+        new Duration({ hours: 2 })
+      )
+    ).toEqual(new Duration({ hours: 2 }));
+  });
+
+  it('should return the interval when it does not divide the timetable duration (2h and 45min -> 45min)', () => {
+    expect(
+      computeImportedHourlyPacedTrainTimeWindow(
+        new Duration({ hours: 2 }),
+        new Duration({ minutes: 45 })
+      )
+    ).toEqual(new Duration({ minutes: 45 }));
+  });
+
+  it('should return the interval when it is longer than the timetable duration (2h and 3h -> 3h)', () => {
+    expect(
+      computeImportedHourlyPacedTrainTimeWindow(
+        new Duration({ hours: 2 }),
+        new Duration({ hours: 3 })
+      )
+    ).toEqual(new Duration({ hours: 3 }));
   });
 });
 
