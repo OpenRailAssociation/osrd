@@ -55,6 +55,21 @@ export const generateUniqueName = (baseName: string): string => {
   return `${baseName}-${uuidSegment}`;
 };
 
+export type ExpectedListing = { listed: string[]; notListed: string[] };
+
+// Pass at least one listed item, so that the list is loaded before checking the missing ones
+export async function expectListedItems(
+  itemByName: (name: string) => Locator,
+  { listed, notListed }: ExpectedListing
+) {
+  for (const name of listed) {
+    await expect(itemByName(name)).toBeVisible();
+  }
+  for (const name of notListed) {
+    await expect(itemByName(name)).toHaveCount(0);
+  }
+}
+
 /**
  * Extract the first sequence of digits found in a string and returns it as a number.
  * Return 0 if no digits are found.

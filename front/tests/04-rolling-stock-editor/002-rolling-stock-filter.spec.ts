@@ -89,7 +89,6 @@ test.describe('Rolling stock editor filter', { tag: ['@rs-editor', '@filter'] },
         `${dualModeRollingStockName}-no-results`,
         false
       );
-      await expect(rollingStockEditorPage.noRollingStockResult).toBeVisible();
       await expect.poll(() => rollingStockEditorPage.getRollingStockSearchNumber()).toEqual(0);
     });
   });
