@@ -450,7 +450,7 @@ const osrdEditoastApi = generatedEditoastApi
           })),
         ],
       },
-      postTimetableByIdTrainScheduleSets: {
+      putTimetableByIdInners: {
         invalidatesTags: () => [{ type: 'train_schedule_set', id: 'LIST' }, 'timetable'],
       },
       getTrainScheduleSets: {

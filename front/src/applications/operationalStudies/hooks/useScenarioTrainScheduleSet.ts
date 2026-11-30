@@ -74,7 +74,7 @@ export default function useScenarioTrainScheduleSet(
     osrdEditoastApi.endpoints.patchTimetableById.useMutation();
 
   const [linkTrainScheduleSetToTimetable] =
-    osrdEditoastApi.endpoints.postTimetableByIdTrainScheduleSets.useMutation();
+    osrdEditoastApi.endpoints.putTimetableByIdInners.useMutation();
 
   const [getAllTimetableTrainSchedules] =
     osrdEditoastApi.endpoints.getAllTimetableByIdTrainSchedules.useLazyQuery();
@@ -111,7 +111,10 @@ export default function useScenarioTrainScheduleSet(
       await linkTrainScheduleSetToTimetable({
         id: timetableId,
         body: {
-          train_schedule_set_ids: [...(trainScheduleSets?.map((tss) => tss.id) ?? []), newTss.id],
+          inner_timetable_ids: [
+            ...(trainScheduleSets?.map((tss) => tss.timetable_id) ?? []),
+            newTss.timetable_id,
+          ],
         },
       }).unwrap();
     },
@@ -126,15 +129,17 @@ export default function useScenarioTrainScheduleSet(
   );
 
   const removeTrainScheduleSet = useCallback(
-    async ({ id, timetable_id }: TrainScheduleSet): Promise<void> => {
+    async ({ timetable_id }: TrainScheduleSet): Promise<void> => {
       // When linking train schedule sets to a timetable, the backend expects the full list of IDs.
       // Any ID not provided is automatically unlinked, so when removing one train schedule set
       // we must explicitly send all remaining IDs to avoid unlinking the others.
       await linkTrainScheduleSetToTimetable({
         id: timetableId,
         body: {
-          train_schedule_set_ids:
-            trainScheduleSets?.map((tss) => tss.id).filter((tssId) => tssId !== id) ?? [],
+          inner_timetable_ids:
+            trainScheduleSets
+              ?.map((tss) => tss.timetable_id)
+              .filter((tssTimetableId) => tssTimetableId !== timetable_id) ?? [],
         },
       }).unwrap();
 
@@ -198,11 +203,11 @@ export default function useScenarioTrainScheduleSet(
       await linkTrainScheduleSetToTimetable({
         id: timetableId,
         body: {
-          train_schedule_set_ids: [
+          inner_timetable_ids: [
             ...(trainScheduleSets
-              ?.filter((tss) => tss.id !== trainScheduleSet.id)
-              .map((tss) => tss.id) ?? []),
-            newTss.id,
+              ?.filter((tss) => tss.timetable_id !== trainScheduleSet.timetable_id)
+              .map((tss) => tss.timetable_id) ?? []),
+            newTss.timetable_id,
           ],
         },
       }).unwrap();
@@ -279,7 +284,7 @@ export default function useScenarioTrainScheduleSet(
         throw new Error('Timetable train schedule sets not loaded');
       }
 
-      const existingIds = trainScheduleSets.map((tss) => tss.id);
+      const existingIds = trainScheduleSets.map((tss) => tss.timetable_id);
 
       const newIds = [];
       const allTrainsToUpsert = [];
@@ -287,8 +292,8 @@ export default function useScenarioTrainScheduleSet(
       for (const item of data) {
         if (item.type === 'reference') {
           // For reference imports, just link the existing train schedule set
-          if (!existingIds.includes(item.trainScheduleSet.id)) {
-            newIds.push(item.trainScheduleSet.id);
+          if (!existingIds.includes(item.trainScheduleSet.timetable_id)) {
+            newIds.push(item.trainScheduleSet.timetable_id);
           }
 
           const referencedTrainSchedules = await getAllTimetableTrainSchedules({
@@ -312,7 +317,7 @@ export default function useScenarioTrainScheduleSet(
             },
           }).unwrap();
 
-          newIds.push(newTss.id);
+          newIds.push(newTss.timetable_id);
 
           const trainsWithoutIds = sourceTrainSchedules.map(
             // Remove id and timetable_id from payload
@@ -334,7 +339,7 @@ export default function useScenarioTrainScheduleSet(
       await linkTrainScheduleSetToTimetable({
         id: timetableId,
         body: {
-          train_schedule_set_ids: mergedIds,
+          inner_timetable_ids: mergedIds,
         },
       }).unwrap();
 

@@ -51,7 +51,7 @@ vi.mock('common/api/osrdEditoastApi', () => ({
       getScenariosByScenarioId: { useQuery: mocks.useGetScenario },
       getTimetableByIdTrainScheduleSets: { useQuery: mocks.useGetTrainScheduleSets },
       postTrainScheduleSets: { useMutation: () => [mocks.postTrainScheduleSets] },
-      postTimetableByIdTrainScheduleSets: { useMutation: () => [mocks.linkTrainScheduleSets] },
+      putTimetableByIdInners: { useMutation: () => [mocks.linkTrainScheduleSets] },
     },
   },
 }));
@@ -142,7 +142,7 @@ describe('useScenario', () => {
     });
     expect(mocks.linkTrainScheduleSets).toHaveBeenCalledWith({
       id: mockScenario.timetable_summaries[0].id,
-      body: { train_schedule_set_ids: [999] },
+      body: { inner_timetable_ids: [1999] },
     });
   });
 

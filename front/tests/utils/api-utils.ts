@@ -152,6 +152,30 @@ export const postApiRequest = async <T, U>(
 };
 
 /**
+ * Send a PUT request to the specified API endpoint with optional data.
+ *
+ * @template T - Type of the data payload.
+ * @param url - The API endpoint URL.
+ * @param data - Optional. The payload to send in the request body.
+ * @param errorMessage - Optional. Custom error message for failed requests.
+ * @returns {Promise<APIResponse>} - The API response.
+ */
+export const putApiRequest = async <T>(
+  url: string,
+  data?: T,
+  errorMessage?: string
+): Promise<APIResponse> => {
+  const apiContext = await getApiContext();
+  try {
+    const response = await apiContext.put(url, { data });
+    handleErrorResponse(response, errorMessage);
+    return response;
+  } finally {
+    await apiContext.dispose();
+  }
+};
+
+/**
  * Send a DELETE request to the specified API endpoint.
  *
  * @param url - The API endpoint URL.
