@@ -11,7 +11,7 @@ import type {
   Study,
 } from 'common/api/osrdEditoastApi';
 
-import { E2E_USERS } from '../assets/constants/permission-const';
+import { E2E_USERS, type E2EUser } from '../assets/constants/permission-const';
 import {
   dualModeRollingStockName,
   electricRollingStockName,
@@ -26,6 +26,7 @@ import {
   trainScheduleStudyName,
 } from '../assets/constants/project-const';
 import { PROJECT_DATA } from '../assets/operation-studies/project-const';
+import { SCENARIO_URLS } from '../assets/operation-studies/scenario-const';
 import { STUDY_DATA } from '../assets/operation-studies/study-const';
 import {
   getApiRequest,
@@ -151,6 +152,22 @@ export async function createStudy(projectId: number, studyName = globalStudyName
   );
 
   return study;
+}
+
+export async function createScenarioOwnedBy(
+  user: E2EUser,
+  projectName: string
+): Promise<{ project: Project; scenarioUrl: string; infraId: number }> {
+  const infra = await getInfra();
+  const project = await createProject(projectName);
+  const study = await createStudy(project.id);
+  const { scenario } = await createScenario(undefined, project.id, study.id, infra.id);
+  await addGrants('project', project.id, [{ subject: user, grant: 'OWNER' }]);
+  return {
+    project,
+    scenarioUrl: SCENARIO_URLS.scenario(project.id, study.id, scenario.id),
+    infraId: infra.id,
+  };
 }
 
 /**

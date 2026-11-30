@@ -1,7 +1,19 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
+import type { RollingStock } from 'common/api/osrdEditoastApi';
+
 import { ROLLING_STOCK_EDITOR_URL } from '../../assets/constants/homepage-const';
-import { type ExpectedListing, expectListedItems, fillAndCheckInputById } from '../../utils';
+import {
+  COMMON_DETAIL_FIELDS,
+  FULL_DETAIL_FIELDS,
+  type RollingStockPermissions,
+} from '../../assets/constants/permission-const';
+import {
+  type ExpectedListing,
+  expectListedItems,
+  fillAndCheckInputById,
+  waitForApiResponse,
+} from '../../utils';
 import { readJsonFile } from '../../utils/file-utils';
 import type { FlatTranslations } from '../../utils/types';
 import RollingStockSelector from './rolling-stock-selector';
@@ -36,6 +48,10 @@ class RollingstockEditorPage extends RollingStockSelector {
   private readonly editRollingStockButton: Locator;
   private readonly duplicateRollingStockButton: Locator;
   private readonly deleteRollingStockButton: Locator;
+  private readonly exportRollingStockButton: Locator;
+  private readonly rollingStockFullInformation: Locator;
+  private readonly rollingStockDetailRow: (field: string) => Locator;
+  private readonly importRollingStockButton: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -67,6 +83,11 @@ class RollingstockEditorPage extends RollingStockSelector {
     this.editRollingStockButton = page.getByTestId('rollingstock-edit-button');
     this.duplicateRollingStockButton = page.getByTestId('rollingstock-duplicate-button');
     this.deleteRollingStockButton = page.getByTestId('rollingstock-delete-button');
+    this.exportRollingStockButton = page.getByTestId('rollingstock-export-button');
+    this.rollingStockFullInformation = page.getByTestId('rollingstock-full-information');
+    this.rollingStockDetailRow = (field) =>
+      page.getByTestId('rollingstock-details').getByTestId(`rollingstock-detail-${field}`);
+    this.importRollingStockButton = page.getByTestId('import-rollingstock-button');
   }
 
   async navigateToRollingStockPage() {
@@ -78,6 +99,11 @@ class RollingstockEditorPage extends RollingStockSelector {
     await this.navigateToRollingStockPage();
     await expect(this.page).toHaveURL(ROLLING_STOCK_EDITOR_URL);
     await this.searchRollingStock(rollingStockName);
+  }
+
+  async openRollingStockEditorAndSelectRollingStock(rollingStockName: string) {
+    await this.openRollingStockEditorAndCheckRollingStockIsListed(rollingStockName);
+    await this.selectRollingStock(rollingStockName);
   }
 
   async openNewRollingStockForm() {
@@ -305,6 +331,40 @@ class RollingstockEditorPage extends RollingStockSelector {
     await this.confirmModalButtonYes.click();
   }
 
+  async editRollingStockAndCheckSaved(
+    rollingStockName: string,
+    edition: {
+      inputs: { id: string; value: string | number; isNumeric?: boolean }[];
+      primaryCategory: string;
+      expectedValues: { id: string; value: string | string[]; isTranslated?: boolean }[];
+    }
+  ) {
+    await this.editRollingStock(rollingStockName);
+    for (const { id, value, isNumeric } of edition.inputs) {
+      await fillAndCheckInputById(this.page, id, value, isNumeric);
+    }
+    await this.selectPrimaryCategory(edition.primaryCategory);
+    await this.confirmRollingStockCreation();
+    await expect(this.submitRollingstockButton).toBeHidden();
+    await this.openRollingStockEditorAndSelectRollingStock(rollingStockName);
+    await this.verifyRollingStockDetailsTable(edition.expectedValues);
+  }
+
+  async importRollingStock(rollingStockJson: { name: string }): Promise<RollingStock> {
+    await this.importRollingStockButton.click();
+    await this.uploadFileDropzone.setInputFiles({
+      name: 'rolling-stock.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(rollingStockJson)),
+    });
+    const creationResponse = waitForApiResponse(this.page, '/api/rolling_stock', 'POST');
+    await this.uploadFileSubmitButton.click();
+    const response = await creationResponse;
+    expect(response.ok(), `Failed to import rolling stock "${rollingStockJson.name}"`).toBe(true);
+    await expect(this.rollingStockCard(rollingStockJson.name)).toBeVisible();
+    return (await response.json()) as RollingStock;
+  }
+
   async duplicateRollingStock() {
     await this.duplicateRollingStockButton.click();
   }
@@ -313,6 +373,34 @@ class RollingstockEditorPage extends RollingStockSelector {
     await this.selectRollingStock(rollingStockName);
     await this.deleteRollingStockButton.click();
     await this.confirmModalButtonYes.click();
+  }
+
+  async expectRollingStockPermissions({
+    grantLabel,
+    canSeeFullInformation,
+    canEdit,
+    canDuplicate,
+    canDelete,
+  }: RollingStockPermissions) {
+    await this.expectUserGrant(grantLabel);
+    await expect(this.grantDetailsButton).toBeVisible();
+    await this.expectRollingStockDetailRows(canSeeFullInformation);
+    await expect(this.rollingStockFullInformation).toBeVisible({ visible: canSeeFullInformation });
+    await expect(this.exportRollingStockButton).toBeVisible({ visible: canSeeFullInformation });
+    await expect(this.editRollingStockButton).toBeEnabled({ enabled: canEdit });
+    await expect(this.duplicateRollingStockButton).toBeEnabled({ enabled: canDuplicate });
+    await expect(this.deleteRollingStockButton).toBeEnabled({ enabled: canDelete });
+  }
+
+  async expectRollingStockDetailRows(canSeeFullInformation: boolean) {
+    for (const field of COMMON_DETAIL_FIELDS) {
+      await expect(this.rollingStockDetailRow(field)).toBeVisible();
+    }
+    for (const field of FULL_DETAIL_FIELDS) {
+      await expect(this.rollingStockDetailRow(field)).toBeVisible({
+        visible: canSeeFullInformation,
+      });
+    }
   }
 
   async verifyRollingStockDetailsTable(
