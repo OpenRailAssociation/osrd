@@ -1,5 +1,5 @@
 import { baseRailwayManagerApi as api } from "./baseGeneratedApis";
-export const addTagTypes = ["lmr", "timetable"] as const;
+export const addTagTypes = ["lmr", "timetable", "stdcm"] as const;
 const injectedRtkApi = api
   .enhanceEndpoints({
     addTagTypes,
@@ -37,7 +37,7 @@ const injectedRtkApi = api
         GetSendLastMinuteRequestAuthorizedApiArg
       >({
         query: () => ({ url: `/send_last_minute_request/authorized` }),
-        providesTags: ["lmr"],
+        providesTags: ["stdcm"],
       }),
       postSendLastMinuteRequest: build.mutation<
         PostSendLastMinuteRequestApiResponse,
@@ -48,7 +48,7 @@ const injectedRtkApi = api
           method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ["lmr"],
+        invalidatesTags: ["stdcm"],
       }),
       postSendLastMinuteRequestStatuses: build.query<
         PostSendLastMinuteRequestStatusesApiResponse,
@@ -59,7 +59,7 @@ const injectedRtkApi = api
           method: "POST",
           body: queryArg.body,
         }),
-        providesTags: ["lmr"],
+        providesTags: ["stdcm"],
       }),
     }),
     overrideExisting: false,
