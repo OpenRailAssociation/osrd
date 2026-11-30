@@ -11,7 +11,7 @@ import type {
   Study,
 } from 'common/api/osrdEditoastApi';
 
-import { E2E_USER_IDENTITIES } from '../assets/constants/permission-const';
+import { E2E_USERS } from '../assets/constants/permission-const';
 import {
   dualModeRollingStockName,
   electricRollingStockName,
@@ -30,7 +30,6 @@ import { STUDY_DATA } from '../assets/operation-studies/study-const';
 import {
   getApiRequest,
   getInfra,
-  grantInfraAndRollingStocksToUser,
   listApiRequest,
   retrieveLatestStdcmEnvironment,
   postApiRequest,
@@ -38,6 +37,7 @@ import {
 } from './api-utils';
 import { createDateInSpecialTimeZone } from './date-utils';
 import { readJsonFile } from './file-utils';
+import { addGrants } from './permission-utils';
 import { setTowedRollingStock } from './rolling-stock-utils';
 import createScenario from './scenario';
 import sendTrains from './send-trains';
@@ -234,17 +234,16 @@ export async function createDataForTests(): Promise<void> {
       await listApiRequest<LightRollingStock>('/api/light_rolling_stock')
     ).map(({ id }) => id);
     await Promise.all([
-      grantInfraAndRollingStocksToUser(
-        E2E_USER_IDENTITIES.stdcmOnly,
-        mediumInfra.id,
-        allRollingStockIds
-      ),
-      grantInfraAndRollingStocksToUser(
-        E2E_USER_IDENTITIES.projectOutsider,
-        mediumInfra.id,
-        allRollingStockIds,
-        'READER'
-      ),
+      addGrants('infra', mediumInfra.id, [
+        { subject: E2E_USERS.stdcmOnly, grant: 'RESTRICTED_READER' },
+        { subject: E2E_USERS.projectOutsider, grant: 'READER' },
+        { subject: E2E_USERS.limited, grant: 'RESTRICTED_READER' },
+        { subject: E2E_USERS.stranger, grant: 'RESTRICTED_READER' },
+      ]),
+      addGrants('rolling_stock', allRollingStockIds, [
+        { subject: E2E_USERS.stdcmOnly, grant: 'READER' },
+        { subject: E2E_USERS.projectOutsider, grant: 'READER' },
+      ]),
     ]);
   } catch (error) {
     throw new Error('Error during test data setup', { cause: error });
