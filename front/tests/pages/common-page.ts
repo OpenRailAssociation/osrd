@@ -14,6 +14,8 @@ class CommonPage {
   private readonly loader: Locator;
   private readonly spinner: Locator;
   private readonly error403: Locator;
+  protected readonly uploadFileDropzone: Locator;
+  protected readonly uploadFileSubmitButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -26,6 +28,8 @@ class CommonPage {
     this.loader = page.getByTestId('loader');
     this.spinner = page.getByTestId('spinner');
     this.error403 = page.getByTestId('error-403');
+    this.uploadFileDropzone = page.getByTestId('upload-file-modal-dropzone');
+    this.uploadFileSubmitButton = page.getByTestId('upload-file-modal-download-button');
   }
 
   // Set the tag of project, study or scenario
