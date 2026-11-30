@@ -5,7 +5,7 @@ import ROLLING_STOCK_NAMES, {
   trainScheduleProjectName,
 } from './assets/constants/project-const';
 import { logger } from './logging-fixture';
-import { createE2eUsers, deleteE2eUsers } from './utils/api-utils';
+import { createE2eUsersAndGroup, deleteE2eUsersAndGroup } from './utils/permission-utils';
 import { createDataForTests } from './utils/setup-utils';
 import { deleteProject, deleteRollingStocks } from './utils/teardown-utils';
 
@@ -15,11 +15,11 @@ setup('setup', async () => {
   await Promise.all([
     deleteProject(trainScheduleProjectName),
     deleteProject(globalProjectName),
-    deleteE2eUsers(),
+    deleteE2eUsersAndGroup(),
   ]);
   await deleteRollingStocks(ROLLING_STOCK_NAMES);
 
-  await createE2eUsers();
+  await createE2eUsersAndGroup();
   await createDataForTests();
 
   logger.info('Test data setup completed successfully');
