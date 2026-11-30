@@ -131,7 +131,7 @@ export default function useScenarioTrainScheduleSet(
     osrdEditoastApi.endpoints.postTrainScheduleSets.useMutation();
 
   const [updateTrainScheduleSetMutation] =
-    osrdEditoastApi.endpoints.putTrainScheduleSetsById.useMutation();
+    osrdEditoastApi.endpoints.patchTimetableById.useMutation();
 
   const [linkTrainScheduleSetToTimetable] =
     osrdEditoastApi.endpoints.postTimetableByIdTrainScheduleSets.useMutation();
@@ -236,8 +236,8 @@ export default function useScenarioTrainScheduleSet(
       }
 
       await updateTrainScheduleSetMutation({
-        id: trainScheduleSet.id,
-        trainScheduleSetUpdateForm: {
+        id: trainScheduleSet.timetable_id,
+        timetablePatchForm: {
           ...trainScheduleSetData,
           catalog_entry_id: catalogEntryId,
         },

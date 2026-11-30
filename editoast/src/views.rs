@@ -446,7 +446,6 @@ fn service_router() -> server::router::DocumentedRouter {
                     .route("/", post!(train_schedule_set::post))
                     .nests("/{id}", |path| {
                         path.route("/", get!(train_schedule_set::get_by_id))
-                            .route("/", put!(train_schedule_set::put))
                             .route("/", delete!(train_schedule_set::delete))
                             .route("/train_schedules", get!(train_schedule_set::get_train_schedules))
                             .route(
