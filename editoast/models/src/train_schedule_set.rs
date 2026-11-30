@@ -86,21 +86,6 @@ impl TrainScheduleSetWithTimetable {
             .filter_map(Self::from_timetable)
             .collect())
     }
-
-    /// Updates the timetable of a train schedule set, returns `None` if the set doesn't exist
-    pub async fn update(
-        conn: &mut DbConnection,
-        train_schedule_set_id: i64,
-        changeset: Changeset<Timetable>,
-    ) -> Result<Option<Self>, crate::Error> {
-        let Some(train_schedule_set) = Self::retrieve(conn, train_schedule_set_id).await? else {
-            return Ok(None);
-        };
-        let timetable = changeset
-            .update(conn, train_schedule_set.timetable_id)
-            .await?;
-        Ok(timetable.and_then(Self::from_timetable))
-    }
 }
 
 impl TrainScheduleSet {
