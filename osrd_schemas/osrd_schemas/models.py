@@ -2144,19 +2144,19 @@ class EditoastTrainScheduleErrorSimulationFailed(BaseModel):
     )
 
 
-class EditoastTrainScheduleErrorTrainScheduleSetNotFoundContext(BaseModel):
-    train_schedule_set_id: StrictInt
+class EditoastTrainScheduleErrorTimetableNotFoundContext(BaseModel):
+    timetable_id: StrictInt
 
 
-class EditoastTrainScheduleErrorTrainScheduleSetNotFound(BaseModel):
+class EditoastTrainScheduleErrorTimetableNotFound(BaseModel):
     context: Annotated[
-        EditoastTrainScheduleErrorTrainScheduleSetNotFoundContext | None,
-        Field(title="EditoastTrainScheduleErrorTrainScheduleSetNotFoundContext"),
+        EditoastTrainScheduleErrorTimetableNotFoundContext | None,
+        Field(title="EditoastTrainScheduleErrorTimetableNotFoundContext"),
     ] = None
     message: StrictStr
     status: Literal[404] = 404
-    type: Literal["editoast:train_schedule:TrainScheduleSetNotFound"] = (
-        "editoast:train_schedule:TrainScheduleSetNotFound"
+    type: Literal["editoast:train_schedule:TimetableNotFound"] = (
+        "editoast:train_schedule:TimetableNotFound"
     )
 
 
@@ -5552,7 +5552,7 @@ class EditoastError(
         | EditoastTrainScheduleErrorPathfindingFailed
         | EditoastTrainScheduleErrorRollingStockNotFound
         | EditoastTrainScheduleErrorSimulationFailed
-        | EditoastTrainScheduleErrorTrainScheduleSetNotFound
+        | EditoastTrainScheduleErrorTimetableNotFound
         | EditoastUnexpectedJoinError
         | EditoastWorkScheduleErrorDatabase
         | EditoastWorkScheduleErrorNameAlreadyUsed
@@ -5680,7 +5680,7 @@ class EditoastError(
         | EditoastTrainScheduleErrorPathfindingFailed
         | EditoastTrainScheduleErrorRollingStockNotFound
         | EditoastTrainScheduleErrorSimulationFailed
-        | EditoastTrainScheduleErrorTrainScheduleSetNotFound
+        | EditoastTrainScheduleErrorTimetableNotFound
         | EditoastUnexpectedJoinError
         | EditoastWorkScheduleErrorDatabase
         | EditoastWorkScheduleErrorNameAlreadyUsed
