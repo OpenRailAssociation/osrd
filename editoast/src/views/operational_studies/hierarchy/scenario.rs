@@ -296,14 +296,22 @@ impl ScenarioPatchForm {
     )
 )]
 pub(in crate::views) async fn patch(
-    State(db_pool): State<Arc<DbConnectionPool>>,
+    State(AppState {
+        db_pool, openfga, ..
+    }): State<AppState>,
+    Extension(authn_state): Extension<authentication::State>,
     Path(ScenarioIdParam { scenario_id }): Path<ScenarioIdParam>,
     Json(form): Json<ScenarioPatchForm>,
 ) -> Result<impl IntoResponse> {
+    let authorizer = authn_state.authorizer(&openfga);
     let details = Scenario::transactional_content_update(
         db_pool.get().await?,
         scenario_id,
-        async move |mut conn, _scenario, _study, _project| {
+        async move |mut conn, _scenario, _study, project| {
+            project_privilege_check(authz::Project(project.id), ProjectPrivilege::HasAccess)
+                .run::<AuthorizationError, _>(&authorizer)
+                .await?;
+
             if let Some(infra_id) = form.infra_id {
                 Infra::exists_or_fail(&mut conn, infra_id, || ScenarioError::InfraNotFound {
                     infra_id,
@@ -340,7 +348,7 @@ pub(in crate::views) async fn patch(
                 .await?;
 
             let details = ScenarioWithDetails::from_scenario(scenario, &mut conn).await?;
-            Ok::<_, ScenarioError>(details)
+            Ok::<_, InternalError>(details)
         },
     )
     .await
