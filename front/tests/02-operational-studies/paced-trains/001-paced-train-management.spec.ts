@@ -282,7 +282,7 @@ test.describe('Paced train management', { tag: ['@op', '@paced-trains'] }, () =>
     pacedTrainSection,
   }) => {
     await test.step('Set paced trains via API and reload to initialize list', async () => {
-      await sendTrains(scenarioContext.trainScheduleSet.id, trains.slice(0, 7));
+      await sendTrains(scenarioContext.trainScheduleSet.timetable_id, trains.slice(0, 7));
       await page.reload();
     });
 

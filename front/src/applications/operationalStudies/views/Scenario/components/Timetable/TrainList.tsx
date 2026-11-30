@@ -72,7 +72,7 @@ const TrainList = ({
 }: TrainListProps) => {
   const dateTimeLocale = useDateTimeLocale();
 
-  const { workerStatus, timetableId, timetableType } = useScenarioContext();
+  const { workerStatus, timetableType } = useScenarioContext();
   const isHourlyTimetable = timetableType === 'HOURLY';
   const subCategories = useSubCategoryContext();
 
@@ -182,7 +182,6 @@ const TrainList = ({
               isSelectMode={isSelectMode}
               moveTrainSchedule={() => moveTrainSchedule?.([trainSchedule.id])}
               showMovebutton={timetableMode === 'trainScheduleSet'}
-              timetableId={timetableId}
             />
           ) : (
             <PacedTrainItem
@@ -200,7 +199,6 @@ const TrainList = ({
               isSelectMode={isSelectMode}
               moveTrainSchedule={() => moveTrainSchedule?.([trainSchedule.id])}
               showMovebutton={timetableMode === 'trainScheduleSet'}
-              timetableId={timetableId}
             />
           )}
         </div>
@@ -222,7 +220,6 @@ const TrainList = ({
       timetableMode,
       trainIdUsedForProjection,
       workerStatus,
-      timetableId,
     ]
   );
 
