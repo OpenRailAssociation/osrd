@@ -13,6 +13,9 @@
     "src/common/NavBar/json/licenses.json",
     "src/reducers/osrdconf/infra_schema.json",
     "src/utils/__tests__/assets/*.json",
+    "src/common/api/generatedEditoastApi.ts",
+    "src/common/api/osrdGatewayApi.ts",
+    "src/common/api/osrdRailwayManagerApi.ts",
     "node_modules"
   ],
   "sortImports": {
