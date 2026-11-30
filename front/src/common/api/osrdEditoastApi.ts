@@ -313,9 +313,8 @@ const osrdEditoastApi = generatedEditoastApi
       getTimetableByIdTrainSchedules: {
         providesTags: ['timetable', 'train_schedule', 'train_schedule_exceptions'],
       },
-      // Only refetch the scenario which contains the timetables and their names.
       patchTimetableById: {
-        invalidatesTags: ['scenarios'],
+        invalidatesTags: ['scenarios', 'timetable'],
       },
       deleteTimetableById: {
         invalidatesTags: ['scenarios'],
@@ -472,9 +471,6 @@ const osrdEditoastApi = generatedEditoastApi
       },
       postTrainScheduleSets: {
         invalidatesTags: () => [{ type: 'train_schedule_set', id: 'LIST' }],
-      },
-      putTrainScheduleSetsById: {
-        invalidatesTags: (_result, _error, args) => [{ type: 'train_schedule_set', id: args.id }],
       },
       deleteTrainScheduleSetsById: {
         invalidatesTags: () => [{ type: 'train_schedule_set', id: 'LIST' }, 'timetable'],

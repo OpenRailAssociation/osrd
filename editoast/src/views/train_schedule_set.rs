@@ -191,56 +191,6 @@ pub(in crate::views) async fn get(
     Ok(Json(results))
 }
 
-#[derive(Serialize, Deserialize, ToSchema)]
-pub(in crate::views) struct TrainScheduleSetUpdateForm {
-    catalog_entry_id: Option<i64>,
-    name: Option<String>,
-    description: String,
-    published: bool,
-}
-
-impl TrainScheduleSetUpdateForm {
-    pub fn into_changeset(self) -> Changeset<Timetable> {
-        Timetable::changeset()
-            .catalog_entry_id(self.catalog_entry_id)
-            .name(self.name)
-            .description(self.description)
-            .published(self.published)
-    }
-}
-#[editoast_derive::route(authz::Role::OperationalStudies)]
-#[utoipa::path(
-    put, path = "",
-    tag = "train_schedule_set",
-    params(TrainScheduleSetIdParam),
-    request_body = TrainScheduleSetUpdateForm,
-    responses(
-        (status = 200, description = "Train schedule set", body = TrainScheduleSetResponse),
-        (status = 404, description = "Train schedule set not found"),
-    ),
-)]
-pub(in crate::views) async fn put(
-    State(db_pool): State<Arc<DbConnectionPool>>,
-    Path(TrainScheduleSetIdParam {
-        id: train_schedule_set_id,
-    }): Path<TrainScheduleSetIdParam>,
-    Json(train_schedule_set_form): Json<TrainScheduleSetUpdateForm>,
-) -> Result<Json<TrainScheduleSetResponse>> {
-    let conn = &mut db_pool.get().await?;
-    let changeset = train_schedule_set_form.into_changeset();
-    let train_schedule_set =
-        TrainScheduleSetWithTimetable::update(conn, train_schedule_set_id, changeset)
-            .await?
-            .ok_or(TrainScheduleSetError::NotFound {
-                train_schedule_set_id,
-            })?;
-
-    let train_schedule_set_response =
-        TrainScheduleSetResponse::try_fetch(&mut db_pool.get().await?, train_schedule_set).await?;
-
-    Ok(Json(train_schedule_set_response))
-}
-
 #[editoast_derive::route(authz::Role::OperationalStudies)]
 #[utoipa::path(
     delete, path = "",
@@ -361,7 +311,6 @@ mod tests {
     use crate::views::timetable::train_schedule::TrainScheduleResponse;
     use crate::views::train_schedule_set::TrainScheduleSetForm;
     use crate::views::train_schedule_set::TrainScheduleSetResponse;
-    use crate::views::train_schedule_set::TrainScheduleSetUpdateForm;
     use axum::http::StatusCode;
     use database::DbConnection;
     use jiff::SignedDuration;
@@ -916,83 +865,6 @@ mod tests {
             !models::TrainSchedule::exists(&mut db_pool.get_ok(), train_schedule.id)
                 .await
                 .unwrap()
-        );
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn put_train_schedule_set() {
-        let app = test_app!().skip_authz().build();
-
-        let db_pool = app.db_pool();
-        let train_schedule_set = create_train_schedule_set(&mut db_pool.get().await.unwrap()).await;
-        let train_schedule_set_id = train_schedule_set.id;
-        let train_schedule_set_form = TrainScheduleSetUpdateForm {
-            catalog_entry_id: None,
-            name: Some("test_updated".to_string()),
-            description: "test description".to_string(),
-            published: false,
-        };
-        let response: TrainScheduleSetResponse = app
-            .put(&format!("/train_schedule_sets/{}", train_schedule_set_id))
-            .json(&train_schedule_set_form)
-            .await
-            .assert_status_ok()
-            .json();
-
-        assert_eq!(
-            response,
-            TrainScheduleSetResponse {
-                train_schedule_set: TrainScheduleSetWithTimetable {
-                    id: train_schedule_set_id,
-                    catalog_entry_id: None,
-                    name: Some("test_updated".to_string()),
-                    description: "test description".to_string(),
-                    published: false,
-                    timetable_type: models::timetable_type::TimetableType(
-                        schemas::timetable_type::TimetableType::Calendar
-                    ),
-                    timetable_id: response.train_schedule_set.timetable_id,
-                },
-                train_schedule_count: 0
-            }
-        );
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn put_train_schedule_set_with_catalog_entry() {
-        let app = test_app!().skip_authz().build();
-
-        let db_pool = app.db_pool();
-        let catalog_entry = create_catalog_entry(&mut db_pool.get().await.unwrap()).await;
-        let train_schedule_set = create_train_schedule_set(&mut db_pool.get().await.unwrap()).await;
-        let train_schedule_set_id = train_schedule_set.id;
-        let train_schedule_set_form = TrainScheduleSetUpdateForm {
-            catalog_entry_id: Some(catalog_entry.id),
-            name: Some("test_updated".to_string()),
-            description: "test description".to_string(),
-            published: true,
-        };
-        let response: TrainScheduleSetResponse = app
-            .put(&format!("/train_schedule_sets/{}", train_schedule_set_id))
-            .json(&train_schedule_set_form)
-            .await
-            .assert_status_ok()
-            .json();
-
-        assert_eq!(
-            response,
-            TrainScheduleSetResponse {
-                train_schedule_set: TrainScheduleSetWithTimetable {
-                    id: train_schedule_set_id,
-                    catalog_entry_id: Some(catalog_entry.id),
-                    name: Some("test_updated".to_string()),
-                    description: "test description".to_string(),
-                    published: true,
-                    timetable_type: Default::default(),
-                    timetable_id: response.train_schedule_set.timetable_id,
-                },
-                train_schedule_count: 0
-            }
         );
     }
 }

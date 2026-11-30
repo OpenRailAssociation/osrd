@@ -7790,32 +7790,6 @@ paths:
                 $ref: '#/components/schemas/TrainScheduleSetResponse'
         '404':
           description: Train schedule set not found
-    put:
-      tags:
-      - train_schedule_set
-      parameters:
-      - name: id
-        in: path
-        description: A train schedule set ID
-        required: true
-        schema:
-          type: integer
-          format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/TrainScheduleSetUpdateForm'
-        required: true
-      responses:
-        '200':
-          description: Train schedule set
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TrainScheduleSetResponse'
-        '404':
-          description: Train schedule set not found
     delete:
       tags:
       - train_schedule_set
@@ -20722,25 +20696,6 @@ components:
             type: integer
             format: int64
             minimum: 0
-    TrainScheduleSetUpdateForm:
-      type: object
-      required:
-      - description
-      - published
-      properties:
-        catalog_entry_id:
-          type:
-          - integer
-          - 'null'
-          format: int64
-        description:
-          type: string
-        name:
-          type:
-          - string
-          - 'null'
-        published:
-          type: boolean
     TrainScheduleSimulationSummaryResult:
       type: object
       required:
