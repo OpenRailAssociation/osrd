@@ -97,14 +97,14 @@ const StdcmResultsTable = ({
           <tr className={cx({ isPathStep, 'even-row': isEvenRow, 'odd-row': !isEvenRow })}>
             <td className={cx('index', { 'muted-text': !isPathStep })}>
               {index + 1}
-              {step.isBackTrack && (
-                <div className="backtrack-icon" data-testid="backtrack-icon">
-                  <Backtrack className="backtrack-svg" />
-                </div>
-              )}
               {step.forcedStopType && (
                 <div className="forced-stop-icon">
                   {step.forcedStopType === 'GENERAL_STOP' ? <GeneralStop /> : <Overtake />}
+                </div>
+              )}
+              {step.isBackTrack && (
+                <div className="backtrack-icon" data-testid="backtrack-icon">
+                  <Backtrack className="backtrack-svg" />
                 </div>
               )}
             </td>
