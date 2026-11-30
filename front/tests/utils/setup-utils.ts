@@ -35,10 +35,10 @@ import {
   retrieveLatestStdcmEnvironment,
   postApiRequest,
   createStdcmEnvironment,
-  setTowedRollingStock,
 } from './api-utils';
 import { createDateInSpecialTimeZone } from './date-utils';
 import { readJsonFile } from './file-utils';
+import { setTowedRollingStock } from './rolling-stock-utils';
 import createScenario from './scenario';
 import sendTrains from './send-trains';
 
