@@ -51,11 +51,11 @@ export type TrainScheduleSetManager = {
 };
 
 /**
- * Copy train schedules with their exceptions into a train schedule set.
+ * Copy train schedules with their exceptions into a timetable.
  */
 async function copyTrainSchedules(
   dispatch: AppDispatch,
-  trainScheduleSetId: number,
+  timetableId: number,
   sourceTrainSchedules: TrainScheduleResponse[]
 ): Promise<TrainScheduleResponse[]> {
   const trainsToCopy: TrainSchedule[] = sourceTrainSchedules.map(
@@ -63,7 +63,7 @@ async function copyTrainSchedules(
     ({ id: _id, timetable_id: _timetable_id, ...train }) => train
   );
 
-  const createdTrains = await createTrainSchedules(dispatch, trainScheduleSetId, trainsToCopy);
+  const createdTrains = await createTrainSchedules(dispatch, timetableId, trainsToCopy);
 
   // The RTK response is frozen, so the trains with their exceptions go in a new array
   const copiedTrains: TrainScheduleResponse[] = [];
@@ -273,7 +273,11 @@ export default function useScenarioTrainScheduleSet(
       );
 
       // create the trains and attach them to the new local tss
-      const createdTrains = await copyTrainSchedules(dispatch, newTss.id, sourceTrainSchedules);
+      const createdTrains = await copyTrainSchedules(
+        dispatch,
+        newTss.timetable_id,
+        sourceTrainSchedules
+      );
 
       upsertTrainSchedules(createdTrains);
     },
@@ -367,7 +371,11 @@ export default function useScenarioTrainScheduleSet(
 
           newIds.push(newTss.id);
 
-          const createdTrains = await copyTrainSchedules(dispatch, newTss.id, sourceTrainSchedules);
+          const createdTrains = await copyTrainSchedules(
+            dispatch,
+            newTss.timetable_id,
+            sourceTrainSchedules
+          );
 
           allTrainsToUpsert.push(...createdTrains);
         }

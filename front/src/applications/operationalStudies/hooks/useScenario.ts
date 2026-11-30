@@ -105,7 +105,7 @@ const useScenario = () => {
         },
       }).unwrap();
 
-      saveSandboxId(timetableId, sandbox.id);
+      saveSandboxId(timetableId, sandbox.timetable_id);
 
       await linkTrainscheduleSetToTimetable({
         id: timetableId,
@@ -118,7 +118,7 @@ const useScenario = () => {
     const sandbox = trainScheduleSets.find((tss) => !tss.name);
 
     if (sandbox) {
-      saveSandboxId(currentTimetable.id, sandbox.id);
+      saveSandboxId(currentTimetable.id, sandbox.timetable_id);
       return;
     }
 

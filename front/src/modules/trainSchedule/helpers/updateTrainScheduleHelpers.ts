@@ -38,13 +38,13 @@ export async function fetchTrainSchedule(
 
 export async function createTrainSchedules(
   dispatch: AppDispatch,
-  trainScheduleSetId: number,
+  timetableId: number,
   trainSchedules: TrainSchedule[]
 ): Promise<TrainScheduleResponse[]> {
   if (!trainSchedules.length) return [];
   const newTrainSchedules = await dispatch(
-    osrdEditoastApi.endpoints.postTrainScheduleSetsByIdTrainSchedules.initiate({
-      id: trainScheduleSetId,
+    osrdEditoastApi.endpoints.postTimetableByIdTrainSchedules.initiate({
+      id: timetableId,
       body: trainSchedules,
     })
   ).unwrap();

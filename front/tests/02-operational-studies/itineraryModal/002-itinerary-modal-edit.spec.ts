@@ -48,7 +48,7 @@ test.describe('Itinerary Modal, Edition ', { tag: ['@op', '@itinerary-modal'] },
       const { trainScheduleSet, ...scenarioSetup } = await createScenario();
       ({ project, study, scenario } = scenarioSetup);
 
-      await sendTrains(trainScheduleSet.id, trainSubset);
+      await sendTrains(trainScheduleSet.timetable_id, trainSubset);
 
       await page.goto(
         `/operational-studies/projects/${project.id}/studies/${study.id}/scenarios/${scenario.id}`
