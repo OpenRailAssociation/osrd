@@ -65,25 +65,25 @@ const extractChangeGroups = (exception: ExceptionFormat): TrainScheduleException
 };
 
 /**
- * Send trains to the API for a specific train_schedule_set and returns the result.
+ * Send trains to the API for a specific timetable and returns the result.
  *
  * 1. Strips paced.exceptions from the payload and sends trains first.
- * 2. If timetableId is provided, uses the returned train_schedule_ids to create
- *    each exception separately. If timetableId is absent, exceptions are ignored.
+ * 2. If exceptionsTimetableId is provided, uses the returned train_schedule_ids to create
+ *    each exception separately. If exceptionsTimetableId is absent, exceptions are ignored.
  *
- * @param trainScheduleSetId - The ID of the train_schedule_set.
- * @param trains             - The train schedules to create.
- * @param timetableId        - Optional. The ID of the timetable (used for the exception endpoint).
- *                             If not provided, exceptions are not created.
+ * @param timetableId           - The ID of the timetable the trains are created in.
+ * @param trains                - The train schedules to create.
+ * @param exceptionsTimetableId - Optional. The ID of the timetable (used for the exception endpoint).
+ *                                If not provided, exceptions are not created.
  * @returns {Promise<TrainScheduleResponse[]>} - The API response containing the train schedule response.
  */
 async function sendTrains(
-  trainScheduleSetId: number,
+  timetableId: number,
   trains: TrainSchedule[],
-  timetableId?: number
+  exceptionsTimetableId?: number
 ): Promise<TrainScheduleResponse[]> {
   // Collect exceptions per train index before stripping them
-  // Only if timetableId is provided, otherwise treat as no exceptions
+  // Only if exceptionsTimetableId is provided, otherwise treat as no exceptions
 
   const exceptionsToCreate: {
     trainIndex: number;
@@ -91,7 +91,7 @@ async function sendTrains(
     exceptions: ExceptionFormat[];
   }[] = [];
 
-  if (timetableId !== undefined) {
+  if (exceptionsTimetableId !== undefined) {
     trains.forEach((train, index) => {
       if (train.paced?.exceptions?.length) {
         exceptionsToCreate.push({
@@ -113,7 +113,7 @@ async function sendTrains(
   try {
     // 1. Send trains first to get their IDs.
     const pacedTrainsResponse = await apiContext.post(
-      `/api/train_schedule_sets/${trainScheduleSetId}/train_schedules/`,
+      `/api/timetable/${timetableId}/train_schedules/`,
       { data: trainsPayload }
     );
     handleErrorResponse(pacedTrainsResponse, 'Failed to send paced train');
@@ -133,7 +133,7 @@ async function sendTrains(
 
       for (const exception of exceptions) {
         const exceptionResponse = await apiContext.post(
-          `/api/timetable/${timetableId}/train_schedule_exception`,
+          `/api/timetable/${exceptionsTimetableId}/train_schedule_exception`,
           {
             data: {
               train_schedule_id: trainScheduleId,

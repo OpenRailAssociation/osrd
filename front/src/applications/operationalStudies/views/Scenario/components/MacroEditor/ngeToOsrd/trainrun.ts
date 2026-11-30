@@ -434,7 +434,7 @@ export const createPacedAttributesFromTrainrun = (
 const handleCreateTrainSchedule = async (
   netzgrafikDto: NetzgrafikDto,
   trainrun: TrainrunDto,
-  trainScheduleSetId: number,
+  tssTimetableId: number,
   infraId: number,
   state: MacroEditorState,
   dispatch: AppDispatch,
@@ -498,7 +498,7 @@ const handleCreateTrainSchedule = async (
 
   const newTrainSchedules: TrainScheduleResponse[] = await createTrainSchedules(
     dispatch,
-    trainScheduleSetId,
+    tssTimetableId,
     trainSchedulesToCreate
   );
   if (newTrainSchedules.length !== trainSchedulesToCreate.length) {
@@ -556,7 +556,7 @@ const handleDeleteTrainSchedule = async (
 export const handleUpdateTrainSchedule = async ({
   netzgrafikDto,
   trainrun,
-  trainScheduleSetId,
+  tssTimetableId,
   infraId,
   state,
   dispatch,
@@ -566,7 +566,7 @@ export const handleUpdateTrainSchedule = async ({
   netzgrafikDto: NetzgrafikDto;
   trainrun: TrainrunDto;
   infraId: number;
-  trainScheduleSetId: number;
+  tssTimetableId: number;
   state: MacroEditorState;
   dispatch: AppDispatch;
   addUpsertedTrainSchedules: (trainSchedules: TrainScheduleResponse[]) => void;
@@ -706,7 +706,7 @@ export const handleUpdateTrainSchedule = async ({
     };
 
     newReturnTrainSchedule = (
-      await createTrainSchedules(dispatch, trainScheduleSetId, [returnTrainSchedule])
+      await createTrainSchedules(dispatch, tssTimetableId, [returnTrainSchedule])
     )[0];
 
     addUpsertedTrainSchedules([newReturnTrainSchedule]);
@@ -725,7 +725,7 @@ export const handleTrainrunOperation = async ({
   type,
   netzgrafikDto,
   trainrunId,
-  trainScheduleSetId,
+  tssTimetableId,
   infraId,
   state,
   dispatch,
@@ -735,7 +735,7 @@ export const handleTrainrunOperation = async ({
   type: Operation['type'];
   netzgrafikDto: NetzgrafikDto;
   trainrunId: number;
-  trainScheduleSetId: number;
+  tssTimetableId: number;
   infraId: number;
   state: MacroEditorState;
   dispatch: AppDispatch;
@@ -748,7 +748,7 @@ export const handleTrainrunOperation = async ({
       await handleCreateTrainSchedule(
         netzgrafikDto,
         trainrun!,
-        trainScheduleSetId,
+        tssTimetableId,
         infraId,
         state,
         dispatch,
@@ -760,7 +760,7 @@ export const handleTrainrunOperation = async ({
       await handleUpdateTrainSchedule({
         netzgrafikDto,
         trainrun: trainrun!,
-        trainScheduleSetId,
+        tssTimetableId,
         infraId,
         dispatch,
         state,
@@ -783,7 +783,7 @@ export const updateTrainrunsByNode = async ({
   netzgrafikDto,
   dispatch,
   infraId,
-  trainScheduleSetId,
+  tssTimetableId,
   addUpsertedTrainSchedules,
   addDeletedTrainScheduleIds,
   node,
@@ -792,7 +792,7 @@ export const updateTrainrunsByNode = async ({
   netzgrafikDto: NetzgrafikDto;
   dispatch: AppDispatch;
   infraId: number;
-  trainScheduleSetId: number;
+  tssTimetableId: number;
   addUpsertedTrainSchedules: (trainSchedules: TrainScheduleResponse[]) => void;
   addDeletedTrainScheduleIds: (trainScheduleIds: number[]) => void;
   node: NodeDto;
@@ -814,7 +814,7 @@ export const updateTrainrunsByNode = async ({
     await handleUpdateTrainSchedule({
       netzgrafikDto,
       trainrun,
-      trainScheduleSetId,
+      tssTimetableId,
       infraId,
       dispatch,
       state,

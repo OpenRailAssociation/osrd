@@ -307,7 +307,7 @@ const osrdEditoastApi = generatedEditoastApi
       deleteTrainSchedules: {
         invalidatesTags: ['timetable', 'scenarios'],
       },
-      postTrainScheduleSetsByIdTrainSchedules: {
+      postTimetableByIdTrainSchedules: {
         invalidatesTags: ['train_schedule_set', 'scenarios', 'timetable'],
       },
       getTimetableByIdTrainSchedules: {

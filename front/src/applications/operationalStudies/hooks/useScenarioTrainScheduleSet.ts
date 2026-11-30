@@ -220,7 +220,7 @@ export default function useScenarioTrainScheduleSet(
         });
 
       // create the trains and attach them to the new local tss
-      const createdTrains = await createTrainSchedules(dispatch, newTss.id, trainsToCopy);
+      const createdTrains = await createTrainSchedules(dispatch, newTss.timetable_id, trainsToCopy);
 
       upsertTrainSchedules(createdTrains);
     },
@@ -319,7 +319,11 @@ export default function useScenarioTrainScheduleSet(
             ({ id: _id, timetable_id: _timetable_id, ...train }) => train
           );
 
-          const createdTrains = await createTrainSchedules(dispatch, newTss.id, trainsWithoutIds);
+          const createdTrains = await createTrainSchedules(
+            dispatch,
+            newTss.timetable_id,
+            trainsWithoutIds
+          );
 
           allTrainsToUpsert.push(...createdTrains);
         }

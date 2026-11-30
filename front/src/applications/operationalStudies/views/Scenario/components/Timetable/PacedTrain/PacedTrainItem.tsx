@@ -159,8 +159,6 @@ const PacedTrainItem = ({
   });
 
   const [getTrainScheduleById] = osrdEditoastApi.endpoints.getTrainSchedulesById.useLazyQuery();
-  const [getTrainScheduleSets] =
-    osrdEditoastApi.endpoints.getTimetableByIdTrainScheduleSets.useLazyQuery();
 
   const selectPathProjection = async () => {
     dispatch(updateTrainIdUsedForProjection(formattedTrainScheduleId));
@@ -219,24 +217,12 @@ const PacedTrainItem = ({
     const pacedTrainName = `${pacedTrain.name} (${t('timetable.copy')})`;
 
     let pacedTrainDetail: TrainScheduleResponse;
-    let trainScheduleSetId: number;
     try {
       const pacedTrainDetailPromise = getTrainScheduleById({
         id: pacedTrain.id,
       });
       pacedTrainDetail = await pacedTrainDetailPromise.unwrap();
       pacedTrainDetailPromise.unsubscribe();
-
-      const { timetable_id: pacedTrainTimetableId } = pacedTrainDetail;
-      // TODO: SHARING_EXCEPTIONS - train_schedule do not have the train_schedule_set_id anymore
-      // we need to find it from getTrainScheduleSets (cached)
-      const trainScheduleSet = (
-        await getTrainScheduleSets({ id: timetableId }, true).unwrap()
-      ).find((tss) => tss.timetable_id === pacedTrainTimetableId);
-      if (!trainScheduleSet) {
-        throw new Error('Train schedule set of the paced train not found');
-      }
-      trainScheduleSetId = trainScheduleSet.id;
     } catch (e) {
       dispatch(setFailure(castErrorToFailure(e)));
       return;
@@ -258,9 +244,8 @@ const PacedTrainItem = ({
       return changeGroups;
     });
 
-    // TODO: SHARING_EXCEPTIONS - This endpoint is not yet migrated and require a train_schedule_set_id
     const formattedPacedTrainResponse: TrainScheduleResponse = (
-      await createTrainSchedules(dispatch, trainScheduleSetId, [newPacedTrain])
+      await createTrainSchedules(dispatch, pacedTrainDetail.timetable_id, [newPacedTrain])
     )[0];
     dispatch(
       updateSelectedTrain({
