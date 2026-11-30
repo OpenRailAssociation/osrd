@@ -1571,7 +1571,7 @@ const injectedRtkApi = api
           method: 'PATCH',
           body: queryArg.body,
         }),
-        invalidatesTags: ['train_schedule'],
+        invalidatesTags: ['train_schedule', 'timetable'],
       }),
       postTrainSchedulesOccupancyBlocks: build.query<
         PostTrainSchedulesOccupancyBlocksApiResponse,
@@ -3027,8 +3027,8 @@ export type PostTrainSchedulesLinkingsDeleteApiArg = {
 export type PatchTrainSchedulesMoveApiResponse = unknown;
 export type PatchTrainSchedulesMoveApiArg = {
   body: {
+    timetable_id: number;
     train_schedule_ids: number[];
-    train_schedule_set_id: number;
   };
 };
 export type PostTrainSchedulesOccupancyBlocksApiResponse = /** status 200  */ {
