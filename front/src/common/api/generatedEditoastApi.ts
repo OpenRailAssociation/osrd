@@ -1,40 +1,40 @@
-import { baseEditoastApi as api } from './baseGeneratedApis';
+import { baseEditoastApi as api } from "./baseGeneratedApis";
 export const addTagTypes = [
-  'assets',
-  'authz',
-  'catalog_entry',
-  'documents',
-  'electrical_profiles',
-  'infra',
-  'rolling_stock',
-  'delimited_area',
-  'pathfinding',
-  'routes',
-  'layers',
-  'level_crossing',
-  'scenarios',
-  'projects',
-  'rolling_stock_livery',
-  'round_trips',
-  'search',
-  'search_journeys',
-  'search_journey_environment',
-  'similar_trains',
-  'stdcm',
-  'sncf',
-  'sprites',
-  'stdcm_search_environment',
-  'studies',
-  'sub_categories',
-  'temporary_speed_limits',
-  'timetable',
-  'train_schedule_exceptions',
-  'linkings',
-  'train_schedule_set',
-  'train_schedule',
-  'etcs_braking_curves',
-  'work_schedules',
-  'worker',
+  "assets",
+  "authz",
+  "catalog_entry",
+  "documents",
+  "electrical_profiles",
+  "infra",
+  "rolling_stock",
+  "delimited_area",
+  "pathfinding",
+  "routes",
+  "layers",
+  "level_crossing",
+  "scenarios",
+  "projects",
+  "rolling_stock_livery",
+  "round_trips",
+  "search",
+  "search_journeys",
+  "search_journey_environment",
+  "similar_trains",
+  "stdcm",
+  "sncf",
+  "sprites",
+  "stdcm_search_environment",
+  "studies",
+  "sub_categories",
+  "temporary_speed_limits",
+  "timetable",
+  "train_schedule_exceptions",
+  "linkings",
+  "train_schedule_set",
+  "train_schedule",
+  "etcs_braking_curves",
+  "work_schedules",
+  "worker",
 ] as const;
 const injectedRtkApi = api
   .enhanceEndpoints({
@@ -42,29 +42,41 @@ const injectedRtkApi = api
   })
   .injectEndpoints({
     endpoints: (build) => ({
-      getAssetsByFilePath: build.query<GetAssetsByFilePathApiResponse, GetAssetsByFilePathApiArg>({
-        query: (queryArg) => ({ url: `/assets/${queryArg['*file_path']}` }),
-        providesTags: ['assets'],
+      getAssetsByFilePath: build.query<
+        GetAssetsByFilePathApiResponse,
+        GetAssetsByFilePathApiArg
+      >({
+        query: (queryArg) => ({ url: `/assets/${queryArg["*file_path"]}` }),
+        providesTags: ["assets"],
       }),
-      postAuthzGrants: build.mutation<PostAuthzGrantsApiResponse, PostAuthzGrantsApiArg>({
+      postAuthzGrants: build.mutation<
+        PostAuthzGrantsApiResponse,
+        PostAuthzGrantsApiArg
+      >({
         query: (queryArg) => ({
           url: `/authz/grants`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['authz'],
+        invalidatesTags: ["authz"],
       }),
-      getAuthzGroups: build.query<GetAuthzGroupsApiResponse, GetAuthzGroupsApiArg>({
+      getAuthzGroups: build.query<
+        GetAuthzGroupsApiResponse,
+        GetAuthzGroupsApiArg
+      >({
         query: () => ({ url: `/authz/groups` }),
-        providesTags: ['authz'],
+        providesTags: ["authz"],
       }),
-      putAuthzGroups: build.mutation<PutAuthzGroupsApiResponse, PutAuthzGroupsApiArg>({
+      putAuthzGroups: build.mutation<
+        PutAuthzGroupsApiResponse,
+        PutAuthzGroupsApiArg
+      >({
         query: (queryArg) => ({
           url: `/authz/groups`,
-          method: 'PUT',
+          method: "PUT",
           body: queryArg.body,
         }),
-        invalidatesTags: ['authz'],
+        invalidatesTags: ["authz"],
       }),
       deleteAuthzGroupsByGroupId: build.mutation<
         DeleteAuthzGroupsByGroupIdApiResponse,
@@ -72,25 +84,31 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/authz/groups/${queryArg.groupId}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['authz'],
+        invalidatesTags: ["authz"],
       }),
       getAuthzMe: build.query<GetAuthzMeApiResponse, GetAuthzMeApiArg>({
         query: () => ({ url: `/authz/me` }),
-        providesTags: ['authz'],
+        providesTags: ["authz"],
       }),
-      postAuthzMeGrants: build.mutation<PostAuthzMeGrantsApiResponse, PostAuthzMeGrantsApiArg>({
+      postAuthzMeGrants: build.mutation<
+        PostAuthzMeGrantsApiResponse,
+        PostAuthzMeGrantsApiArg
+      >({
         query: (queryArg) => ({
           url: `/authz/me/grants`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['authz'],
+        invalidatesTags: ["authz"],
       }),
-      getAuthzMeGroups: build.query<GetAuthzMeGroupsApiResponse, GetAuthzMeGroupsApiArg>({
+      getAuthzMeGroups: build.query<
+        GetAuthzMeGroupsApiResponse,
+        GetAuthzMeGroupsApiArg
+      >({
         query: () => ({ url: `/authz/me/groups` }),
-        providesTags: ['authz'],
+        providesTags: ["authz"],
       }),
       postAuthzMePrivileges: build.mutation<
         PostAuthzMePrivilegesApiResponse,
@@ -98,30 +116,38 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/authz/me/privileges`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['authz'],
+        invalidatesTags: ["authz"],
       }),
-      getAuthzUsers: build.query<GetAuthzUsersApiResponse, GetAuthzUsersApiArg>({
-        query: () => ({ url: `/authz/users` }),
-        providesTags: ['authz'],
-      }),
-      postAuthzUsers: build.mutation<PostAuthzUsersApiResponse, PostAuthzUsersApiArg>({
+      getAuthzUsers: build.query<GetAuthzUsersApiResponse, GetAuthzUsersApiArg>(
+        {
+          query: () => ({ url: `/authz/users` }),
+          providesTags: ["authz"],
+        },
+      ),
+      postAuthzUsers: build.mutation<
+        PostAuthzUsersApiResponse,
+        PostAuthzUsersApiArg
+      >({
         query: (queryArg) => ({
           url: `/authz/users`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['authz'],
+        invalidatesTags: ["authz"],
       }),
-      postAuthzUsersInfo: build.query<PostAuthzUsersInfoApiResponse, PostAuthzUsersInfoApiArg>({
+      postAuthzUsersInfo: build.query<
+        PostAuthzUsersInfoApiResponse,
+        PostAuthzUsersInfoApiArg
+      >({
         query: (queryArg) => ({
           url: `/authz/users/info`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        providesTags: ['authz'],
+        providesTags: ["authz"],
       }),
       deleteAuthzUsersByUserId: build.mutation<
         DeleteAuthzUsersByUserIdApiResponse,
@@ -129,9 +155,9 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/authz/users/${queryArg.userId}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['authz'],
+        invalidatesTags: ["authz"],
       }),
       patchAuthzUsersByUserId: build.mutation<
         PatchAuthzUsersByUserIdApiResponse,
@@ -139,10 +165,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/authz/users/${queryArg.userId}`,
-          method: 'PATCH',
+          method: "PATCH",
           body: queryArg.body,
         }),
-        invalidatesTags: ['authz'],
+        invalidatesTags: ["authz"],
       }),
       getAuthzByResourceTypeAndResourceId: build.query<
         GetAuthzByResourceTypeAndResourceIdApiResponse,
@@ -154,9 +180,12 @@ const injectedRtkApi = api
             direct_grant: queryArg.directGrant,
           },
         }),
-        providesTags: ['authz'],
+        providesTags: ["authz"],
       }),
-      getCatalogEntries: build.query<GetCatalogEntriesApiResponse, GetCatalogEntriesApiArg>({
+      getCatalogEntries: build.query<
+        GetCatalogEntriesApiResponse,
+        GetCatalogEntriesApiArg
+      >({
         query: (queryArg) => ({
           url: `/catalog_entries`,
           params: {
@@ -164,15 +193,18 @@ const injectedRtkApi = api
             page_size: queryArg.pageSize,
           },
         }),
-        providesTags: ['catalog_entry'],
+        providesTags: ["catalog_entry"],
       }),
-      postCatalogEntries: build.mutation<PostCatalogEntriesApiResponse, PostCatalogEntriesApiArg>({
+      postCatalogEntries: build.mutation<
+        PostCatalogEntriesApiResponse,
+        PostCatalogEntriesApiArg
+      >({
         query: (queryArg) => ({
           url: `/catalog_entries`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.catalogEntryForm,
         }),
-        invalidatesTags: ['catalog_entry'],
+        invalidatesTags: ["catalog_entry"],
       }),
       putCatalogEntriesById: build.mutation<
         PutCatalogEntriesByIdApiResponse,
@@ -180,10 +212,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/catalog_entries/${queryArg.id}`,
-          method: 'PUT',
+          method: "PUT",
           body: queryArg.catalogEntryForm,
         }),
-        invalidatesTags: ['catalog_entry'],
+        invalidatesTags: ["catalog_entry"],
       }),
       deleteCatalogEntriesById: build.mutation<
         DeleteCatalogEntriesByIdApiResponse,
@@ -191,27 +223,30 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/catalog_entries/${queryArg.id}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['catalog_entry'],
+        invalidatesTags: ["catalog_entry"],
       }),
-      postDocuments: build.mutation<PostDocumentsApiResponse, PostDocumentsApiArg>({
+      postDocuments: build.mutation<
+        PostDocumentsApiResponse,
+        PostDocumentsApiArg
+      >({
         query: (queryArg) => ({
           url: `/documents`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
           headers: {
             content_type: queryArg.contentType,
           },
         }),
-        invalidatesTags: ['documents'],
+        invalidatesTags: ["documents"],
       }),
       getDocumentsByDocumentKey: build.query<
         GetDocumentsByDocumentKeyApiResponse,
         GetDocumentsByDocumentKeyApiArg
       >({
         query: (queryArg) => ({ url: `/documents/${queryArg.documentKey}` }),
-        providesTags: ['documents'],
+        providesTags: ["documents"],
       }),
       deleteDocumentsByDocumentKey: build.mutation<
         DeleteDocumentsByDocumentKeyApiResponse,
@@ -219,16 +254,16 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/documents/${queryArg.documentKey}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['documents'],
+        invalidatesTags: ["documents"],
       }),
       getElectricalProfileSet: build.query<
         GetElectricalProfileSetApiResponse,
         GetElectricalProfileSetApiArg
       >({
         query: () => ({ url: `/electrical_profile_set` }),
-        providesTags: ['electrical_profiles'],
+        providesTags: ["electrical_profiles"],
       }),
       postElectricalProfileSet: build.mutation<
         PostElectricalProfileSetApiResponse,
@@ -236,13 +271,13 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/electrical_profile_set`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.electricalProfileSetData,
           params: {
             name: queryArg.name,
           },
         }),
-        invalidatesTags: ['electrical_profiles'],
+        invalidatesTags: ["electrical_profiles"],
       }),
       getElectricalProfileSetByElectricalProfileSetId: build.query<
         GetElectricalProfileSetByElectricalProfileSetIdApiResponse,
@@ -251,7 +286,7 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/electrical_profile_set/${queryArg.electricalProfileSetId}`,
         }),
-        providesTags: ['electrical_profiles'],
+        providesTags: ["electrical_profiles"],
       }),
       deleteElectricalProfileSetByElectricalProfileSetId: build.mutation<
         DeleteElectricalProfileSetByElectricalProfileSetIdApiResponse,
@@ -259,9 +294,9 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/electrical_profile_set/${queryArg.electricalProfileSetId}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['electrical_profiles'],
+        invalidatesTags: ["electrical_profiles"],
       }),
       getElectricalProfileSetByElectricalProfileSetIdLevelOrder: build.query<
         GetElectricalProfileSetByElectricalProfileSetIdLevelOrderApiResponse,
@@ -270,7 +305,7 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/electrical_profile_set/${queryArg.electricalProfileSetId}/level_order`,
         }),
-        providesTags: ['electrical_profiles'],
+        providesTags: ["electrical_profiles"],
       }),
       getHealth: build.query<GetHealthApiResponse, GetHealthApiArg>({
         query: () => ({ url: `/health` }),
@@ -284,62 +319,80 @@ const injectedRtkApi = api
             page_size: queryArg.pageSize,
           },
         }),
-        providesTags: ['infra'],
+        providesTags: ["infra"],
       }),
       postInfra: build.mutation<PostInfraApiResponse, PostInfraApiArg>({
         query: (queryArg) => ({
           url: `/infra`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['infra'],
+        invalidatesTags: ["infra"],
       }),
-      postInfraRailjson: build.mutation<PostInfraRailjsonApiResponse, PostInfraRailjsonApiArg>({
+      postInfraRailjson: build.mutation<
+        PostInfraRailjsonApiResponse,
+        PostInfraRailjsonApiArg
+      >({
         query: (queryArg) => ({
           url: `/infra/railjson`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.railJson,
           params: {
             name: queryArg.name,
             generate_data: queryArg.generateData,
           },
         }),
-        invalidatesTags: ['infra'],
+        invalidatesTags: ["infra"],
       }),
-      postInfraRefresh: build.mutation<PostInfraRefreshApiResponse, PostInfraRefreshApiArg>({
+      postInfraRefresh: build.mutation<
+        PostInfraRefreshApiResponse,
+        PostInfraRefreshApiArg
+      >({
         query: (queryArg) => ({
           url: `/infra/refresh`,
-          method: 'POST',
+          method: "POST",
           params: {
             force: queryArg.force,
             infras: queryArg.infras,
           },
         }),
-        invalidatesTags: ['infra'],
+        invalidatesTags: ["infra"],
       }),
-      getInfraVoltages: build.query<GetInfraVoltagesApiResponse, GetInfraVoltagesApiArg>({
+      getInfraVoltages: build.query<
+        GetInfraVoltagesApiResponse,
+        GetInfraVoltagesApiArg
+      >({
         query: () => ({ url: `/infra/voltages` }),
-        providesTags: ['infra', 'rolling_stock'],
+        providesTags: ["infra", "rolling_stock"],
       }),
-      getInfraByInfraId: build.query<GetInfraByInfraIdApiResponse, GetInfraByInfraIdApiArg>({
+      getInfraByInfraId: build.query<
+        GetInfraByInfraIdApiResponse,
+        GetInfraByInfraIdApiArg
+      >({
         query: (queryArg) => ({ url: `/infra/${queryArg.infraId}` }),
-        providesTags: ['infra'],
+        providesTags: ["infra"],
       }),
-      putInfraByInfraId: build.mutation<PutInfraByInfraIdApiResponse, PutInfraByInfraIdApiArg>({
+      putInfraByInfraId: build.mutation<
+        PutInfraByInfraIdApiResponse,
+        PutInfraByInfraIdApiArg
+      >({
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}`,
-          method: 'PUT',
+          method: "PUT",
           body: queryArg.body,
         }),
-        invalidatesTags: ['infra'],
+        invalidatesTags: ["infra"],
       }),
-      postInfraByInfraId: build.mutation<PostInfraByInfraIdApiResponse, PostInfraByInfraIdApiArg>({
+      postInfraByInfraId: build.mutation<
+        PostInfraByInfraIdApiResponse,
+        PostInfraByInfraIdApiArg
+      >({
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['infra'],
+        invalidatesTags: ["infra"],
       }),
       deleteInfraByInfraId: build.mutation<
         DeleteInfraByInfraIdApiResponse,
@@ -347,9 +400,9 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['infra'],
+        invalidatesTags: ["infra"],
       }),
       getInfraByInfraIdAttachedAndTrackId: build.query<
         GetInfraByInfraIdAttachedAndTrackIdApiResponse,
@@ -358,21 +411,21 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}/attached/${queryArg.trackId}`,
         }),
-        providesTags: ['infra'],
+        providesTags: ["infra"],
       }),
       getInfraByInfraIdAutoFixes: build.query<
         GetInfraByInfraIdAutoFixesApiResponse,
         GetInfraByInfraIdAutoFixesApiArg
       >({
         query: (queryArg) => ({ url: `/infra/${queryArg.infraId}/auto_fixes` }),
-        providesTags: ['infra'],
+        providesTags: ["infra"],
       }),
       getInfraByInfraIdBbox: build.query<
         GetInfraByInfraIdBboxApiResponse,
         GetInfraByInfraIdBboxApiArg
       >({
         query: (queryArg) => ({ url: `/infra/${queryArg.infraId}/bbox` }),
-        providesTags: ['infra'],
+        providesTags: ["infra"],
       }),
       postInfraByInfraIdClone: build.mutation<
         PostInfraByInfraIdCloneApiResponse,
@@ -380,12 +433,12 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}/clone`,
-          method: 'POST',
+          method: "POST",
           params: {
             name: queryArg.name,
           },
         }),
-        invalidatesTags: ['infra'],
+        invalidatesTags: ["infra"],
       }),
       getInfraByInfraIdDelimitedArea: build.query<
         GetInfraByInfraIdDelimitedAreaApiResponse,
@@ -395,7 +448,7 @@ const injectedRtkApi = api
           url: `/infra/${queryArg.infraId}/delimited_area`,
           body: queryArg.body,
         }),
-        providesTags: ['delimited_area'],
+        providesTags: ["delimited_area"],
       }),
       getInfraByInfraIdErrors: build.query<
         GetInfraByInfraIdErrorsApiResponse,
@@ -411,7 +464,7 @@ const injectedRtkApi = api
             object_id: queryArg.objectId,
           },
         }),
-        providesTags: ['infra'],
+        providesTags: ["infra"],
       }),
       getInfraByInfraIdLinesAndLineCodeBbox: build.query<
         GetInfraByInfraIdLinesAndLineCodeBboxApiResponse,
@@ -420,7 +473,7 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}/lines/${queryArg.lineCode}/bbox`,
         }),
-        providesTags: ['infra'],
+        providesTags: ["infra"],
       }),
       postInfraByInfraIdLock: build.mutation<
         PostInfraByInfraIdLockApiResponse,
@@ -428,9 +481,9 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}/lock`,
-          method: 'POST',
+          method: "POST",
         }),
-        invalidatesTags: ['infra'],
+        invalidatesTags: ["infra"],
       }),
       postInfraByInfraIdMatchOperationalPoints: build.query<
         PostInfraByInfraIdMatchOperationalPointsApiResponse,
@@ -438,10 +491,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}/match_operational_points`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        providesTags: ['infra'],
+        providesTags: ["infra"],
       }),
       postInfraByInfraIdObjectsAndObjectType: build.query<
         PostInfraByInfraIdObjectsAndObjectTypeApiResponse,
@@ -449,10 +502,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}/objects/${queryArg.objectType}`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        providesTags: ['infra'],
+        providesTags: ["infra"],
       }),
       getInfraByInfraIdObjectsAndObjectTypeIds: build.query<
         GetInfraByInfraIdObjectsAndObjectTypeIdsApiResponse,
@@ -461,7 +514,7 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}/objects/${queryArg.objectType}/ids`,
         }),
-        providesTags: ['infra'],
+        providesTags: ["infra"],
       }),
       postInfraByInfraIdPathProperties: build.query<
         PostInfraByInfraIdPathPropertiesApiResponse,
@@ -469,10 +522,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}/path_properties`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.pathPropertiesInput,
         }),
-        providesTags: ['pathfinding'],
+        providesTags: ["pathfinding"],
       }),
       postInfraByInfraIdPathfinding: build.query<
         PostInfraByInfraIdPathfindingApiResponse,
@@ -480,13 +533,13 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}/pathfinding`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.infraPathfindingInput,
           params: {
-            number: queryArg['number'],
+            number: queryArg["number"],
           },
         }),
-        providesTags: ['infra', 'pathfinding'],
+        providesTags: ["infra", "pathfinding"],
       }),
       postInfraByInfraIdPathfindingBlocks: build.query<
         PostInfraByInfraIdPathfindingBlocksApiResponse,
@@ -494,17 +547,17 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}/pathfinding/blocks`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.pathfindingInput,
         }),
-        providesTags: ['pathfinding'],
+        providesTags: ["pathfinding"],
       }),
       getInfraByInfraIdRailjson: build.query<
         GetInfraByInfraIdRailjsonApiResponse,
         GetInfraByInfraIdRailjsonApiArg
       >({
         query: (queryArg) => ({ url: `/infra/${queryArg.infraId}/railjson` }),
-        providesTags: ['infra'],
+        providesTags: ["infra"],
       }),
       postInfraByInfraIdRoutesNodes: build.mutation<
         PostInfraByInfraIdRoutesNodesApiResponse,
@@ -512,10 +565,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}/routes/nodes`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['infra', 'routes'],
+        invalidatesTags: ["infra", "routes"],
       }),
       getInfraByInfraIdRoutesTrackRanges: build.query<
         GetInfraByInfraIdRoutesTrackRangesApiResponse,
@@ -527,7 +580,7 @@ const injectedRtkApi = api
             routes: queryArg.routes,
           },
         }),
-        providesTags: ['infra', 'routes'],
+        providesTags: ["infra", "routes"],
       }),
       getInfraByInfraIdRoutesAndWaypointTypeWaypointId: build.query<
         GetInfraByInfraIdRoutesAndWaypointTypeWaypointIdApiResponse,
@@ -536,7 +589,7 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}/routes/${queryArg.waypointType}/${queryArg.waypointId}`,
         }),
-        providesTags: ['infra', 'routes'],
+        providesTags: ["infra", "routes"],
       }),
       getInfraByInfraIdSpeedLimitTags: build.query<
         GetInfraByInfraIdSpeedLimitTagsApiResponse,
@@ -545,7 +598,7 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}/speed_limit_tags`,
         }),
-        providesTags: ['infra'],
+        providesTags: ["infra"],
       }),
       postInfraByInfraIdSplitTrackSection: build.mutation<
         PostInfraByInfraIdSplitTrackSectionApiResponse,
@@ -553,10 +606,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}/split_track_section`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.trackOffset,
         }),
-        invalidatesTags: ['infra'],
+        invalidatesTags: ["infra"],
       }),
       getInfraByInfraIdSwitchTypes: build.query<
         GetInfraByInfraIdSwitchTypesApiResponse,
@@ -565,7 +618,7 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}/switch_types`,
         }),
-        providesTags: ['infra'],
+        providesTags: ["infra"],
       }),
       postInfraByInfraIdUnlock: build.mutation<
         PostInfraByInfraIdUnlockApiResponse,
@@ -573,9 +626,9 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/infra/${queryArg.infraId}/unlock`,
-          method: 'POST',
+          method: "POST",
         }),
-        invalidatesTags: ['infra'],
+        invalidatesTags: ["infra"],
       }),
       getInfraByInfraIdVoltages: build.query<
         GetInfraByInfraIdVoltagesApiResponse,
@@ -587,7 +640,7 @@ const injectedRtkApi = api
             include_rolling_stock_modes: queryArg.includeRollingStockModes,
           },
         }),
-        providesTags: ['infra'],
+        providesTags: ["infra"],
       }),
       getLayersLayerByLayerSlugMvtAndViewSlug: build.query<
         GetLayersLayerByLayerSlugMvtAndViewSlugApiResponse,
@@ -599,7 +652,7 @@ const injectedRtkApi = api
             infra: queryArg.infra,
           },
         }),
-        providesTags: ['layers'],
+        providesTags: ["layers"],
       }),
       getLayersTileByLayerSlugAndViewSlugZXY: build.query<
         GetLayersTileByLayerSlugAndViewSlugZXYApiResponse,
@@ -611,7 +664,7 @@ const injectedRtkApi = api
             infra: queryArg.infra,
           },
         }),
-        providesTags: ['layers'],
+        providesTags: ["layers"],
       }),
       postLevelCrossingOccupancy: build.query<
         PostLevelCrossingOccupancyApiResponse,
@@ -619,10 +672,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/level_crossing_occupancy`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        providesTags: ['level_crossing'],
+        providesTags: ["level_crossing"],
       }),
       getLightRollingStock: build.query<
         GetLightRollingStockApiResponse,
@@ -635,7 +688,7 @@ const injectedRtkApi = api
             page_size: queryArg.pageSize,
           },
         }),
-        providesTags: ['rolling_stock'],
+        providesTags: ["rolling_stock"],
       }),
       getLightRollingStockNameByRollingStockName: build.query<
         GetLightRollingStockNameByRollingStockNameApiResponse,
@@ -644,7 +697,7 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/light_rolling_stock/name/${queryArg.rollingStockName}`,
         }),
-        providesTags: ['rolling_stock'],
+        providesTags: ["rolling_stock"],
       }),
       getLightRollingStockByRollingStockId: build.query<
         GetLightRollingStockByRollingStockIdApiResponse,
@@ -653,33 +706,38 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/light_rolling_stock/${queryArg.rollingStockId}`,
         }),
-        providesTags: ['rolling_stock'],
+        providesTags: ["rolling_stock"],
       }),
-      getMacroNodes: build.query<GetMacroNodesApiResponse, GetMacroNodesApiArg>({
+      getMacroNodes: build.query<GetMacroNodesApiResponse, GetMacroNodesApiArg>(
+        {
+          query: (queryArg) => ({
+            url: `/macro_nodes`,
+            params: {
+              scenario_id: queryArg.scenarioId,
+              page: queryArg.page,
+              page_size: queryArg.pageSize,
+            },
+          }),
+          providesTags: ["scenarios"],
+        },
+      ),
+      postMacroNodes: build.mutation<
+        PostMacroNodesApiResponse,
+        PostMacroNodesApiArg
+      >({
         query: (queryArg) => ({
           url: `/macro_nodes`,
-          params: {
-            scenario_id: queryArg.scenarioId,
-            page: queryArg.page,
-            page_size: queryArg.pageSize,
-          },
-        }),
-        providesTags: ['scenarios'],
-      }),
-      postMacroNodes: build.mutation<PostMacroNodesApiResponse, PostMacroNodesApiArg>({
-        query: (queryArg) => ({
-          url: `/macro_nodes`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.macroNodeBatchForm,
         }),
-        invalidatesTags: ['scenarios'],
+        invalidatesTags: ["scenarios"],
       }),
       getMacroNodesByNodeId: build.query<
         GetMacroNodesByNodeIdApiResponse,
         GetMacroNodesByNodeIdApiArg
       >({
         query: (queryArg) => ({ url: `/macro_nodes/${queryArg.nodeId}` }),
-        providesTags: ['scenarios'],
+        providesTags: ["scenarios"],
       }),
       putMacroNodesByNodeId: build.mutation<
         PutMacroNodesByNodeIdApiResponse,
@@ -687,10 +745,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/macro_nodes/${queryArg.nodeId}`,
-          method: 'PUT',
+          method: "PUT",
           body: queryArg.macroNodeForm,
         }),
-        invalidatesTags: ['scenarios'],
+        invalidatesTags: ["scenarios"],
       }),
       deleteMacroNodesByNodeId: build.mutation<
         DeleteMacroNodesByNodeIdApiResponse,
@@ -698,35 +756,40 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/macro_nodes/${queryArg.nodeId}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['scenarios'],
+        invalidatesTags: ["scenarios"],
       }),
-      getMacroNotes: build.query<GetMacroNotesApiResponse, GetMacroNotesApiArg>({
+      getMacroNotes: build.query<GetMacroNotesApiResponse, GetMacroNotesApiArg>(
+        {
+          query: (queryArg) => ({
+            url: `/macro_notes`,
+            params: {
+              scenario_id: queryArg.scenarioId,
+              page: queryArg.page,
+              page_size: queryArg.pageSize,
+            },
+          }),
+          providesTags: ["scenarios"],
+        },
+      ),
+      postMacroNotes: build.mutation<
+        PostMacroNotesApiResponse,
+        PostMacroNotesApiArg
+      >({
         query: (queryArg) => ({
           url: `/macro_notes`,
-          params: {
-            scenario_id: queryArg.scenarioId,
-            page: queryArg.page,
-            page_size: queryArg.pageSize,
-          },
-        }),
-        providesTags: ['scenarios'],
-      }),
-      postMacroNotes: build.mutation<PostMacroNotesApiResponse, PostMacroNotesApiArg>({
-        query: (queryArg) => ({
-          url: `/macro_notes`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.macroNoteBatchForm,
         }),
-        invalidatesTags: ['scenarios'],
+        invalidatesTags: ["scenarios"],
       }),
       getMacroNotesByNoteId: build.query<
         GetMacroNotesByNoteIdApiResponse,
         GetMacroNotesByNoteIdApiArg
       >({
         query: (queryArg) => ({ url: `/macro_notes/${queryArg.noteId}` }),
-        providesTags: ['scenarios'],
+        providesTags: ["scenarios"],
       }),
       putMacroNotesByNoteId: build.mutation<
         PutMacroNotesByNoteIdApiResponse,
@@ -734,10 +797,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/macro_notes/${queryArg.noteId}`,
-          method: 'PUT',
+          method: "PUT",
           body: queryArg.macroNoteForm,
         }),
-        invalidatesTags: ['scenarios'],
+        invalidatesTags: ["scenarios"],
       }),
       deleteMacroNotesByNoteId: build.mutation<
         DeleteMacroNotesByNoteIdApiResponse,
@@ -745,9 +808,9 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/macro_notes/${queryArg.noteId}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['scenarios'],
+        invalidatesTags: ["scenarios"],
       }),
       getProjects: build.query<GetProjectsApiResponse, GetProjectsApiArg>({
         query: (queryArg) => ({
@@ -758,22 +821,24 @@ const injectedRtkApi = api
             ordering: queryArg.ordering,
           },
         }),
-        providesTags: ['projects'],
+        providesTags: ["projects"],
       }),
-      postProjects: build.mutation<PostProjectsApiResponse, PostProjectsApiArg>({
-        query: (queryArg) => ({
-          url: `/projects`,
-          method: 'POST',
-          body: queryArg.projectCreateForm,
-        }),
-        invalidatesTags: ['projects'],
-      }),
+      postProjects: build.mutation<PostProjectsApiResponse, PostProjectsApiArg>(
+        {
+          query: (queryArg) => ({
+            url: `/projects`,
+            method: "POST",
+            body: queryArg.projectCreateForm,
+          }),
+          invalidatesTags: ["projects"],
+        },
+      ),
       getProjectsByProjectId: build.query<
         GetProjectsByProjectIdApiResponse,
         GetProjectsByProjectIdApiArg
       >({
         query: (queryArg) => ({ url: `/projects/${queryArg.projectId}` }),
-        providesTags: ['projects'],
+        providesTags: ["projects"],
       }),
       deleteProjectsByProjectId: build.mutation<
         DeleteProjectsByProjectIdApiResponse,
@@ -781,9 +846,9 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/projects/${queryArg.projectId}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['projects'],
+        invalidatesTags: ["projects"],
       }),
       patchProjectsByProjectId: build.mutation<
         PatchProjectsByProjectIdApiResponse,
@@ -791,21 +856,24 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/projects/${queryArg.projectId}`,
-          method: 'PATCH',
+          method: "PATCH",
           body: queryArg.projectPatchForm,
         }),
-        invalidatesTags: ['projects'],
+        invalidatesTags: ["projects"],
       }),
-      postRollingStock: build.mutation<PostRollingStockApiResponse, PostRollingStockApiArg>({
+      postRollingStock: build.mutation<
+        PostRollingStockApiResponse,
+        PostRollingStockApiArg
+      >({
         query: (queryArg) => ({
           url: `/rolling_stock`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.rollingStockForm,
           params: {
             locked: queryArg.locked,
           },
         }),
-        invalidatesTags: ['rolling_stock'],
+        invalidatesTags: ["rolling_stock"],
       }),
       getRollingStockNameByRollingStockName: build.query<
         GetRollingStockNameByRollingStockNameApiResponse,
@@ -814,14 +882,14 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/rolling_stock/name/${queryArg.rollingStockName}`,
         }),
-        providesTags: ['rolling_stock'],
+        providesTags: ["rolling_stock"],
       }),
       getRollingStockPowerRestrictions: build.query<
         GetRollingStockPowerRestrictionsApiResponse,
         GetRollingStockPowerRestrictionsApiArg
       >({
         query: () => ({ url: `/rolling_stock/power_restrictions` }),
-        providesTags: ['rolling_stock'],
+        providesTags: ["rolling_stock"],
       }),
       getRollingStockByRollingStockId: build.query<
         GetRollingStockByRollingStockIdApiResponse,
@@ -830,7 +898,7 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/rolling_stock/${queryArg.rollingStockId}`,
         }),
-        providesTags: ['rolling_stock'],
+        providesTags: ["rolling_stock"],
       }),
       putRollingStockByRollingStockId: build.mutation<
         PutRollingStockByRollingStockIdApiResponse,
@@ -838,10 +906,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/rolling_stock/${queryArg.rollingStockId}`,
-          method: 'PUT',
+          method: "PUT",
           body: queryArg.rollingStockForm,
         }),
-        invalidatesTags: ['rolling_stock'],
+        invalidatesTags: ["rolling_stock"],
       }),
       deleteRollingStockByRollingStockId: build.mutation<
         DeleteRollingStockByRollingStockIdApiResponse,
@@ -849,12 +917,12 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/rolling_stock/${queryArg.rollingStockId}`,
-          method: 'DELETE',
+          method: "DELETE",
           params: {
             force: queryArg.force,
           },
         }),
-        invalidatesTags: ['rolling_stock'],
+        invalidatesTags: ["rolling_stock"],
       }),
       postRollingStockByRollingStockIdLivery: build.mutation<
         PostRollingStockByRollingStockIdLiveryApiResponse,
@@ -862,10 +930,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/rolling_stock/${queryArg.rollingStockId}/livery`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.rollingStockLiveryCreateForm,
         }),
-        invalidatesTags: ['rolling_stock', 'rolling_stock_livery'],
+        invalidatesTags: ["rolling_stock", "rolling_stock_livery"],
       }),
       patchRollingStockByRollingStockIdLocked: build.mutation<
         PatchRollingStockByRollingStockIdLockedApiResponse,
@@ -873,10 +941,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/rolling_stock/${queryArg.rollingStockId}/locked`,
-          method: 'PATCH',
+          method: "PATCH",
           body: queryArg.rollingStockLockedUpdateForm,
         }),
-        invalidatesTags: ['rolling_stock'],
+        invalidatesTags: ["rolling_stock"],
       }),
       getRollingStockByRollingStockIdUsage: build.query<
         GetRollingStockByRollingStockIdUsageApiResponse,
@@ -885,15 +953,18 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/rolling_stock/${queryArg.rollingStockId}/usage`,
         }),
-        providesTags: ['rolling_stock'],
+        providesTags: ["rolling_stock"],
       }),
-      postRoundTrips: build.mutation<PostRoundTripsApiResponse, PostRoundTripsApiArg>({
+      postRoundTrips: build.mutation<
+        PostRoundTripsApiResponse,
+        PostRoundTripsApiArg
+      >({
         query: (queryArg) => ({
           url: `/round_trips`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.roundTrips,
         }),
-        invalidatesTags: ['round_trips'],
+        invalidatesTags: ["round_trips"],
       }),
       postRoundTripsDelete: build.mutation<
         PostRoundTripsDeleteApiResponse,
@@ -901,10 +972,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/round_trips/delete`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['round_trips'],
+        invalidatesTags: ["round_trips"],
       }),
       getScenarios: build.query<GetScenariosApiResponse, GetScenariosApiArg>({
         query: (queryArg) => ({
@@ -916,22 +987,25 @@ const injectedRtkApi = api
             ordering: queryArg.ordering,
           },
         }),
-        providesTags: ['scenarios'],
+        providesTags: ["scenarios"],
       }),
-      postScenarios: build.mutation<PostScenariosApiResponse, PostScenariosApiArg>({
+      postScenarios: build.mutation<
+        PostScenariosApiResponse,
+        PostScenariosApiArg
+      >({
         query: (queryArg) => ({
           url: `/scenarios`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.scenarioCreateForm,
         }),
-        invalidatesTags: ['scenarios'],
+        invalidatesTags: ["scenarios"],
       }),
       getScenariosByScenarioId: build.query<
         GetScenariosByScenarioIdApiResponse,
         GetScenariosByScenarioIdApiArg
       >({
         query: (queryArg) => ({ url: `/scenarios/${queryArg.scenarioId}` }),
-        providesTags: ['scenarios'],
+        providesTags: ["scenarios"],
       }),
       deleteScenariosByScenarioId: build.mutation<
         DeleteScenariosByScenarioIdApiResponse,
@@ -939,9 +1013,9 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/scenarios/${queryArg.scenarioId}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['scenarios'],
+        invalidatesTags: ["scenarios"],
       }),
       patchScenariosByScenarioId: build.mutation<
         PatchScenariosByScenarioIdApiResponse,
@@ -949,10 +1023,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/scenarios/${queryArg.scenarioId}`,
-          method: 'PATCH',
+          method: "PATCH",
           body: queryArg.scenarioPatchForm,
         }),
-        invalidatesTags: ['scenarios'],
+        invalidatesTags: ["scenarios"],
       }),
       getScenariosByScenarioIdEvents: build.query<
         GetScenariosByScenarioIdEventsApiResponse,
@@ -961,7 +1035,7 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/scenarios/${queryArg.scenarioId}/events`,
         }),
-        providesTags: ['scenarios'],
+        providesTags: ["scenarios"],
       }),
       postScenariosByScenarioIdMatchMacroNodes: build.query<
         PostScenariosByScenarioIdMatchMacroNodesApiResponse,
@@ -969,66 +1043,72 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/scenarios/${queryArg.scenarioId}/match_macro_nodes`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        providesTags: ['scenarios'],
+        providesTags: ["scenarios"],
       }),
       postSearch: build.query<PostSearchApiResponse, PostSearchApiArg>({
         query: (queryArg) => ({
           url: `/search`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.searchPayload,
           params: {
             page: queryArg.page,
             page_size: queryArg.pageSize,
           },
         }),
-        providesTags: ['search'],
+        providesTags: ["search"],
       }),
-      postSearchJourneys: build.mutation<PostSearchJourneysApiResponse, PostSearchJourneysApiArg>({
+      postSearchJourneys: build.mutation<
+        PostSearchJourneysApiResponse,
+        PostSearchJourneysApiArg
+      >({
         query: (queryArg) => ({
           url: `/search_journeys`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.journeySearchQuery,
         }),
-        invalidatesTags: ['search_journeys'],
+        invalidatesTags: ["search_journeys"],
       }),
       getSearchJourneysSearchEnvironment: build.query<
         GetSearchJourneysSearchEnvironmentApiResponse,
         GetSearchJourneysSearchEnvironmentApiArg
       >({
         query: () => ({ url: `/search_journeys/search_environment` }),
-        providesTags: ['search_journey_environment'],
+        providesTags: ["search_journey_environment"],
       }),
-      postSimilarTrains: build.mutation<PostSimilarTrainsApiResponse, PostSimilarTrainsApiArg>({
+      postSimilarTrains: build.mutation<
+        PostSimilarTrainsApiResponse,
+        PostSimilarTrainsApiArg
+      >({
         query: (queryArg) => ({
           url: `/similar_trains`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['similar_trains', 'stdcm', 'sncf'],
+        invalidatesTags: ["similar_trains", "stdcm", "sncf"],
       }),
       getSpritesSignalingSystems: build.query<
         GetSpritesSignalingSystemsApiResponse,
         GetSpritesSignalingSystemsApiArg
       >({
         query: () => ({ url: `/sprites/signaling_systems` }),
-        providesTags: ['sprites'],
+        providesTags: ["sprites"],
       }),
       getStdcmDebugDataByTraceId: build.query<
         GetStdcmDebugDataByTraceIdApiResponse,
         GetStdcmDebugDataByTraceIdApiArg
       >({
         query: (queryArg) => ({ url: `/stdcm/debug_data/${queryArg.traceId}` }),
-        providesTags: ['stdcm'],
+        providesTags: ["stdcm"],
       }),
       getStdcmSearchEnvironment: build.query<
         GetStdcmSearchEnvironmentApiResponse,
         GetStdcmSearchEnvironmentApiArg
       >({
         query: () => ({ url: `/stdcm/search_environment` }),
-        providesTags: ['stdcm_search_environment'],
+        providesTags: ["stdcm_search_environment"],
       }),
       postStdcmSearchEnvironment: build.mutation<
         PostStdcmSearchEnvironmentApiResponse,
@@ -1036,10 +1116,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/stdcm/search_environment`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.stdcmSearchEnvironmentCreateForm,
         }),
-        invalidatesTags: ['stdcm_search_environment'],
+        invalidatesTags: ["stdcm_search_environment"],
       }),
       getStdcmSearchEnvironmentList: build.query<
         GetStdcmSearchEnvironmentListApiResponse,
@@ -1052,7 +1132,7 @@ const injectedRtkApi = api
             page_size: queryArg.pageSize,
           },
         }),
-        providesTags: ['stdcm_search_environment'],
+        providesTags: ["stdcm_search_environment"],
       }),
       deleteStdcmSearchEnvironmentByEnvId: build.mutation<
         DeleteStdcmSearchEnvironmentByEnvIdApiResponse,
@@ -1060,11 +1140,14 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/stdcm/search_environment/${queryArg.envId}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['stdcm_search_environment'],
+        invalidatesTags: ["stdcm_search_environment"],
       }),
-      getStdcmRequests: build.query<GetStdcmRequestsApiResponse, GetStdcmRequestsApiArg>({
+      getStdcmRequests: build.query<
+        GetStdcmRequestsApiResponse,
+        GetStdcmRequestsApiArg
+      >({
         query: (queryArg) => ({
           url: `/stdcm_requests`,
           params: {
@@ -1073,15 +1156,18 @@ const injectedRtkApi = api
             limit: queryArg.limit,
           },
         }),
-        providesTags: ['stdcm'],
+        providesTags: ["stdcm"],
       }),
-      postStdcmRequests: build.mutation<PostStdcmRequestsApiResponse, PostStdcmRequestsApiArg>({
+      postStdcmRequests: build.mutation<
+        PostStdcmRequestsApiResponse,
+        PostStdcmRequestsApiArg
+      >({
         query: (queryArg) => ({
           url: `/stdcm_requests`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.stdcmRequestForm,
         }),
-        invalidatesTags: ['stdcm'],
+        invalidatesTags: ["stdcm"],
       }),
       deleteStdcmRequestsById: build.mutation<
         DeleteStdcmRequestsByIdApiResponse,
@@ -1089,9 +1175,9 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/stdcm_requests/${queryArg.id}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['stdcm'],
+        invalidatesTags: ["stdcm"],
       }),
       getStudies: build.query<GetStudiesApiResponse, GetStudiesApiArg>({
         query: (queryArg) => ({
@@ -1103,19 +1189,22 @@ const injectedRtkApi = api
             ordering: queryArg.ordering,
           },
         }),
-        providesTags: ['studies'],
+        providesTags: ["studies"],
       }),
       postStudies: build.mutation<PostStudiesApiResponse, PostStudiesApiArg>({
         query: (queryArg) => ({
           url: `/studies`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.studyCreateForm,
         }),
-        invalidatesTags: ['studies'],
+        invalidatesTags: ["studies"],
       }),
-      getStudiesByStudyId: build.query<GetStudiesByStudyIdApiResponse, GetStudiesByStudyIdApiArg>({
+      getStudiesByStudyId: build.query<
+        GetStudiesByStudyIdApiResponse,
+        GetStudiesByStudyIdApiArg
+      >({
         query: (queryArg) => ({ url: `/studies/${queryArg.studyId}` }),
-        providesTags: ['studies'],
+        providesTags: ["studies"],
       }),
       deleteStudiesByStudyId: build.mutation<
         DeleteStudiesByStudyIdApiResponse,
@@ -1123,9 +1212,9 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/studies/${queryArg.studyId}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['studies'],
+        invalidatesTags: ["studies"],
       }),
       patchStudiesByStudyId: build.mutation<
         PatchStudiesByStudyIdApiResponse,
@@ -1133,12 +1222,15 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/studies/${queryArg.studyId}`,
-          method: 'PATCH',
+          method: "PATCH",
           body: queryArg.studyPatchForm,
         }),
-        invalidatesTags: ['studies'],
+        invalidatesTags: ["studies"],
       }),
-      getSubCategory: build.query<GetSubCategoryApiResponse, GetSubCategoryApiArg>({
+      getSubCategory: build.query<
+        GetSubCategoryApiResponse,
+        GetSubCategoryApiArg
+      >({
         query: (queryArg) => ({
           url: `/sub_category`,
           params: {
@@ -1146,15 +1238,18 @@ const injectedRtkApi = api
             page_size: queryArg.pageSize,
           },
         }),
-        providesTags: ['sub_categories'],
+        providesTags: ["sub_categories"],
       }),
-      postSubCategory: build.mutation<PostSubCategoryApiResponse, PostSubCategoryApiArg>({
+      postSubCategory: build.mutation<
+        PostSubCategoryApiResponse,
+        PostSubCategoryApiArg
+      >({
         query: (queryArg) => ({
           url: `/sub_category`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['sub_categories'],
+        invalidatesTags: ["sub_categories"],
       }),
       deleteSubCategoryByCode: build.mutation<
         DeleteSubCategoryByCodeApiResponse,
@@ -1162,9 +1257,9 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/sub_category/${queryArg.code}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['sub_categories'],
+        invalidatesTags: ["sub_categories"],
       }),
       postTemporarySpeedLimitGroup: build.mutation<
         PostTemporarySpeedLimitGroupApiResponse,
@@ -1172,10 +1267,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/temporary_speed_limit_group`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['temporary_speed_limits'],
+        invalidatesTags: ["temporary_speed_limits"],
       }),
       getTimetable: build.query<GetTimetableApiResponse, GetTimetableApiArg>({
         query: (queryArg) => ({
@@ -1189,19 +1284,25 @@ const injectedRtkApi = api
             page_size: queryArg.pageSize,
           },
         }),
-        providesTags: ['timetable'],
+        providesTags: ["timetable"],
       }),
-      postTimetable: build.mutation<PostTimetableApiResponse, PostTimetableApiArg>({
+      postTimetable: build.mutation<
+        PostTimetableApiResponse,
+        PostTimetableApiArg
+      >({
         query: (queryArg) => ({
           url: `/timetable`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.timetableForm,
         }),
-        invalidatesTags: ['timetable'],
+        invalidatesTags: ["timetable"],
       }),
-      getTimetableById: build.query<GetTimetableByIdApiResponse, GetTimetableByIdApiArg>({
+      getTimetableById: build.query<
+        GetTimetableByIdApiResponse,
+        GetTimetableByIdApiArg
+      >({
         query: (queryArg) => ({ url: `/timetable/${queryArg.id}` }),
-        providesTags: ['timetable'],
+        providesTags: ["timetable"],
       }),
       deleteTimetableById: build.mutation<
         DeleteTimetableByIdApiResponse,
@@ -1209,17 +1310,20 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/timetable/${queryArg.id}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['timetable'],
+        invalidatesTags: ["timetable"],
       }),
-      patchTimetableById: build.mutation<PatchTimetableByIdApiResponse, PatchTimetableByIdApiArg>({
+      patchTimetableById: build.mutation<
+        PatchTimetableByIdApiResponse,
+        PatchTimetableByIdApiArg
+      >({
         query: (queryArg) => ({
           url: `/timetable/${queryArg.id}`,
-          method: 'PATCH',
+          method: "PATCH",
           body: queryArg.timetablePatchForm,
         }),
-        invalidatesTags: ['timetable'],
+        invalidatesTags: ["timetable"],
       }),
       getTimetableByIdConflicts: build.query<
         GetTimetableByIdConflictsApiResponse,
@@ -1232,7 +1336,7 @@ const injectedRtkApi = api
             electrical_profile_set_id: queryArg.electricalProfileSetId,
           },
         }),
-        providesTags: ['timetable'],
+        providesTags: ["timetable"],
       }),
       putTimetableByIdInners: build.mutation<
         PutTimetableByIdInnersApiResponse,
@@ -1240,10 +1344,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/timetable/${queryArg.id}/inners`,
-          method: 'PUT',
+          method: "PUT",
           body: queryArg.body,
         }),
-        invalidatesTags: ['timetable'],
+        invalidatesTags: ["timetable"],
       }),
       postTimetableByIdPathStepsLocalTrackNames: build.query<
         PostTimetableByIdPathStepsLocalTrackNamesApiResponse,
@@ -1251,10 +1355,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/timetable/${queryArg.id}/path_steps/local_track_names`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        providesTags: ['timetable'],
+        providesTags: ["timetable"],
       }),
       getTimetableByIdRequirements: build.query<
         GetTimetableByIdRequirementsApiResponse,
@@ -1269,7 +1373,7 @@ const injectedRtkApi = api
             electrical_profile_set_id: queryArg.electricalProfileSetId,
           },
         }),
-        providesTags: ['timetable'],
+        providesTags: ["timetable"],
       }),
       getTimetableByIdRoundTrips: build.query<
         GetTimetableByIdRoundTripsApiResponse,
@@ -1282,7 +1386,7 @@ const injectedRtkApi = api
             page_size: queryArg.pageSize,
           },
         }),
-        providesTags: ['timetable', 'round_trips'],
+        providesTags: ["timetable", "round_trips"],
       }),
       postTimetableByIdStdcm: build.mutation<
         PostTimetableByIdStdcmApiResponse,
@@ -1290,16 +1394,16 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/timetable/${queryArg.id}/stdcm`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
           headers: {
-            'x-osrd-stdcm-fallback': queryArg['x-osrd-stdcm-fallback'],
+            "x-osrd-stdcm-fallback": queryArg["x-osrd-stdcm-fallback"],
           },
           params: {
             infra: queryArg.infra,
           },
         }),
-        invalidatesTags: ['stdcm'],
+        invalidatesTags: ["stdcm"],
       }),
       postTimetableByIdTrainScheduleException: build.mutation<
         PostTimetableByIdTrainScheduleExceptionApiResponse,
@@ -1307,10 +1411,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/timetable/${queryArg.id}/train_schedule_exception`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['train_schedule_exceptions'],
+        invalidatesTags: ["train_schedule_exceptions"],
       }),
       postTimetableByIdTrainScheduleLinkings: build.mutation<
         PostTimetableByIdTrainScheduleLinkingsApiResponse,
@@ -1318,10 +1422,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/timetable/${queryArg.id}/train_schedule_linkings`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['linkings'],
+        invalidatesTags: ["linkings"],
       }),
       getTimetableByIdTrainScheduleSets: build.query<
         GetTimetableByIdTrainScheduleSetsApiResponse,
@@ -1330,7 +1434,7 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/timetable/${queryArg.id}/train_schedule_sets`,
         }),
-        providesTags: ['timetable', 'train_schedule_set'],
+        providesTags: ["timetable", "train_schedule_set"],
       }),
       postTimetableByIdTrainScheduleSets: build.mutation<
         PostTimetableByIdTrainScheduleSetsApiResponse,
@@ -1338,10 +1442,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/timetable/${queryArg.id}/train_schedule_sets`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['timetable', 'train_schedule_set'],
+        invalidatesTags: ["timetable", "train_schedule_set"],
       }),
       getTimetableByIdTrainSchedules: build.query<
         GetTimetableByIdTrainSchedulesApiResponse,
@@ -1354,7 +1458,7 @@ const injectedRtkApi = api
             page_size: queryArg.pageSize,
           },
         }),
-        providesTags: ['timetable'],
+        providesTags: ["timetable"],
       }),
       postTimetableByIdTrainSchedules: build.mutation<
         PostTimetableByIdTrainSchedulesApiResponse,
@@ -1362,10 +1466,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/timetable/${queryArg.id}/train_schedules`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['timetable', 'train_schedule'],
+        invalidatesTags: ["timetable", "train_schedule"],
       }),
       getTimetableByIdTrainSchedulesAndTrainScheduleId: build.query<
         GetTimetableByIdTrainSchedulesAndTrainScheduleIdApiResponse,
@@ -1374,7 +1478,7 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/timetable/${queryArg.id}/train_schedules/${queryArg.trainScheduleId}`,
         }),
-        providesTags: ['timetable', 'train_schedule'],
+        providesTags: ["timetable", "train_schedule"],
       }),
       getTowedRollingStock: build.query<
         GetTowedRollingStockApiResponse,
@@ -1387,7 +1491,7 @@ const injectedRtkApi = api
             page_size: queryArg.pageSize,
           },
         }),
-        providesTags: ['rolling_stock'],
+        providesTags: ["rolling_stock"],
       }),
       postTowedRollingStock: build.mutation<
         PostTowedRollingStockApiResponse,
@@ -1395,13 +1499,13 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/towed_rolling_stock`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.towedRollingStockForm,
           params: {
             locked: queryArg.locked,
           },
         }),
-        invalidatesTags: ['rolling_stock'],
+        invalidatesTags: ["rolling_stock"],
       }),
       getTowedRollingStockByTowedRollingStockId: build.query<
         GetTowedRollingStockByTowedRollingStockIdApiResponse,
@@ -1410,7 +1514,7 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/towed_rolling_stock/${queryArg.towedRollingStockId}`,
         }),
-        providesTags: ['rolling_stock'],
+        providesTags: ["rolling_stock"],
       }),
       putTowedRollingStockByTowedRollingStockId: build.mutation<
         PutTowedRollingStockByTowedRollingStockIdApiResponse,
@@ -1418,10 +1522,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/towed_rolling_stock/${queryArg.towedRollingStockId}`,
-          method: 'PUT',
+          method: "PUT",
           body: queryArg.towedRollingStockForm,
         }),
-        invalidatesTags: ['rolling_stock'],
+        invalidatesTags: ["rolling_stock"],
       }),
       patchTowedRollingStockByTowedRollingStockIdLocked: build.mutation<
         PatchTowedRollingStockByTowedRollingStockIdLockedApiResponse,
@@ -1429,10 +1533,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/towed_rolling_stock/${queryArg.towedRollingStockId}/locked`,
-          method: 'PATCH',
+          method: "PATCH",
           body: queryArg.towedRollingStockLockedForm,
         }),
-        invalidatesTags: ['rolling_stock'],
+        invalidatesTags: ["rolling_stock"],
       }),
       putTrainScheduleExceptionById: build.mutation<
         PutTrainScheduleExceptionByIdApiResponse,
@@ -1440,10 +1544,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/train_schedule_exception/${queryArg.id}`,
-          method: 'PUT',
+          method: "PUT",
           body: queryArg.body,
         }),
-        invalidatesTags: ['train_schedule_exceptions'],
+        invalidatesTags: ["train_schedule_exceptions"],
       }),
       postTrainScheduleExceptionsDelete: build.mutation<
         PostTrainScheduleExceptionsDeleteApiResponse,
@@ -1451,10 +1555,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/train_schedule_exceptions/delete`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['train_schedule_exceptions'],
+        invalidatesTags: ["train_schedule_exceptions"],
       }),
       getTrainScheduleSets: build.query<
         GetTrainScheduleSetsApiResponse,
@@ -1468,7 +1572,7 @@ const injectedRtkApi = api
             timetable_type: queryArg.timetableType,
           },
         }),
-        providesTags: ['train_schedule_set'],
+        providesTags: ["train_schedule_set"],
       }),
       postTrainScheduleSets: build.mutation<
         PostTrainScheduleSetsApiResponse,
@@ -1476,17 +1580,17 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/train_schedule_sets`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.trainScheduleSetForm,
         }),
-        invalidatesTags: ['train_schedule_set'],
+        invalidatesTags: ["train_schedule_set"],
       }),
       getTrainScheduleSetsById: build.query<
         GetTrainScheduleSetsByIdApiResponse,
         GetTrainScheduleSetsByIdApiArg
       >({
         query: (queryArg) => ({ url: `/train_schedule_sets/${queryArg.id}` }),
-        providesTags: ['train_schedule_set'],
+        providesTags: ["train_schedule_set"],
       }),
       putTrainScheduleSetsById: build.mutation<
         PutTrainScheduleSetsByIdApiResponse,
@@ -1494,10 +1598,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/train_schedule_sets/${queryArg.id}`,
-          method: 'PUT',
+          method: "PUT",
           body: queryArg.trainScheduleSetUpdateForm,
         }),
-        invalidatesTags: ['train_schedule_set'],
+        invalidatesTags: ["train_schedule_set"],
       }),
       deleteTrainScheduleSetsById: build.mutation<
         DeleteTrainScheduleSetsByIdApiResponse,
@@ -1505,9 +1609,9 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/train_schedule_sets/${queryArg.id}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['train_schedule_set'],
+        invalidatesTags: ["train_schedule_set"],
       }),
       getTrainScheduleSetsByIdTrainSchedules: build.query<
         GetTrainScheduleSetsByIdTrainSchedulesApiResponse,
@@ -1516,7 +1620,7 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/train_schedule_sets/${queryArg.id}/train_schedules`,
         }),
-        providesTags: ['train_schedule_set', 'train_schedule'],
+        providesTags: ["train_schedule_set", "train_schedule"],
       }),
       postTrainScheduleSetsByIdTrainSchedules: build.mutation<
         PostTrainScheduleSetsByIdTrainSchedulesApiResponse,
@@ -1524,10 +1628,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/train_schedule_sets/${queryArg.id}/train_schedules`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['train_schedule_set', 'train_schedule'],
+        invalidatesTags: ["train_schedule_set", "train_schedule"],
       }),
       deleteTrainSchedules: build.mutation<
         DeleteTrainSchedulesApiResponse,
@@ -1535,10 +1639,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/train_schedules`,
-          method: 'DELETE',
+          method: "DELETE",
           body: queryArg.body,
         }),
-        invalidatesTags: ['timetable', 'train_schedule'],
+        invalidatesTags: ["timetable", "train_schedule"],
       }),
       postTrainSchedulesLinkings: build.query<
         PostTrainSchedulesLinkingsApiResponse,
@@ -1546,10 +1650,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/train_schedules/linkings`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        providesTags: ['linkings'],
+        providesTags: ["linkings"],
       }),
       postTrainSchedulesLinkingsDelete: build.mutation<
         PostTrainSchedulesLinkingsDeleteApiResponse,
@@ -1557,10 +1661,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/train_schedules/linkings/delete`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['linkings'],
+        invalidatesTags: ["linkings"],
       }),
       patchTrainSchedulesMove: build.mutation<
         PatchTrainSchedulesMoveApiResponse,
@@ -1568,10 +1672,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/train_schedules/move`,
-          method: 'PATCH',
+          method: "PATCH",
           body: queryArg.body,
         }),
-        invalidatesTags: ['train_schedule'],
+        invalidatesTags: ["train_schedule"],
       }),
       postTrainSchedulesOccupancyBlocks: build.query<
         PostTrainSchedulesOccupancyBlocksApiResponse,
@@ -1579,10 +1683,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/train_schedules/occupancy_blocks`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.occupancyBlockForm,
         }),
-        providesTags: ['train_schedule'],
+        providesTags: ["train_schedule"],
       }),
       postTrainSchedulesProjectPath: build.query<
         PostTrainSchedulesProjectPathApiResponse,
@@ -1590,10 +1694,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/train_schedules/project_path`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.projectPathForm,
         }),
-        providesTags: ['train_schedule'],
+        providesTags: ["train_schedule"],
       }),
       postTrainSchedulesProjectPathOp: build.query<
         PostTrainSchedulesProjectPathOpApiResponse,
@@ -1601,10 +1705,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/train_schedules/project_path_op`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        providesTags: ['train_schedule'],
+        providesTags: ["train_schedule"],
       }),
       postTrainSchedulesSimulationSummary: build.query<
         PostTrainSchedulesSimulationSummaryApiResponse,
@@ -1612,10 +1716,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/train_schedules/simulation_summary`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        providesTags: ['train_schedule'],
+        providesTags: ["train_schedule"],
       }),
       postTrainSchedulesTrackOccupancy: build.mutation<
         PostTrainSchedulesTrackOccupancyApiResponse,
@@ -1623,17 +1727,17 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/train_schedules/track_occupancy`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['train_schedule'],
+        invalidatesTags: ["train_schedule"],
       }),
       getTrainSchedulesById: build.query<
         GetTrainSchedulesByIdApiResponse,
         GetTrainSchedulesByIdApiArg
       >({
         query: (queryArg) => ({ url: `/train_schedules/${queryArg.id}` }),
-        providesTags: ['timetable', 'train_schedule'],
+        providesTags: ["timetable", "train_schedule"],
       }),
       putTrainSchedulesById: build.mutation<
         PutTrainSchedulesByIdApiResponse,
@@ -1641,10 +1745,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/train_schedules/${queryArg.id}`,
-          method: 'PUT',
+          method: "PUT",
           body: queryArg.trainSchedule,
         }),
-        invalidatesTags: ['timetable', 'train_schedule'],
+        invalidatesTags: ["timetable", "train_schedule"],
       }),
       getTrainSchedulesByIdEtcsBrakingCurves: build.query<
         GetTrainSchedulesByIdEtcsBrakingCurvesApiResponse,
@@ -1658,7 +1762,7 @@ const injectedRtkApi = api
             exception_id: queryArg.exceptionId,
           },
         }),
-        providesTags: ['train_schedule', 'etcs_braking_curves'],
+        providesTags: ["train_schedule", "etcs_braking_curves"],
       }),
       getTrainSchedulesByIdPath: build.query<
         GetTrainSchedulesByIdPathApiResponse,
@@ -1673,7 +1777,7 @@ const injectedRtkApi = api
             end_index: queryArg.endIndex,
           },
         }),
-        providesTags: ['train_schedule', 'pathfinding'],
+        providesTags: ["train_schedule", "pathfinding"],
       }),
       getTrainSchedulesByIdSimulation: build.query<
         GetTrainSchedulesByIdSimulationApiResponse,
@@ -1687,26 +1791,29 @@ const injectedRtkApi = api
             exception_id: queryArg.exceptionId,
           },
         }),
-        providesTags: ['train_schedule'],
+        providesTags: ["train_schedule"],
       }),
       getVersion: build.query<GetVersionApiResponse, GetVersionApiArg>({
         query: () => ({ url: `/version` }),
         providesTags: [],
       }),
-      postWorkSchedules: build.mutation<PostWorkSchedulesApiResponse, PostWorkSchedulesApiArg>({
+      postWorkSchedules: build.mutation<
+        PostWorkSchedulesApiResponse,
+        PostWorkSchedulesApiArg
+      >({
         query: (queryArg) => ({
           url: `/work_schedules`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['work_schedules'],
+        invalidatesTags: ["work_schedules"],
       }),
       getWorkSchedulesGroup: build.query<
         GetWorkSchedulesGroupApiResponse,
         GetWorkSchedulesGroupApiArg
       >({
         query: () => ({ url: `/work_schedules/group` }),
-        providesTags: ['work_schedules'],
+        providesTags: ["work_schedules"],
       }),
       postWorkSchedulesGroup: build.mutation<
         PostWorkSchedulesGroupApiResponse,
@@ -1714,10 +1821,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/work_schedules/group`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['work_schedules'],
+        invalidatesTags: ["work_schedules"],
       }),
       getWorkSchedulesGroupById: build.query<
         GetWorkSchedulesGroupByIdApiResponse,
@@ -1730,7 +1837,7 @@ const injectedRtkApi = api
             page_size: queryArg.pageSize,
           },
         }),
-        providesTags: ['work_schedules'],
+        providesTags: ["work_schedules"],
       }),
       putWorkSchedulesGroupById: build.mutation<
         PutWorkSchedulesGroupByIdApiResponse,
@@ -1738,10 +1845,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/work_schedules/group/${queryArg.id}`,
-          method: 'PUT',
+          method: "PUT",
           body: queryArg.body,
         }),
-        invalidatesTags: ['work_schedules'],
+        invalidatesTags: ["work_schedules"],
       }),
       deleteWorkSchedulesGroupById: build.mutation<
         DeleteWorkSchedulesGroupByIdApiResponse,
@@ -1749,9 +1856,9 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/work_schedules/group/${queryArg.id}`,
-          method: 'DELETE',
+          method: "DELETE",
         }),
-        invalidatesTags: ['work_schedules'],
+        invalidatesTags: ["work_schedules"],
       }),
       postWorkSchedulesProjectPath: build.query<
         PostWorkSchedulesProjectPathApiResponse,
@@ -1759,18 +1866,21 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/work_schedules/project_path`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        providesTags: ['work_schedules'],
+        providesTags: ["work_schedules"],
       }),
-      postWorkerLoad: build.query<PostWorkerLoadApiResponse, PostWorkerLoadApiArg>({
+      postWorkerLoad: build.query<
+        PostWorkerLoadApiResponse,
+        PostWorkerLoadApiArg
+      >({
         query: (queryArg) => ({
           url: `/worker_load`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        providesTags: ['worker'],
+        providesTags: ["worker"],
       }),
     }),
     overrideExisting: false,
@@ -1779,7 +1889,7 @@ export { injectedRtkApi as generatedEditoastApi };
 export type GetAssetsByFilePathApiResponse = unknown;
 export type GetAssetsByFilePathApiArg = {
   /** File path */
-  '*file_path': string;
+  "*file_path": string;
 };
 export type PostAuthzGrantsApiResponse = unknown;
 export type PostAuthzGrantsApiArg = {
@@ -1813,11 +1923,12 @@ export type DeleteAuthzGroupsByGroupIdApiResponse = unknown;
 export type DeleteAuthzGroupsByGroupIdApiArg = {
   groupId: number;
 };
-export type GetAuthzMeApiResponse = /** status 200 Get the info of the current user */ {
-  id: number;
-  name: string;
-  roles: Role[];
-};
+export type GetAuthzMeApiResponse =
+  /** status 200 Get the info of the current user */ {
+    id: number;
+    name: string;
+    roles: Role[];
+  };
 export type GetAuthzMeApiArg = void;
 export type PostAuthzMeGrantsApiResponse =
   /** status 200 Get grants info of the current user for the given resources in body */ {
@@ -1832,10 +1943,11 @@ export type PostAuthzMeGrantsApiArg = {
     [key: string]: number[];
   };
 };
-export type GetAuthzMeGroupsApiResponse = /** status 200 Get the groups of the current user */ {
-  id: number;
-  name: string;
-}[];
+export type GetAuthzMeGroupsApiResponse =
+  /** status 200 Get the groups of the current user */ {
+    id: number;
+    name: string;
+  }[];
 export type GetAuthzMeGroupsApiArg = void;
 export type PostAuthzMePrivilegesApiResponse =
   /** status 200 The privileges of the user sending the request over each requested resource. The resource is omitted if it does not exist. An empty privileges list is returned if the user has no privileges over it. */ {
@@ -1881,16 +1993,17 @@ export type PostAuthzUsersApiArg = {
     roles: Role[];
   };
 };
-export type PostAuthzUsersInfoApiResponse = /** status 200 Get information on a list of users */ {
-  groups: {
+export type PostAuthzUsersInfoApiResponse =
+  /** status 200 Get information on a list of users */ {
+    groups: {
+      id: number;
+      name: string;
+    }[];
     id: number;
+    identities: string[];
     name: string;
+    roles: Role[];
   }[];
-  id: number;
-  identities: string[];
-  name: string;
-  roles: Role[];
-}[];
 export type PostAuthzUsersInfoApiArg = {
   /** A list of user IDs and identities to get information on */
   body: {
@@ -1902,16 +2015,17 @@ export type DeleteAuthzUsersByUserIdApiResponse = unknown;
 export type DeleteAuthzUsersByUserIdApiArg = {
   userId: number;
 };
-export type PatchAuthzUsersByUserIdApiResponse = /** status 200 The updated user */ {
-  groups: {
+export type PatchAuthzUsersByUserIdApiResponse =
+  /** status 200 The updated user */ {
+    groups: {
+      id: number;
+      name: string;
+    }[];
     id: number;
+    identities: string[];
     name: string;
-  }[];
-  id: number;
-  identities: string[];
-  name: string;
-  roles: Role[];
-};
+    roles: Role[];
+  };
 export type PatchAuthzUsersByUserIdApiArg = {
   userId: number;
   /** The new values for the user to update */
@@ -1942,11 +2056,13 @@ export type GetCatalogEntriesApiArg = {
   page?: number;
   pageSize?: number;
 };
-export type PostCatalogEntriesApiResponse = /** status 201 Catalog entry */ CatalogEntry;
+export type PostCatalogEntriesApiResponse =
+  /** status 201 Catalog entry */ CatalogEntry;
 export type PostCatalogEntriesApiArg = {
   catalogEntryForm: CatalogEntryForm;
 };
-export type PutCatalogEntriesByIdApiResponse = /** status 200 Catalog entry */ CatalogEntry;
+export type PutCatalogEntriesByIdApiResponse =
+  /** status 200 Catalog entry */ CatalogEntry;
 export type PutCatalogEntriesByIdApiArg = {
   /** A catalog entry ID */
   id: number;
@@ -1964,7 +2080,8 @@ export type PostDocumentsApiArg = {
   contentType: string;
   body: string;
 };
-export type GetDocumentsByDocumentKeyApiResponse = /** status 200 Document content */ string;
+export type GetDocumentsByDocumentKeyApiResponse =
+  /** status 200 Document content */ string;
 export type GetDocumentsByDocumentKeyApiArg = {
   /** The document's key */
   documentKey: number;
@@ -1988,7 +2105,8 @@ export type GetElectricalProfileSetByElectricalProfileSetIdApiResponse =
 export type GetElectricalProfileSetByElectricalProfileSetIdApiArg = {
   electricalProfileSetId: number;
 };
-export type DeleteElectricalProfileSetByElectricalProfileSetIdApiResponse = unknown;
+export type DeleteElectricalProfileSetByElectricalProfileSetIdApiResponse =
+  unknown;
 export type DeleteElectricalProfileSetByElectricalProfileSetIdApiArg = {
   electricalProfileSetId: number;
 };
@@ -2001,9 +2119,10 @@ export type GetElectricalProfileSetByElectricalProfileSetIdLevelOrderApiArg = {
 };
 export type GetHealthApiResponse = unknown;
 export type GetHealthApiArg = void;
-export type GetInfraApiResponse = /** status 200 All infras, paginated */ PaginationStats & {
-  results: Infra[];
-};
+export type GetInfraApiResponse =
+  /** status 200 All infras, paginated */ PaginationStats & {
+    results: Infra[];
+  };
 export type GetInfraApiArg = {
   page?: number;
   pageSize?: number;
@@ -2015,9 +2134,10 @@ export type PostInfraApiArg = {
     name: string;
   };
 };
-export type PostInfraRailjsonApiResponse = /** status 201 The imported infra id */ {
-  infra: number;
-};
+export type PostInfraRailjsonApiResponse =
+  /** status 201 The imported infra id */ {
+    infra: number;
+  };
 export type PostInfraRailjsonApiArg = {
   /** The name of the infrastructure. */
   name: string;
@@ -2036,14 +2156,16 @@ export type PostInfraRefreshApiArg = {
     If not provided, all available infras will be refreshed. */
   infras?: number[];
 };
-export type GetInfraVoltagesApiResponse = /** status 200 Voltages list */ string[];
+export type GetInfraVoltagesApiResponse =
+  /** status 200 Voltages list */ string[];
 export type GetInfraVoltagesApiArg = void;
 export type GetInfraByInfraIdApiResponse = /** status 200 The infra */ Infra;
 export type GetInfraByInfraIdApiArg = {
   /** An existing infra ID */
   infraId: number;
 };
-export type PutInfraByInfraIdApiResponse = /** status 200 The infra has been renamed */ Infra;
+export type PutInfraByInfraIdApiResponse =
+  /** status 200 The infra has been renamed */ Infra;
 export type PutInfraByInfraIdApiArg = {
   /** An existing infra ID */
   infraId: number;
@@ -2080,7 +2202,8 @@ export type GetInfraByInfraIdAutoFixesApiArg = {
   /** An existing infra ID */
   infraId: number;
 };
-export type GetInfraByInfraIdBboxApiResponse = /** status 200 The bbox of the infra if it contains tracks */ null | BoundingBox;
+export type GetInfraByInfraIdBboxApiResponse =
+  /** status 200 The bbox of the infra if it contains tracks */ null | BoundingBox;
 export type GetInfraByInfraIdBboxApiArg = {
   /** An existing infra ID */
   infraId: number;
@@ -2115,26 +2238,26 @@ export type GetInfraByInfraIdErrorsApiArg = {
   page?: number;
   pageSize?: number;
   /** Whether the response should include errors or warnings */
-  level?: 'warnings' | 'errors' | 'all';
+  level?: "warnings" | "errors" | "all";
   /** The type of error to filter on */
   errorType?:
-    | 'duplicated_group'
-    | 'empty_object'
-    | 'invalid_group'
-    | 'invalid_reference'
-    | 'invalid_route'
-    | 'invalid_switch_ports'
-    | 'missing_route'
-    | 'missing_buffer_stop'
-    | 'node_endpoints_not_unique'
-    | 'object_out_of_path'
-    | 'odd_buffer_stop_location'
-    | 'out_of_range'
-    | 'overlapping_electrifications'
-    | 'overlapping_speed_sections'
-    | 'overlapping_switches'
-    | 'unknown_port_name'
-    | 'unused_port';
+    | "duplicated_group"
+    | "empty_object"
+    | "invalid_group"
+    | "invalid_reference"
+    | "invalid_route"
+    | "invalid_switch_ports"
+    | "missing_route"
+    | "missing_buffer_stop"
+    | "node_endpoints_not_unique"
+    | "object_out_of_path"
+    | "odd_buffer_stop_location"
+    | "out_of_range"
+    | "overlapping_electrifications"
+    | "overlapping_speed_sections"
+    | "overlapping_switches"
+    | "unknown_port_name"
+    | "unused_port";
   /** Filter errors and warnings related to a given object */
   objectId?: string;
 };
@@ -2231,13 +2354,13 @@ export type PostInfraByInfraIdRoutesNodesApiArg = {
 export type GetInfraByInfraIdRoutesTrackRangesApiResponse =
   /** status 200 Foreach route, either tracks_ranges + switches found on the route, or an error */ (
     | (RoutePath & {
-        type: 'Computed';
+        type: "Computed";
       })
     | {
-        type: 'NotFound';
+        type: "NotFound";
       }
     | {
-        type: 'CantComputePath';
+        type: "CantComputePath";
       }
   )[];
 export type GetInfraByInfraIdRoutesTrackRangesApiArg = {
@@ -2255,7 +2378,7 @@ export type GetInfraByInfraIdRoutesAndWaypointTypeWaypointIdApiArg = {
   /** Infra ID */
   infraId: number;
   /** Type of the waypoint */
-  waypointType: 'Detector' | 'BufferStop';
+  waypointType: "Detector" | "BufferStop";
   /** Waypoint ID */
   waypointId: string;
 };
@@ -2283,7 +2406,8 @@ export type PostInfraByInfraIdUnlockApiArg = {
   /** An existing infra ID */
   infraId: number;
 };
-export type GetInfraByInfraIdVoltagesApiResponse = /** status 200 Voltages list */ string[];
+export type GetInfraByInfraIdVoltagesApiResponse =
+  /** status 200 Voltages list */ string[];
 export type GetInfraByInfraIdVoltagesApiArg = {
   /** An existing infra ID */
   infraId: number;
@@ -2322,18 +2446,18 @@ export type PostLevelCrossingOccupancyApiResponse =
       | {
           index: number;
           train_schedule_id: number;
-          type: 'base';
+          type: "base";
         }
       | {
           exception_id: number;
           index: number;
           train_schedule_id: number;
-          type: 'modified';
+          type: "modified";
         }
       | {
           exception_id: number;
           train_schedule_id: number;
-          type: 'created';
+          type: "created";
         }
     ) & {
       duration: PositiveDuration;
@@ -2351,9 +2475,10 @@ export type PostLevelCrossingOccupancyApiArg = {
     train_ids: number[];
   };
 };
-export type GetLightRollingStockApiResponse = /** status 200  */ PaginationStats & {
-  results: LightRollingStockWithLiveries[];
-};
+export type GetLightRollingStockApiResponse =
+  /** status 200  */ PaginationStats & {
+    results: LightRollingStockWithLiveries[];
+  };
 export type GetLightRollingStockApiArg = {
   page?: number;
   pageSize?: number;
@@ -2422,21 +2547,23 @@ export type DeleteMacroNotesByNoteIdApiResponse = unknown;
 export type DeleteMacroNotesByNoteIdApiArg = {
   noteId: number;
 };
-export type GetProjectsApiResponse = /** status 200 The list of projects */ PaginationStats & {
-  results: ProjectWithStudies[];
-};
+export type GetProjectsApiResponse =
+  /** status 200 The list of projects */ PaginationStats & {
+    results: ProjectWithStudies[];
+  };
 export type GetProjectsApiArg = {
   page?: number;
   pageSize?: number;
   ordering?:
-    | 'NameAsc'
-    | 'NameDesc'
-    | 'CreationDateAsc'
-    | 'CreationDateDesc'
-    | 'LastModifiedDesc'
-    | 'LastModifiedAsc';
+    | "NameAsc"
+    | "NameDesc"
+    | "CreationDateAsc"
+    | "CreationDateDesc"
+    | "LastModifiedDesc"
+    | "LastModifiedAsc";
 };
-export type PostProjectsApiResponse = /** status 201 The created project */ ProjectWithStudies;
+export type PostProjectsApiResponse =
+  /** status 201 The created project */ ProjectWithStudies;
 export type PostProjectsApiArg = {
   projectCreateForm: ProjectCreateForm;
 };
@@ -2459,7 +2586,8 @@ export type PatchProjectsByProjectIdApiArg = {
   /** The fields to update */
   projectPatchForm: ProjectPatchForm;
 };
-export type PostRollingStockApiResponse = /** status 200 The created rolling stock */ RollingStock;
+export type PostRollingStockApiResponse =
+  /** status 200 The created rolling stock */ RollingStock;
 export type PostRollingStockApiArg = {
   locked?: boolean;
   rollingStockForm: RollingStockForm;
@@ -2523,14 +2651,15 @@ export type GetScenariosApiArg = {
   page?: number;
   pageSize?: number;
   ordering?:
-    | 'NameAsc'
-    | 'NameDesc'
-    | 'CreationDateAsc'
-    | 'CreationDateDesc'
-    | 'LastModifiedDesc'
-    | 'LastModifiedAsc';
+    | "NameAsc"
+    | "NameDesc"
+    | "CreationDateAsc"
+    | "CreationDateDesc"
+    | "LastModifiedDesc"
+    | "LastModifiedAsc";
 };
-export type PostScenariosApiResponse = /** status 201 The created scenario */ ScenarioWithDetails;
+export type PostScenariosApiResponse =
+  /** status 201 The created scenario */ ScenarioWithDetails;
 export type PostScenariosApiArg = {
   scenarioCreateForm: ScenarioCreateForm;
 };
@@ -2563,7 +2692,8 @@ export type PostScenariosByScenarioIdMatchMacroNodesApiArg = {
     operational_point_references: OperationalPointReference[];
   };
 };
-export type PostSearchApiResponse = /** status 200 The search results */ SearchResultItem[];
+export type PostSearchApiResponse =
+  /** status 200 The search results */ SearchResultItem[];
 export type PostSearchApiArg = {
   page?: number;
   pageSize?: number;
@@ -2613,7 +2743,8 @@ export type GetStdcmDebugDataByTraceIdApiArg = {
 export type GetStdcmSearchEnvironmentApiResponse =
   /** status 200  */ StdcmSearchEnvironmentResponse;
 export type GetStdcmSearchEnvironmentApiArg = void;
-export type PostStdcmSearchEnvironmentApiResponse = /** status 201  */ StdcmSearchEnvironment;
+export type PostStdcmSearchEnvironmentApiResponse =
+  /** status 201  */ StdcmSearchEnvironment;
 export type PostStdcmSearchEnvironmentApiArg = {
   stdcmSearchEnvironmentCreateForm: StdcmSearchEnvironmentCreateForm;
 };
@@ -2633,11 +2764,12 @@ export type DeleteStdcmSearchEnvironmentByEnvIdApiArg = {
 export type GetStdcmRequestsApiResponse =
   /** status 200 List of stdcm requests */ ListStdcmRequestResponse;
 export type GetStdcmRequestsApiArg = {
-  by?: 'group' | 'user';
+  by?: "group" | "user";
   after?: string;
   limit?: number;
 };
-export type PostStdcmRequestsApiResponse = /** status 201 Stdcm request */ StdcmRequest;
+export type PostStdcmRequestsApiResponse =
+  /** status 201 Stdcm request */ StdcmRequest;
 export type PostStdcmRequestsApiArg = {
   stdcmRequestForm: StdcmRequestForm;
 };
@@ -2645,26 +2777,29 @@ export type DeleteStdcmRequestsByIdApiResponse = unknown;
 export type DeleteStdcmRequestsByIdApiArg = {
   id: number;
 };
-export type GetStudiesApiResponse = /** status 200 The list of studies */ PaginationStats & {
-  results: StudyWithScenarios[];
-};
+export type GetStudiesApiResponse =
+  /** status 200 The list of studies */ PaginationStats & {
+    results: StudyWithScenarios[];
+  };
 export type GetStudiesApiArg = {
   projectId: number;
   page?: number;
   pageSize?: number;
   ordering?:
-    | 'NameAsc'
-    | 'NameDesc'
-    | 'CreationDateAsc'
-    | 'CreationDateDesc'
-    | 'LastModifiedDesc'
-    | 'LastModifiedAsc';
+    | "NameAsc"
+    | "NameDesc"
+    | "CreationDateAsc"
+    | "CreationDateDesc"
+    | "LastModifiedDesc"
+    | "LastModifiedAsc";
 };
-export type PostStudiesApiResponse = /** status 201 The created study */ StudyWithScenarios;
+export type PostStudiesApiResponse =
+  /** status 201 The created study */ StudyWithScenarios;
 export type PostStudiesApiArg = {
   studyCreateForm: StudyCreateForm;
 };
-export type GetStudiesByStudyIdApiResponse = /** status 200 The requested study */ StudyResponse;
+export type GetStudiesByStudyIdApiResponse =
+  /** status 200 The requested study */ StudyResponse;
 export type GetStudiesByStudyIdApiArg = {
   studyId: number;
 };
@@ -2685,7 +2820,8 @@ export type GetSubCategoryApiArg = {
   page?: number;
   pageSize?: number;
 };
-export type PostSubCategoryApiResponse = /** status 200 Create sub categories */ SubCategory[];
+export type PostSubCategoryApiResponse =
+  /** status 200 Create sub categories */ SubCategory[];
 export type PostSubCategoryApiArg = {
   body: SubCategory[];
 };
@@ -2709,7 +2845,8 @@ export type PostTemporarySpeedLimitGroupApiArg = {
     }[];
   };
 };
-export type GetTimetableApiResponse = /** status 200 List of timetables */ ListTimetablesResponse;
+export type GetTimetableApiResponse =
+  /** status 200 List of timetables */ ListTimetablesResponse;
 export type GetTimetableApiArg = {
   timetableType?: TimetableType;
   isTrainScheduleSet?: boolean;
@@ -2718,7 +2855,8 @@ export type GetTimetableApiArg = {
   page?: number;
   pageSize?: number;
 };
-export type PostTimetableApiResponse = /** status 201 The created timetable */ TimetableResult;
+export type PostTimetableApiResponse =
+  /** status 201 The created timetable */ TimetableResult;
 export type PostTimetableApiArg = {
   timetableForm: TimetableForm;
 };
@@ -2733,13 +2871,15 @@ export type DeleteTimetableByIdApiArg = {
   /** A timetable ID */
   id: number;
 };
-export type PatchTimetableByIdApiResponse = /** status 200 The updated timetable */ TimetableResult;
+export type PatchTimetableByIdApiResponse =
+  /** status 200 The updated timetable */ TimetableResult;
 export type PatchTimetableByIdApiArg = {
   /** A timetable ID */
   id: number;
   timetablePatchForm: TimetablePatchForm;
 };
-export type GetTimetableByIdConflictsApiResponse = /** status 200 List of conflicts */ Conflict[];
+export type GetTimetableByIdConflictsApiResponse =
+  /** status 200 List of conflicts */ Conflict[];
 export type GetTimetableByIdConflictsApiArg = {
   /** A timetable ID */
   id: number;
@@ -2794,21 +2934,21 @@ export type GetTimetableByIdRoundTripsApiArg = {
 };
 export type PostTimetableByIdStdcmApiResponse =
   /** status 200 The simulation result */
-  | {
-      data: StdcmProgressionEvent;
-      event: 'ongoing';
-    }
-  | {
-      data: StdcmResponse;
-      event: 'completed';
-    };
+    | {
+        data: StdcmProgressionEvent;
+        event: "ongoing";
+      }
+    | {
+        data: StdcmResponse;
+        event: "completed";
+      };
 export type PostTimetableByIdStdcmApiArg = {
   /** timetable_id */
   id: number;
   /** The infra id */
   infra: number;
   /** Whether this request is a fallback, sent after an initial request failed to find a path */
-  'x-osrd-stdcm-fallback'?: boolean;
+  "x-osrd-stdcm-fallback"?: boolean;
   body: {
     /** Set of authorized track section ids, empty means no restriction */
     allowed_track_sections?: string[];
@@ -2854,11 +2994,12 @@ export type PostTimetableByIdTrainScheduleExceptionApiArg = {
     train_schedule_id: number;
   };
 };
-export type PostTimetableByIdTrainScheduleLinkingsApiResponse = /** status 201 Linkings created */ {
-  id: number;
-  source: LinkingOccurrenceId;
-  target: LinkingOccurrenceId;
-}[];
+export type PostTimetableByIdTrainScheduleLinkingsApiResponse =
+  /** status 201 Linkings created */ {
+    id: number;
+    source: LinkingOccurrenceId;
+    target: LinkingOccurrenceId;
+  }[];
 export type PostTimetableByIdTrainScheduleLinkingsApiArg = {
   /** A timetable ID */
   id: number;
@@ -2910,9 +3051,10 @@ export type GetTimetableByIdTrainSchedulesAndTrainScheduleIdApiArg = {
   id: number;
   trainScheduleId: number;
 };
-export type GetTowedRollingStockApiResponse = /** status 200  */ PaginationStats & {
-  results: TowedRollingStock[];
-};
+export type GetTowedRollingStockApiResponse =
+  /** status 200  */ PaginationStats & {
+    results: TowedRollingStock[];
+  };
 export type GetTowedRollingStockApiArg = {
   page?: number;
   pageSize?: number;
@@ -2934,7 +3076,8 @@ export type PutTowedRollingStockByTowedRollingStockIdApiArg = {
   towedRollingStockId: number;
   towedRollingStockForm: TowedRollingStockForm;
 };
-export type PatchTowedRollingStockByTowedRollingStockIdLockedApiResponse = unknown;
+export type PatchTowedRollingStockByTowedRollingStockIdLockedApiResponse =
+  unknown;
 export type PatchTowedRollingStockByTowedRollingStockIdLockedApiArg = {
   towedRollingStockId: number;
   towedRollingStockLockedForm: TowedRollingStockLockedForm;
@@ -3037,9 +3180,10 @@ export type PostTrainSchedulesOccupancyBlocksApiResponse = /** status 200  */ {
 export type PostTrainSchedulesOccupancyBlocksApiArg = {
   occupancyBlockForm: OccupancyBlockForm;
 };
-export type PostTrainSchedulesProjectPathApiResponse = /** status 200 Project Path Output */ {
-  [key: string]: ProjectPathTrainScheduleResult;
-};
+export type PostTrainSchedulesProjectPathApiResponse =
+  /** status 200 Project Path Output */ {
+    [key: string]: ProjectPathTrainScheduleResult;
+  };
 export type PostTrainSchedulesProjectPathApiArg = {
   projectPathForm: ProjectPathForm;
 };
@@ -3057,7 +3201,7 @@ export type PostTrainSchedulesProjectPathOpApiArg = {
       | {
           /** The object id of an operational point */
           operational_point: string;
-          type: 'id';
+          type: "id";
         }
       | {
           country_code: string;
@@ -3065,12 +3209,12 @@ export type PostTrainSchedulesProjectPathOpApiArg = {
           main_code: string;
           /** An optional secondary code to identify a more specific location */
           secondary_code?: null | string;
-          type: 'domestic';
+          type: "domestic";
         }
       | {
           /** An optional secondary code to identify a more specific location */
           secondary_code?: null | string;
-          type: 'uic';
+          type: "uic";
           /** The [UIC](https://en.wikipedia.org/wiki/List_of_UIC_country_codes) code of an operational point */
           uic: number;
         }
@@ -3100,18 +3244,18 @@ export type PostTrainSchedulesTrackOccupancyApiResponse =
       | {
           index: number;
           train_schedule_id: number;
-          type: 'base';
+          type: "base";
         }
       | {
           exception_id: number;
           index: number;
           train_schedule_id: number;
-          type: 'modified';
+          type: "modified";
         }
       | {
           exception_id: number;
           train_schedule_id: number;
-          type: 'created';
+          type: "created";
         }
     ) & {
       duration: PositiveDuration;
@@ -3148,7 +3292,8 @@ export type GetTrainSchedulesByIdEtcsBrakingCurvesApiArg = {
   electricalProfileSetId?: number;
   exceptionId?: number;
 };
-export type GetTrainSchedulesByIdPathApiResponse = /** status 200 The path */ PathfindingResult;
+export type GetTrainSchedulesByIdPathApiResponse =
+  /** status 200 The path */ PathfindingResult;
 export type GetTrainSchedulesByIdPathApiArg = {
   id: number;
   infraId: number;
@@ -3166,7 +3311,8 @@ export type GetTrainSchedulesByIdSimulationApiArg = {
   electricalProfileSetId?: number;
   exceptionId?: number;
 };
-export type GetVersionApiResponse = /** status 200 Return the service version */ Version;
+export type GetVersionApiResponse =
+  /** status 200 Return the service version */ Version;
 export type GetVersionApiArg = void;
 export type PostWorkSchedulesApiResponse =
   /** status 201 The id of the created work schedule group */ {
@@ -3223,7 +3369,7 @@ export type PostWorkSchedulesProjectPathApiResponse =
     /** The date and time when the work schedule takes effect. */
     start_date_time: string;
     /** The type of the work schedule. */
-    type: 'CATENARY' | 'TRACK';
+    type: "CATENARY" | "TRACK";
   }[];
 export type PostWorkSchedulesProjectPathApiArg = {
   body: {
@@ -3231,7 +3377,8 @@ export type PostWorkSchedulesProjectPathApiArg = {
     work_schedule_group_id: number;
   };
 };
-export type PostWorkerLoadApiResponse = /** status 200 The worker status */ WorkerStatus;
+export type PostWorkerLoadApiResponse =
+  /** status 200 The worker status */ WorkerStatus;
 export type PostWorkerLoadApiArg = {
   body: {
     /** The infra id of the worker to load */
@@ -3240,8 +3387,8 @@ export type PostWorkerLoadApiArg = {
     timetable_id?: number | null;
   };
 };
-export type StandardGrant = 'RESTRICTED_READER' | 'READER' | 'WRITER' | 'OWNER';
-export type ResourceType = 'infra' | 'rolling_stock' | 'project';
+export type StandardGrant = "RESTRICTED_READER" | "READER" | "WRITER" | "OWNER";
+export type ResourceType = "infra" | "rolling_stock" | "project";
 export type GrantBody = {
   grant: StandardGrant;
   resource_id: number;
@@ -3253,19 +3400,19 @@ export type RevokeBody = {
   resource_type: ResourceType;
   subject_id: number;
 };
-export type Role = 'Admin' | 'Stdcm' | 'OperationalStudies';
+export type Role = "Admin" | "Stdcm" | "OperationalStudies";
 export type StandardPrivilege =
-  | 'can_restricted_read'
-  | 'can_share_restricted_read'
-  | 'can_read'
-  | 'can_share_read'
-  | 'can_write'
-  | 'can_share_write'
-  | 'can_delete'
-  | 'can_share_ownership'
-  | 'can_revoke'
-  | 'has_access';
-export type SubjectType = 'User' | 'Group';
+  | "can_restricted_read"
+  | "can_share_restricted_read"
+  | "can_read"
+  | "can_share_read"
+  | "can_write"
+  | "can_share_write"
+  | "can_delete"
+  | "can_share_ownership"
+  | "can_revoke"
+  | "has_access";
+export type SubjectType = "User" | "Group";
 export type PaginationStats = {
   /** The total number of items */
   count: number;
@@ -3350,7 +3497,7 @@ export type Detector = {
   position: number;
   track: string;
 };
-export type ApplicableDirections = 'START_TO_STOP' | 'STOP_TO_START' | 'BOTH';
+export type ApplicableDirections = "START_TO_STOP" | "STOP_TO_START" | "BOTH";
 export type ApplicableDirectionsTrackRange = {
   applicable_directions: ApplicableDirections;
   begin: number;
@@ -3388,14 +3535,14 @@ export type LevelCrossing = {
   /** Short zone length in mm */
   short_zone_length: number;
 };
-export type Direction = 'START_TO_STOP' | 'STOP_TO_START';
+export type Direction = "START_TO_STOP" | "STOP_TO_START";
 export type DirectionalTrackRange = {
   begin: number;
   direction: Direction;
   end: number;
   track: string;
 };
-export type Side = 'LEFT' | 'RIGHT' | 'CENTER';
+export type Side = "LEFT" | "RIGHT" | "CENTER";
 export type Sign = {
   direction: Direction;
   kp: string;
@@ -3452,11 +3599,11 @@ export type OperationalPoint = {
 export type Waypoint =
   | {
       id: string;
-      type: 'BufferStop';
+      type: "BufferStop";
     }
   | {
       id: string;
-      type: 'Detector';
+      type: "Detector";
     };
 export type Route = {
   entry_point: Waypoint;
@@ -3524,7 +3671,7 @@ export type SwitchSncfExtension = {
 export type SwitchExtensions = {
   sncf?: null | SwitchSncfExtension;
 };
-export type Endpoint = 'BEGIN' | 'END';
+export type Endpoint = "BEGIN" | "END";
 export type TrackEndpoint = {
   endpoint: Endpoint;
   track: string;
@@ -3560,18 +3707,18 @@ export type GeoJsonPointValue = number[];
 export type GeoJsonLineStringValue = GeoJsonPointValue[];
 export type GeoJsonLineString = {
   coordinates: GeoJsonLineStringValue;
-  type: 'LineString';
+  type: "LineString";
 };
 export type LoadingGaugeType =
-  | 'G1'
-  | 'G2'
-  | 'GA'
-  | 'GB'
-  | 'GB1'
-  | 'GC'
-  | 'FR3.3'
-  | 'FR3.3/GB/G2'
-  | 'GLOTT';
+  | "G1"
+  | "G2"
+  | "GA"
+  | "GB"
+  | "GB1"
+  | "GC"
+  | "FR3.3"
+  | "FR3.3/GB/G2"
+  | "GLOTT";
 export type LoadingGaugeLimit = {
   begin: number;
   category: LoadingGaugeType;
@@ -3621,66 +3768,66 @@ export type RailJson = {
 };
 export type InfraObject =
   | {
-      obj_type: 'TrackSection';
+      obj_type: "TrackSection";
       railjson: TrackSection;
     }
   | {
-      obj_type: 'Signal';
+      obj_type: "Signal";
       railjson: Signal;
     }
   | {
-      obj_type: 'NeutralSection';
+      obj_type: "NeutralSection";
       railjson: NeutralSection;
     }
   | {
-      obj_type: 'SpeedSection';
+      obj_type: "SpeedSection";
       railjson: SpeedSection;
     }
   | {
-      obj_type: 'Switch';
+      obj_type: "Switch";
       railjson: Switch;
     }
   | {
-      obj_type: 'SwitchType';
+      obj_type: "SwitchType";
       railjson: SwitchType;
     }
   | {
-      obj_type: 'Detector';
+      obj_type: "Detector";
       railjson: Detector;
     }
   | {
-      obj_type: 'BufferStop';
+      obj_type: "BufferStop";
       railjson: BufferStop;
     }
   | {
-      obj_type: 'Route';
+      obj_type: "Route";
       railjson: Route;
     }
   | {
-      obj_type: 'OperationalPoint';
+      obj_type: "OperationalPoint";
       railjson: OperationalPoint;
     }
   | {
-      obj_type: 'Electrification';
+      obj_type: "Electrification";
       railjson: Electrification;
     }
   | {
-      obj_type: 'LevelCrossing';
+      obj_type: "LevelCrossing";
       railjson: LevelCrossing;
     };
 export type ObjectType =
-  | 'TrackSection'
-  | 'Signal'
-  | 'SpeedSection'
-  | 'Detector'
-  | 'NeutralSection'
-  | 'Switch'
-  | 'SwitchType'
-  | 'BufferStop'
-  | 'Route'
-  | 'OperationalPoint'
-  | 'Electrification'
-  | 'LevelCrossing';
+  | "TrackSection"
+  | "Signal"
+  | "SpeedSection"
+  | "Detector"
+  | "NeutralSection"
+  | "Switch"
+  | "SwitchType"
+  | "BufferStop"
+  | "Route"
+  | "OperationalPoint"
+  | "Electrification"
+  | "LevelCrossing";
 export type AddOperation = {
   /** JSON-Pointer value [RFC6901](https://tools.ietf.org/html/rfc6901) that references a location
     within the target document where the operation is performed. */
@@ -3725,26 +3872,26 @@ export type TestOperation = {
 };
 export type PatchOperation =
   | (AddOperation & {
-      op: 'add';
+      op: "add";
     })
   | (RemoveOperation & {
-      op: 'remove';
+      op: "remove";
     })
   | (ReplaceOperation & {
-      op: 'replace';
+      op: "replace";
     })
   | (MoveOperation & {
-      op: 'move';
+      op: "move";
     })
   | (CopyOperation & {
-      op: 'copy';
+      op: "copy";
     })
   | (TestOperation & {
-      op: 'test';
+      op: "test";
     });
 export type Operation =
   | (InfraObject & {
-      operation_type: 'CREATE';
+      operation_type: "CREATE";
     })
   | ({
       obj_id: string;
@@ -3752,13 +3899,13 @@ export type Operation =
       /** Representation of JSON Patch (list of patch operations) */
       railjson_patch: PatchOperation[];
     } & {
-      operation_type: 'UPDATE';
+      operation_type: "UPDATE";
     })
   | ({
       obj_id: string;
       obj_type: ObjectType;
     } & {
-      operation_type: 'DELETE';
+      operation_type: "DELETE";
     });
 export type BoundingBox = {
   max_lat: number;
@@ -3772,68 +3919,68 @@ export type ObjectRef = {
 };
 export type InfraErrorType =
   | {
-      error_type: 'duplicated_group';
+      error_type: "duplicated_group";
       original_group_path: string;
     }
   | {
-      error_type: 'empty_object';
+      error_type: "empty_object";
     }
   | {
-      error_type: 'invalid_group';
+      error_type: "invalid_group";
       group: string;
       switch_type: string;
     }
   | {
-      error_type: 'invalid_reference';
+      error_type: "invalid_reference";
       reference: ObjectRef;
     }
   | {
-      error_type: 'invalid_route';
+      error_type: "invalid_route";
     }
   | {
-      error_type: 'invalid_switch_ports';
+      error_type: "invalid_switch_ports";
     }
   | {
-      error_type: 'missing_route';
+      error_type: "missing_route";
     }
   | {
       endpoint: Endpoint;
-      error_type: 'missing_buffer_stop';
+      error_type: "missing_buffer_stop";
     }
   | {
-      error_type: 'node_endpoints_not_unique';
+      error_type: "node_endpoints_not_unique";
     }
   | {
-      error_type: 'object_out_of_path';
+      error_type: "object_out_of_path";
       reference: ObjectRef;
     }
   | {
-      error_type: 'odd_buffer_stop_location';
+      error_type: "odd_buffer_stop_location";
     }
   | {
-      error_type: 'out_of_range';
+      error_type: "out_of_range";
       expected_range: number[];
       position: number;
       reference: ObjectRef;
     }
   | {
-      error_type: 'overlapping_electrifications';
+      error_type: "overlapping_electrifications";
       reference: ObjectRef;
     }
   | {
-      error_type: 'overlapping_speed_sections';
+      error_type: "overlapping_speed_sections";
       reference: ObjectRef;
     }
   | {
-      error_type: 'overlapping_switches';
+      error_type: "overlapping_switches";
       reference: ObjectRef;
     }
   | {
-      error_type: 'unknown_port_name';
+      error_type: "unknown_port_name";
       port_name: string;
     }
   | {
-      error_type: 'unused_port';
+      error_type: "unused_port";
       port_name: string;
     };
 export type InfraError = {
@@ -3845,7 +3992,7 @@ export type InfraError = {
 };
 export type GeoJsonPoint = {
   coordinates: GeoJsonPointValue;
-  type: 'Point';
+  type: "Point";
 };
 export type RelatedOperationalPointPart = OperationalPointPart & {
   geo?: null | GeoJsonPoint;
@@ -3868,7 +4015,7 @@ export type OperationalPointReference =
   | {
       /** The object id of an operational point */
       operational_point: string;
-      type: 'id';
+      type: "id";
     }
   | {
       country_code: string;
@@ -3876,34 +4023,34 @@ export type OperationalPointReference =
       main_code: string;
       /** An optional secondary code to identify a more specific location */
       secondary_code?: null | string;
-      type: 'domestic';
+      type: "domestic";
     }
   | {
       /** An optional secondary code to identify a more specific location */
       secondary_code?: null | string;
-      type: 'uic';
+      type: "uic";
       /** The [UIC](https://en.wikipedia.org/wiki/List_of_UIC_country_codes) code of an operational point */
       uic: number;
     };
 export type GeoJsonMultiPointValue = GeoJsonPointValue[];
 export type GeoJsonMultiPoint = {
   coordinates: GeoJsonMultiPointValue;
-  type: 'MultiPoint';
+  type: "MultiPoint";
 };
 export type GeoJsonMultiLineStringValue = GeoJsonLineStringValue[];
 export type GeoJsonMultiLineString = {
   coordinates: GeoJsonMultiLineStringValue;
-  type: 'MultiLineString';
+  type: "MultiLineString";
 };
 export type GeoJsonPolygonValue = GeoJsonLineStringValue[];
 export type GeoJsonPolygon = {
   coordinates: GeoJsonPolygonValue;
-  type: 'Polygon';
+  type: "Polygon";
 };
 export type GeoJsonMultiPolygonValue = GeoJsonPolygonValue[];
 export type GeoJsonMultiPolygon = {
   coordinates: GeoJsonMultiPolygonValue;
-  type: 'MultiPolygon';
+  type: "MultiPolygon";
 };
 export type GeoJson =
   | GeoJsonPoint
@@ -3962,15 +4109,15 @@ export type PathProperties = {
     /** List of `n+1` values associated to the ranges */
     values: (
       | {
-          type: 'electrification';
+          type: "electrification";
           voltage: string;
         }
       | {
           lower_pantograph: boolean;
-          type: 'neutral_section';
+          type: "neutral_section";
         }
       | {
-          type: 'non_electrified';
+          type: "non_electrified";
         }
     )[];
   };
@@ -4066,32 +4213,32 @@ export type OperationalPointPartReference = {
 };
 export type PathItemLocation =
   | (TrackOffset & {
-      type: 'track_offset';
+      type: "track_offset";
     })
   | (OperationalPointPartReference & {
-      type: 'operational_point_part_reference';
+      type: "operational_point_part_reference";
     });
 export type CorePathfindingInputError =
   | {
-      error_type: 'invalid_path_items';
+      error_type: "invalid_path_items";
       items: {
         index: number;
         path_item: PathItemLocation;
       }[];
     }
   | {
-      error_type: 'not_enough_path_items';
+      error_type: "not_enough_path_items";
     }
   | {
-      error_type: 'unauthorized_rolling_stock';
+      error_type: "unauthorized_rolling_stock";
       rolling_stock_id: number;
     }
   | {
-      error_type: 'rolling_stock_not_found';
+      error_type: "rolling_stock_not_found";
       rolling_stock_name: string;
     }
   | {
-      error_type: 'zero_length_path';
+      error_type: "zero_length_path";
     };
 export type CoreOffsetRange = {
   end: number;
@@ -4111,38 +4258,38 @@ export type CoreIncompatibleConstraints = {
 };
 export type CorePathfindingNotFound =
   | {
-      error_type: 'not_found_in_blocks';
+      error_type: "not_found_in_blocks";
       length: number;
       track_section_ranges: CoreTrackRange[];
     }
   | {
-      error_type: 'not_found_in_routes';
+      error_type: "not_found_in_routes";
       length: number;
       track_section_ranges: CoreTrackRange[];
     }
   | {
-      error_type: 'not_found_in_tracks';
+      error_type: "not_found_in_tracks";
     }
   | {
-      error_type: 'incompatible_constraints';
+      error_type: "incompatible_constraints";
       incompatible_constraints: CoreIncompatibleConstraints;
       relaxed_constraints_path: CorePathfindingResult;
     };
 export type PathfindingFailure =
   | (CorePathfindingInputError & {
-      failed_status: 'pathfinding_input_error';
+      failed_status: "pathfinding_input_error";
     })
   | (CorePathfindingNotFound & {
-      failed_status: 'pathfinding_not_found';
+      failed_status: "pathfinding_not_found";
     });
 export type PathfindingResult =
   | (CorePathfindingResult & {
-      status: 'success';
+      status: "success";
     })
   | (PathfindingFailure & {
-      status: 'failure';
+      status: "failure";
     });
-export type ForcedStopType = 'GENERAL_STOP' | 'OVERTAKE';
+export type ForcedStopType = "GENERAL_STOP" | "OVERTAKE";
 export type OperationalPointStop = {
   id: string;
   stop_type: ForcedStopType;
@@ -4151,7 +4298,12 @@ export type PathfindingItem = {
   can_backtrack: boolean;
   location: PathItemLocation;
 };
-export type SupportedSignalingSystemVariant = 'BAL' | 'BAPR' | 'TVM300' | 'TVM430' | 'ETCS_LEVEL2';
+export type SupportedSignalingSystemVariant =
+  | "BAL"
+  | "BAPR"
+  | "TVM300"
+  | "TVM430"
+  | "ETCS_LEVEL2";
 export type PathfindingInput = {
   /** Set of authorized track section ids, empty means no restriction */
   allowed_track_sections?: string[];
@@ -4208,16 +4360,16 @@ export type RollingStockMetadata = {
   unit: string;
 };
 export type TrainMainCategory =
-  | 'HIGH_SPEED_TRAIN'
-  | 'INTERCITY_TRAIN'
-  | 'REGIONAL_TRAIN'
-  | 'NIGHT_TRAIN'
-  | 'COMMUTER_TRAIN'
-  | 'FREIGHT_TRAIN'
-  | 'FAST_FREIGHT_TRAIN'
-  | 'TRAM_TRAIN'
-  | 'TOURISTIC_TRAIN'
-  | 'WORK_TRAIN';
+  | "HIGH_SPEED_TRAIN"
+  | "INTERCITY_TRAIN"
+  | "REGIONAL_TRAIN"
+  | "NIGHT_TRAIN"
+  | "COMMUTER_TRAIN"
+  | "FREIGHT_TRAIN"
+  | "FAST_FREIGHT_TRAIN"
+  | "TRAM_TRAIN"
+  | "TOURISTIC_TRAIN"
+  | "WORK_TRAIN";
 export type SpeedIntervalValueCurve = {
   /** Speed in m/s (sorted ascending)
     External bounds are implicit to [0, rolling_stock.max_speed] */
@@ -4258,20 +4410,20 @@ export type EtcsBrakeParams = {
 };
 export type SupportedSignalingSystem =
   | {
-      type: 'BAL';
+      type: "BAL";
     }
   | {
-      type: 'BAPR';
+      type: "BAPR";
     }
   | {
-      type: 'TVM300';
+      type: "TVM300";
     }
   | {
-      type: 'TVM430';
+      type: "TVM430";
     }
   | {
       brake_params: EtcsBrakeParams;
-      type: 'ETCS_LEVEL2';
+      type: "ETCS_LEVEL2";
     };
 export type LightRollingStock = {
   base_power_class: string | null;
@@ -4307,11 +4459,11 @@ export type LightRollingStockWithLiveries = LightRollingStock & {
 export type Tags = string[];
 export type OperationalPointReferenceNode =
   | (TrackOffset & {
-      type: 'track_offset';
+      type: "track_offset";
     })
   | {
       operational_point: OperationalPointReference;
-      type: 'operational_point_reference';
+      type: "operational_point_reference";
     };
 export type MacroNodeResponse = {
   full_name?: string | null;
@@ -4402,7 +4554,7 @@ export type ProjectPatchForm = {
   objectives?: string | null;
   tags?: null | Tags;
 };
-export type Comfort = 'STANDARD' | 'AIR_CONDITIONING' | 'HEATING';
+export type Comfort = "STANDARD" | "AIR_CONDITIONING" | "HEATING";
 export type EffortCurveConditions = {
   comfort: null | Comfort;
   electrical_profile_level: string | null;
@@ -4447,20 +4599,20 @@ export type EnergyStorage = {
 export type EnergySource =
   | {
       efficiency: number;
-      energy_source_type: 'Electrification';
+      energy_source_type: "Electrification";
       max_input_power: SpeedDependantPower;
       max_output_power: SpeedDependantPower;
     }
   | {
       efficiency: number;
-      energy_source_type: 'PowerPack';
+      energy_source_type: "PowerPack";
       energy_storage: EnergyStorage;
       max_input_power: SpeedDependantPower;
       max_output_power: SpeedDependantPower;
     }
   | {
       efficiency: number;
-      energy_source_type: 'Battery';
+      energy_source_type: "Battery";
       energy_storage: EnergyStorage;
       max_input_power: SpeedDependantPower;
       max_output_power: SpeedDependantPower;
@@ -4593,7 +4745,7 @@ export type Scenario = {
   study_id: number;
   tags: Tags;
 };
-export type TimetableType = 'CALENDAR' | 'HOURLY';
+export type TimetableType = "CALENDAR" | "HOURLY";
 export type TimetableSummary = {
   id: number;
   name?: string | null;
@@ -4647,11 +4799,11 @@ export type ScenarioPatchForm = {
 };
 export type ScenarioEvent =
   | (MacroNoteResponse & {
-      type: 'MacroNoteUpserted';
+      type: "MacroNoteUpserted";
     })
   | {
       id: number;
-      type: 'MacroNoteDeleted';
+      type: "MacroNoteDeleted";
     };
 export type ScenarioEventMessage =
   | {
@@ -4660,7 +4812,7 @@ export type ScenarioEventMessage =
         event: ScenarioEvent;
       };
     }
-  | 'FatalError';
+  | "FatalError";
 export type SearchResultItemTrack = {
   infra_id: number;
   line_code: number;
@@ -4751,7 +4903,7 @@ export type PowerRestrictionItem = {
   to: string;
   value: string;
 };
-export type ReceptionSignal = 'OPEN' | 'STOP' | 'SHORT_SLIP_STOP';
+export type ReceptionSignal = "OPEN" | "STOP" | "SHORT_SLIP_STOP";
 export type ScheduleItem = {
   arrival?: null | PositiveDuration;
   /** Position on the path of the schedule item. */
@@ -4812,16 +4964,16 @@ export type SearchResultItem =
   | SearchResultItemGroup
   | SearchResultItemMacroNode;
 export type SearchObjectType =
-  | 'track'
-  | 'signal'
-  | 'project'
-  | 'study'
-  | 'scenario'
-  | 'trainschedule'
-  | 'operationalpoint'
-  | 'user'
-  | 'group'
-  | 'macronode';
+  | "track"
+  | "signal"
+  | "project"
+  | "study"
+  | "scenario"
+  | "trainschedule"
+  | "operationalpoint"
+  | "user"
+  | "group"
+  | "macronode";
 export type SearchQuery = boolean | number | number | string | object;
 export type SearchPayload = {
   /** Whether to return the SQL query instead of executing it
@@ -4886,7 +5038,7 @@ export type SimilarTrainWaypoint = {
   id: string;
   stop: boolean;
 };
-export type RequirementType = 'TRAIN' | 'WORK_SCHEDULE';
+export type RequirementType = "TRAIN" | "WORK_SCHEDULE";
 export type RequirementId = {
   id: string;
   type: RequirementType;
@@ -4917,7 +5069,7 @@ export type SimDebugTrainZoneRequirement = {
   source?: null | RequirementId;
   zone_name: string;
 };
-export type DriverAction = 'TRACTING' | 'BRAKING' | 'COASTING';
+export type DriverAction = "TRACTING" | "BRAKING" | "COASTING";
 export type CoreDriverActions = {
   /** List of `n` boundaries of the ranges.
     A boundary is a distance from the beginning of the path in mm.
@@ -5009,15 +5161,15 @@ export type CoreSpeedLimitProperty = {
     | null
     | (
         | {
-            speed_limit_source_type: 'given_train_tag';
+            speed_limit_source_type: "given_train_tag";
             tag: string;
           }
         | {
-            speed_limit_source_type: 'fallback_tag';
+            speed_limit_source_type: "fallback_tag";
             tag: string;
           }
         | {
-            speed_limit_source_type: 'unknown_tag';
+            speed_limit_source_type: "unknown_tag";
           }
       );
   /** in meters per second */
@@ -5042,10 +5194,10 @@ export type SimulationResponseSuccess = {
     /** List of `n+1` values associated to the ranges */
     values: (
       | {
-          electrical_profile_type: 'no_profile';
+          electrical_profile_type: "no_profile";
         }
       | {
-          electrical_profile_type: 'profile';
+          electrical_profile_type: "profile";
           handled: boolean;
           profile?: string | null;
         }
@@ -5277,7 +5429,7 @@ export type TimetablePatchForm = {
   name?: string | null;
   published?: boolean | null;
 };
-export type CoreConflictType = 'Spacing' | 'Routing';
+export type CoreConflictType = "Spacing" | "Routing";
 export type CoreConflictRequirement = {
   /** Duration of the time range in ms (difference between the latest end time and the earliest start_time for any zone use in this conflict). */
   duration: number;
@@ -5311,18 +5463,18 @@ export type Conflict = {
     | {
         index: number;
         train_schedule_id: number;
-        type: 'base';
+        type: "base";
       }
     | {
         exception_id: number;
         index: number;
         train_schedule_id: number;
-        type: 'modified';
+        type: "modified";
       }
     | {
         exception_id: number;
         train_schedule_id: number;
-        type: 'created';
+        type: "created";
       }
   )[];
   /** List of work schedule ids involved in the conflict */
@@ -5359,37 +5511,37 @@ export type InternalError = {
 };
 export type SimulationResponse =
   | (SimulationResponseSuccess & {
-      status: 'success';
+      status: "success";
     })
   | {
       pathfinding_failed: PathfindingFailure;
-      status: 'pathfinding_failed';
+      status: "pathfinding_failed";
     }
   | {
       core_error: InternalError;
-      status: 'simulation_failed';
+      status: "simulation_failed";
     };
 export type StdcmResponse =
   | {
       departure_time: string;
       pathfinding_result: CorePathfindingResult;
       simulation: SimulationResponseSuccess;
-      status: 'success';
+      status: "success";
     }
   | {
       last_reached_operational_point?: null | StdcmLastReachedOperationalPoint;
       most_blocking_work_schedules: StdcmConflictingWorkSchedule[];
       nearest_to_destination_work_schedules: StdcmConflictingWorkSchedule[];
       partial_pathfinding_result?: null | CorePathfindingResult;
-      status: 'path_not_found';
+      status: "path_not_found";
     }
   | {
       error: SimulationResponse;
-      status: 'preprocessing_simulation_error';
+      status: "preprocessing_simulation_error";
     }
   | {
       error: InternalError;
-      status: 'internal_error';
+      status: "internal_error";
     };
 export type ConsistConfiguration = {
   loading_gauge_type?: null | LoadingGaugeType;
@@ -5427,7 +5579,7 @@ export type StdcmPathfindingItem = {
   pathfinding_item: PathfindingItem;
   timing_data?: null | StepTimingData;
 };
-export type Distribution = 'STANDARD' | 'MARECO';
+export type Distribution = "STANDARD" | "MARECO";
 export type ConstraintDistributionChangeGroup = {
   value: Distribution;
 };
@@ -5497,19 +5649,19 @@ export type LinkingOccurrenceId =
   | {
       train_schedule_id: number;
       train_schedule_instance_index?: number | null;
-      type: 'unique';
+      type: "unique";
     }
   | {
       occurrence_index: number;
       train_schedule_id: number;
       train_schedule_instance_index?: number | null;
-      type: 'paced_occurrence';
+      type: "paced_occurrence";
     }
   | {
       added_exception_id: number;
       train_schedule_id: number;
       train_schedule_instance_index?: number | null;
-      type: 'added_exception';
+      type: "added_exception";
     };
 export type LinkingCreateForm = {
   source: LinkingOccurrenceId;
@@ -5734,19 +5886,19 @@ export type SimulationSummaryResult =
     The length of this array is the number of path items in the train schedule used as input for the simulation.
     The first value is always `0` (beginning of the path) and the last one, the total time of the simulation (end of the path) */
       path_item_times_provisional: number[];
-      status: 'success';
+      status: "success";
       /** Travel time in ms */
       time: number;
     }
   | (CorePathfindingNotFound & {
-      status: 'pathfinding_not_found';
+      status: "pathfinding_not_found";
     })
   | {
       error_type: string;
-      status: 'simulation_failed';
+      status: "simulation_failed";
     }
   | (CorePathfindingInputError & {
-      status: 'pathfinding_input_error';
+      status: "pathfinding_input_error";
     });
 export type TrainScheduleSimulationSummaryResult = {
   /** The key is the `exception_id` */
@@ -5759,14 +5911,14 @@ export type PathItemRelativeLocation =
   | {
       /** Path item key, when the operational point matches an item in the input path */
       path_item_key: NonBlankString;
-      type: 'exact_path_item';
+      type: "exact_path_item";
     }
   | {
       /** Following path item key, when the operational point is not one of the input path items */
       following_path_item_key: NonBlankString;
       /** Previous path item key, when the operational point is not one of the input path items */
       previous_path_item_key: NonBlankString;
-      type: 'between_path_items';
+      type: "between_path_items";
     };
 export type CoreSimpleEnvelope = {
   /** List of positions of a train
@@ -5807,9 +5959,9 @@ export type WorkScheduleItemForm = {
   obj_id: string;
   start_date_time: string;
   track_ranges: TrackRange[];
-  work_schedule_type: 'CATENARY' | 'TRACK';
+  work_schedule_type: "CATENARY" | "TRACK";
 };
-export type WorkScheduleType = 'CATENARY' | 'TRACK';
+export type WorkScheduleType = "CATENARY" | "TRACK";
 export type WorkSchedule = {
   end_date_time: string;
   id: number;
@@ -5825,4 +5977,4 @@ export type Intersection = {
   /** Distance of the beginning of the intersection relative to the beginning of the path */
   start: number;
 };
-export type WorkerStatus = 'NOT_READY' | 'LOADING' | 'READY' | 'ERROR';
+export type WorkerStatus = "NOT_READY" | "LOADING" | "READY" | "ERROR";

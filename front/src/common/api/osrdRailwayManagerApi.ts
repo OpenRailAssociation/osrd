@@ -1,5 +1,5 @@
-import { baseRailwayManagerApi as api } from './baseGeneratedApis';
-export const addTagTypes = ['lmr', 'timetable'] as const;
+import { baseRailwayManagerApi as api } from "./baseGeneratedApis";
+export const addTagTypes = ["lmr", "timetable"] as const;
 const injectedRtkApi = api
   .enhanceEndpoints({
     addTagTypes,
@@ -11,7 +11,7 @@ const injectedRtkApi = api
         GetStatisticalCategoriesApiArg
       >({
         query: () => ({ url: `/statistical_categories` }),
-        providesTags: ['lmr'],
+        providesTags: ["lmr"],
       }),
       postTransformTimetable: build.mutation<
         PostTransformTimetableApiResponse,
@@ -19,23 +19,23 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/transform_timetable`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
           headers: {
-            'content-encoding': queryArg['content-encoding'],
+            "content-encoding": queryArg["content-encoding"],
           },
           params: {
             infra_id: queryArg.infraId,
           },
         }),
-        invalidatesTags: ['timetable'],
+        invalidatesTags: ["timetable"],
       }),
       getSendLastMinuteRequestAuthorized: build.query<
         GetSendLastMinuteRequestAuthorizedApiResponse,
         GetSendLastMinuteRequestAuthorizedApiArg
       >({
         query: () => ({ url: `/send_last_minute_request/authorized` }),
-        providesTags: ['lmr'],
+        providesTags: ["lmr"],
       }),
       postSendLastMinuteRequest: build.mutation<
         PostSendLastMinuteRequestApiResponse,
@@ -43,10 +43,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/send_last_minute_request`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        invalidatesTags: ['lmr'],
+        invalidatesTags: ["lmr"],
       }),
       postSendLastMinuteRequestStatuses: build.query<
         PostSendLastMinuteRequestStatusesApiResponse,
@@ -54,10 +54,10 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/send_last_minute_request/statuses`,
-          method: 'POST',
+          method: "POST",
           body: queryArg.body,
         }),
-        providesTags: ['lmr'],
+        providesTags: ["lmr"],
       }),
     }),
     overrideExisting: false,
@@ -70,16 +70,17 @@ export type PostTransformTimetableApiResponse =
   /** status 200 Timetable successfully transformed */ TransformTimetableResponse;
 export type PostTransformTimetableApiArg = {
   /** Compression method used for the request body */
-  'content-encoding'?: 'gzip' | 'zip';
+  "content-encoding"?: "gzip" | "zip";
   /** The id of the infrastructure used by the timetable in which to import the file */
   infraId?: number;
   /** Arbitrary file to transform into a standard OSRD timetable json file */
   body: Blob;
 };
-export type GetSendLastMinuteRequestAuthorizedApiResponse = /** status 200 Authorization result */ {
-  /** Whether the user is authenticated and authorized to send last-minute requests */
-  authorized: boolean;
-};
+export type GetSendLastMinuteRequestAuthorizedApiResponse =
+  /** status 200 Authorization result */ {
+    /** Whether the user is authenticated and authorized to send last-minute requests */
+    authorized: boolean;
+  };
 export type GetSendLastMinuteRequestAuthorizedApiArg = void;
 export type PostSendLastMinuteRequestApiResponse =
   /** status 200 User successfully identified, the last-minute request has been formatted and transferred. */ SendLastMinuteRequestResponse;
@@ -89,9 +90,10 @@ export type PostSendLastMinuteRequestApiArg = {
     simulation_report_sheet: Blob;
   };
 };
-export type PostSendLastMinuteRequestStatusesApiResponse = /** status 200 undefined */ {
-  [key: string]: RequestStatusItem;
-};
+export type PostSendLastMinuteRequestStatusesApiResponse =
+  /** status 200 undefined */ {
+    [key: string]: RequestStatusItem;
+  };
 export type PostSendLastMinuteRequestStatusesApiArg = {
   body: string[];
 };
@@ -108,7 +110,7 @@ export type OperationalPointReference =
   | {
       /** The object id of an operational point */
       operational_point: string;
-      type: 'id';
+      type: "id";
     }
   | {
       country_code: string;
@@ -116,18 +118,18 @@ export type OperationalPointReference =
       main_code: string;
       /** An optional secondary code to identify a more specific location */
       secondary_code?: null | string;
-      type: 'domestic';
+      type: "domestic";
     }
   | {
       /** An optional secondary code to identify a more specific location */
       secondary_code?: null | string;
-      type: 'uic';
+      type: "uic";
       /** The [UIC](https://en.wikipedia.org/wiki/List_of_UIC_country_codes) code of an operational point */
       uic: number;
     };
 export type ComponentsSchemasTransformTimetableResponsePropertiesPacedTrainsItemsAllOf0PropertiesScheduleItemsPropertiesReferenceBaseArrivalOneOf1 =
   string;
-export type ConstraintDistribution = 'STANDARD' | 'MARECO';
+export type ConstraintDistribution = "STANDARD" | "MARECO";
 export type Options = {
   stops_at_end_of_block?: boolean;
   use_electrical_profiles?: boolean;
@@ -151,13 +153,13 @@ export type PathItem = {
         /** Track section identifier */
         track: string;
       } & {
-        type: 'track_offset';
+        type: "track_offset";
       })
     | ({
         local_track_name?: null | string;
         operational_point: OperationalPointReference;
       } & {
-        type: 'operational_point_part_reference';
+        type: "operational_point_part_reference";
       });
 };
 export type ScheduleItem = {
@@ -167,29 +169,30 @@ export type ScheduleItem = {
   can_backtrack?: boolean;
   /** State of the signal where the train is received for its stop.
     For (important) details, see <https://osrd.fr/en/docs/reference/design-docs/timetable/#modifiable-fields>. */
-  reception_signal?: 'OPEN' | 'STOP' | 'SHORT_SLIP_STOP';
+  reception_signal?: "OPEN" | "STOP" | "SHORT_SLIP_STOP";
   reference_base_arrival?: null | string;
   reference_position?: number | null;
   stop_for?: null | ComponentsSchemasTransformTimetableResponsePropertiesPacedTrainsItemsAllOf0PropertiesScheduleItemsPropertiesReferenceBaseArrivalOneOf1;
 };
-export type Comfort = 'STANDARD' | 'AIR_CONDITIONING' | 'HEATING';
+export type Comfort = "STANDARD" | "AIR_CONDITIONING" | "HEATING";
 export type ComponentsSchemasTransformTimetableResponsePropertiesPacedTrainsItemsAllOf0PropertiesCategoryOneOf1 =
-  | {
-      main_category:
-        | 'HIGH_SPEED_TRAIN'
-        | 'INTERCITY_TRAIN'
-        | 'REGIONAL_TRAIN'
-        | 'NIGHT_TRAIN'
-        | 'COMMUTER_TRAIN'
-        | 'FREIGHT_TRAIN'
-        | 'FAST_FREIGHT_TRAIN'
-        | 'TRAM_TRAIN'
-        | 'TOURISTIC_TRAIN'
-        | 'WORK_TRAIN';
-    }
-  | {
-      sub_category_code: string;
-    };
+
+    | {
+        main_category:
+          | "HIGH_SPEED_TRAIN"
+          | "INTERCITY_TRAIN"
+          | "REGIONAL_TRAIN"
+          | "NIGHT_TRAIN"
+          | "COMMUTER_TRAIN"
+          | "FREIGHT_TRAIN"
+          | "FAST_FREIGHT_TRAIN"
+          | "TRAM_TRAIN"
+          | "TOURISTIC_TRAIN"
+          | "WORK_TRAIN";
+      }
+    | {
+        sub_category_code: string;
+      };
 export type Interval = string;
 export type TransformTimetableResponse = {
   /** List of paced trains */
@@ -199,23 +202,23 @@ export type TransformTimetableResponse = {
       | (
           | {
               main_category:
-                | 'HIGH_SPEED_TRAIN'
-                | 'INTERCITY_TRAIN'
-                | 'REGIONAL_TRAIN'
-                | 'NIGHT_TRAIN'
-                | 'COMMUTER_TRAIN'
-                | 'FREIGHT_TRAIN'
-                | 'FAST_FREIGHT_TRAIN'
-                | 'TRAM_TRAIN'
-                | 'TOURISTIC_TRAIN'
-                | 'WORK_TRAIN';
+                | "HIGH_SPEED_TRAIN"
+                | "INTERCITY_TRAIN"
+                | "REGIONAL_TRAIN"
+                | "NIGHT_TRAIN"
+                | "COMMUTER_TRAIN"
+                | "FREIGHT_TRAIN"
+                | "FAST_FREIGHT_TRAIN"
+                | "TRAM_TRAIN"
+                | "TOURISTIC_TRAIN"
+                | "WORK_TRAIN";
             }
           | {
               sub_category_code: string;
             }
         );
-    comfort?: 'STANDARD' | 'AIR_CONDITIONING' | 'HEATING';
-    constraint_distribution: 'STANDARD' | 'MARECO';
+    comfort?: "STANDARD" | "AIR_CONDITIONING" | "HEATING";
+    constraint_distribution: "STANDARD" | "MARECO";
     initial_speed?: number;
     labels?: string[];
     margins?: {
@@ -241,13 +244,13 @@ export type TransformTimetableResponse = {
             /** Track section identifier */
             track: string;
           } & {
-            type: 'track_offset';
+            type: "track_offset";
           })
         | ({
             local_track_name?: null | string;
             operational_point: OperationalPointReference;
           } & {
-            type: 'operational_point_part_reference';
+            type: "operational_point_part_reference";
           });
     }[];
     power_restrictions?: {
@@ -263,7 +266,7 @@ export type TransformTimetableResponse = {
       can_backtrack?: boolean;
       /** State of the signal where the train is received for its stop.
             For (important) details, see <https://osrd.fr/en/docs/reference/design-docs/timetable/#modifiable-fields>. */
-      reception_signal?: 'OPEN' | 'STOP' | 'SHORT_SLIP_STOP';
+      reception_signal?: "OPEN" | "STOP" | "SHORT_SLIP_STOP";
       reference_base_arrival?: null | string;
       reference_position?: number | null;
       stop_for?: null | ComponentsSchemasTransformTimetableResponsePropertiesPacedTrainsItemsAllOf0PropertiesScheduleItemsPropertiesReferenceBaseArrivalOneOf1;
@@ -342,7 +345,7 @@ export type SendLastMinuteRequestResponse = {
   request_identifier: string;
   created_request_url: string | null;
 };
-export type RmiLoadingGaugeType = 'GA' | 'GB';
+export type RmiLoadingGaugeType = "GA" | "GB";
 export type SimulatedStep = {
   /** The offset in ms from the beginning of the simulation at which the step is reached. */
   path_item_time: number;
@@ -372,7 +375,7 @@ export type TimingData = {
   /** Tolerance in ms */
   arrival_time_tolerance_after: number;
 };
-export type StepType = 'VIA' | 'DRIVER_SWITCH' | 'STOP' | 'BACKTRACK';
+export type StepType = "VIA" | "DRIVER_SWITCH" | "STOP" | "BACKTRACK";
 export type RequestedStep = {
   /** New consist to use from this step onward. Not included for the first step. */
   consist_change?: ConsistChange;
@@ -422,14 +425,19 @@ export type SimulationReport = {
     /** The beginning of the range in mm. */
     begin: number;
     /** The direction of the range. */
-    direction: 'START_TO_STOP' | 'STOP_TO_START';
+    direction: "START_TO_STOP" | "STOP_TO_START";
     /** The end of the range in mm. */
     end: number;
     /** The track section identifier. */
     track_section: string;
   }[];
 };
-export type RequestStatus = 'CREATED' | 'PROCESSING' | 'ACCEPTED' | 'REFUSED' | 'CANCELLED';
+export type RequestStatus =
+  | "CREATED"
+  | "PROCESSING"
+  | "ACCEPTED"
+  | "REFUSED"
+  | "CANCELLED";
 export type RequestStatusItem = {
   status: RequestStatus;
   status_message?: string;
