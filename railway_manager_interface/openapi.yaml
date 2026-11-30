@@ -54,7 +54,7 @@ paths:
   /send_last_minute_request/authorized:
     get:
       tags:
-        - lmr
+        - stdcm
       summary: Check whether the user is authenticated and authorized to send last-minute requests.
       responses:
         '200':
@@ -72,7 +72,7 @@ paths:
   /send_last_minute_request:
     post:
       tags:
-        - lmr
+        - stdcm
       summary: Format and transfer the simulation to the web service that processes last-minute requests.
       requestBody:
         required: true
@@ -101,7 +101,7 @@ paths:
   /send_last_minute_request/statuses:
     post:
       tags:
-        - lmr
+        - stdcm
       summary: Get the current statuses for the given requests sent
       requestBody:
         required: true
@@ -404,7 +404,7 @@ components:
       - statistical_category
       - track_section_ranges
       title: SimulationReport
-      description: 'Gather information from the LMR request and data input by the
+      description: 'Gather information from the STDCM request and data input by the
         user.'
     SendLastMinuteRequestResponse:
       properties:
