@@ -136,8 +136,8 @@ export default function useScenarioTrainScheduleSet(
   const [linkTrainScheduleSetToTimetable] =
     osrdEditoastApi.endpoints.postTimetableByIdTrainScheduleSets.useMutation();
 
-  const [getTrainScheduleSetTrainSchedules] =
-    osrdEditoastApi.endpoints.getTrainScheduleSetsByIdTrainSchedules.useLazyQuery();
+  const [getAllTimetableTrainSchedules] =
+    osrdEditoastApi.endpoints.getAllTimetableByIdTrainSchedules.useLazyQuery();
 
   const createTrainScheduleSet = useCallback(
     async (data: TrainScheduleSetFormData): Promise<void> => {
@@ -344,15 +344,15 @@ export default function useScenarioTrainScheduleSet(
             newIds.push(item.trainScheduleSet.id);
           }
 
-          const referencedTrainSchedules = await getTrainScheduleSetTrainSchedules({
-            id: item.trainScheduleSet.id,
+          const referencedTrainSchedules = await getAllTimetableTrainSchedules({
+            timetableId: item.trainScheduleSet.timetable_id,
           }).unwrap();
 
           allTrainsToUpsert.push(...referencedTrainSchedules);
         } else {
           // For copy imports, create a new train schedule set and copy the trains
-          const sourceTrainSchedules = await getTrainScheduleSetTrainSchedules({
-            id: item.trainScheduleSet.id,
+          const sourceTrainSchedules = await getAllTimetableTrainSchedules({
+            timetableId: item.trainScheduleSet.timetable_id,
           }).unwrap();
 
           const newTss = await createTrainScheduleSetMutation({
@@ -388,7 +388,7 @@ export default function useScenarioTrainScheduleSet(
     },
     [
       trainScheduleSets,
-      getTrainScheduleSetTrainSchedules,
+      getAllTimetableTrainSchedules,
       createTrainScheduleSetMutation,
       linkTrainScheduleSetToTimetable,
       timetableId,
