@@ -58,36 +58,6 @@ ENV OTEL_SERVICE_NAME="osrd-gateway"
 
 CMD ["/usr/local/bin/osrd_gateway"]
 
-#####################
-# Build env : front #
-#####################
-FROM node:24-alpine AS front_build
-WORKDIR /app
-
-# Add build argument for skipping failed front
-ARG SKIP_FRONT=0
-
-# Fill build time values
-ARG OSRD_GIT_DESCRIBE
-ENV VITE_OSRD_GIT_DESCRIBE=${OSRD_GIT_DESCRIBE}
-
-COPY --from=front_src . /app
-
-# If SKIP_FRONT is set to 1, skip the front build
-# Ignore scripts to ensure none of our dependencies need to run code at
-# install time, because this is a common attack vector
-RUN --mount=type=cache,target=/root/.npm \
-    if [ "$SKIP_FRONT" = "1" ]; then exit 0; else npm ci --ignore-scripts; fi
-
-# Generate the licenses file and build
-ENV NODE_OPTIONS="--max_old_space_size=4096"
-RUN if [ "$SKIP_FRONT" = "1" ]; then \
-    mkdir -p build; \
-    echo '<html><body><h1>No front, as this image was built for running it in dev mode</h1></body></html>' > build/index.html; \
-    else \
-    npm run build; \
-    fi
-
 #######################
 # Running env : front #
 #######################
