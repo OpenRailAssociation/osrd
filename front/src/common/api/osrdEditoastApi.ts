@@ -463,17 +463,8 @@ const osrdEditoastApi = generatedEditoastApi
           })),
         ],
       },
-      getTrainScheduleSetsById: {
-        providesTags: (_result, _error, args) => [
-          'timetable',
-          { type: 'train_schedule_set', id: args.id },
-        ],
-      },
       postTrainScheduleSets: {
         invalidatesTags: () => [{ type: 'train_schedule_set', id: 'LIST' }],
-      },
-      deleteTrainScheduleSetsById: {
-        invalidatesTags: () => [{ type: 'train_schedule_set', id: 'LIST' }, 'timetable'],
       },
     },
   });
