@@ -1585,23 +1585,6 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ["train_schedule_set"],
       }),
-      getTrainScheduleSetsById: build.query<
-        GetTrainScheduleSetsByIdApiResponse,
-        GetTrainScheduleSetsByIdApiArg
-      >({
-        query: (queryArg) => ({ url: `/train_schedule_sets/${queryArg.id}` }),
-        providesTags: ["train_schedule_set"],
-      }),
-      deleteTrainScheduleSetsById: build.mutation<
-        DeleteTrainScheduleSetsByIdApiResponse,
-        DeleteTrainScheduleSetsByIdApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/train_schedule_sets/${queryArg.id}`,
-          method: "DELETE",
-        }),
-        invalidatesTags: ["train_schedule_set"],
-      }),
       getTrainScheduleSetsByIdTrainSchedules: build.query<
         GetTrainScheduleSetsByIdTrainSchedulesApiResponse,
         GetTrainScheduleSetsByIdTrainSchedulesApiArg
@@ -3105,17 +3088,6 @@ export type PostTrainScheduleSetsApiResponse =
   /** status 201 Train schedule set */ TrainScheduleSetResponse;
 export type PostTrainScheduleSetsApiArg = {
   trainScheduleSetForm: TrainScheduleSetForm;
-};
-export type GetTrainScheduleSetsByIdApiResponse =
-  /** status 200 Train schedule set */ TrainScheduleSetResponse;
-export type GetTrainScheduleSetsByIdApiArg = {
-  /** A train schedule set ID */
-  id: number;
-};
-export type DeleteTrainScheduleSetsByIdApiResponse = unknown;
-export type DeleteTrainScheduleSetsByIdApiArg = {
-  /** A train schedule set ID */
-  id: number;
 };
 export type GetTrainScheduleSetsByIdTrainSchedulesApiResponse =
   /** status 200 The train schedules */ TrainScheduleResponse[];
