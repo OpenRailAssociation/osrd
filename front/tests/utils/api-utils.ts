@@ -4,19 +4,15 @@ import { v4 as uuidv4 } from 'uuid';
 import type {
   ElectricalProfileSet,
   GetProjectsApiResponse,
-  LightElectricalProfileSet,
   GetInfraApiResponse,
   ProjectWithStudies,
   StudyWithScenarios,
   ScenarioWithDetails,
-  LightRollingStockWithLiveries,
   Project,
   Infra,
   Study,
   Scenario,
-  LightRollingStock,
   StdcmSearchEnvironment,
-  TowedRollingStock,
   PaginationStats,
   WorkerStatus,
   StdcmSearchEnvironmentCreateForm,
@@ -243,37 +239,6 @@ export const getScenario = async (studyId: number, scenarioName: string): Promis
 };
 
 /**
- * Retrieve rolling stock data by name.
- *
- * @param rollingStockName - The name of the rolling stock to retrieve.
- * @returns {Promise<RollingStock>} - The matching rolling stock data.
- */
-export const getRollingStock = async (rollingStockName: string): Promise<LightRollingStock> => {
-  const rollingStock: LightRollingStockWithLiveries = await getApiRequest(
-    `api/light_rolling_stock/name/${encodeURIComponent(rollingStockName)}`
-  );
-  return rollingStock;
-};
-
-/**
- * Retrieve electrical profile data by name.
- *
- * @param electricalProfileName - The name of the electrical profile to retrieve.
- * @returns {Promise<ElectricalProfileSet>} - The matching electrical profile data.
- */
-export const getElectricalProfile = async (
-  electricalProfileName: string
-): Promise<LightElectricalProfileSet> => {
-  const electricalProfiles: LightElectricalProfileSet[] = await getApiRequest(
-    `/api/electrical_profile_set`
-  );
-  const electricalProfile = electricalProfiles.find(
-    (e: LightElectricalProfileSet) => e.name === electricalProfileName
-  );
-  return electricalProfile!;
-};
-
-/**
  * Set a new electrical profile.
  */
 export const setElectricalProfile = async (): Promise<ElectricalProfileSet> => {
@@ -432,50 +397,4 @@ export async function grantInfraAndRollingStocksToUser(
     `Failed to grant the infrastructure and the rolling stocks to "${userIdentity}"`,
     false
   );
-}
-
-/**
- * Retrieve a towed rolling stock by name.
- *
- * @param towedRollingStockName - The name of the towed rolling stock to retrieve.
- * @returns {Promise<TowedRollingStock >} - The matching towed rolling stock data .
- */
-export const getTowedRollingStockByName = async (
-  towedRollingStockName: string
-): Promise<TowedRollingStock | undefined> => {
-  const towedRollingStocks: TowedRollingStock[] = await listApiRequest('/api/towed_rolling_stock', {
-    page_size: 50,
-  });
-  const towedRollingStock = towedRollingStocks.find(
-    (t: TowedRollingStock) => t.name === towedRollingStockName
-  );
-  return towedRollingStock;
-};
-
-/**
- * Create a towed rolling stock using predefined data from the imported JSON file.
- *
- * @returns {Promise<TowedRollingStock>} - The created towed rolling stock.
- */
-export async function setTowedRollingStock(): Promise<TowedRollingStock> {
-  const towedRollingStockData: { name: string } = readJsonFile(
-    'tests/assets/stdcm/towed-rolling-stock/towed-rolling-stock.json'
-  );
-
-  // Check if the towed rolling stock already exists
-  const existingTowedRollingStock = await getTowedRollingStockByName(towedRollingStockData.name);
-  if (existingTowedRollingStock) {
-    logger.info(`Towed rolling stock with name "${towedRollingStockData.name}" already exists.`);
-    return existingTowedRollingStock;
-  }
-
-  // Create the towed rolling stock
-  const createdTowedRollingStock = await postApiRequest(
-    '/api/towed_rolling_stock',
-    towedRollingStockData,
-    undefined,
-    'Failed to create towed rolling stock'
-  );
-
-  return createdTowedRollingStock as TowedRollingStock;
 }
