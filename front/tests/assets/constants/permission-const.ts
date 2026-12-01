@@ -33,10 +33,18 @@ export const E2E_USERS = {
 };
 
 const {
-  authorization: { grants, yourGrant },
+  authorization: { grants, yourGrant, permission },
+  common: {
+    success: { save },
+  },
 } = readJsonFile<{
-  authorization: { grants: Record<string, string>; yourGrant: string };
+  authorization: { grants: Record<string, string>; yourGrant: string; permission: string };
+  common: { success: { save: { title: string } } };
 }>('public/locales/fr/translation.json');
+
+export const PERMISSION_DENIED_TOAST_TITLE = permission;
+
+export const SAVE_SUCCESS_TOAST_TITLE = save.title;
 
 export const GRANT_LABELS = {
   restrictedRead: grants.restricted_read,
@@ -127,3 +135,55 @@ export const EDITED_ROLLING_STOCK = {
 };
 
 export const RESTRICTED_READER_TRAIN_NAME = 'Limited train';
+
+export type InfraPermissions = {
+  grantLabel: string;
+  canExport: boolean;
+  canClone: boolean;
+  canRename: boolean;
+  canLock: boolean;
+  canDelete: boolean;
+};
+
+export const INFRA_PERMISSIONS = {
+  restrictedReader: {
+    grantLabel: GRANT_LABELS.restrictedRead,
+    canExport: false,
+    canClone: false,
+    canRename: false,
+    canLock: false,
+    canDelete: false,
+  },
+  reader: {
+    grantLabel: GRANT_LABELS.read,
+    canExport: true,
+    canClone: true,
+    canRename: false,
+    canLock: false,
+    canDelete: false,
+  },
+  writer: {
+    grantLabel: GRANT_LABELS.write,
+    canExport: true,
+    canClone: true,
+    canRename: true,
+    canLock: true,
+    canDelete: false,
+  },
+  owner: {
+    grantLabel: GRANT_LABELS.full,
+    canExport: true,
+    canClone: true,
+    canRename: true,
+    canLock: true,
+    canDelete: true,
+  },
+} satisfies Record<string, InfraPermissions>;
+
+export const EDITED_SIGNAL = {
+  objType: 'Signal',
+  id: 'SI0',
+  labelInputLabel: 'Label',
+  initialLabel: 'SI0',
+  editedLabel: 'SI0-e2e',
+};

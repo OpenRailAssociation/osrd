@@ -352,6 +352,23 @@ class ItineraryModalPage {
     await expect(this.itineraryModal).not.toBeVisible();
   }
 
+  async createTrainWithRocketSearch({
+    rollingStockName,
+    trainName,
+    rocketSearchInput,
+  }: {
+    rollingStockName: string;
+    trainName: string;
+    rocketSearchInput: string;
+  }) {
+    await this.fillRollingStock(rollingStockName);
+    await this.checkRollingStock(rollingStockName);
+    await this.fillAndCheckTrainName(trainName);
+    await this.launchRocketSearch(rocketSearchInput);
+    await this.createTrain();
+    await this.checkTrainPresenceInTimetable(trainName);
+  }
+
   async createServiceTrain() {
     await expect(this.itineraryModalAddServiceTrainButton).toBeVisible();
     await this.itineraryModalAddServiceTrainButton.click();
