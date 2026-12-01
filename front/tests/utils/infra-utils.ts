@@ -101,6 +101,9 @@ export async function deleteInfra(infraId: number): Promise<void> {
 }
 
 export async function deleteInfraIfExists(infraId: number): Promise<void> {
-  const infras = await listApiRequest<Infra>('/api/infra');
-  if (infras.some((infra) => infra.id === infraId)) await deleteInfra(infraId);
+  await deleteApiRequest(
+    `/api/infra/${infraId}`,
+    `Failed to delete the infrastructure ${infraId}`,
+    true
+  );
 }
