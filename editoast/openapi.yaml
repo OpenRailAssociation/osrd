@@ -3895,6 +3895,74 @@ paths:
                     - http://localhost:7070/tile/track_sections/geo/{z}/{x}/{y}/?infra=1
                   type:
                     type: string
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Layer '{}' not found. Expected one of {:?}
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - layer_name
+                      - expected_names
+                      properties:
+                        expected_names:
+                          type: array
+                          items:
+                            type: string
+                        layer_name:
+                          type: string
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:layers:layer_not_found
+                - type: object
+                  description: View '{}' not found. Expected one of {:?}
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - view_name
+                      - expected_names
+                      properties:
+                        expected_names:
+                          type: array
+                          items:
+                            type: string
+                        view_name:
+                          type: string
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:layers:view_not_found
   /layers/tile/{layer_slug}/{view_slug}/{z}/{x}/{y}:
     get:
       tags:
@@ -3945,6 +4013,216 @@ paths:
             application/octet-stream:
               schema:
                 type: string
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Forbidden (403) — user has insufficient privileges
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '403'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:authorizer:forbidden
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Layer '{}' not found. Expected one of {:?}
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - layer_name
+                      - expected_names
+                      properties:
+                        expected_names:
+                          type: array
+                          items:
+                            type: string
+                        layer_name:
+                          type: string
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:layers:layer_not_found
+                - type: object
+                  description: View '{}' not found. Expected one of {:?}
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - view_name
+                      - expected_names
+                      properties:
+                        expected_names:
+                          type: array
+                          items:
+                            type: string
+                        view_name:
+                          type: string
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:layers:view_not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'openfga error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:authorization:open_fga
+                - type: object
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:valkey:internal
+                - type: object
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:valkey:pool
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /level_crossing_occupancy:
     post:
       tags:
@@ -12322,8 +12600,6 @@ components:
       - $ref: '#/components/schemas/EditoastGetObjectsErrorsDuplicateIdsProvided'
       - $ref: '#/components/schemas/EditoastInfraApiErrorDatabase'
       - $ref: '#/components/schemas/EditoastInfraApiErrorNotFound'
-      - $ref: '#/components/schemas/EditoastLayersErrorLayerNotFound'
-      - $ref: '#/components/schemas/EditoastLayersErrorViewNotFound'
       - $ref: '#/components/schemas/EditoastLevelCrossingErrorDatabase'
       - $ref: '#/components/schemas/EditoastLevelCrossingErrorInfraNotFound'
       - $ref: '#/components/schemas/EditoastLevelCrossingErrorLevelCrossingBatchNotFound'
@@ -12560,62 +12836,6 @@ components:
           type: string
           enum:
           - editoast:infra:NotFound
-    EditoastLayersErrorLayerNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastLayersErrorLayerNotFoundContext
-          required:
-          - expected_names
-          - layer_name
-          properties:
-            expected_names:
-              type: array
-            layer_name:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:layers:LayerNotFound
-    EditoastLayersErrorViewNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastLayersErrorViewNotFoundContext
-          required:
-          - expected_names
-          - view_name
-          properties:
-            expected_names:
-              type: array
-            view_name:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:layers:ViewNotFound
     EditoastLevelCrossingErrorDatabase:
       type: object
       required:

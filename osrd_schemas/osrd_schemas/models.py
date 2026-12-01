@@ -1043,36 +1043,6 @@ class EditoastInfraApiErrorNotFound(BaseModel):
     type: Literal["editoast:infra:NotFound"] = "editoast:infra:NotFound"
 
 
-class EditoastLayersErrorLayerNotFoundContext(BaseModel):
-    expected_names: list[Any]
-    layer_name: StrictStr
-
-
-class EditoastLayersErrorLayerNotFound(BaseModel):
-    context: Annotated[
-        EditoastLayersErrorLayerNotFoundContext | None,
-        Field(title="EditoastLayersErrorLayerNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:layers:LayerNotFound"] = "editoast:layers:LayerNotFound"
-
-
-class EditoastLayersErrorViewNotFoundContext(BaseModel):
-    expected_names: list[Any]
-    view_name: StrictStr
-
-
-class EditoastLayersErrorViewNotFound(BaseModel):
-    context: Annotated[
-        EditoastLayersErrorViewNotFoundContext | None,
-        Field(title="EditoastLayersErrorViewNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:layers:ViewNotFound"] = "editoast:layers:ViewNotFound"
-
-
 class EditoastLevelCrossingErrorDatabase(BaseModel):
     context: Annotated[
         dict[str, Any] | None, Field(title="EditoastLevelCrossingErrorDatabaseContext")
@@ -4721,8 +4691,6 @@ class EditoastError(
         | EditoastGetObjectsErrorsDuplicateIdsProvided
         | EditoastInfraApiErrorDatabase
         | EditoastInfraApiErrorNotFound
-        | EditoastLayersErrorLayerNotFound
-        | EditoastLayersErrorViewNotFound
         | EditoastLevelCrossingErrorDatabase
         | EditoastLevelCrossingErrorInfraNotFound
         | EditoastLevelCrossingErrorLevelCrossingBatchNotFound
@@ -4864,8 +4832,6 @@ class EditoastError(
         | EditoastGetObjectsErrorsDuplicateIdsProvided
         | EditoastInfraApiErrorDatabase
         | EditoastInfraApiErrorNotFound
-        | EditoastLayersErrorLayerNotFound
-        | EditoastLayersErrorViewNotFound
         | EditoastLevelCrossingErrorDatabase
         | EditoastLevelCrossingErrorInfraNotFound
         | EditoastLevelCrossingErrorLevelCrossingBatchNotFound

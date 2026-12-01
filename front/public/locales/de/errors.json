@@ -122,8 +122,8 @@
       "FetchError": "Fehler beim Abrufen des Infrastruktur-Ladezustands"
     },
     "layers": {
-      "LayerNotFound": "Datenschicht {{layer_name}} nicht gefunden.",
-      "ViewNotFound": "Ansicht {{view_name}} nicht gefunden."
+      "layer_not_found": "Datenschicht {{layer_name}} nicht gefunden.",
+      "view_not_found": "Ansicht {{view_name}} nicht gefunden."
     },
     "level_crossing": {
       "Database": "Interner Fehler (Datenbank)",
