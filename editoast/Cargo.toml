@@ -73,7 +73,6 @@ cache = { path = "./cache" }
 clap = { version = "4.6", features = ["derive", "env"] }
 common = { path = "./common" }
 core_client = { path = "./core_client" }
-core_task = { path = "./core_task" }
 darling = "0.24"
 dashmap = "6.1.0"
 database = { path = "./database" }
