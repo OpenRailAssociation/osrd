@@ -131,8 +131,8 @@
       "FetchError": "擷取基礎設施載入狀態時發生錯誤"
     },
     "layers": {
-      "LayerNotFound": "找不到圖層 {{layer_name}}。",
-      "ViewNotFound": "找不到檢視 {{view_name}}。"
+      "layer_not_found": "找不到圖層 {{layer_name}}。",
+      "view_not_found": "找不到檢視 {{view_name}}。"
     },
     "level_crossing": {
       "Database": "內部錯誤（資料庫）",

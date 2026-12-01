@@ -590,6 +590,16 @@ enum AuthorizerError {
     Forbidden,
 }
 
+#[derive(Debug, thiserror::Error, ViewError)]
+enum ValkeyError {
+    #[error(transparent)]
+    #[view_error(status = INTERNAL_SERVER_ERROR)]
+    Internal(#[from] cache::RedisError),
+    #[error(transparent)]
+    #[view_error(status = INTERNAL_SERVER_ERROR)]
+    Pool(#[from] deadpool_redis::PoolError),
+}
+
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;

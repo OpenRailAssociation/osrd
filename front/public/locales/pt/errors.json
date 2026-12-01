@@ -124,8 +124,8 @@
       "FetchError": "Erro ao recuperar o estado de carregamento da infraestrutura"
     },
     "layers": {
-      "LayerNotFound": "Camada de dados {{layer_name}} não encontrada.",
-      "ViewNotFound": "View {{view_name}} não encontrada."
+      "layer_not_found": "Camada de dados {{layer_name}} não encontrada.",
+      "view_not_found": "View {{view_name}} não encontrada."
     },
     "level_crossing": {
       "Database": "Erro interno (base de dados)",
