@@ -1,17 +1,19 @@
 import { useMemo, useState } from 'react';
 
-import { osrdEditoastApi, type SearchResultItemOperationalPoint } from 'common/api/osrdEditoastApi';
+import {
+  osrdEditoastApi,
+  type OperationalPointReference,
+  type RelatedOperationalPoint,
+} from 'common/api/osrdEditoastApi';
 import { useInfraID } from 'common/osrdContext';
 import type { PathStep, PathStepMetadata } from 'reducers/osrdconf/types';
 
-import { countryAndMainCodesPayload } from '../helpers/searchPayload';
 import {
   buildCustomOpSuggestion,
-  buildOpSuggestion,
+  buildOperationalPointSuggestionId,
   hasSameCountryAndMainCodes,
 } from '../views/Scenario/components/ManageTrainSchedule/helpers/buildOpSuggestion';
 import type { OperationalPointSuggestion } from '../views/Scenario/components/ManageTrainSchedule/Itinerary/ComboBoxCustomList/ListElementComponent';
-import { useSearchMacroNodes } from './useOperationalPointSearch';
 
 type Params = {
   scenarioId: number;
@@ -20,15 +22,12 @@ type Params = {
   pageSize?: number;
 };
 
-export const useCustomOps = ({
-  scenarioId,
-  pathSteps,
-  pathStepsMetadataByKey,
-  pageSize = 1000,
-}: Params) => {
+export const useCustomOps = ({ scenarioId, pathSteps, pathStepsMetadataByKey }: Params) => {
   const infraId = useInfraID();
-  const [postSearch] = osrdEditoastApi.endpoints.postSearch.useLazyQuery();
-  const searchMacroNodes = useSearchMacroNodes(scenarioId, pageSize);
+  const [matchOperationalPoints] =
+    osrdEditoastApi.endpoints.postInfraByInfraIdMatchOperationalPoints.useLazyQuery();
+  const [matchMacroNodes] =
+    osrdEditoastApi.endpoints.postScenariosByScenarioIdMatchMacroNodes.useLazyQuery();
 
   const [customOps, setCustomOps] = useState<OperationalPointSuggestion[]>([]);
 
@@ -63,22 +62,68 @@ export const useCustomOps = ({
     return [...customOps, ...unknownOps];
   }, [pathSteps, pathStepsMetadataByKey, customOps]);
 
-  const findExistingOp = async (countryCode: string, mainCode: string) => {
+  const findExistingOp = async (
+    countryCode: string,
+    mainCode: string,
+    secondaryCode: string | null
+  ) => {
     const isSameOp = (op: OperationalPointSuggestion) =>
       hasSameCountryAndMainCodes(op, { countryCode, mainCode });
 
     const customOp = customOpSuggestions.find(isSameOp);
     if (customOp) return customOp;
 
-    const [infraOps, macroNodeSuggestions] = await Promise.all([
-      postSearch(
-        { searchPayload: countryAndMainCodesPayload(infraId, countryCode, mainCode), pageSize },
-        true
-      ).unwrap() as Promise<SearchResultItemOperationalPoint[]>,
-      // TODO: search macro nodes by location once editoast supports it
-      searchMacroNodes(mainCode),
-    ]);
-    return buildOpSuggestion(infraOps).at(0) ?? macroNodeSuggestions.find(isSameOp) ?? null;
+    const stepRef: OperationalPointReference = {
+      type: 'domestic',
+      country_code: countryCode,
+      main_code: mainCode,
+      secondary_code: secondaryCode ?? undefined,
+    };
+
+    const [{ related_operational_points: infraOps }, { related_operational_points: macroNodes }] =
+      await Promise.all([
+        infraId
+          ? matchOperationalPoints({
+              infraId,
+              body: {
+                operational_point_references: [stepRef],
+              },
+            }).unwrap()
+          : Promise.resolve({
+              related_operational_points: [] as RelatedOperationalPoint[],
+            }),
+        matchMacroNodes({
+          scenarioId,
+          body: {
+            operational_point_references: [stepRef],
+          },
+        }).unwrap(),
+      ]);
+    const infraOpsSuggestions = infraOps.reduce<OperationalPointSuggestion[]>((acc, op) => {
+      if (!op) return acc;
+      acc.push({
+        id: buildOperationalPointSuggestionId(op.country_code, op.main_code),
+        name: op.name,
+        mainCode: op.main_code,
+        countryCode: op.country_code,
+        secondaryCodeList: [{ code: op.secondary_code ?? null, name: null }],
+        source: 'infra',
+      });
+      return acc;
+    }, []);
+    const macroNodeSuggestions = macroNodes.reduce<OperationalPointSuggestion[]>((acc, node) => {
+      if (!node) return acc;
+      acc.push({
+        id: buildOperationalPointSuggestionId(countryCode, mainCode),
+        name: node.full_name ?? node.short_name ?? '',
+        mainCode: mainCode,
+        countryCode: countryCode,
+        secondaryCodeList: [{ code: secondaryCode ?? null, name: null }],
+        source: 'macroNode',
+      });
+      return acc;
+    }, []);
+    return infraOpsSuggestions.at(0) ?? macroNodeSuggestions.at(0) ?? null;
   };
 
   return { customOpSuggestions, upsertCustomOp, setUnknownOpName, findExistingOp };
