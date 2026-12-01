@@ -1,7 +1,7 @@
 import { type Locator, type Page, expect } from '@playwright/test';
 
-import { waitForInfraStateToBeCached } from '../../utils';
 import { readJsonFile } from '../../utils/file-utils';
+import { waitForInfraStateToBeCached } from '../../utils/infra-utils';
 import type {
   CommonTranslations,
   FlatTranslations,

@@ -18,12 +18,11 @@ import {
   VIA_STOP_TIMES,
   VIA_SUGGESTIONS,
 } from '../assets/constants/stdcm/stdcm-const';
+import { getInfra, waitForInfraStateToBeCached } from '../utils/infra-utils';
 import test from './../page-object-fixture';
 import ConsistSection from './../pages/stdcm/consist-section';
 import DestinationSection from './../pages/stdcm/destination-section';
 import OriginSection from './../pages/stdcm/origin-section';
-import { waitForInfraStateToBeCached } from './../utils';
-import { getInfra } from './../utils/api-utils';
 import { parsePdfText, readFirstPdf, verifySimulationContent } from './../utils/pdf-parser';
 import type { PdfSimulationContent } from './../utils/types';
 
