@@ -11,7 +11,6 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use database::DbConnection;
-use database::DbConnectionPool;
 use derive_more::From;
 use editoast_derive::ViewError;
 use models::prelude::*;
@@ -19,7 +18,6 @@ use serde::Deserialize;
 use serde::Serialize;
 use serde_with::rust::double_option;
 use std::ops::DerefMut as _;
-use std::sync::Arc;
 use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
@@ -252,6 +250,12 @@ pub(in crate::views) enum DeleteScenarioError {
         ScenarioNotFound,
     ),
     #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
     #[from(forward)]
     Database(#[view_error] DatabaseError),
 }
@@ -268,10 +272,14 @@ pub(in crate::views) enum DeleteScenarioError {
     )
 )]
 pub(in crate::views) async fn delete(
-    State(db_pool): State<Arc<DbConnectionPool>>,
+    State(AppState {
+        db_pool, openfga, ..
+    }): State<AppState>,
+    Extension(authn_state): Extension<authentication::State>,
     Path(ScenarioIdParam { scenario_id }): Path<ScenarioIdParam>,
 ) -> Result<impl IntoResponse, DeleteScenarioError> {
     let conn = db_pool.get().await?;
+    let authorizer = authn_state.authorizer(&openfga);
 
     conn.transaction(async move |conn| {
         let scenario = Scenario::retrieve_or_fail(conn.clone(), scenario_id, || {
@@ -282,7 +290,11 @@ pub(in crate::views) async fn delete(
         Study::transactional_content_update(
             conn,
             scenario.study_id,
-            async move |mut conn, _study, _project| {
+            async move |mut conn, _study, project| {
+                project_privilege_check(authz::Project(project.id), ProjectPrivilege::HasAccess)
+                    .run::<AuthorizerError, _>(&authorizer)
+                    .await?;
+
                 scenario.delete(&mut conn).await?;
                 Ok::<_, DeleteScenarioError>(())
             },

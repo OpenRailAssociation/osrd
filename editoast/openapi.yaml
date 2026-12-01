@@ -6214,7 +6214,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.authorizer.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -6233,6 +6235,7 @@ paths:
                 oneOf:
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
                   - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
