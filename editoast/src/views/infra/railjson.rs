@@ -239,7 +239,6 @@ mod tests {
     use std::iter::repeat_with;
 
     use pretty_assertions::assert_eq;
-    use schemas::fixtures::small_infra;
 
     use super::*;
     use crate::fixtures::create_empty_infra;
@@ -367,11 +366,39 @@ mod tests {
             .with_roles([authz::Role::OperationalStudies])
             .create()
             .await;
-        let small_infra = small_infra();
+        let infra: RailJson = serde_json::from_str(
+            "{
+                \"buffer_stops\": [],
+                \"detectors\": [],
+                \"electrifications\": [],
+                \"extended_switch_types\": [],
+                \"level_crossings\": [],
+                \"neutral_sections\": [],
+                \"operational_points\": [],
+                \"routes\": [],
+                \"signals\": [],
+                \"speed_sections\": [],
+                \"switches\": [],
+                \"track_sections\": [
+                    {
+                        \"curves\": [],
+                        \"extensions\": {},
+                        \"geo\": {\"type\": \"Point\", \"coordinates\": [125.6, 10.1]},
+                        \"id\": \"TA0\",
+                        \"length\": 200.0,
+                        \"loading_gauge_limits\": [],
+                        \"slopes\": [],
+                        \"extra_field\": 2
+                    }
+                ],
+                \"version\": \"3.5.3\"
+            }",
+        )
+        .unwrap();
         let res: PostRailjsonResponse = app
             .post("/infra/railjson?name=post_railjson_test")
             .by_user(user.as_ref())
-            .json(&small_infra)
+            .json(&infra)
             .await
             .assert_status(StatusCode::CREATED)
             .json();

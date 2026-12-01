@@ -5715,8 +5715,7 @@
                     "end": 1500.0
                 }
             ],
-            "slopes": [],
-            "extra_field": 2
+            "slopes": []
         },
         {
             "curves": [],
