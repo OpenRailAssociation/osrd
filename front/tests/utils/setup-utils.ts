@@ -156,17 +156,18 @@ export async function createStudy(projectId: number, studyName = globalStudyName
 
 export async function createScenarioOwnedBy(
   user: E2EUser,
-  projectName: string
+  projectName: string,
+  infraId?: number
 ): Promise<{ project: Project; scenarioUrl: string; infraId: number }> {
-  const infra = await getInfra();
+  const scenarioInfraId = infraId ?? (await getInfra()).id;
   const project = await createProject(projectName);
   const study = await createStudy(project.id);
-  const { scenario } = await createScenario(undefined, project.id, study.id, infra.id);
+  const { scenario } = await createScenario(undefined, project.id, study.id, scenarioInfraId);
   await addGrants('project', project.id, [{ subject: user, grant: 'OWNER' }]);
   return {
     project,
     scenarioUrl: SCENARIO_URLS.scenario(project.id, study.id, scenario.id),
-    infraId: infra.id,
+    infraId: scenarioInfraId,
   };
 }
 
@@ -245,8 +246,8 @@ export async function createDataForTests(): Promise<void> {
       infra_id: mediumInfra.id,
     });
 
-    // Step 8: Grant the infrastructure and the rolling stocks to the STDCM only and to the
-    // operational studies only e2e users
+    // Step 8: Grant the infrastructure and the rolling stocks to the e2e users that need them
+    // without an explicit grant in their own test
     const allRollingStockIds = (
       await listApiRequest<LightRollingStock>('/api/light_rolling_stock')
     ).map(({ id }) => id);
@@ -256,10 +257,12 @@ export async function createDataForTests(): Promise<void> {
         { subject: E2E_USERS.projectOutsider, grant: 'READER' },
         { subject: E2E_USERS.limited, grant: 'RESTRICTED_READER' },
         { subject: E2E_USERS.stranger, grant: 'RESTRICTED_READER' },
+        { subject: E2E_USERS.reader, grant: 'RESTRICTED_READER' },
       ]),
       addGrants('rolling_stock', allRollingStockIds, [
         { subject: E2E_USERS.stdcmOnly, grant: 'READER' },
         { subject: E2E_USERS.projectOutsider, grant: 'READER' },
+        { subject: E2E_USERS.limited, grant: 'RESTRICTED_READER' },
       ]),
     ]);
   } catch (error) {
