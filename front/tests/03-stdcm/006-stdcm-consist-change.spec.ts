@@ -21,8 +21,7 @@ import {
   VIA_SUGGESTIONS,
 } from '../assets/constants/stdcm/stdcm-const';
 import test from '../page-object-fixture';
-import { waitForInfraStateToBeCached } from '../utils';
-import { getInfra } from '../utils/api-utils';
+import { getInfra, waitForInfraStateToBeCached } from '../utils/infra-utils';
 import { parsePdfText, readFirstPdf, verifyConsistChangeContent } from '../utils/pdf-parser';
 
 test.describe('STDCM Consist Change', { tag: ['@stdcm', '@stdcm-consist-change'] }, () => {

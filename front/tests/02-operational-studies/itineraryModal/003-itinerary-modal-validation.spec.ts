@@ -3,9 +3,8 @@ import { expect } from '@playwright/test';
 import type { Infra, Project, Scenario, Study } from 'common/api/osrdEditoastApi';
 
 import test from '../../page-object-fixture';
-import { waitForInfraStateToBeCached } from '../../utils';
-import { getInfra } from '../../utils/api-utils';
 import { readJsonFile } from '../../utils/file-utils';
+import { getInfra, waitForInfraStateToBeCached } from '../../utils/infra-utils';
 import createScenario from '../../utils/scenario';
 import { deleteScenario } from '../../utils/teardown-utils';
 import type {
