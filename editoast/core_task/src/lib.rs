@@ -214,24 +214,22 @@ where
 
         let (cache_write_tx, cache_write_rx) =
             tokio::sync::mpsc::unbounded_channel::<(String, serde_json::Value)>();
-        {
+        // 'write_cache' task, writes input key-value pairs to cache, logging errors
+        tokio::spawn({
             let vk_client = vk_client.clone();
-            // 'write_cache' task, writes input key-value pairs to cache, logging errors
-            tokio::spawn(
-                async move {
-                    UnboundedReceiverStream::new(cache_write_rx)
-                        .chunks(T::CACHE_WRITES_BATCH_SIZE)
-                        .for_each(|buffer| async {
-                            let mut vkconn = vk_client.get_connection().await.unwrap();
-                            if let Err(e) = vkconn.json_set_bulk(buffer).await {
-                                tracing::error!(?e, "task stream: cache write failure")
-                            }
-                        })
-                        .await;
-                }
-                .in_current_span(),
-            );
-        }
+            async move {
+                UnboundedReceiverStream::new(cache_write_rx)
+                    .chunks(T::CACHE_WRITES_BATCH_SIZE)
+                    .for_each(|buffer| async {
+                        let mut vkconn = vk_client.get_connection().await.unwrap();
+                        if let Err(e) = vkconn.json_set_bulk(buffer).await {
+                            tracing::error!(?e, "task stream: cache write failure")
+                        }
+                    })
+                    .await;
+            }
+            .in_current_span()
+        });
 
         let (cache_read_tx, mut cache_read_rx) = tokio::sync::mpsc::unbounded_channel::<(
             T, // input
@@ -239,109 +237,106 @@ where
             String,            // cache key
             Option<T::Output>, // maybe a cached task output
         )>();
-        {
-            // 'cache_read' task, consumes input stream (self), chunks cache reads,
-            // processes each chunk in a dedicated task 'chunk_processing' (spawned by for_each_concurrent),
-            // and sends a bunch of data to the 'aggregation' task
-            tokio::spawn(
-                self.chunks(T::CACHE_READS_BATCH_SIZE)
-                    .zip(stream::repeat(vk_client.clone()))
-                    .zip(stream::repeat(cache_read_tx))
-                    .for_each_concurrent(None, async move |((inputs, vk_client), cache_read_tx)| {
-                        // We sort the keys so that unit tests can predictably mock redis requests.
-                        // That's because redis-test doesn't find a matching request in the list, but
-                        // just pops the first one and asserts.
-                        #[cfg(test)]
-                        let inputs = inputs
-                            .into_iter()
-                            .map(|input| {
-                                let key = input.data.key(vk_client.app_version());
-                                (input, key)
-                            })
-                            .sorted_by_key(|(_, key)| key.clone())
-                            .map(|(input, _)| input)
-                            .collect_vec();
+        // 'cache_read' task, consumes input stream (self), chunks cache reads,
+        // processes each chunk in a dedicated task 'chunk_processing' (spawned by for_each_concurrent),
+        // and sends a bunch of data to the 'aggregation' task
+        tokio::spawn(
+            self.chunks(T::CACHE_READS_BATCH_SIZE)
+                .zip(stream::repeat(vk_client.clone()))
+                .zip(stream::repeat(cache_read_tx))
+                .for_each_concurrent(None, async move |((inputs, vk_client), cache_read_tx)| {
+                    // We sort the keys so that unit tests can predictably mock redis requests.
+                    // That's because redis-test doesn't find a matching request in the list, but
+                    // just pops the first one and asserts.
+                    #[cfg(test)]
+                    let inputs = inputs
+                        .into_iter()
+                        .map(|input| {
+                            let key = input.data.key(vk_client.app_version());
+                            (input, key)
+                        })
+                        .sorted_by_key(|(_, key)| key.clone())
+                        .map(|(input, _)| input)
+                        .collect_vec();
 
-                        let (correlation_keys, inputs) = inputs
-                            .into_iter()
-                            .map_into()
-                            .unzip::<_, _, Vec<_>, Vec<_>>();
-                        let cache_keys = inputs
-                            .iter()
-                            .map(|input| input.key(vk_client.app_version()))
-                            .collect_vec();
+                    let (correlation_keys, inputs) = inputs
+                        .into_iter()
+                        .map_into()
+                        .unzip::<_, _, Vec<_>, Vec<_>>();
+                    let cache_keys = inputs
+                        .iter()
+                        .map(|input| input.key(vk_client.app_version()))
+                        .collect_vec();
 
-                        // Fetch from valkey or compute and write to valkey
+                    // Fetch from valkey or compute and write to valkey
 
-                        let mut vkconn = vk_client.get_connection().await.unwrap();
-                        match vkconn.json_get_bulk::<_, T::Output>(cache_keys.as_slice()).await {
-                            Ok(cached_values) => {
-                                for (value, correlation, key, input) in
-                                    izip!(cached_values, correlation_keys, cache_keys, inputs)
-                                {
-                                    let _ = cache_read_tx.send((input, correlation, key, value));
-                                }
+                    let mut vkconn = vk_client.get_connection().await.unwrap();
+                    match vkconn
+                        .json_get_bulk::<_, T::Output>(cache_keys.as_slice())
+                        .await
+                    {
+                        Ok(cached_values) => {
+                            for (value, correlation, key, input) in
+                                izip!(cached_values, correlation_keys, cache_keys, inputs)
+                            {
+                                let _ = cache_read_tx.send((input, correlation, key, value));
                             }
-                            Err(e) => {
-                                tracing::error!(
-                                    ?e,
-                                    "task stream: cache read error — computing task output"
-                                );
-                                for (key, correlation, input) in
-                                    izip!(cache_keys, correlation_keys, inputs)
-                                {
-                                    let _ = cache_read_tx.send((input, correlation, key, None));
-                                }
+                        }
+                        Err(e) => {
+                            tracing::error!(
+                                ?e,
+                                "task stream: cache read error — computing task output"
+                            );
+                            for (key, correlation, input) in
+                                izip!(cache_keys, correlation_keys, inputs)
+                            {
+                                let _ = cache_read_tx.send((input, correlation, key, None));
                             }
-                        };
-                    })
-                    .in_current_span(),
-            );
-        }
+                        }
+                    };
+                })
+                .in_current_span(),
+        );
 
         let (results_tx, results_rx) = futures::channel::mpsc::unbounded::<
             Correlated<CorrelationKey, Result<T::Output, T::Error>>,
         >();
-        {
-            // 'aggregation' task, receives requests and potential cached task outputs. If cached,
-            // directly send the value to the result stream, otherwise compute the value (send a request to Core),
-            // send it to the 'write_cache' task and to the result stream.
-            tokio::spawn(
-                async move {
-                    while let Some((input, correlation_key, cache_key, cache_entry)) =
-                        cache_read_rx.recv().await
-                    {
-                        if let Some(cached_value) = cache_entry {
-                            let _ = results_tx
-                                .unbounded_send(Correlated::new(correlation_key, Ok(cached_value)));
-                        } else {
-                            match input.compute(ctx.clone()).await {
-                                Ok(value) => {
-                                    #[cfg(not(test))]
-                                    let serialized = serde_json::to_value(&value).unwrap();
-                                    #[cfg(test)]
-                                    let serialized = {
-                                        let mut serialized = serde_json::to_value(&value).unwrap();
-                                        serialized.sort_all_objects();
-                                        serialized
-                                    };
-                                    let _ = cache_write_tx.send((cache_key, serialized));
-                                    let _ = results_tx.unbounded_send(Correlated::new(
-                                        correlation_key,
-                                        Ok(value),
-                                    ));
-                                }
-                                Err(err) => {
-                                    let _ = results_tx
-                                        .unbounded_send(Correlated::new(correlation_key, Err(err)));
-                                }
-                            };
-                        }
+        // 'aggregation' task, receives requests and potential cached task outputs. If cached,
+        // directly send the value to the result stream, otherwise compute the value (send a request to Core),
+        // send it to the 'write_cache' task and to the result stream.
+        tokio::spawn(
+            async move {
+                while let Some((input, correlation_key, cache_key, cache_entry)) =
+                    cache_read_rx.recv().await
+                {
+                    if let Some(cached_value) = cache_entry {
+                        let _ = results_tx
+                            .unbounded_send(Correlated::new(correlation_key, Ok(cached_value)));
+                    } else {
+                        match input.compute(ctx.clone()).await {
+                            Ok(value) => {
+                                #[cfg(not(test))]
+                                let serialized = serde_json::to_value(&value).unwrap();
+                                #[cfg(test)]
+                                let serialized = {
+                                    let mut serialized = serde_json::to_value(&value).unwrap();
+                                    serialized.sort_all_objects();
+                                    serialized
+                                };
+                                let _ = cache_write_tx.send((cache_key, serialized));
+                                let _ = results_tx
+                                    .unbounded_send(Correlated::new(correlation_key, Ok(value)));
+                            }
+                            Err(err) => {
+                                let _ = results_tx
+                                    .unbounded_send(Correlated::new(correlation_key, Err(err)));
+                            }
+                        };
                     }
                 }
-                .in_current_span(),
-            );
-        }
+            }
+            .in_current_span(),
+        );
 
         // The receiver implements Stream
         results_rx
