@@ -12,9 +12,8 @@ import {
   STDCM_URL,
   TRACTION_ENGINE_PREFILLED_VALUES,
 } from '../assets/constants/stdcm/stdcm-const';
+import { getInfra, waitForInfraStateToBeCached } from '../utils/infra-utils';
 import test from './../page-object-fixture';
-import { waitForInfraStateToBeCached } from './../utils';
-import { getInfra } from './../utils/api-utils';
 
 test.describe('STDCM mail feedback ', { tag: ['@stdcm', '@stdcm-feedback'] }, () => {
   let infra: Infra;

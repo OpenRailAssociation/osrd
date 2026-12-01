@@ -19,9 +19,10 @@ import {
   STDCM_URL,
 } from '../assets/constants/stdcm/stdcm-const';
 import test from '../page-object-fixture';
-import { generateUniqueName, waitForInfraStateToBeCached } from '../utils';
-import { deleteApiRequest, getInfra } from '../utils/api-utils';
+import { generateUniqueName } from '../utils';
+import { deleteApiRequest } from '../utils/api-utils';
 import { readJsonFile } from '../utils/file-utils';
+import { getInfra, waitForInfraStateToBeCached } from '../utils/infra-utils';
 import { addGrants } from '../utils/permission-utils';
 import { forceDeleteRollingStock } from '../utils/rolling-stock-utils';
 import { createScenarioOwnedBy } from '../utils/setup-utils';
@@ -252,7 +253,6 @@ test.describe('Rolling stock permissions', { tag: ['@rs-editor', '@permissions']
       await rollingStockEditorPage.openRollingStockEditorAndSelectRollingStock(rollingStock.name);
       await rollingStockEditorPage.expectRollingStockPermissions(ROLLING_STOCK_PERMISSIONS.owner);
       await rollingStockEditorPage.deleteRollingStock(rollingStock.name);
-      createdRollingStockIds = createdRollingStockIds.filter((id) => id !== rollingStock.id);
       await rollingStockEditorPage.searchRollingStock(rollingStock.name, false);
       await homePage.stopImpersonation();
     });

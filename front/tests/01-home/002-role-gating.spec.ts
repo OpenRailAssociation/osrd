@@ -6,8 +6,7 @@ import { electricRollingStockName, infrastructureName } from '../assets/constant
 import { STDCM_URL } from '../assets/constants/stdcm/stdcm-const';
 import { PROJECT_URLS } from '../assets/operation-studies/project-const';
 import test from '../page-object-fixture';
-import { waitForInfraStateToBeCached } from '../utils';
-import { getInfra } from '../utils/api-utils';
+import { getInfra, waitForInfraStateToBeCached } from '../utils/infra-utils';
 
 test.describe('Role gating', { tag: ['@home', '@permissions'] }, () => {
   /** *************** Test 1 **************** */

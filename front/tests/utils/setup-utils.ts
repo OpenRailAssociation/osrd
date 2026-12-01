@@ -30,7 +30,6 @@ import { SCENARIO_URLS } from '../assets/operation-studies/scenario-const';
 import { STUDY_DATA } from '../assets/operation-studies/study-const';
 import {
   getApiRequest,
-  getInfra,
   listApiRequest,
   retrieveLatestStdcmEnvironment,
   postApiRequest,
@@ -38,6 +37,7 @@ import {
 } from './api-utils';
 import { createDateInSpecialTimeZone } from './date-utils';
 import { readJsonFile } from './file-utils';
+import { findInfraByName, getInfra } from './infra-utils';
 import { addGrants } from './permission-utils';
 import { setTowedRollingStock } from './rolling-stock-utils';
 import createScenario from './scenario';
@@ -179,7 +179,7 @@ export async function createDataForTests(): Promise<void> {
 
   try {
     // Step 1: Create infrastructure
-    let mediumInfra = await getInfra();
+    let mediumInfra = await findInfraByName(infrastructureName);
     if (!mediumInfra) mediumInfra = await createInfrastructure();
     process.env.TEST_INFRA_ID = String(mediumInfra.id);
 

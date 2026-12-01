@@ -1,8 +1,6 @@
 import { type Locator, type Page, expect } from '@playwright/test';
 import { v4 as uuidv4 } from 'uuid';
 
-import { logger } from '../logging-fixture';
-import { getWorkerStatus } from './api-utils';
 import { escapeRegExp } from './data-normalizer';
 
 /**
@@ -153,46 +151,6 @@ export async function selectFirstDropDownItem(
 
   await expect(field).toHaveValue(value);
 }
-
-/**
- * Waits until the infrastructure state becomes 'CACHED' before proceeding to the next step.
- * The function polls the `workerStatus` every second, up to a total of 60 seconds.
- * Displays the total time taken for the state to reach 'CACHED'.
- *
- * @param infraId - The ID of the infrastructure to retrieve and check.
- * @throws {Error} - Throws an error if the state does not become 'CACHED' within 60 seconds.
- * @returns {Promise<void>} - Resolves when the state is 'CACHED'.
- */
-export const waitForInfraStateToBeCached = async (infraId: number): Promise<void> => {
-  const maxRetries = 60; // Total attempts (60 seconds / 1 second)
-  const delay = 1000; // Delay in milliseconds (1 second)
-  const startTime = Date.now(); // Record start time
-
-  for (let attempt = 0; attempt < maxRetries; attempt += 1) {
-    try {
-      const status = await getWorkerStatus(infraId);
-      if (status === 'READY') {
-        const totalTime = Date.now() - startTime;
-        logger.info(
-          `Infrastructure state is 'CACHED'. Total time taken: ${totalTime / 1000} seconds.`
-        );
-        return;
-      }
-      logger.info(
-        `Attempt ${attempt + 1}: Infrastructure current state is '${status}', waiting...`
-      );
-    } catch (error) {
-      logger.info(
-        `Attempt ${attempt + 1}: worker_load request failed (${(error as Error).message}), retrying...`
-      );
-    }
-    await new Promise((resolve) => {
-      setTimeout(resolve, delay);
-    });
-  }
-
-  throw new Error("Infrastructure state did not reach 'CACHED' within the allotted 60 seconds.");
-};
 
 /**
  * Get trimmed textContent from a locator

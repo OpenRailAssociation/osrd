@@ -23,11 +23,10 @@ import {
   VIA_STOP_TIMES,
   VIA_SUGGESTIONS,
 } from '../assets/constants/stdcm/stdcm-const';
+import { getInfra, waitForInfraStateToBeCached } from '../utils/infra-utils';
 import type { ConsistFields } from '../utils/stdcm-types';
 import { fastRollingStockName, towedRollingStockName } from './../assets/constants/project-const';
 import test, { createStdcmTab } from './../page-object-fixture';
-import { waitForInfraStateToBeCached } from './../utils';
-import { getInfra } from './../utils/api-utils';
 
 test.describe('STDCM simulation with all stops and towed rolling stock', { tag: '@stdcm' }, () => {
   let infra: Infra;
