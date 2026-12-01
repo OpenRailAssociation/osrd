@@ -138,8 +138,8 @@
       "FetchError": "Error while fetching the infrastructure loading status"
     },
     "layers": {
-      "LayerNotFound": "Layer {{layer_name}} not found.",
-      "ViewNotFound": "View {{view_name}} not found."
+      "layer_not_found": "Layer {{layer_name}} not found.",
+      "view_not_found": "View {{view_name}} not found."
     },
     "level_crossing": {
       "Database": "Internal error (database)",

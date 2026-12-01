@@ -2431,7 +2431,8 @@ export type GetLayersLayerByLayerSlugMvtAndViewSlugApiArg = {
   layerSlug: string;
   viewSlug: string;
 };
-export type GetLayersTileByLayerSlugAndViewSlugZXYApiResponse = unknown;
+export type GetLayersTileByLayerSlugAndViewSlugZXYApiResponse =
+  /** status 200  */ string;
 export type GetLayersTileByLayerSlugAndViewSlugZXYApiArg = {
   infra: number;
   layerSlug: string;
