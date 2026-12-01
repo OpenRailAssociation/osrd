@@ -382,8 +382,7 @@ class RollingstockEditorPage extends RollingStockSelector {
     canDuplicate,
     canDelete,
   }: RollingStockPermissions) {
-    await this.expectUserGrant(grantLabel);
-    await expect(this.grantDetailsButton).toBeVisible();
+    await this.expectUserGrantAndDetailsButton(grantLabel);
     await this.expectRollingStockDetailRows(canSeeFullInformation);
     await expect(this.rollingStockFullInformation).toBeVisible({ visible: canSeeFullInformation });
     await expect(this.exportRollingStockButton).toBeVisible({ visible: canSeeFullInformation });

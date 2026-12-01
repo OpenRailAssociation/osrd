@@ -208,12 +208,11 @@ test.describe('Rolling stock permissions', { tag: ['@rs-editor', '@permissions']
 
     await test.step('Limited user adds a train using the rolling stock in its own scenario', async () => {
       await scenarioTimetableSection.goToScenarioAndOpenItineraryModal(scenarioUrl, infraId);
-      await itineraryModalPage.fillRollingStock(rollingStock.name);
-      await itineraryModalPage.checkRollingStock(rollingStock.name);
-      await itineraryModalPage.fillAndCheckTrainName(RESTRICTED_READER_TRAIN_NAME);
-      await itineraryModalPage.launchRocketSearch(ROCKET_SEARCH_INPUT);
-      await itineraryModalPage.createTrain();
-      await itineraryModalPage.checkTrainPresenceInTimetable(RESTRICTED_READER_TRAIN_NAME);
+      await itineraryModalPage.createTrainWithRocketSearch({
+        rollingStockName: rollingStock.name,
+        trainName: RESTRICTED_READER_TRAIN_NAME,
+        rocketSearchInput: ROCKET_SEARCH_INPUT,
+      });
     });
 
     await test.step('Check the new train is valid and its simulation results are displayed', async () => {
@@ -239,7 +238,7 @@ test.describe('Rolling stock permissions', { tag: ['@rs-editor', '@permissions']
         rollingStock.name,
         EDITED_ROLLING_STOCK
       );
-      await rollingStockEditorPage.expectUserGrant(GRANT_LABELS.write);
+      await rollingStockEditorPage.expectUserGrantAndDetailsButton(GRANT_LABELS.write);
     });
   });
 

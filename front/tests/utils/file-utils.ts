@@ -44,11 +44,15 @@ export async function triggerFileDownload(page: Page, locator: Locator): Promise
 }
 
 /**
- * Assert the browser-provided suggested filename matches a pattern.
+ * Assert the browser-provided suggested filename is the expected one or matches a pattern.
  *
  * @param download - The Playwright `Download` object
- * @param expected - Expected filename regex pattern
+ * @param expected - Expected exact filename, or filename regex pattern
  */
-export function assertSuggestedFilename(download: Download, expected: RegExp): void {
-  expect(download.suggestedFilename()).toMatch(expected);
+export function assertSuggestedFilename(download: Download, expected: string | RegExp): void {
+  if (typeof expected === 'string') {
+    expect(download.suggestedFilename()).toBe(expected);
+  } else {
+    expect(download.suggestedFilename()).toMatch(expected);
+  }
 }
