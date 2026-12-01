@@ -184,7 +184,10 @@ impl ScenarioResponse {
     )
 )]
 pub(in crate::views) async fn create(
-    State(db_pool): State<Arc<DbConnectionPool>>,
+    State(AppState {
+        db_pool, openfga, ..
+    }): State<AppState>,
+    Extension(authn_state): Extension<authentication::State>,
     Json(data): Json<ScenarioCreateForm>,
 ) -> Result<impl IntoResponse> {
     let infra_id = data.infra_id;
@@ -192,10 +195,15 @@ pub(in crate::views) async fn create(
     let timetable_ids = data.timetable_ids.clone();
     let scenario_cs = data.into_changeset();
 
+    let authorizer = authn_state.authorizer(&openfga);
     let details = Study::transactional_content_update(
         db_pool.get().await?,
         study_id,
-        async move |mut conn, study, _project| {
+        async move |mut conn, study, project| {
+            project_privilege_check(authz::Project(project.id), ProjectPrivilege::HasAccess)
+                .run::<AuthorizationError, _>(&authorizer)
+                .await?;
+
             Infra::exists_or_fail(&mut conn, infra_id, || ScenarioError::InfraNotFound {
                 infra_id,
             })
