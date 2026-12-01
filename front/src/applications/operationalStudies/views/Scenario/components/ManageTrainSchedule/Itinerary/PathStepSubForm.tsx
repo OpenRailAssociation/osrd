@@ -23,7 +23,8 @@ export type OnCustomOpCreation = (
 ) => void;
 export type FindExistingOp = (
   countryCode: string,
-  mainCode: string
+  mainCode: string,
+  secondaryCode: string | null
 ) => Promise<OperationalPointSuggestion | null>;
 export type OnSubFormHasErrors = (hasErrors: boolean) => void;
 
@@ -98,7 +99,9 @@ const DomesticFields = ({
     }
 
     const hasMissingCode = !countryCode || !mainCode;
-    const existingOp = hasMissingCode ? null : await findExistingOp(countryCode, mainCode);
+    const existingOp = hasMissingCode
+      ? null
+      : await findExistingOp(countryCode, mainCode, secondaryCode || null);
     const existingOpSameSecondaryCode = !!existingOp?.secondaryCodeList.some(
       (sc) => (sc.code ?? '') === secondaryCode
     );
