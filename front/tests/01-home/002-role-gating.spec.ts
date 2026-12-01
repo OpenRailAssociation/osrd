@@ -54,6 +54,7 @@ test.describe('Role gating', { tag: ['@home', '@permissions'] }, () => {
     homePage,
     projectPage,
     rollingStockEditorPage,
+    infraSelectorModal,
   }) => {
     await homePage.impersonateUser(E2E_USERS.projectOutsider);
 
@@ -66,8 +67,10 @@ test.describe('Role gating', { tag: ['@home', '@permissions'] }, () => {
     await rollingStockEditorPage.openRollingStockEditorAndCheckRollingStockIsListed(
       electricRollingStockName
     );
-    await homePage.openAppAndCheckInfraIsListed(INFRA_EDITOR_URL, infrastructureName);
-    await homePage.openAppAndCheckInfraIsListed(MAP_URL, infrastructureName);
+    for (const appUrl of [INFRA_EDITOR_URL, MAP_URL]) {
+      await infraSelectorModal.openInfraSelector(appUrl);
+      await infraSelectorModal.searchInfra(infrastructureName);
+    }
 
     await page.goto(STDCM_URL);
     await homePage.expectAccessDeniedPage();
