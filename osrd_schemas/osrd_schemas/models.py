@@ -27,6 +27,15 @@ from typing_extensions import TypeAliasType
 from .overrides import OffsetInMs
 
 
+class StatisticalCategory(BaseModel):
+    code: Annotated[StrictStr, Field(title="Code")]
+    label: Annotated[StrictStr, Field(title="Label")]
+
+
+class StatisticalCategoriesResponse(BaseModel):
+    results: Annotated[list[StatisticalCategory], Field(title="Results")]
+
+
 class OperationalPointReferenceId(BaseModel):
     operational_point: StrictStr
     """
