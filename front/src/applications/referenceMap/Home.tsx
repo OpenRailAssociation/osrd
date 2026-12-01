@@ -47,7 +47,7 @@ const HomeReferenceMap = () => {
           <>
             {t('applications.reference-map')}
             {infra ? (
-              <span className="ml-2 text-muted">
+              <span className="ml-2 text-muted" data-testid="navbar-infra-name">
                 {`${t('infrastructure')} ${infra.name}`}
                 <span className="ml-2">{infra.locked && <Lock />}</span>
               </span>

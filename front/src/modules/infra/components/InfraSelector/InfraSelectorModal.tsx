@@ -102,6 +102,7 @@ const InfraSelectorModal = ({ onlySelectionMode = false, isInEditor }: InfraSele
               <button
                 className="infra-switch-mode"
                 type="button"
+                data-testid="infra-selector-switch-mode-button"
                 onClick={() => setEditionMode(!editionMode)}
               >
                 {editionMode ? (
