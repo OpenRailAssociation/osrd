@@ -953,7 +953,7 @@ dependencies = [
  "hostname",
  "http",
  "itertools 0.15.0",
- "jiff 1.0.3",
+ "jiff",
  "lapin",
  "opentelemetry",
  "ordered-float",
@@ -1513,7 +1513,7 @@ dependencies = [
  "image",
  "inventory",
  "itertools 0.15.0",
- "jiff 1.0.3",
+ "jiff",
  "json-patch",
  "linkme",
  "models",
@@ -2808,38 +2808,16 @@ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 
 [[package]]
 name = "jiff"
-version = "0.2.46"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "175dc66334db3b9ab9985bf8b61cfed50dc16d20964bb47f9e479adcae984a7f"
-dependencies = [
- "jiff-core 0.1.8",
- "jiff-static 0.2.46",
- "log",
- "portable-atomic",
- "portable-atomic-util",
- "serde_core",
-]
-
-[[package]]
-name = "jiff"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "107f2e89536b6818514025f6787b0d94d819e54fe3b40365275fc753de485b3f"
 dependencies = [
- "jiff-core 1.0.2",
- "jiff-static 1.0.3",
+ "jiff-core",
+ "jiff-static",
+ "log",
  "portable-atomic",
  "portable-atomic-util",
  "serde_core",
-]
-
-[[package]]
-name = "jiff-core"
-version = "0.1.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e599b80292e597019b8b3e392de3f4bea2959ddfb8c7dff60e035e9e311a2c1b"
-dependencies = [
- "log",
 ]
 
 [[package]]
@@ -2853,24 +2831,12 @@ dependencies = [
 
 [[package]]
 name = "jiff-diesel"
-version = "0.1.4"
+version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "450f5c44b6bc83e0e0fce91b22bd4ead6e371951e4e6e07c934d1c5d97f6661a"
+checksum = "e6b5ecd45a915436964f1bc65d62b1a32e9212dc10bf3af42ab051cfcfb5e0ee"
 dependencies = [
  "diesel",
- "jiff 0.2.46",
-]
-
-[[package]]
-name = "jiff-static"
-version = "0.2.46"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c7b1af7547d47354bc438d797e3854601bde8f8d185780c5ba4ab27afa54f1ba"
-dependencies = [
- "jiff-core 0.1.8",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
+ "jiff",
 ]
 
 [[package]]
@@ -2879,7 +2845,7 @@ version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4996f71e569e3a3e32b925c28ef8f0027dc30bb1d594b33eeda409eea185f5c8"
 dependencies = [
- "jiff-core 1.0.2",
+ "jiff-core",
  "proc-macro2",
  "quote",
  "syn 3.0.10",
@@ -3205,7 +3171,7 @@ dependencies = [
  "futures-util",
  "geos",
  "itertools 0.15.0",
- "jiff 1.0.3",
+ "jiff",
  "jiff-diesel",
  "models",
  "mvt",
@@ -4722,7 +4688,7 @@ dependencies = [
  "geos",
  "iso8601",
  "itertools 0.15.0",
- "jiff 1.0.3",
+ "jiff",
  "proptest",
  "rand 0.10.4",
  "regex",

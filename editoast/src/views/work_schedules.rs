@@ -585,14 +585,14 @@ pub mod tests {
                 let start_date_time =
                     DateTime::new(2024, 1, (index + 1).try_into().unwrap(), 0, 0, 0, 0)
                         .unwrap()
-                        .to_zoned(TimeZone::UTC)
+                        .to_zoned_datetime(TimeZone::UTC)
                         .unwrap()
                         .timestamp()
                         .into();
                 let end_date_time =
                     DateTime::new(2024, 1, (index + 2).try_into().unwrap(), 0, 0, 0, 0)
                         .unwrap()
-                        .to_zoned(TimeZone::UTC)
+                        .to_zoned_datetime(TimeZone::UTC)
                         .unwrap()
                         .timestamp()
                         .into();
