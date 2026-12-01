@@ -271,13 +271,10 @@ where
                             .map(|input| input.key(vk_client.app_version()))
                             .collect_vec();
 
-                        // we have to clone because of json_get_bulk's API x Rust 2024 new rules
-                        let keys = cache_keys.clone();
-
                         // Fetch from valkey or compute and write to valkey
 
                         let mut vkconn = vk_client.get_connection().await.unwrap();
-                        match vkconn.json_get_bulk::<_, T::Output>(keys.as_slice()).await {
+                        match vkconn.json_get_bulk::<_, T::Output>(cache_keys.as_slice()).await {
                             Ok(cached_values) => {
                                 for (value, correlation, key, input) in
                                     izip!(cached_values, correlation_keys, cache_keys, inputs)
