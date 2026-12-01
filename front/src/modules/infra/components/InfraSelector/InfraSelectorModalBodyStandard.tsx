@@ -104,6 +104,7 @@ const InfraSelectorModalBodyStandard = ({
         {infrasList.map((infra) => (
           <div
             key={`${infra.id}`}
+            data-testid={`infra-selector-item-${infra.name}`}
             className={cx('infraslist-item-choice', {
               locked: infra.locked,
               unlocked: !infra.locked,
@@ -116,6 +117,7 @@ const InfraSelectorModalBodyStandard = ({
               }}
               tabIndex={0}
               role="button"
+              data-testid="infra-selector-item-select"
             >
               <div className="infraslist-item-info-header">
                 <span
@@ -125,7 +127,7 @@ const InfraSelectorModalBodyStandard = ({
                   {infra.name}
                 </span>
                 {infra.locked && (
-                  <span className="infra-lock">
+                  <span className="infra-lock" data-testid="infra-locked-badge">
                     <small>{t('infraManagement.locked')}</small>
                     <Lock />
                   </span>
