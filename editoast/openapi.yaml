@@ -9097,6 +9097,11 @@ paths:
       - timetable
       - train_schedule
       summary: Update a paced train
+      description: |-
+        If the pace has changed, delete all the exceptions and linkings associated with the paced train.
+
+        The exceptions provided in the request body are ignored: they will not be created if they don't
+        exist yet and and will not be kept either if the train pace has changed.
       parameters:
       - name: id
         in: path

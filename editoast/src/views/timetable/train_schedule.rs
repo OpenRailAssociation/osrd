@@ -191,6 +191,11 @@ pub(in crate::views) async fn get_by_id(
 }
 
 /// Update a paced train
+///
+/// If the pace has changed, delete all the exceptions and linkings associated with the paced train.
+///
+/// The exceptions provided in the request body are ignored: they will not be created if they don't
+/// exist yet and and will not be kept either if the train pace has changed.
 #[editoast_derive::route(authz::Role::OperationalStudies)]
 #[utoipa::path(
     put, path = "",
