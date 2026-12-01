@@ -236,9 +236,12 @@ pub(in crate::views) async fn post_railjson(
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashMap;
     use std::iter::repeat_with;
 
     use pretty_assertions::assert_eq;
+    use schemas::infra::TrackSection;
+    use schemas::primitives::Identifier;
 
     use super::*;
     use crate::fixtures::create_empty_infra;
@@ -366,35 +369,14 @@ mod tests {
             .with_roles([authz::Role::OperationalStudies])
             .create()
             .await;
-        let infra: RailJson = serde_json::from_str(
-            "{
-                \"buffer_stops\": [],
-                \"detectors\": [],
-                \"electrifications\": [],
-                \"extended_switch_types\": [],
-                \"level_crossings\": [],
-                \"neutral_sections\": [],
-                \"operational_points\": [],
-                \"routes\": [],
-                \"signals\": [],
-                \"speed_sections\": [],
-                \"switches\": [],
-                \"track_sections\": [
-                    {
-                        \"curves\": [],
-                        \"extensions\": {},
-                        \"geo\": {\"type\": \"Point\", \"coordinates\": [125.6, 10.1]},
-                        \"id\": \"TA0\",
-                        \"length\": 200.0,
-                        \"loading_gauge_limits\": [],
-                        \"slopes\": [],
-                        \"extra_field\": 2
-                    }
-                ],
-                \"version\": \"3.5.3\"
-            }",
-        )
-        .unwrap();
+        let infra = RailJson {
+            track_sections: vec![TrackSection {
+                id: Identifier("TAO".into()),
+                extras: HashMap::from([("extra_field".into(), serde_json::to_value(2).unwrap())]),
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
         let res: PostRailjsonResponse = app
             .post("/infra/railjson?name=post_railjson_test")
             .by_user(user.as_ref())
@@ -408,14 +390,6 @@ mod tests {
             .await
             .assert_status_ok()
             .json();
-        let track_section = railjson
-            .track_sections
-            .iter()
-            .find(|track| track.id == "TA0".into())
-            .unwrap();
-        assert_eq!(
-            serde_json::to_value(2).unwrap(),
-            track_section.extras["extra_field"]
-        )
+        assert_eq!(railjson.track_sections, infra.track_sections);
     }
 }
