@@ -3131,7 +3131,7 @@ export type PostTrainSchedulesTrackOccupancyApiArg = {
   };
 };
 export type GetTrainSchedulesByIdApiResponse =
-  /** status 200 The requested train schedule */ TrainScheduleResponse;
+  /** status 200 The requested train schedule */ TrainScheduleResponseWithoutExceptions;
 export type GetTrainSchedulesByIdApiArg = {
   id: number;
 };
@@ -5768,6 +5768,39 @@ export type PathItemRelativeLocation =
       previous_path_item_key: NonBlankString;
       type: 'between_path_items';
     };
+export type TrainScheduleWithoutExceptions = {
+  category?: null | TrainCategory;
+  comfort?: Comfort;
+  constraint_distribution: Distribution;
+  initial_speed?: number;
+  labels?: string[];
+  margins?: Margins;
+  options?: TrainScheduleOptions;
+  path: PathItem[];
+  power_restrictions?: {
+    from: string;
+    to: string;
+    value: string;
+  }[];
+  rolling_stock_name: string;
+  schedule?: ScheduleItem[];
+  speed_limit_tag?: null | NonBlankString;
+  /** For calendar timetables: elapsed ms since 1970-01-01T00:00:00Z.
+    For hourly timetables: elapsed ms since the timetable start. */
+  start_time: number;
+  train_name: string;
+} & {
+  paced?: null | {
+    /** Time between two occurrences, an ISO 8601 format is expected */
+    interval: StrictlyPositiveDuration;
+    /** Duration of the paced train, an ISO 8601 format is expected */
+    time_window: StrictlyPositiveDuration;
+  };
+};
+export type TrainScheduleResponseWithoutExceptions = TrainScheduleWithoutExceptions & {
+  id: number;
+  timetable_id: number;
+};
 export type CoreSimpleEnvelope = {
   /** List of positions of a train
     Both positions (in mm) and times (in ms) must have the same length */

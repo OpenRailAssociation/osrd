@@ -9091,12 +9091,17 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TrainScheduleResponse'
+                $ref: '#/components/schemas/TrainScheduleResponseWithoutExceptions'
     put:
       tags:
       - timetable
       - train_schedule
       summary: Update a paced train
+      description: |-
+        If the pace has changed, delete all the exceptions and linkings associated with the paced train.
+
+        The exceptions provided in the request body are ignored. They will not be created when the
+        update succeeds, and will not be kept either if the train pace has changed.
       parameters:
       - name: id
         in: path
@@ -21146,6 +21151,20 @@ components:
           timetable_id:
             type: integer
             format: int64
+    TrainScheduleResponseWithoutExceptions:
+      allOf:
+      - $ref: '#/components/schemas/TrainScheduleWithoutExceptions'
+      - type: object
+        required:
+        - id
+        - timetable_id
+        properties:
+          id:
+            type: integer
+            format: int64
+          timetable_id:
+            type: integer
+            format: int64
     TrainScheduleSet:
       type: object
       required:
@@ -21243,6 +21262,92 @@ components:
             type: string
         train_schedule:
           $ref: '#/components/schemas/SimulationSummaryResult'
+    TrainScheduleWithoutExceptions:
+      allOf:
+      - type: object
+        required:
+        - train_name
+        - rolling_stock_name
+        - start_time
+        - path
+        - constraint_distribution
+        properties:
+          category:
+            oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/TrainCategory'
+          comfort:
+            $ref: '#/components/schemas/Comfort'
+          constraint_distribution:
+            $ref: '#/components/schemas/Distribution'
+          initial_speed:
+            type: number
+            format: double
+          labels:
+            type: array
+            items:
+              type: string
+          margins:
+            $ref: '#/components/schemas/Margins'
+          options:
+            $ref: '#/components/schemas/TrainScheduleOptions'
+          path:
+            type: array
+            items:
+              $ref: '#/components/schemas/PathItem'
+          power_restrictions:
+            type: array
+            items:
+              type: object
+              title: PowerRestrictionItem
+              required:
+              - from
+              - to
+              - value
+              properties:
+                from:
+                  type: string
+                  minLength: 1
+                to:
+                  type: string
+                  minLength: 1
+                value:
+                  type: string
+              additionalProperties: false
+          rolling_stock_name:
+            type: string
+          schedule:
+            type: array
+            items:
+              $ref: '#/components/schemas/ScheduleItem'
+          speed_limit_tag:
+            oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/NonBlankString'
+          start_time:
+            type: integer
+            format: int64
+            description: |-
+              For calendar timetables: elapsed ms since 1970-01-01T00:00:00Z.
+              For hourly timetables: elapsed ms since the timetable start.
+          train_name:
+            type: string
+      - type: object
+        properties:
+          paced:
+            oneOf:
+            - type: 'null'
+            - type: object
+              required:
+              - time_window
+              - interval
+              properties:
+                interval:
+                  $ref: '#/components/schemas/StrictlyPositiveDuration'
+                  description: Time between two occurrences, an ISO 8601 format is expected
+                time_window:
+                  $ref: '#/components/schemas/StrictlyPositiveDuration'
+                  description: Duration of the paced train, an ISO 8601 format is expected
     Version:
       type: object
       required:
