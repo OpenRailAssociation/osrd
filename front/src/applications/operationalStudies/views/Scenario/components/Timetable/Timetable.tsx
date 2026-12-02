@@ -111,7 +111,7 @@ const Timetable = ({
     async (trainScheduleSetId: number) => {
       try {
         // TODO: SHARING_EXCEPTIONS - train_schedule do not have the train_schedule_set_id anymore
-        // we need to find the timetable_id of the target set to update the local state
+        // we need to find the timetable_id of the target set
         const targetTimetableId = trainSchedulesByTrainScheduleSets?.find(
           ({ trainScheduleSet }) => trainScheduleSet.id === trainScheduleSetId
         )?.trainScheduleSet.timetable_id;
@@ -119,11 +119,10 @@ const Timetable = ({
           throw new Error(`Destination train schedule set ${trainScheduleSetId} not found`);
         }
 
-        // TODO: SHARING_EXCEPTIONS - This endpoint is not yet migrated and require a train_schedule_set_id
         await updateTrainSchedulesTssId({
           body: {
             train_schedule_ids: trainScheduleIdsToMove,
-            train_schedule_set_id: trainScheduleSetId,
+            timetable_id: targetTimetableId,
           },
         }).unwrap();
 

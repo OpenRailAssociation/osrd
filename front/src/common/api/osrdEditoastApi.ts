@@ -307,15 +307,14 @@ const osrdEditoastApi = generatedEditoastApi
       deleteTrainSchedules: {
         invalidatesTags: ['timetable', 'scenarios'],
       },
-      postTrainScheduleSetsByIdTrainSchedules: {
+      postTimetableByIdTrainSchedules: {
         invalidatesTags: ['train_schedule_set', 'scenarios', 'timetable'],
       },
       getTimetableByIdTrainSchedules: {
         providesTags: ['timetable', 'train_schedule', 'train_schedule_exceptions'],
       },
-      // Only refetch the scenario which contains the timetables and their names.
       patchTimetableById: {
-        invalidatesTags: ['scenarios'],
+        invalidatesTags: ['scenarios', 'timetable'],
       },
       deleteTimetableById: {
         invalidatesTags: ['scenarios'],
@@ -443,6 +442,7 @@ const osrdEditoastApi = generatedEditoastApi
       // Train schedule sets handling
       getTimetableByIdTrainScheduleSets: {
         providesTags: (result) => [
+          'timetable',
           { type: 'train_schedule_set', id: 'LIST' },
           ...(result || []).map(({ id }) => ({
             type: 'train_schedule_set' as const,
@@ -450,11 +450,12 @@ const osrdEditoastApi = generatedEditoastApi
           })),
         ],
       },
-      postTimetableByIdTrainScheduleSets: {
+      putTimetableByIdInners: {
         invalidatesTags: () => [{ type: 'train_schedule_set', id: 'LIST' }, 'timetable'],
       },
       getTrainScheduleSets: {
         providesTags: (result) => [
+          'timetable',
           { type: 'train_schedule_set', id: 'LIST' },
           ...(result || []).map(({ id }) => ({
             type: 'train_schedule_set' as const,
@@ -462,17 +463,8 @@ const osrdEditoastApi = generatedEditoastApi
           })),
         ],
       },
-      getTrainScheduleSetsById: {
-        providesTags: (_result, _error, args) => [{ type: 'train_schedule_set', id: args.id }],
-      },
       postTrainScheduleSets: {
         invalidatesTags: () => [{ type: 'train_schedule_set', id: 'LIST' }],
-      },
-      putTrainScheduleSetsById: {
-        invalidatesTags: (_result, _error, args) => [{ type: 'train_schedule_set', id: args.id }],
-      },
-      deleteTrainScheduleSetsById: {
-        invalidatesTags: () => [{ type: 'train_schedule_set', id: 'LIST' }, 'timetable'],
       },
     },
   });

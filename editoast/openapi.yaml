@@ -7769,94 +7769,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TrainScheduleSetResponse'
-  /train_schedule_sets/{id}:
-    get:
-      tags:
-      - train_schedule_set
-      parameters:
-      - name: id
-        in: path
-        description: A train schedule set ID
-        required: true
-        schema:
-          type: integer
-          format: int64
-      responses:
-        '200':
-          description: Train schedule set
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TrainScheduleSetResponse'
-        '404':
-          description: Train schedule set not found
-    put:
-      tags:
-      - train_schedule_set
-      parameters:
-      - name: id
-        in: path
-        description: A train schedule set ID
-        required: true
-        schema:
-          type: integer
-          format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/TrainScheduleSetUpdateForm'
-        required: true
-      responses:
-        '200':
-          description: Train schedule set
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TrainScheduleSetResponse'
-        '404':
-          description: Train schedule set not found
-    delete:
-      tags:
-      - train_schedule_set
-      parameters:
-      - name: id
-        in: path
-        description: A train schedule set ID
-        required: true
-        schema:
-          type: integer
-          format: int64
-      responses:
-        '204':
-          description: the train schedule set is deleted
-        '404':
-          description: Train schedule set not found
   /train_schedule_sets/{id}/train_schedules:
-    get:
-      tags:
-      - train_schedule_set
-      - train_schedule
-      summary: List train schedules for a train schedule set
-      parameters:
-      - name: id
-        in: path
-        description: A train schedule set ID
-        required: true
-        schema:
-          type: integer
-          format: int64
-      responses:
-        '200':
-          description: The train schedules
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/TrainScheduleResponse'
-        '404':
-          description: Train schedule set not found
     post:
       tags:
       - train_schedule_set
@@ -8151,6 +8064,7 @@ paths:
     patch:
       tags:
       - train_schedule
+      - timetable
       requestBody:
         content:
           application/json:
@@ -8158,20 +8072,20 @@ paths:
               type: object
               required:
               - train_schedule_ids
-              - train_schedule_set_id
+              - timetable_id
               properties:
+                timetable_id:
+                  type: integer
+                  format: int64
                 train_schedule_ids:
                   type: array
                   items:
                     type: integer
                     format: int64
-                train_schedule_set_id:
-                  type: integer
-                  format: int64
         required: true
       responses:
         '204':
-          description: The train schedule set is updated with the train schedules
+          description: The timetable is updated with the train schedules
   /train_schedules/occupancy_blocks:
     post:
       tags:
@@ -11157,7 +11071,7 @@ components:
       - $ref: '#/components/schemas/EditoastTrainScheduleErrorPathfindingFailed'
       - $ref: '#/components/schemas/EditoastTrainScheduleErrorRollingStockNotFound'
       - $ref: '#/components/schemas/EditoastTrainScheduleErrorSimulationFailed'
-      - $ref: '#/components/schemas/EditoastTrainScheduleErrorTrainScheduleSetNotFound'
+      - $ref: '#/components/schemas/EditoastTrainScheduleErrorTimetableNotFound'
       - $ref: '#/components/schemas/EditoastTrainScheduleExceptionErrorBatchNotFound'
       - $ref: '#/components/schemas/EditoastTrainScheduleExceptionErrorDatabase'
       - $ref: '#/components/schemas/EditoastTrainScheduleExceptionErrorInvalidOccurrenceIndex'
@@ -13606,7 +13520,7 @@ components:
           type: string
           enum:
           - editoast:train_schedule:SimulationFailed
-    EditoastTrainScheduleErrorTrainScheduleSetNotFound:
+    EditoastTrainScheduleErrorTimetableNotFound:
       type: object
       required:
       - type
@@ -13615,11 +13529,11 @@ components:
       properties:
         context:
           type: object
-          title: EditoastTrainScheduleErrorTrainScheduleSetNotFoundContext
+          title: EditoastTrainScheduleErrorTimetableNotFoundContext
           required:
-          - train_schedule_set_id
+          - timetable_id
           properties:
-            train_schedule_set_id:
+            timetable_id:
               type: integer
         message:
           type: string
@@ -13630,7 +13544,7 @@ components:
         type:
           type: string
           enum:
-          - editoast:train_schedule:TrainScheduleSetNotFound
+          - editoast:train_schedule:TimetableNotFound
     EditoastTrainScheduleExceptionErrorBatchNotFound:
       type: object
       required:
@@ -20721,25 +20635,6 @@ components:
             type: integer
             format: int64
             minimum: 0
-    TrainScheduleSetUpdateForm:
-      type: object
-      required:
-      - description
-      - published
-      properties:
-        catalog_entry_id:
-          type:
-          - integer
-          - 'null'
-          format: int64
-        description:
-          type: string
-        name:
-          type:
-          - string
-          - 'null'
-        published:
-          type: boolean
     TrainScheduleSimulationSummaryResult:
       type: object
       required:

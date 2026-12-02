@@ -92,7 +92,7 @@ use crate::views::timetable::track_occupancy;
 use crate::views::timetable::track_occupancy::PathItemRelativeLocation;
 use authz::authorizers::SystemAuthorizer;
 use models::Infra;
-use models::TrainScheduleSetWithTimetable;
+use models::Timetable;
 use models::rolling_stock::RollingStock;
 use models::train_schedule::OccurrenceId;
 use models::train_schedule::TrainScheduleChangeset;
@@ -121,9 +121,9 @@ enum TrainScheduleError {
     #[error("Simulation failed for train schedule '{train_schedule_id}'")]
     #[editoast_error(status = 404)]
     SimulationFailed { train_schedule_id: i64 },
-    #[error("Train schedule set '{train_schedule_set_id}', could not be found")]
+    #[error("Timetable '{timetable_id}', could not be found")]
     #[editoast_error(status = 404)]
-    TrainScheduleSetNotFound { train_schedule_set_id: i64 },
+    TimetableNotFound { timetable_id: i64 },
     #[error(
         "Invalid path portion: start index '{begin}' and end index '{end}' are inconsistent with the path items count ('{path_items_count}')"
     )]
@@ -2172,31 +2172,29 @@ fn find_track_occupancy_unknown_operational_point(
 #[derive(Deserialize, ToSchema)]
 pub(in crate::views) struct MoveTrainSchedulesForm {
     pub train_schedule_ids: Vec<i64>,
-    pub train_schedule_set_id: i64,
+    pub timetable_id: i64,
 }
 
 #[editoast_derive::route(authz::Role::OperationalStudies)]
 #[utoipa::path(
     patch, path = "",
-    tag = "train_schedule",
+    tags = ["train_schedule", "timetable"],
     request_body = inline(MoveTrainSchedulesForm),
     responses(
-        (status = 204, description = "The train schedule set is updated with the train schedules"),
+        (status = 204, description = "The timetable is updated with the train schedules"),
     ),
 )]
-pub(in crate::views) async fn move_train_schedules_to_another_train_schedule_set(
+pub(in crate::views) async fn move_train_schedules(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Json(MoveTrainSchedulesForm {
         train_schedule_ids,
-        train_schedule_set_id,
+        timetable_id,
     }): Json<MoveTrainSchedulesForm>,
 ) -> Result<impl IntoResponse> {
-    let train_schedule_set =
-        TrainScheduleSetWithTimetable::retrieve(&mut db_pool.get().await?, train_schedule_set_id)
-            .await?
-            .ok_or(TrainScheduleError::TrainScheduleSetNotFound {
-                train_schedule_set_id,
-            })?;
+    Timetable::exists_or_fail(&mut db_pool.get().await?, timetable_id, || {
+        TrainScheduleError::TimetableNotFound { timetable_id }
+    })
+    .await?;
 
     let train_schedules: Vec<_> = models::TrainSchedule::retrieve_batch_or_fail(
         &mut db_pool.get().await?,
@@ -2207,11 +2205,11 @@ pub(in crate::views) async fn move_train_schedules_to_another_train_schedule_set
     )
     .await?;
 
-    // Filter train schedules ids to remove ones that are already in the provided train schedule set
+    // Filter train schedules ids to remove ones that are already in the provided timetable
     let train_schedule_ids = train_schedules
         .into_iter()
         .filter_map(|train_schedule| {
-            if train_schedule.timetable_id != train_schedule_set.timetable_id {
+            if train_schedule.timetable_id != timetable_id {
                 Some(train_schedule.id)
             } else {
                 None
@@ -2243,9 +2241,8 @@ pub(in crate::views) async fn move_train_schedules_to_another_train_schedule_set
 
     TrainScheduleRoundTrips::delete_batch(&mut db_pool.get().await?, to_break).await?;
 
-    // Move the train schedules to the timetable of the train schedule set
     let _: (Vec<_>, _) = models::TrainSchedule::changeset()
-        .timetable_id(train_schedule_set.timetable_id)
+        .timetable_id(timetable_id)
         .update_batch(&mut db_pool.get().await?, train_schedule_ids)
         .await?;
 
@@ -2305,7 +2302,7 @@ mod tests {
     use crate::error::InternalError;
 
     use crate::fixtures::create_fast_rolling_stock;
-    use crate::fixtures::create_hourly_train_schedule_set;
+    use crate::fixtures::create_hourly_timetable;
     use crate::fixtures::create_rolling_stock_with_energy_sources;
     use crate::fixtures::create_simple_paced_train;
     use crate::fixtures::create_small_infra;
@@ -4876,18 +4873,17 @@ mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn move_train_schedules_to_another_train_schedule_set() {
+    async fn move_train_schedules_to_another_timetable() {
         let app = test_app!().skip_authz().build();
         let db_pool = app.db_pool();
-        let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
-        let train_schedule =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+        let timetable = create_timetable(&mut db_pool.get_ok()).await;
+        let train_schedule = create_simple_paced_train(&mut db_pool.get_ok(), timetable.id).await;
 
-        let train_schedule_set_to_move = create_train_schedule_set(&mut db_pool.get_ok()).await;
+        let timetable_to_move = create_timetable(&mut db_pool.get_ok()).await;
 
         let move_form = MoveTrainSchedulesForm {
             train_schedule_ids: vec![train_schedule.id],
-            train_schedule_set_id: train_schedule_set_to_move.id,
+            timetable_id: timetable_to_move.id,
         };
         app.patch("/train_schedules/move")
             .json(&move_form)
@@ -4897,10 +4893,7 @@ mod tests {
         let train_schedule = models::TrainSchedule::retrieve(db_pool.get_ok(), train_schedule.id)
             .await
             .expect("Failed to retrieve train schedule");
-        assert_eq!(
-            train_schedule.unwrap().timetable_id,
-            train_schedule_set_to_move.timetable_id
-        );
+        assert_eq!(train_schedule.unwrap().timetable_id, timetable_to_move.id);
 
         let response = app
             .get(&format!(
@@ -4910,34 +4903,30 @@ mod tests {
             .await
             .assert_status_ok()
             .json::<TrainScheduleResponse>();
-        assert_eq!(
-            response.timetable_id,
-            train_schedule_set_to_move.timetable_id
-        );
+        assert_eq!(response.timetable_id, timetable_to_move.id);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn move_unique_train_schedule_to_hourly_train_schedule_set() {
+    async fn move_unique_train_schedule_to_hourly_timetable() {
         let app = test_app!().skip_authz().build();
         let db_pool = app.db_pool();
-        let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
+        let timetable = create_timetable(&mut db_pool.get_ok()).await;
         let unique_train_schedule = TrainSchedule {
             train_occurrence: TrainOccurrence::fake(),
             paced: None,
         };
         let train_schedule = TrainScheduleChangeset::from(unique_train_schedule)
-            .timetable_id(train_schedule_set.timetable_id)
+            .timetable_id(timetable.id)
             .create(&mut db_pool.get_ok())
             .await
             .expect("Failed to create train schedule");
-        let hourly_train_schedule_set =
-            create_hourly_train_schedule_set(&mut db_pool.get_ok()).await;
+        let hourly_timetable = create_hourly_timetable(&mut db_pool.get_ok()).await;
 
         let response: InternalError = app
             .patch("/train_schedules/move")
             .json(&MoveTrainSchedulesForm {
                 train_schedule_ids: vec![train_schedule.id],
-                train_schedule_set_id: hourly_train_schedule_set.id,
+                timetable_id: hourly_timetable.id,
             })
             .await
             .assert_status_internal_server_error()
@@ -4949,7 +4938,7 @@ mod tests {
             .await
             .expect("Failed to retrieve train schedule")
             .expect("The train schedule should still exist");
-        assert_eq!(train_schedule.timetable_id, train_schedule_set.timetable_id);
+        assert_eq!(train_schedule.timetable_id, timetable.id);
     }
 
     #[rstest]

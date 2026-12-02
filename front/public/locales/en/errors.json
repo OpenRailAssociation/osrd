@@ -338,7 +338,7 @@
       "PathfindingFailed": "Pathfinding failed for train schedule '{{train_schedule_id}}'",
       "RollingStockNotFound": "Rolling Stock '{{rolling_stock_name}}' could not be found",
       "SimulationFailed": "Simulation failed for train schedule '{{train_schedule_id}}'",
-      "TrainScheduleSetNotFound": "Train schedule set '{{train_schedule_set_id}}' could not be found"
+      "TimetableNotFound": "Timetable '{{timetable_id}}' could not be found"
     },
     "train_schedule_exception": {
       "BatchNotFound": "'{{count}}' train schedule exception(s) could not be found",

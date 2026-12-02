@@ -60,7 +60,7 @@ const useScenario = () => {
     );
   const [postTrainScheduleSets] = osrdEditoastApi.endpoints.postTrainScheduleSets.useMutation();
   const [linkTrainscheduleSetToTimetable] =
-    osrdEditoastApi.endpoints.postTimetableByIdTrainScheduleSets.useMutation();
+    osrdEditoastApi.endpoints.putTimetableByIdInners.useMutation();
 
   useEffect(() => {
     if (scenario) {
@@ -105,11 +105,11 @@ const useScenario = () => {
         },
       }).unwrap();
 
-      saveSandboxId(timetableId, sandbox.id);
+      saveSandboxId(timetableId, sandbox.timetable_id);
 
       await linkTrainscheduleSetToTimetable({
         id: timetableId,
-        body: { train_schedule_set_ids: [sandbox.id] },
+        body: { inner_timetable_ids: [sandbox.timetable_id] },
       }).unwrap();
     };
 
@@ -118,7 +118,7 @@ const useScenario = () => {
     const sandbox = trainScheduleSets.find((tss) => !tss.name);
 
     if (sandbox) {
-      saveSandboxId(currentTimetable.id, sandbox.id);
+      saveSandboxId(currentTimetable.id, sandbox.timetable_id);
       return;
     }
 

@@ -329,7 +329,7 @@
       "PathfindingFailed": "列車時刻表「{{train_schedule_id}}」的路徑搜尋失敗",
       "RollingStockNotFound": "找不到車輛「{{rolling_stock_name}}」",
       "SimulationFailed": "列車時刻表「{{train_schedule_id}}」的模擬失敗",
-      "TrainScheduleSetNotFound": "找不到列車時刻表集合「{{train_schedule_set_id}}」"
+      "TimetableNotFound": "找不到時刻表「{{timetable_id}}」"
     },
     "train_schedule_exception": {
       "BatchNotFound": "找不到「{{count}}」筆列車時刻表例外",

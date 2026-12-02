@@ -1481,43 +1481,6 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ['train_schedule_set'],
       }),
-      getTrainScheduleSetsById: build.query<
-        GetTrainScheduleSetsByIdApiResponse,
-        GetTrainScheduleSetsByIdApiArg
-      >({
-        query: (queryArg) => ({ url: `/train_schedule_sets/${queryArg.id}` }),
-        providesTags: ['train_schedule_set'],
-      }),
-      putTrainScheduleSetsById: build.mutation<
-        PutTrainScheduleSetsByIdApiResponse,
-        PutTrainScheduleSetsByIdApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/train_schedule_sets/${queryArg.id}`,
-          method: 'PUT',
-          body: queryArg.trainScheduleSetUpdateForm,
-        }),
-        invalidatesTags: ['train_schedule_set'],
-      }),
-      deleteTrainScheduleSetsById: build.mutation<
-        DeleteTrainScheduleSetsByIdApiResponse,
-        DeleteTrainScheduleSetsByIdApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/train_schedule_sets/${queryArg.id}`,
-          method: 'DELETE',
-        }),
-        invalidatesTags: ['train_schedule_set'],
-      }),
-      getTrainScheduleSetsByIdTrainSchedules: build.query<
-        GetTrainScheduleSetsByIdTrainSchedulesApiResponse,
-        GetTrainScheduleSetsByIdTrainSchedulesApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/train_schedule_sets/${queryArg.id}/train_schedules`,
-        }),
-        providesTags: ['train_schedule_set', 'train_schedule'],
-      }),
       postTrainScheduleSetsByIdTrainSchedules: build.mutation<
         PostTrainScheduleSetsByIdTrainSchedulesApiResponse,
         PostTrainScheduleSetsByIdTrainSchedulesApiArg
@@ -1571,7 +1534,7 @@ const injectedRtkApi = api
           method: 'PATCH',
           body: queryArg.body,
         }),
-        invalidatesTags: ['train_schedule'],
+        invalidatesTags: ['train_schedule', 'timetable'],
       }),
       postTrainSchedulesOccupancyBlocks: build.query<
         PostTrainSchedulesOccupancyBlocksApiResponse,
@@ -2971,30 +2934,6 @@ export type PostTrainScheduleSetsApiResponse =
 export type PostTrainScheduleSetsApiArg = {
   trainScheduleSetForm: TrainScheduleSetForm;
 };
-export type GetTrainScheduleSetsByIdApiResponse =
-  /** status 200 Train schedule set */ TrainScheduleSetResponse;
-export type GetTrainScheduleSetsByIdApiArg = {
-  /** A train schedule set ID */
-  id: number;
-};
-export type PutTrainScheduleSetsByIdApiResponse =
-  /** status 200 Train schedule set */ TrainScheduleSetResponse;
-export type PutTrainScheduleSetsByIdApiArg = {
-  /** A train schedule set ID */
-  id: number;
-  trainScheduleSetUpdateForm: TrainScheduleSetUpdateForm;
-};
-export type DeleteTrainScheduleSetsByIdApiResponse = unknown;
-export type DeleteTrainScheduleSetsByIdApiArg = {
-  /** A train schedule set ID */
-  id: number;
-};
-export type GetTrainScheduleSetsByIdTrainSchedulesApiResponse =
-  /** status 200 The train schedules */ TrainScheduleResponse[];
-export type GetTrainScheduleSetsByIdTrainSchedulesApiArg = {
-  /** A train schedule set ID */
-  id: number;
-};
 export type PostTrainScheduleSetsByIdTrainSchedulesApiResponse =
   /** status 201 The created train schedules */ TrainScheduleResponse[];
 export type PostTrainScheduleSetsByIdTrainSchedulesApiArg = {
@@ -3027,8 +2966,8 @@ export type PostTrainSchedulesLinkingsDeleteApiArg = {
 export type PatchTrainSchedulesMoveApiResponse = unknown;
 export type PatchTrainSchedulesMoveApiArg = {
   body: {
+    timetable_id: number;
     train_schedule_ids: number[];
-    train_schedule_set_id: number;
   };
 };
 export type PostTrainSchedulesOccupancyBlocksApiResponse = /** status 200  */ {
@@ -5634,12 +5573,6 @@ export type TrainScheduleSetForm = {
   name?: string | null;
   published: boolean;
   timetable_type: TimetableType;
-};
-export type TrainScheduleSetUpdateForm = {
-  catalog_entry_id?: number | null;
-  description: string;
-  name?: string | null;
-  published: boolean;
 };
 export type CoreSignalUpdate = {
   /** The labels of the new aspect */

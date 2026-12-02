@@ -253,7 +253,7 @@ fn service_router() -> server::router::DocumentedRouter {
                 path.route(
                         "/move",
                         patch!(
-                            timetable::train_schedule::move_train_schedules_to_another_train_schedule_set
+                            timetable::train_schedule::move_train_schedules
                         ))
                     .route(
                         "/simulation_summary",
@@ -445,11 +445,7 @@ fn service_router() -> server::router::DocumentedRouter {
                 path.route("/", get!(train_schedule_set::get))
                     .route("/", post!(train_schedule_set::post))
                     .nests("/{id}", |path| {
-                        path.route("/", get!(train_schedule_set::get_by_id))
-                            .route("/", put!(train_schedule_set::put))
-                            .route("/", delete!(train_schedule_set::delete))
-                            .route("/train_schedules", get!(train_schedule_set::get_train_schedules))
-                            .route(
+                        path.route(
                                 "/train_schedules",
                                 post!(train_schedule_set::post_train_schedule),
                             )

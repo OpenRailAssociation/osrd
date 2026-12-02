@@ -2381,19 +2381,19 @@ class EditoastTrainScheduleErrorSimulationFailed(BaseModel):
     )
 
 
-class EditoastTrainScheduleErrorTrainScheduleSetNotFoundContext(BaseModel):
-    train_schedule_set_id: StrictInt
+class EditoastTrainScheduleErrorTimetableNotFoundContext(BaseModel):
+    timetable_id: StrictInt
 
 
-class EditoastTrainScheduleErrorTrainScheduleSetNotFound(BaseModel):
+class EditoastTrainScheduleErrorTimetableNotFound(BaseModel):
     context: Annotated[
-        EditoastTrainScheduleErrorTrainScheduleSetNotFoundContext | None,
-        Field(title="EditoastTrainScheduleErrorTrainScheduleSetNotFoundContext"),
+        EditoastTrainScheduleErrorTimetableNotFoundContext | None,
+        Field(title="EditoastTrainScheduleErrorTimetableNotFoundContext"),
     ] = None
     message: StrictStr
     status: Literal[404] = 404
-    type: Literal["editoast:train_schedule:TrainScheduleSetNotFound"] = (
-        "editoast:train_schedule:TrainScheduleSetNotFound"
+    type: Literal["editoast:train_schedule:TimetableNotFound"] = (
+        "editoast:train_schedule:TimetableNotFound"
     )
 
 
@@ -4442,13 +4442,6 @@ class TrainScheduleSetResponse(TrainScheduleSet):
     train_schedule_count: Annotated[StrictInt, Field(ge=0)]
 
 
-class TrainScheduleSetUpdateForm(BaseModel):
-    catalog_entry_id: StrictInt | None = None
-    description: StrictStr
-    name: StrictStr | None = None
-    published: StrictBool
-
-
 class Version(BaseModel):
     git_describe: StrictStr | None
 
@@ -5034,7 +5027,7 @@ class EditoastError(
         | EditoastTrainScheduleErrorPathfindingFailed
         | EditoastTrainScheduleErrorRollingStockNotFound
         | EditoastTrainScheduleErrorSimulationFailed
-        | EditoastTrainScheduleErrorTrainScheduleSetNotFound
+        | EditoastTrainScheduleErrorTimetableNotFound
         | EditoastTrainScheduleExceptionErrorBatchNotFound
         | EditoastTrainScheduleExceptionErrorDatabase
         | EditoastTrainScheduleExceptionErrorInvalidOccurrenceIndex
@@ -5193,7 +5186,7 @@ class EditoastError(
         | EditoastTrainScheduleErrorPathfindingFailed
         | EditoastTrainScheduleErrorRollingStockNotFound
         | EditoastTrainScheduleErrorSimulationFailed
-        | EditoastTrainScheduleErrorTrainScheduleSetNotFound
+        | EditoastTrainScheduleErrorTimetableNotFound
         | EditoastTrainScheduleExceptionErrorBatchNotFound
         | EditoastTrainScheduleExceptionErrorDatabase
         | EditoastTrainScheduleExceptionErrorInvalidOccurrenceIndex

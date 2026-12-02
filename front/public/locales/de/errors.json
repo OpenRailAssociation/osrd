@@ -299,7 +299,7 @@
       "PathfindingFailed": "Wegefindung für Zugfahrplan '{{train_schedule_id}}' fehlgeschlagen",
       "RollingStockNotFound": "Schienenfahrzeug '{{rolling_stock_name}}' nicht gefunden",
       "SimulationFailed": "Simulation für Zugfahrplan '{{train_schedule_id}}' fehlgeschlagen",
-      "TrainScheduleSetNotFound": "Zugpaket '{{train_schedule_set_id}}' nicht gefunden"
+      "TimetableNotFound": "Fahrplan '{{timetable_id}}' nicht gefunden"
     },
     "train_schedule_exception": {
       "BatchNotFound": "'{{count}}' Zugfahrplan-Ausnahme(n) nicht gefunden",

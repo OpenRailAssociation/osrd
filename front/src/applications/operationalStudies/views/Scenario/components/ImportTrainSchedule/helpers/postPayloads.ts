@@ -79,7 +79,7 @@ const postMacroNodesIfNew = async (
 };
 
 export const postFullImportPayload = async (
-  trainScheduleSetId: number,
+  tssTimetableId: number,
   timetableId: number,
   scenarioId: number,
   timetableJsonPayload: TimetableJsonPayload,
@@ -101,7 +101,7 @@ export const postFullImportPayload = async (
     const BATCH_SIZE = 1000;
     const trainChunks = chunk(trainSchedules, BATCH_SIZE);
     for (const trainChunk of trainChunks) {
-      const createdTrains = await createTrainSchedules(dispatch, trainScheduleSetId, trainChunk);
+      const createdTrains = await createTrainSchedules(dispatch, tssTimetableId, trainChunk);
       newtrainschedules.push(...createdTrains);
     }
 
