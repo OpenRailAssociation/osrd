@@ -65,6 +65,41 @@ export const useSearchMacroNodes = (scenarioId: number, pageSize: number) => {
   );
 };
 
+/**
+ * Merges macro node suggestions sharing an id with an infra suggestion: missing secondary codes
+ * are added to the infra suggestion and the macro node duplicate is dropped.
+ */
+export const mergeDuplicateSuggestions = (
+  infraOpSuggestions: OperationalPointSuggestion[],
+  macroNodeSuggestions: OperationalPointSuggestion[]
+) => {
+  const infraById = new Map(
+    infraOpSuggestions.map((suggestion) => [
+      suggestion.id,
+      { ...suggestion, secondaryCodeList: [...suggestion.secondaryCodeList] },
+    ])
+  );
+  const remainingMacroNodes: OperationalPointSuggestion[] = [];
+
+  macroNodeSuggestions.forEach((macroNode) => {
+    const infraOp = infraById.get(macroNode.id);
+    if (!infraOp) {
+      remainingMacroNodes.push(macroNode);
+      return;
+    }
+    macroNode.secondaryCodeList.forEach((secondaryCode) => {
+      if (!infraOp.secondaryCodeList.some(({ code }) => code === secondaryCode.code)) {
+        infraOp.secondaryCodeList.push(secondaryCode);
+      }
+    });
+  });
+
+  return {
+    infraOpSuggestions: infraOpSuggestions.map((suggestion) => infraById.get(suggestion.id)!),
+    macroNodeSuggestions: remainingMacroNodes,
+  };
+};
+
 type Params = {
   scenarioId: number;
   extraSuggestions: OperationalPointSuggestion[];
@@ -251,13 +286,18 @@ export const useOperationalPointSearch = ({
     };
 
     const searchAll = async () => {
-      const [infraOpSuggestions, macroNodeSuggestions] = await Promise.all([
+      const [rawInfraOpSuggestions, rawMacroNodeSuggestions] = await Promise.all([
         searchOps(),
         unrecognizedWaypointsActivated
           ? searchMacroNodesToBuildSuggestions(debouncedTrimmedInput)
           : [],
       ]);
       if (cancelled) return;
+
+      const { infraOpSuggestions, macroNodeSuggestions } = mergeDuplicateSuggestions(
+        rawInfraOpSuggestions,
+        rawMacroNodeSuggestions
+      );
 
       apply(uniqBy([...infraOpSuggestions, ...macroNodeSuggestions], 'id'));
     };
