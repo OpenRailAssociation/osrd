@@ -218,7 +218,7 @@ pub(in crate::views) async fn update_train_schedule(
                 })
                 .await?;
 
-            if !train_schedule.has_same_pace(train_schedule_base.clone().paced.as_ref()) {
+            if !train_schedule.has_same_pace(train_schedule_base.paced.as_ref()) {
                 let conn = &mut tx.clone();
                 TrainScheduleException::delete_exceptions_for_train_schedule(
                     conn,
