@@ -46,6 +46,10 @@
       > * {
         width: 100%;
         padding: 0.5em 1.5em;
+        // Vertically center icons (inline SVGs) and text; inline SVGs otherwise sit on the
+        // text baseline, which renders differently across browsers (e.g. Firefox).
+        display: flex;
+        align-items: center;
       }
     }
   }
