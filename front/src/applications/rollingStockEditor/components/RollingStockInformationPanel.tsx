@@ -54,7 +54,10 @@ export default function RollingStockInformationPanel({
       />
 
       {'inertia_coefficient' in rollingStock && (
-        <div className="rollingstock-card-body border-0">
+        <div
+          className="rollingstock-card-body border-0"
+          data-testid="rollingstock-full-information"
+        >
           <RollingStockCurve
             curvesComfortList={getCurvesComforts(rollingStock.effort_curves.modes)}
             data={rollingStock.effort_curves.modes}
@@ -71,6 +74,7 @@ export default function RollingStockInformationPanel({
           <button
             type="button"
             className="btn btn-primary mt-4"
+            data-testid="rollingstock-export-button"
             aria-label={t('rollingStock.exportRollingStock')}
             title={t('rollingStock.exportRollingStock')}
             onClick={exportRollingStock}

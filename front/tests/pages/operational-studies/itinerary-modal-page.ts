@@ -1,6 +1,14 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { expectFieldsToHaveValues, handleAndVerifyInput, selectAndCheckOption } from '../../utils';
+import {
+  type ExpectedListing,
+  expectFieldsToHaveValues,
+  expectListedItems,
+  filterItemsByName,
+  handleAndVerifyInput,
+  selectAndCheckOption,
+  waitForApiResponse,
+} from '../../utils';
 
 class ItineraryModalPage {
   private readonly page: Page;
@@ -28,6 +36,8 @@ class ItineraryModalPage {
   readonly compositionCodeInput: Locator;
   readonly trainNameInput: Locator;
   private readonly launchRocketSearchButton: Locator;
+  private readonly rollingStockSuggestions: Locator;
+  private readonly rollingStockSuggestion: (rollingStockName: string) => Locator;
   private readonly rollingStockFirstSuggestion: Locator;
   private readonly pathStepMarker: Locator;
   private readonly itineraryReverseButton: Locator;
@@ -79,7 +89,10 @@ class ItineraryModalPage {
     this.compositionCodeInput = page.getByTestId('itinerary-modal-composition-code');
     this.trainNameInput = page.getByTestId('itinerary-modal-train-name');
     this.launchRocketSearchButton = page.getByTestId('submit-search-by-main-code');
-    this.rollingStockFirstSuggestion = page.getByTestId('rolling-stock-combobox-item').first();
+    this.rollingStockSuggestions = page.getByTestId('rolling-stock-combobox-item');
+    this.rollingStockSuggestion = (rollingStockName) =>
+      filterItemsByName(this.rollingStockSuggestions, rollingStockName);
+    this.rollingStockFirstSuggestion = this.rollingStockSuggestions.first();
     this.pathStepMarker = page.getByTestId('path-step-marker');
     this.itineraryReverseButton = page.getByTestId('reverse-itinerary-button');
     this.trackNameSelector = page.getByTestId('track-name');
@@ -249,11 +262,20 @@ class ItineraryModalPage {
     await expect(this.comboBox).toHaveCount(count);
   }
 
-  async fillRollingStock(rollingStockQuery: string) {
+  private async typeRollingStockQuery(query: string) {
     await this.rollingStockSelector.click();
-    await this.rollingStockSelector.fill(rollingStockQuery);
+    await this.rollingStockSelector.fill(query);
+  }
+
+  async fillRollingStock(rollingStockQuery: string) {
+    await this.typeRollingStockQuery(rollingStockQuery);
     await expect(this.rollingStockFirstSuggestion).toBeVisible();
     await this.rollingStockFirstSuggestion.click();
+  }
+
+  async searchRollingStockAndCheckSuggestions(query: string, expected: ExpectedListing) {
+    await this.typeRollingStockQuery(query);
+    await expectListedItems(this.rollingStockSuggestion, expected);
   }
 
   async launchRocketSearch(mainCode: string) {
@@ -480,9 +502,7 @@ class ItineraryModalPage {
 
   async replacePathStepValueWithoutSuggestion(index: number, value: string) {
     await this.comboBox.nth(index).click();
-    const searchResponse = this.page.waitForResponse(
-      (response) => response.url().includes('/api/search') && response.request().method() === 'POST'
-    );
+    const searchResponse = waitForApiResponse(this.page, '/api/search', 'POST');
     await this.comboBox.nth(index).fill(value);
     await searchResponse;
     await expect(this.opSuggestion).toHaveCount(0);

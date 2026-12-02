@@ -1,5 +1,6 @@
 import { type Locator, type Page, expect } from '@playwright/test';
 
+import { waitForInfraStateToBeCached } from '../../utils';
 import { readJsonFile } from '../../utils/file-utils';
 import type {
   CommonTranslations,
@@ -47,6 +48,7 @@ class ScenarioTimetableSection extends OpSimulationResultPage {
   private readonly trainScheduleArrivalTime: Locator;
   private readonly trainScheduleArrivalTimeLoader: Locator;
   private readonly invalidTrainSchedulesReasons: Locator;
+  private readonly trainScheduleInvalidReason: (index: number) => Locator;
   private readonly unselectTrainSchedulesButton: Locator;
   readonly exportTrainScheduleButton: Locator;
   private readonly trainName: Locator;
@@ -93,6 +95,8 @@ class ScenarioTimetableSection extends OpSimulationResultPage {
     this.trainScheduleArrivalTime = page.getByTestId('train-schedule-arrival-time');
     this.trainScheduleArrivalTimeLoader = page.getByTestId('arrival-time-loader');
     this.invalidTrainSchedulesReasons = this.trainSchedules.getByTestId('invalid-reason');
+    this.trainScheduleInvalidReason = (index) =>
+      this.trainSchedules.nth(index).getByTestId('invalid-reason');
     this.exportTrainScheduleButton = page.getByTestId('export-selection-button');
     this.unselectTrainSchedulesButton = page.getByTestId('scenarios-unselect-all-button');
     this.trainName = page.getByTestId('train-name');
@@ -322,6 +326,12 @@ class ScenarioTimetableSection extends OpSimulationResultPage {
     await expect(this.itineraryModal).toBeVisible();
   }
 
+  async goToScenarioAndOpenItineraryModal(scenarioUrl: string, infraId: number) {
+    await this.page.goto(scenarioUrl);
+    await waitForInfraStateToBeCached(infraId);
+    await this.openItineraryModal();
+  }
+
   async deleteTrainSchedule(index = 0) {
     await expect(this.trainSchedules.nth(index)).toBeVisible();
     await this.trainSchedules.nth(index).click();
@@ -364,6 +374,12 @@ class ScenarioTimetableSection extends OpSimulationResultPage {
         timeout: 30_000,
       })
       .toBe(expectedArrivalTime);
+  }
+
+  async verifyUniqueTrainIsValid(index = 0) {
+    await expect(this.trainScheduleArrivalTime.nth(index)).toBeVisible();
+    await expect(this.trainScheduleArrivalTimeLoader).toBeHidden();
+    await expect(this.trainScheduleInvalidReason(index)).toHaveCount(0);
   }
 
   async verifyTrainScheduleDepartureTime(expectedDepartureTime: string, index = 0) {

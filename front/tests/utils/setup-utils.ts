@@ -11,7 +11,7 @@ import type {
   Study,
 } from 'common/api/osrdEditoastApi';
 
-import { E2E_USER_IDENTITIES } from '../assets/constants/permission-const';
+import { E2E_USERS, type E2EUser } from '../assets/constants/permission-const';
 import {
   dualModeRollingStockName,
   electricRollingStockName,
@@ -26,19 +26,20 @@ import {
   trainScheduleStudyName,
 } from '../assets/constants/project-const';
 import { PROJECT_DATA } from '../assets/operation-studies/project-const';
+import { SCENARIO_URLS } from '../assets/operation-studies/scenario-const';
 import { STUDY_DATA } from '../assets/operation-studies/study-const';
 import {
   getApiRequest,
   getInfra,
-  grantInfraAndRollingStocksToUser,
   listApiRequest,
   retrieveLatestStdcmEnvironment,
   postApiRequest,
   createStdcmEnvironment,
-  setTowedRollingStock,
 } from './api-utils';
 import { createDateInSpecialTimeZone } from './date-utils';
 import { readJsonFile } from './file-utils';
+import { addGrants } from './permission-utils';
+import { setTowedRollingStock } from './rolling-stock-utils';
 import createScenario from './scenario';
 import sendTrains from './send-trains';
 
@@ -153,6 +154,22 @@ export async function createStudy(projectId: number, studyName = globalStudyName
   return study;
 }
 
+export async function createScenarioOwnedBy(
+  user: E2EUser,
+  projectName: string
+): Promise<{ project: Project; scenarioUrl: string; infraId: number }> {
+  const infra = await getInfra();
+  const project = await createProject(projectName);
+  const study = await createStudy(project.id);
+  const { scenario } = await createScenario(undefined, project.id, study.id, infra.id);
+  await addGrants('project', project.id, [{ subject: user, grant: 'OWNER' }]);
+  return {
+    project,
+    scenarioUrl: SCENARIO_URLS.scenario(project.id, study.id, scenario.id),
+    infraId: infra.id,
+  };
+}
+
 /**
  * Main function to create all necessary test data including infrastructure, rolling stocks,
  * project, study, and scenario.
@@ -234,17 +251,16 @@ export async function createDataForTests(): Promise<void> {
       await listApiRequest<LightRollingStock>('/api/light_rolling_stock')
     ).map(({ id }) => id);
     await Promise.all([
-      grantInfraAndRollingStocksToUser(
-        E2E_USER_IDENTITIES.stdcmOnly,
-        mediumInfra.id,
-        allRollingStockIds
-      ),
-      grantInfraAndRollingStocksToUser(
-        E2E_USER_IDENTITIES.projectOutsider,
-        mediumInfra.id,
-        allRollingStockIds,
-        'READER'
-      ),
+      addGrants('infra', mediumInfra.id, [
+        { subject: E2E_USERS.stdcmOnly, grant: 'RESTRICTED_READER' },
+        { subject: E2E_USERS.projectOutsider, grant: 'READER' },
+        { subject: E2E_USERS.limited, grant: 'RESTRICTED_READER' },
+        { subject: E2E_USERS.stranger, grant: 'RESTRICTED_READER' },
+      ]),
+      addGrants('rolling_stock', allRollingStockIds, [
+        { subject: E2E_USERS.stdcmOnly, grant: 'READER' },
+        { subject: E2E_USERS.projectOutsider, grant: 'READER' },
+      ]),
     ]);
   } catch (error) {
     throw new Error('Error during test data setup', { cause: error });

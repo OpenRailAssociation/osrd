@@ -2,16 +2,18 @@ import { type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 
 import { HOME_URLS } from '../assets/constants/homepage-const';
+import type { E2EUser } from '../assets/constants/permission-const';
+import { filterItemsByName } from '../utils';
 import CommonPage from './common-page';
 
 class HomePage extends CommonPage {
   readonly linksTitle: Locator;
   private readonly backHomeLogo: Locator;
   private readonly dropDown: Locator;
-  private readonly OSRDLanguage: Locator;
   private readonly userSettingsButton: Locator;
   private readonly impersonationInput: Locator;
-  private readonly impersonationSuggestions: Locator;
+  private readonly impersonationItems: Locator;
+  private readonly impersonationUserItem: (userName: string) => Locator;
   private readonly stopImpersonationButton: Locator;
   private readonly notAuthorizedWarning: Locator;
   private readonly mapInfrasButton: Locator;
@@ -32,10 +34,10 @@ class HomePage extends CommonPage {
     this.linksTitle = page.getByTestId('page-title');
     this.backHomeLogo = page.getByTestId('osrd-logo');
     this.dropDown = page.getByTestId('dropdown-sncf');
-    this.OSRDLanguage = page.getByTestId('language-info');
     this.userSettingsButton = page.getByTestId('user-settings-btn');
     this.impersonationInput = page.getByTestId('impersonation-input');
-    this.impersonationSuggestions = page.getByTestId('impersonation-item');
+    this.impersonationItems = page.getByTestId('impersonation-item');
+    this.impersonationUserItem = (userName) => filterItemsByName(this.impersonationItems, userName);
     this.stopImpersonationButton = page.getByTestId('stop-impersonation-btn');
     this.notAuthorizedWarning = page.getByTestId('not-authorized-warning');
     this.mapInfrasButton = page.getByTestId('map-infras-button');
@@ -52,13 +54,18 @@ class HomePage extends CommonPage {
     ];
   }
 
-  async impersonateUser(name: string): Promise<void> {
+  async impersonateUser({ name }: E2EUser): Promise<void> {
     await this.goToHomePage();
     await this.dropDown.click();
     await this.userSettingsButton.click();
     await this.impersonationInput.fill(name);
-    await this.impersonationSuggestions.filter({ hasText: name }).click();
+    await this.impersonationUserItem(name).click();
     await expect(this.stopImpersonationButton).toBeVisible();
+  }
+
+  async stopImpersonation(): Promise<void> {
+    await this.stopImpersonationButton.click();
+    await expect(this.stopImpersonationButton).toBeHidden();
   }
 
   async expectTileDisabled(tile: Locator): Promise<void> {
@@ -101,21 +108,11 @@ class HomePage extends CommonPage {
     await expect(this.page).toHaveURL(HOME_URLS.editor);
   }
 
-  async goToRollingStockEditorPage(): Promise<void> {
-    await this.rollingStockEditorTile.click();
-    await expect(this.page).toHaveURL(HOME_URLS.rollingStockEditor);
-  }
-
   async goToSTDCMPage(context: BrowserContext): Promise<Page> {
     const [stdcmPage] = await Promise.all([context.waitForEvent('page'), this.stdcmTile.click()]);
     await stdcmPage.waitForLoadState();
     await expect(stdcmPage).toHaveURL(HOME_URLS.stdcm);
     return stdcmPage;
-  }
-
-  async getOSRDLanguage(): Promise<string> {
-    await this.dropDown.click();
-    return this.OSRDLanguage.innerText();
   }
 }
 

@@ -4,37 +4,22 @@ import { v4 as uuidv4 } from 'uuid';
 import type {
   ElectricalProfileSet,
   GetProjectsApiResponse,
-  LightElectricalProfileSet,
   GetInfraApiResponse,
   ProjectWithStudies,
   StudyWithScenarios,
   ScenarioWithDetails,
-  LightRollingStockWithLiveries,
   Project,
   Infra,
   Study,
   Scenario,
-  LightRollingStock,
   StdcmSearchEnvironment,
-  TowedRollingStock,
   PaginationStats,
   WorkerStatus,
   StdcmSearchEnvironmentCreateForm,
   GetStudiesApiResponse,
   GetScenariosApiResponse,
-  GetAuthzUsersApiResponse,
-  GrantBody,
-  PostAuthzUsersInfoApiResponse,
-  PostAuthzUsersApiArg,
-  PostAuthzUsersApiResponse,
-  StandardGrant,
 } from 'common/api/osrdEditoastApi';
 
-import {
-  E2E_USER_IDENTITIES,
-  E2E_USER_ROLES,
-  E2E_USERS,
-} from '../assets/constants/permission-const';
 import {
   BASE_URL,
   globalProjectName,
@@ -155,15 +140,22 @@ export const postApiRequest = async <T, U>(
  * Send a DELETE request to the specified API endpoint.
  *
  * @param url - The API endpoint URL.
+ * @param errorMessage - Optional. Custom error message for failed requests.
+ * @param options - Optional. Query parameters, and whether a 404 (already deleted) is accepted.
  * @returns {Promise<Response>} - The API response.
  */
 export const deleteApiRequest = async (
   url: string,
-  errorMessage?: string
+  errorMessage?: string,
+  {
+    params,
+    ignoreNotFound = false,
+  }: { params?: { [key: string]: string | number | boolean }; ignoreNotFound?: boolean } = {}
 ): Promise<APIResponse> => {
   const apiContext = await getApiContext();
   try {
-    const response = await apiContext.delete(url);
+    const response = await apiContext.delete(url, { params });
+    if (ignoreNotFound && response.status() === 404) return response;
     handleErrorResponse(response, errorMessage);
     return response;
   } finally {
@@ -243,37 +235,6 @@ export const getScenario = async (studyId: number, scenarioName: string): Promis
 };
 
 /**
- * Retrieve rolling stock data by name.
- *
- * @param rollingStockName - The name of the rolling stock to retrieve.
- * @returns {Promise<RollingStock>} - The matching rolling stock data.
- */
-export const getRollingStock = async (rollingStockName: string): Promise<LightRollingStock> => {
-  const rollingStock: LightRollingStockWithLiveries = await getApiRequest(
-    `api/light_rolling_stock/name/${encodeURIComponent(rollingStockName)}`
-  );
-  return rollingStock;
-};
-
-/**
- * Retrieve electrical profile data by name.
- *
- * @param electricalProfileName - The name of the electrical profile to retrieve.
- * @returns {Promise<ElectricalProfileSet>} - The matching electrical profile data.
- */
-export const getElectricalProfile = async (
-  electricalProfileName: string
-): Promise<LightElectricalProfileSet> => {
-  const electricalProfiles: LightElectricalProfileSet[] = await getApiRequest(
-    `/api/electrical_profile_set`
-  );
-  const electricalProfile = electricalProfiles.find(
-    (e: LightElectricalProfileSet) => e.name === electricalProfileName
-  );
-  return electricalProfile!;
-};
-
-/**
  * Set a new electrical profile.
  */
 export const setElectricalProfile = async (): Promise<ElectricalProfileSet> => {
@@ -343,139 +304,4 @@ export async function deleteStdcmEnvironment(stdcmSearchEnvId: number): Promise<
     `/api/stdcm/search_environment/${stdcmSearchEnvId}`,
     `Failed to delete the STDCM search environment with id ${stdcmSearchEnvId}`
   );
-}
-
-/**
- * Delete the e2e test users using the editoast API.
- * Users are matched by name as well as by identity.
- */
-export async function deleteE2eUsers(): Promise<void> {
-  const e2eNames = new Set<string>(Object.values(E2E_USERS));
-  const e2eIdentities = new Set<string>(Object.values(E2E_USER_IDENTITIES));
-  const users: GetAuthzUsersApiResponse = await getApiRequest(
-    '/api/authz/users',
-    undefined,
-    'Failed to list the users'
-  );
-  const e2eUsers = users.filter(
-    ({ name, identities }) =>
-      e2eNames.has(name) || identities.some((identity) => e2eIdentities.has(identity))
-  );
-  await Promise.all(
-    e2eUsers.map(({ id, name }) =>
-      deleteApiRequest(`/api/authz/users/${id}`, `Failed to delete the e2e user "${name}"`)
-    )
-  );
-  if (e2eUsers.length) logger.info(`Deleted ${e2eUsers.length} e2e user(s)`);
-}
-
-export async function createE2eUsers(): Promise<void> {
-  const userKeys = Object.keys(E2E_USERS) as (keyof typeof E2E_USERS)[];
-  await Promise.all(
-    userKeys.map((key) =>
-      postApiRequest<PostAuthzUsersApiArg['body'], PostAuthzUsersApiResponse>(
-        '/api/authz/users',
-        {
-          name: E2E_USERS[key],
-          identities: [E2E_USER_IDENTITIES[key]],
-          roles: E2E_USER_ROLES[key],
-          groups: [],
-        },
-        undefined,
-        `Failed to create the e2e user "${E2E_USERS[key]}"`
-      )
-    )
-  );
-}
-
-/**
- * Grant an infrastructure and a list of rolling stocks to a user, in a single request.
- *
- * @param userIdentity - The identity of the user to grant the resources to.
- * @param infraId - The ID of the infrastructure to grant.
- * @param rollingStockIds - The IDs of the rolling stocks to grant.
- * @param infraGrant - The grant given on the infrastructure.
- * @param rollingStockGrant - The grant given on the rolling stocks.
- */
-export async function grantInfraAndRollingStocksToUser(
-  userIdentity: string,
-  infraId: number,
-  rollingStockIds: number[],
-  infraGrant: StandardGrant = 'RESTRICTED_READER',
-  rollingStockGrant: StandardGrant = 'READER'
-): Promise<void> {
-  const [user]: PostAuthzUsersInfoApiResponse = await postApiRequest(
-    '/api/authz/users/info',
-    { ids: [], identities: [userIdentity] },
-    undefined,
-    `User "${userIdentity}" not found, it should have been created by the global setup`
-  );
-
-  const userGrants: GrantBody[] = [
-    {
-      resource_type: 'infra',
-      resource_id: infraId,
-      subject_id: user.id,
-      grant: infraGrant,
-    },
-    ...rollingStockIds.map((rollingStockId): GrantBody => ({
-      resource_type: 'rolling_stock',
-      resource_id: rollingStockId,
-      subject_id: user.id,
-      grant: rollingStockGrant,
-    })),
-  ];
-  await postApiRequest(
-    '/api/authz/grants',
-    { grant: userGrants },
-    undefined,
-    `Failed to grant the infrastructure and the rolling stocks to "${userIdentity}"`,
-    false
-  );
-}
-
-/**
- * Retrieve a towed rolling stock by name.
- *
- * @param towedRollingStockName - The name of the towed rolling stock to retrieve.
- * @returns {Promise<TowedRollingStock >} - The matching towed rolling stock data .
- */
-export const getTowedRollingStockByName = async (
-  towedRollingStockName: string
-): Promise<TowedRollingStock | undefined> => {
-  const towedRollingStocks: TowedRollingStock[] = await listApiRequest('/api/towed_rolling_stock', {
-    page_size: 50,
-  });
-  const towedRollingStock = towedRollingStocks.find(
-    (t: TowedRollingStock) => t.name === towedRollingStockName
-  );
-  return towedRollingStock;
-};
-
-/**
- * Create a towed rolling stock using predefined data from the imported JSON file.
- *
- * @returns {Promise<TowedRollingStock>} - The created towed rolling stock.
- */
-export async function setTowedRollingStock(): Promise<TowedRollingStock> {
-  const towedRollingStockData: { name: string } = readJsonFile(
-    'tests/assets/stdcm/towed-rolling-stock/towed-rolling-stock.json'
-  );
-
-  // Check if the towed rolling stock already exists
-  const existingTowedRollingStock = await getTowedRollingStockByName(towedRollingStockData.name);
-  if (existingTowedRollingStock) {
-    logger.info(`Towed rolling stock with name "${towedRollingStockData.name}" already exists.`);
-    return existingTowedRollingStock;
-  }
-
-  // Create the towed rolling stock
-  const createdTowedRollingStock = await postApiRequest(
-    '/api/towed_rolling_stock',
-    towedRollingStockData,
-    undefined,
-    'Failed to create towed rolling stock'
-  );
-
-  return createdTowedRollingStock as TowedRollingStock;
 }
