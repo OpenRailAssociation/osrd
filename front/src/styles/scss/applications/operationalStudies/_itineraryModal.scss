@@ -26,9 +26,7 @@
   --header-height: 164px;
   --footer-height: 96px;
   --footer-box-shadow-height: 1px;
-
-  // The next style is used for all gaps in subgrids in path step and path step subform
-  --path-step-row-gap: 8px;
+  --path-step-grid-column-gap: 8px;
   --path-step-wrapper-padding-left: 12px;
   --path-step-wrapper-padding-right: 10px;
   --path-step-track-name-width: 76px;
@@ -184,19 +182,24 @@
           border: 8px solid var(--black10);
         }
 
+        &:not(.with-invalid-step) {
+          border: 8px solid var(--ambientB15);
+        }
+
         .path-step-list-grid-layout {
           display: grid;
-          column-gap: var(--path-step-row-gap);
-          grid-template-columns: var(--path-step-first-column-size) [name-col] minmax(
+          column-gap: var(--path-step-grid-column-gap);
+          grid-template-columns: var(--path-step-first-column-size) 24px [name-col] minmax(
               184px,
               1fr
-            ) var(--path-step-track-name-width) var(--path-step-type-width) auto auto;
+            ) var(--path-step-track-name-width) var(--path-step-type-width) auto;
 
-          &:has(.unrecognized-waypoints-activated) {
-            grid-template-columns: var(--path-step-first-column-size) 24px [name-col] minmax(
+          // TODO: remove this override when the unrecognizedWaypoints feature flag is removed
+          &:not(:has(.unrecognized-waypoints-activated)) {
+            grid-template-columns: var(--path-step-first-column-size) [name-col] minmax(
                 184px,
                 1fr
-              ) var(--path-step-track-name-width) var(--path-step-type-width) auto auto;
+              ) var(--path-step-track-name-width) var(--path-step-type-width) auto;
           }
         }
 
@@ -206,17 +209,16 @@
           margin-top: -28px;
           pointer-events: none;
           grid-column: 1 / -1;
+          display: grid;
+          grid-template-columns: subgrid;
         }
 
         .path-step-gap-line {
-          position: absolute;
-          left: 30px;
-          right: calc(
-            var(--map-interactions-width) + var(--map-interactions-margin-left) +
-              var(--path-step-row-gap) + var(--path-step-wrapper-padding-right)
-          );
-          top: 34px;
+          grid-column: 1 / -2;
+          position: relative;
           height: 4px;
+          margin-top: 34px;
+          margin-left: 20px;
           opacity: 0.5;
           background-color: var(--grey30);
           pointer-events: none;
@@ -331,15 +333,11 @@
           padding-block: 9px 1px;
           font-size: 0.875rem;
           color: var(--grey30);
-        }
-
-        &:has(.path-step-op-status-icon) .path-step-list-header :first-child {
-          // TODO : change this when removing feature flag unrecognized_waypoints_activated
           padding-left: 32px;
         }
 
-        &:not(:has(.path-step-op-status-icon)) .path-step-list-header :first-child {
-          // TODO : change this when removing feature flag unrecognized_waypoints_activated
+        // TODO: remove this override when the unrecognizedWaypoints feature flag is removed
+        &:not(:has(.path-step-op-status-icon)) .path-step-list-header {
           padding-left: 4px;
         }
 
@@ -508,7 +506,7 @@
 
             .path-step-op-name {
               &:not(:has(.path-step-op-status-icon)) {
-                // TODO : change this when removing feature flag unrecognized_waypoints_activated
+                // TODO: remove this override when the unrecognizedWaypoints feature flag is removed
                 margin-left: 4px;
               }
 
