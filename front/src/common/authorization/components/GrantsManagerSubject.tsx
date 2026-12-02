@@ -71,7 +71,7 @@ const GrantsManagerSubject = ({
   }, [status]);
 
   return (
-    <div className="subject-card">
+    <div className="subject-card" data-testid="grant-manager-subject">
       <span className="subject">
         <GrantSubjectItem subject={subject} className={cx({ self: subject.id === userId })} />
         {status.type === 'error' && <p className="text-danger">{status.message}</p>}
@@ -82,6 +82,7 @@ const GrantsManagerSubject = ({
         {status.type === 'success' && <Check className="text-success" />}
         <Select
           id={`${subject.id}-${subject.name}`}
+          dataTestId="grant-manager-subject-grant-select"
           label=""
           getOptionLabel={(option) => option.label}
           getOptionValue={(option) => option.value || ''}
