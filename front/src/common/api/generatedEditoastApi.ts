@@ -3446,7 +3446,7 @@ export type RevokeBody = {
   resource_type: ResourceType;
   subject_id: number;
 };
-export type Role = "Admin" | "Stdcm" | "OperationalStudies";
+export type Role = "Admin" | "Stdcm" | "OperationalStudies" | "DebugStdcm";
 export type EditoastGroupNotFound = {
   context: {
     group_id: number;

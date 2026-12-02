@@ -2977,6 +2977,7 @@ class Role(Enum):
     Admin = "Admin"
     Stdcm = "Stdcm"
     OperationalStudies = "OperationalStudies"
+    DebugStdcm = "DebugStdcm"
 
 
 class RollingResistancePerWeight(BaseModel):

@@ -17,7 +17,12 @@ import UserEditForm, { type UserEditFormState, UserEditFormMode } from './UserEd
 
 import './styles/user-list-table.css';
 
-const ROLE_ORDER: Record<Role, number> = { Admin: 0, Stdcm: 1, OperationalStudies: 2 };
+const ROLE_ORDER: Record<Role, number> = {
+  Admin: 0,
+  Stdcm: 1,
+  OperationalStudies: 2,
+  DebugStdcm: 3,
+};
 
 function RoleTag({ userRole }: { userRole: Role }) {
   'use memo';

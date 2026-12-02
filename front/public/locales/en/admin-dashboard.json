@@ -2,6 +2,7 @@
   "addUser": "Add",
   "roles": {
     "Admin": "Admin",
+    "DebugStdcm": "ST DCM Debugging Access",
     "OperationalStudies": "Operational Studies",
     "Stdcm": "ST DCM"
   },
