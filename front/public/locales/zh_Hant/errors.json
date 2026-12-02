@@ -307,11 +307,9 @@
       "TrainScheduleNotFound": "找不到列車時刻表「{{id}}」",
       "TrainScheduleSetsNotFound": "找不到列車時刻表集合「{{ids}}」",
       "similar_trains": {
-        "Database": "內部錯誤（資料庫）",
-        "EmptyTrainsTraffic": "列車行車資料為空",
-        "InvalidPath": "時刻表中的路徑無效",
-        "RollingStockNotFound": "車輛「{{rolling_stock_name}}」不存在",
-        "SpeedLimitNotFound": "速限標籤「{{speed_limit_tag}}」不存在"
+        "empty_trains_traffic": "列車行車資料為空",
+        "rolling_stock_not_found": "車輛「{{rolling_stock_name}}」不存在",
+        "speed_limit_not_found": "速限標籤「{{speed_limit_tag}}」不存在"
       }
     },
     "towedrollingstocks": {

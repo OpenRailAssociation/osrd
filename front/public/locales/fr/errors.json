@@ -317,11 +317,9 @@
       "TrainScheduleSetsNotFound": "'{{ids}}' paquets de circulation non trouvés",
       "not_found": "Grille horaire '{{timetable_id}}' non trouvée",
       "similar_trains": {
-        "Database": "Erreur interne (base de données)",
-        "EmptyTrainsTraffic": "Les données de circulation sont vides",
-        "InvalidPath": "Chemin invalide dans la circulation",
-        "RollingStockNotFound": "Matériel roulant '{{rolling_stock_name}}' non trouvé",
-        "SpeedLimitNotFound": "Code de composition '{{speed_limit_tag}}' non trouvé"
+        "empty_trains_traffic": "Les données de circulation sont vides",
+        "rolling_stock_not_found": "Matériel roulant '{{rolling_stock_name}}' non trouvé",
+        "speed_limit_not_found": "Code de composition '{{speed_limit_tag}}' non trouvé"
       }
     },
     "towedrollingstocks": {
