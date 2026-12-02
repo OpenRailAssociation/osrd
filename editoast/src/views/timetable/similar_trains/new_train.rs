@@ -41,7 +41,7 @@ pub(super) struct NewTrain {
 }
 
 #[derive(Debug, thiserror::Error)]
-pub(super) enum InvalidTrain {
+pub(in crate::views) enum InvalidTrain {
     #[error("Not enough waypoints to create a train — at least two are required")]
     NotEnoughWaypoints,
     #[error("First provided waypoint is not a stop")]

@@ -1697,73 +1697,6 @@ class EditoastSearchApiErrorSearchEngineError(BaseModel):
     )
 
 
-class EditoastSimilarTrainsErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None, Field(title="EditoastSimilarTrainsErrorDatabaseContext")
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:timetable:similar_trains:Database"] = (
-        "editoast:timetable:similar_trains:Database"
-    )
-
-
-class EditoastSimilarTrainsErrorEmptyTrainsTraffic(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(title="EditoastSimilarTrainsErrorEmptyTrainsTrafficContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:timetable:similar_trains:EmptyTrainsTraffic"] = (
-        "editoast:timetable:similar_trains:EmptyTrainsTraffic"
-    )
-
-
-class EditoastSimilarTrainsErrorInvalidPath(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(title="EditoastSimilarTrainsErrorInvalidPathContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:timetable:similar_trains:InvalidPath"] = (
-        "editoast:timetable:similar_trains:InvalidPath"
-    )
-
-
-class EditoastSimilarTrainsErrorRollingStockNotFoundContext(BaseModel):
-    rolling_stock_name: StrictStr
-
-
-class EditoastSimilarTrainsErrorRollingStockNotFound(BaseModel):
-    context: Annotated[
-        EditoastSimilarTrainsErrorRollingStockNotFoundContext | None,
-        Field(title="EditoastSimilarTrainsErrorRollingStockNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:timetable:similar_trains:RollingStockNotFound"] = (
-        "editoast:timetable:similar_trains:RollingStockNotFound"
-    )
-
-
-class EditoastSimilarTrainsErrorSpeedLimitNotFoundContext(BaseModel):
-    speed_limit_tag: StrictStr
-
-
-class EditoastSimilarTrainsErrorSpeedLimitNotFound(BaseModel):
-    context: Annotated[
-        EditoastSimilarTrainsErrorSpeedLimitNotFoundContext | None,
-        Field(title="EditoastSimilarTrainsErrorSpeedLimitNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:timetable:similar_trains:SpeedLimitNotFound"] = (
-        "editoast:timetable:similar_trains:SpeedLimitNotFound"
-    )
-
-
 class EditoastStdcmErrorBatchRollingStockNotFoundContext(BaseModel):
     ids: dict[str, Any]
 
@@ -4862,11 +4795,6 @@ class EditoastError(
         | EditoastScenarioErrorStudyNotFound
         | EditoastSearchApiErrorObjectType
         | EditoastSearchApiErrorSearchEngineError
-        | EditoastSimilarTrainsErrorDatabase
-        | EditoastSimilarTrainsErrorEmptyTrainsTraffic
-        | EditoastSimilarTrainsErrorInvalidPath
-        | EditoastSimilarTrainsErrorRollingStockNotFound
-        | EditoastSimilarTrainsErrorSpeedLimitNotFound
         | EditoastStdcmErrorBatchRollingStockNotFound
         | EditoastStdcmErrorDatabase
         | EditoastStdcmErrorInfraNotFound
@@ -5012,11 +4940,6 @@ class EditoastError(
         | EditoastScenarioErrorStudyNotFound
         | EditoastSearchApiErrorObjectType
         | EditoastSearchApiErrorSearchEngineError
-        | EditoastSimilarTrainsErrorDatabase
-        | EditoastSimilarTrainsErrorEmptyTrainsTraffic
-        | EditoastSimilarTrainsErrorInvalidPath
-        | EditoastSimilarTrainsErrorRollingStockNotFound
-        | EditoastSimilarTrainsErrorSpeedLimitNotFound
         | EditoastStdcmErrorBatchRollingStockNotFound
         | EditoastStdcmErrorDatabase
         | EditoastStdcmErrorInfraNotFound
