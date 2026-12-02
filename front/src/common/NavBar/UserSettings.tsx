@@ -32,11 +32,15 @@ const UserSettings = () => {
   const { isSuperUser } = useAuthz();
   const { impersonatedUser, impersonate } = useAuth();
 
+  const debouncedUserSearchQuery = useDebounce(userSearchQuery, 500);
   const debouncedSafeWord = useDebounce(safeWordText, 500);
 
   const getUserList = async (input: string) => {
     const payload: PostSearchApiArg = {
-      pageSize: 1,
+      // todo: find a way to communicate to the user that search results can go over this limit
+      // infinite scroll would also be a solution
+      // not prioizing exact matches could also be an issue (for example for a user with a short name)
+      pageSize: 25,
       searchPayload: {
         object: 'user',
         query: ['search', ['name'], input],
