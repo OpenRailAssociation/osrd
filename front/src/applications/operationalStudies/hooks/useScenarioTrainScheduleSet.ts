@@ -25,7 +25,7 @@ import { useScenarioContext } from './useScenarioContext';
 // it is created in, and it can never be updated afterwards (a set must stay homogeneous).
 export type TrainScheduleSetFormData = Omit<
   TrainScheduleSet,
-  'catalog_entry_id' | 'id' | 'timetable_type' | 'timetable_id'
+  'catalog_entry_id' | 'id' | 'type' | 'timetable_id'
 > & {
   catalog?: { id: number; type: 'selected' } | { name: string; type: 'create' };
 };
@@ -163,7 +163,7 @@ export default function useScenarioTrainScheduleSet(
         trainScheduleSetForm: {
           ...trainScheduleSetData,
           catalog_entry_id: catalogEntryId,
-          timetable_type: timetableType,
+          type: timetableType,
         },
       }).unwrap();
 
@@ -362,7 +362,7 @@ export default function useScenarioTrainScheduleSet(
               catalog_entry_id: item.trainScheduleSet.catalog_entry_id,
               published: false,
               description: item.trainScheduleSet.description,
-              timetable_type: timetableType,
+              type: timetableType,
             },
           }).unwrap();
 

@@ -62,6 +62,7 @@ pub(in crate::views) struct TrainScheduleSetForm {
     name: Option<String>,
     description: String,
     published: bool,
+    #[serde(rename = "type")]
     timetable_type: schemas::timetable_type::TimetableType,
 }
 
@@ -114,6 +115,7 @@ pub(in crate::views) async fn post(
 pub(in crate::views) struct TrainScheduleSetQueryParams {
     catalog_entry_id: Option<i64>,
     published: Option<bool>,
+    #[serde(rename = "type")]
     timetable_type: Option<schemas::timetable_type::TimetableType>,
 }
 
@@ -875,7 +877,7 @@ mod tests {
         )
         .await;
         let response: Vec<TrainScheduleSetResponse> = app
-            .get("/train_schedule_sets?timetable_type=HOURLY")
+            .get("/train_schedule_sets?type=HOURLY")
             .await
             .assert_status_ok()
             .json();
@@ -889,7 +891,7 @@ mod tests {
         );
 
         let response: Vec<TrainScheduleSetResponse> = app
-            .get("/train_schedule_sets?timetable_type=CALENDAR")
+            .get("/train_schedule_sets?type=CALENDAR")
             .await
             .assert_status_ok()
             .json();

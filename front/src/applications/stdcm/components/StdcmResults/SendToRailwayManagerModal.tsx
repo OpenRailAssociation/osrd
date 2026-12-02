@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
 
-import { Button, Checkbox, DatePicker, Input, Select, TextArea } from '@osrd-project/ui-core';
-import { Download, CheckCircle } from '@osrd-project/ui-icons';
+import {
+  Button,
+  Checkbox,
+  ComboBox,
+  DatePicker,
+  Input,
+  Select,
+  TextArea,
+  useDefaultComboBox,
+} from '@osrd-project/ui-core';
+import { Download, CheckCircle, Info } from '@osrd-project/ui-icons';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
@@ -20,6 +29,7 @@ import {
   type SimulationReport,
   type SendLastMinuteRequestResponse,
   type SimulatedStep,
+  type StatisticalCategory,
 } from 'common/api/osrdRailwayManagerApi';
 import { useInfraID } from 'common/osrdContext';
 import {
@@ -110,6 +120,20 @@ function simulatedStepsFromPathProperties(
   return result;
 }
 
+const Tooltip = ({
+  id,
+  message,
+  className,
+}: {
+  id: string;
+  message: string;
+  className?: string;
+}) => (
+  <div role="tooltip" id={id} className={`tooltip-content ${className || ''}`}>
+    {message}
+  </div>
+);
+
 const SendToRailwayManagerModal = ({
   consist,
   onSuccess,
@@ -131,13 +155,19 @@ const SendToRailwayManagerModal = ({
   const { data: userGroups } = osrdEditoastApi.endpoints.getAuthzMeGroups.useQuery();
   const railwayCompanyName = userGroups?.[0]?.name;
 
+  const { data: statisticalCategories } =
+    osrdRailwayManagerApi.endpoints.getStatisticalCategories.useQuery();
+  const statisticalCategorySuggestions = useMemo(
+    () => statisticalCategories?.results ?? [],
+    [statisticalCategories?.results]
+  );
+
   const DEFAULT_TRAIN_CATEGORY = { value: '', label: t('modal.noCategory') };
   const stdcmData = stdcmResults.results;
 
   const [pathType, setPathType] = useState<Option>();
   const [trainCategory, setTrainCategory] = useState<Option>(DEFAULT_TRAIN_CATEGORY);
   const [comment, setComment] = useState('');
-  const [csCode, setCsCode] = useState('');
   const [substituteTrain, setSubstituteTrain] = useState<SubstituteTrain>({
     trainName: '',
     date: stdcmData.departure_time,
@@ -151,7 +181,17 @@ const SendToRailwayManagerModal = ({
     linkedTrains.posteriorTrain?.trainName ?? ''
   );
   const [pathTypeError, setPathTypeError] = useState(false);
-  const [csCodeError, setCsCodeError] = useState(false);
+
+  const [statisticalCategory, setStatisticalCategory] = useState<StatisticalCategory>();
+  const [statisticalCategoryError, setStatisticalCategoryError] = useState(false);
+  const {
+    suggestions: filteredStatisticalCategorySuggestions,
+    onChange: onStatisticalCategoryChange,
+    resetSuggestions: resetStatisticalCategorySuggestions,
+  } = useDefaultComboBox(
+    statisticalCategorySuggestions,
+    (statisticalCategorySuggestion) => statisticalCategorySuggestion.code
+  );
 
   const { simulationPathSteps: steps } = stdcmData;
 
@@ -242,11 +282,6 @@ const SendToRailwayManagerModal = ({
     { value: 'B', label: 'B' },
   ];
 
-  const handleCsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.target.value.toUpperCase();
-    setCsCode(input);
-  };
-
   const handleCommentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const transformedValue = e.target.value
       .replace(/&/g, 'et') // replace "&" with "et"
@@ -272,9 +307,9 @@ const SendToRailwayManagerModal = ({
     setTimeout(() => setPathTypeError(false), 500);
   }, []);
 
-  const showCsCodeError = useCallback(() => {
-    setCsCodeError(true);
-    setTimeout(() => setCsCodeError(false), 500);
+  const showStatisticalCategoryError = useCallback(() => {
+    setStatisticalCategoryError(true);
+    setTimeout(() => setStatisticalCategoryError(false), 500);
   }, []);
 
   const handleCreate = async () => {
@@ -283,8 +318,8 @@ const SendToRailwayManagerModal = ({
       return;
     }
 
-    if (!csCode) {
-      showCsCodeError();
+    if (!statisticalCategory) {
+      showStatisticalCategoryError();
       return;
     }
 
@@ -349,7 +384,7 @@ const SendToRailwayManagerModal = ({
       user_message: comment,
       similar_train: similarTrain,
       course_type: pathType.value,
-      statistical_category: csCode,
+      statistical_category: statisticalCategory.code,
       demand_category: trainCategory.value || null,
       hazardous_materials: isHazardousMaterials,
       anterior_train_name: anteriorTrainName || null,
@@ -593,15 +628,35 @@ const SendToRailwayManagerModal = ({
                 />
               </div>
             </div>
-            <div className={`cs-code ${csCodeError ? 'wiggle' : ''}`}>
-              <Input
-                id="cs-code"
-                value={csCode}
-                onChange={handleCsChange}
-                label={t('modal.csCode')}
-                required
-                maxLength={3}
-              />
+            <div className={`cs-code ${statisticalCategoryError ? 'wiggle' : ''}`}>
+              <div className="cs-code-combobox">
+                <ComboBox
+                  id="cs-code"
+                  data-testid="cs-code"
+                  testIdPrefix="cs-code-suggestions"
+                  label={t('modal.csCode')}
+                  value={statisticalCategory}
+                  suggestions={filteredStatisticalCategorySuggestions}
+                  onChange={onStatisticalCategoryChange}
+                  getSuggestionLabel={(option) => option.code}
+                  onSelectSuggestion={(codeStatisticalCategory) =>
+                    setStatisticalCategory(codeStatisticalCategory)
+                  }
+                  resetSuggestions={resetStatisticalCategorySuggestions}
+                  required
+                  aria-describedby="cs-code-tooltip"
+                />
+                <div className="cs-info">
+                  <Info />
+                </div>
+                <Tooltip
+                  id="cs-code-tooltip"
+                  message={
+                    statisticalCategory?.label ?? t('modal.placeholderInfoStatisticalCategory')
+                  }
+                  className="cs-tooltip"
+                />
+              </div>
               <Input
                 id="train-to-be-substituted"
                 value={substituteTrain?.trainName}

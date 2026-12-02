@@ -1949,49 +1949,6 @@ class EditoastStudyErrorProjectNotFound(BaseModel):
     type: Literal["editoast:study:ProjectNotFound"] = "editoast:study:ProjectNotFound"
 
 
-class EditoastSubCategoryErrorCodeAlreadyUsedContext(BaseModel):
-    code: StrictStr
-
-
-class EditoastSubCategoryErrorCodeAlreadyUsed(BaseModel):
-    context: Annotated[
-        EditoastSubCategoryErrorCodeAlreadyUsedContext | None,
-        Field(title="EditoastSubCategoryErrorCodeAlreadyUsedContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:sub_categories:CodeAlreadyUsed"] = (
-        "editoast:sub_categories:CodeAlreadyUsed"
-    )
-
-
-class EditoastSubCategoryErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None, Field(title="EditoastSubCategoryErrorDatabaseContext")
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:sub_categories:Database"] = (
-        "editoast:sub_categories:Database"
-    )
-
-
-class EditoastSubCategoryErrorNotFoundContext(BaseModel):
-    code: StrictStr
-
-
-class EditoastSubCategoryErrorNotFound(BaseModel):
-    context: Annotated[
-        EditoastSubCategoryErrorNotFoundContext | None,
-        Field(title="EditoastSubCategoryErrorNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:sub_categories:NotFound"] = (
-        "editoast:sub_categories:NotFound"
-    )
-
-
 class EditoastTimetableErrorBatchNotFoundContext(BaseModel):
     timetable_ids: dict[str, Any]
 
@@ -4398,7 +4355,7 @@ class TrainScheduleSet(BaseModel):
     name: StrictStr | None = None
     published: StrictBool
     timetable_id: StrictInt
-    timetable_type: TimetableType
+    type: TimetableType
 
 
 class TrainScheduleSetForm(BaseModel):
@@ -4406,7 +4363,7 @@ class TrainScheduleSetForm(BaseModel):
     description: StrictStr
     name: StrictStr | None = None
     published: StrictBool
-    timetable_type: TimetableType
+    type: TimetableType
 
 
 class TrainScheduleSetResponse(TrainScheduleSet):
@@ -4975,9 +4932,6 @@ class EditoastError(
         | EditoastStudyErrorDatabase
         | EditoastStudyErrorNotFound
         | EditoastStudyErrorProjectNotFound
-        | EditoastSubCategoryErrorCodeAlreadyUsed
-        | EditoastSubCategoryErrorDatabase
-        | EditoastSubCategoryErrorNotFound
         | EditoastTimetableErrorBatchNotFound
         | EditoastTimetableErrorDatabase
         | EditoastTimetableErrorInfraNotFound
@@ -5132,9 +5086,6 @@ class EditoastError(
         | EditoastStudyErrorDatabase
         | EditoastStudyErrorNotFound
         | EditoastStudyErrorProjectNotFound
-        | EditoastSubCategoryErrorCodeAlreadyUsed
-        | EditoastSubCategoryErrorDatabase
-        | EditoastSubCategoryErrorNotFound
         | EditoastTimetableErrorBatchNotFound
         | EditoastTimetableErrorDatabase
         | EditoastTimetableErrorInfraNotFound
@@ -6131,17 +6082,17 @@ class Timetable(BaseModel):
     is_train_schedule_set: StrictBool
     name: StrictStr | None = None
     published: StrictBool
-    timetable_type: TimetableType
     train_schedule_set_id: StrictInt | None = None
+    type: TimetableType
 
 
 class TimetableForm(BaseModel):
     catalog_entry_id: StrictInt | None = None
     description: StrictStr | None = None
     is_train_schedule_set: StrictBool | None = None
+    name: StrictStr | None = None
     published: StrictBool | None = None
-    timetable_name: StrictStr | None = None
-    timetable_type: TimetableType
+    type: TimetableType
 
 
 class TimetableResult(BaseModel):
@@ -6151,11 +6102,11 @@ class TimetableResult(BaseModel):
 
     catalog_entry_id: StrictInt | None = None
     description: StrictStr
+    id: StrictInt
     is_train_schedule_set: StrictBool
+    name: StrictStr | None = None
     published: StrictBool
-    timetable_id: StrictInt
-    timetable_name: StrictStr | None = None
-    timetable_type: TimetableType
+    type: TimetableType
 
 
 class TimetableSummary(BaseModel):

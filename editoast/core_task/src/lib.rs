@@ -1,4 +1,5 @@
 #![recursion_limit = "256"]
+mod buf_cache;
 mod envs;
 mod path_properties;
 
@@ -6,6 +7,7 @@ use std::hash::Hash;
 use std::sync::Arc;
 
 // Crate-level exports
+pub use buf_cache::BufCacheWriter;
 pub use envs::TrainSet;
 pub use envs::core::CoreEnv;
 pub use envs::pathfinding::PathItemConstraint;
@@ -26,7 +28,6 @@ use itertools::Itertools as _;
 use itertools::izip;
 use serde::de::DeserializeOwned;
 use serde::ser::Serialize;
-use tokio_stream::wrappers::UnboundedReceiverStream;
 use tracing::Instrument as _;
 
 /// Interface required by [SimulationEnv] and friends for [Correlated] keys
@@ -208,139 +209,133 @@ where
          *     input)                                     |                                  |
          *                                                |                                  |
          *                                                +--------> ... --------------------+
-         *                                  (spawns several tasks
-         *                                   via for_each_concurrent)
+         *                                  (spawns several tasks)
          */
 
-        let (cache_write_tx, cache_write_rx) =
-            tokio::sync::mpsc::unbounded_channel::<(String, serde_json::Value)>();
-        // 'write_cache' task, writes input key-value pairs to cache, logging errors
-        tokio::spawn({
-            let vk_client = vk_client.clone();
-            async move {
-                UnboundedReceiverStream::new(cache_write_rx)
-                    .chunks(T::CACHE_WRITES_BATCH_SIZE)
-                    .for_each(|buffer| async {
-                        let mut vkconn = vk_client.get_connection().await.unwrap();
-                        if let Err(e) = vkconn.json_set_bulk(buffer).await {
-                            tracing::error!(?e, "task stream: cache write failure")
-                        }
-                    })
-                    .await;
-            }
-            .in_current_span()
-        });
-
-        let (cache_read_tx, mut cache_read_rx) = tokio::sync::mpsc::unbounded_channel::<(
-            T, // input
-            CorrelationKey,
-            String,            // cache key
-            Option<T::Output>, // maybe a cached task output
-        )>();
+        let cache = Arc::new(BufCacheWriter::new(
+            vk_client.clone(),
+            T::CACHE_WRITES_BATCH_SIZE,
+        ));
+        let (results_tx, results_rx) = futures::channel::mpsc::unbounded::<
+            Correlated<CorrelationKey, Result<T::Output, T::Error>>,
+        >();
         // 'cache_read' task, consumes input stream (self), chunks cache reads,
         // processes each chunk in a dedicated task 'chunk_processing' (spawned by for_each_concurrent),
         // and sends a bunch of data to the 'aggregation' task
         tokio::spawn(
             self.chunks(T::CACHE_READS_BATCH_SIZE)
-                .zip(stream::repeat(vk_client.clone()))
-                .zip(stream::repeat(cache_read_tx))
-                .for_each_concurrent(None, async move |((inputs, vk_client), cache_read_tx)| {
-                    // We sort the keys so that unit tests can predictably mock redis requests.
-                    // That's because redis-test doesn't find a matching request in the list, but
-                    // just pops the first one and asserts.
-                    #[cfg(test)]
-                    let inputs = inputs
-                        .into_iter()
-                        .map(|input| {
-                            let key = input.data.key(vk_client.app_version());
-                            (input, key)
-                        })
-                        .sorted_by_key(|(_, key)| key.clone())
-                        .map(|(input, _)| input)
-                        .collect_vec();
-
-                    let (correlation_keys, inputs) = inputs
-                        .into_iter()
-                        .map_into()
-                        .unzip::<_, _, Vec<_>, Vec<_>>();
-                    let cache_keys = inputs
-                        .iter()
-                        .map(|input| input.key(vk_client.app_version()))
-                        .collect_vec();
-
-                    // Fetch from valkey or compute and write to valkey
-
-                    let mut vkconn = vk_client.get_connection().await.unwrap();
-                    match vkconn
-                        .json_get_bulk::<_, T::Output>(cache_keys.as_slice())
-                        .await
-                    {
-                        Ok(cached_values) => {
-                            for (value, correlation, key, input) in
-                                izip!(cached_values, correlation_keys, cache_keys, inputs)
-                            {
-                                let _ = cache_read_tx.send((input, correlation, key, value));
+                .for_each_concurrent(None, move |inputs| {
+                    let cache = cache.clone();
+                    let ctx = ctx.clone();
+                    let results_tx = results_tx.clone();
+                    let vk_client = vk_client.clone();
+                    async move {
+                        for (input, correlation_key, cache_key, cache_entry) in
+                            cache_fetch(&vk_client, inputs).await
+                        {
+                            if let Some(cached_value) = cache_entry {
+                                let _ = results_tx.unbounded_send(Correlated::new(
+                                    correlation_key,
+                                    Ok(cached_value),
+                                ));
+                                continue;
                             }
+                            let ctx = ctx.clone();
+                            let cache = cache.clone();
+                            let results_tx = results_tx.clone();
+                            let fut = async move {
+                                match input.compute(ctx).await {
+                                    Ok(value) => {
+                                        #[cfg(not(test))]
+                                        let serialized = serde_json::to_value(&value).unwrap();
+                                        #[cfg(test)]
+                                        let serialized = {
+                                            let mut serialized =
+                                                serde_json::to_value(&value).unwrap();
+                                            serialized.sort_all_objects();
+                                            serialized
+                                        };
+                                        cache.write(cache_key, serialized);
+                                        let _ = results_tx.unbounded_send(Correlated::new(
+                                            correlation_key,
+                                            Ok(value),
+                                        ));
+                                    }
+                                    Err(err) => {
+                                        let _ = results_tx.unbounded_send(Correlated::new(
+                                            correlation_key,
+                                            Err(err),
+                                        ));
+                                    }
+                                }
+                            };
+                            tokio::spawn(fut.in_current_span());
                         }
-                        Err(e) => {
-                            tracing::error!(
-                                ?e,
-                                "task stream: cache read error — computing task output"
-                            );
-                            for (key, correlation, input) in
-                                izip!(cache_keys, correlation_keys, inputs)
-                            {
-                                let _ = cache_read_tx.send((input, correlation, key, None));
-                            }
-                        }
-                    };
+                    }
                 })
                 .in_current_span(),
-        );
-
-        let (results_tx, results_rx) = futures::channel::mpsc::unbounded::<
-            Correlated<CorrelationKey, Result<T::Output, T::Error>>,
-        >();
-        // 'aggregation' task, receives requests and potential cached task outputs. If cached,
-        // directly send the value to the result stream, otherwise compute the value (send a request to Core),
-        // send it to the 'write_cache' task and to the result stream.
-        tokio::spawn(
-            async move {
-                while let Some((input, correlation_key, cache_key, cache_entry)) =
-                    cache_read_rx.recv().await
-                {
-                    if let Some(cached_value) = cache_entry {
-                        let _ = results_tx
-                            .unbounded_send(Correlated::new(correlation_key, Ok(cached_value)));
-                    } else {
-                        match input.compute(ctx.clone()).await {
-                            Ok(value) => {
-                                #[cfg(not(test))]
-                                let serialized = serde_json::to_value(&value).unwrap();
-                                #[cfg(test)]
-                                let serialized = {
-                                    let mut serialized = serde_json::to_value(&value).unwrap();
-                                    serialized.sort_all_objects();
-                                    serialized
-                                };
-                                let _ = cache_write_tx.send((cache_key, serialized));
-                                let _ = results_tx
-                                    .unbounded_send(Correlated::new(correlation_key, Ok(value)));
-                            }
-                            Err(err) => {
-                                let _ = results_tx
-                                    .unbounded_send(Correlated::new(correlation_key, Err(err)));
-                            }
-                        };
-                    }
-                }
-            }
-            .in_current_span(),
         );
 
         // The receiver implements Stream
         results_rx
     }
+}
+
+/// Fetch data from the valkey cache for a vector of inputs
+///
+/// Cache misses are returned as None
+async fn cache_fetch_by_keys<Output>(
+    vk_client: &cache::Client,
+    cache_keys: &[String],
+) -> Vec<Option<Output>>
+where
+    Output: serde::de::DeserializeOwned + Send + Clone + 'static,
+{
+    let mut vkconn = vk_client.get_connection().await.unwrap();
+    match vkconn.json_get_bulk::<_, Output>(cache_keys).await {
+        Ok(cached_values) => cached_values,
+        Err(e) => {
+            tracing::error!(?e, "task stream: cache read error — computing task output");
+            vec![None; cache_keys.len()]
+        }
+    }
+}
+
+/// Fetch data from the valkey cache for a vector of correlated inputs
+///
+/// Cache misses are returned as None
+async fn cache_fetch<T, CorrelationKey: 'static>(
+    vk_client: &cache::Client,
+    inputs: Vec<Correlated<CorrelationKey, T>>,
+) -> impl Iterator<Item = (T, CorrelationKey, String, Option<<T as Task>::Output>)>
+where
+    T: Task + 'static,
+{
+    // We sort the keys so that unit tests can predictably mock redis requests.
+    // That's because redis-test doesn't find a matching request in the list, but
+    // just pops the first one and asserts.
+    #[cfg(test)]
+    let inputs = inputs
+        .into_iter()
+        .map(|input| {
+            let key = input.data.key(vk_client.app_version());
+            (input, key)
+        })
+        .sorted_by_key(|(_, key)| key.clone())
+        .map(|(input, _)| input)
+        .collect_vec();
+
+    let (correlation_keys, inputs) = inputs
+        .into_iter()
+        .map_into()
+        .unzip::<_, _, Vec<_>, Vec<_>>();
+    let cache_keys = inputs
+        .iter()
+        .map(|input| input.key(vk_client.app_version()))
+        .collect_vec();
+
+    let cached_values = cache_fetch_by_keys(vk_client, &cache_keys).await;
+    izip!(inputs, correlation_keys, cache_keys, cached_values)
 }
 
 #[cfg(test)]
