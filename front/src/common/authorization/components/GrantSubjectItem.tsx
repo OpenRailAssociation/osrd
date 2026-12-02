@@ -14,6 +14,8 @@ export const GrantSubjectItem = ({ subject, ...props }: GrantSubjectItemProps) =
     <span className="subject-item-icon">
       {subject.type === 'User' ? <Person size="lg" /> : <People size="lg" />}
     </span>
-    <span className="subject-item-name">{subject.name}</span>
+    <span className="subject-item-name" data-testid="grant-manager-subject-name">
+      {subject.name}
+    </span>
   </span>
 );
