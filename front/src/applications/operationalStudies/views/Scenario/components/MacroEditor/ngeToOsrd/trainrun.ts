@@ -16,6 +16,7 @@ import {
   type TimetableType,
   type TrainScheduleResponse,
   type PathItem,
+  type ScheduleItem,
 } from 'common/api/osrdEditoastApi';
 import { parseStartTime } from 'modules/trainSchedule/helpers/formatTrainScheduleWithDetails';
 import {
@@ -31,7 +32,7 @@ import {
 } from 'modules/trainSchedule/helpers/updateTrainScheduleHelpers';
 import { updateSelectedTrain } from 'reducers/simulationResults';
 import type { AppDispatch } from 'store';
-import { Duration, startTimeToMs, type StartTime } from 'utils/duration';
+import { Duration, startTimeToMs, subtractDurationFromDate, type StartTime } from 'utils/duration';
 import { formatEditoastIdToTrainScheduleId } from 'utils/trainId';
 
 import { checkChangeGroups } from '../../ManageTrainSchedule/helpers/buildPacedTrainException';
@@ -218,19 +219,24 @@ const calculateStartTime = (
   trainrunSections: TrainrunSectionDto[],
   baseStartTime: StartTime,
   trainrunDirection: TRAINRUN_DIRECTIONS = TRAINRUN_DIRECTIONS.FORWARD,
-  paced: TrainSchedule['paced']
+  paced: TrainSchedule['paced'],
+  oldSchedule?: ScheduleItem[]
 ): StartTime => {
   // The departure time of the first section is guaranteed to be non-null
   const startTimeLock =
     trainrunDirection === TRAINRUN_DIRECTIONS.BACKWARD
       ? trainrunSections[0].targetDeparture
       : trainrunSections[0].sourceDeparture;
+  // NGE displays the departure from the origin, whereas OSRD start time is the arrival at the
+  // origin: the first stop duration must be removed.
+  const firstStopFor = oldSchedule ? oldSchedule[0].stop_for : null;
+  const firstStopForDuration = firstStopFor ? Duration.parse(firstStopFor) : Duration.zero;
 
   if (baseStartTime instanceof Duration) {
     const startTime = new Duration({
       hours: Math.floor(baseStartTime.total('hour')),
       minutes: startTimeLock.time!,
-    });
+    }).sub(firstStopForDuration);
     if (!paced) return startTime;
     /*In an hourly timetable the start time is an offset from the timetable start, and the
      * database enforces `0 <= start_time < interval <= time_window` on every paced train of an
@@ -246,7 +252,7 @@ const calculateStartTime = (
 
   const startDate = new Date(baseStartTime);
   startDate.setMinutes(startTimeLock.time!, 0, 0);
-  return startDate;
+  return subtractDurationFromDate(startDate, firstStopForDuration);
 };
 
 /**
@@ -258,10 +264,17 @@ const generateSchedule = (
   trainrunSections: TrainrunSectionDto[],
   nodes: NodeDto[],
   trainrunDirection: TRAINRUN_DIRECTIONS,
-  path: PathItem[]
+  path: PathItem[],
+  oldSchedule?: ScheduleItem[]
 ): TrainSchedule['schedule'] => {
   const isForward = trainrunDirection === TRAINRUN_DIRECTIONS.FORWARD;
-  return trainrunSections.flatMap((section, index) => {
+  const firstStopFor = oldSchedule ? oldSchedule[0].stop_for : 'PT0S';
+  const firstScheduleItem: ScheduleItem = {
+    at: path[0].key,
+    arrival: null,
+    stop_for: firstStopFor,
+  };
+  const scheduleItems: ScheduleItem[] = trainrunSections.flatMap((section, index) => {
     const nextSection = trainrunSections[index + 1];
     const toNodeId = isForward ? section.targetNodeId : section.sourceNodeId;
     const toPortId = isForward ? section.targetPortId : section.sourcePortId;
@@ -279,13 +292,20 @@ const generateSchedule = (
       ? firstSection.sourceDeparture
       : firstSection.targetDeparture;
 
-    let arrival = getTimeLockTimeOffset(arrivalTimeLock, trainrunStartTimeLock);
-    let departure: Duration | null = null;
+    const firstStopForDuration = firstStopFor ? Duration.parse(firstStopFor) : Duration.zero;
+
+    let arrival = getTimeLockTimeOffset(arrivalTimeLock, trainrunStartTimeLock)?.add(
+      firstStopForDuration
+    );
+    let departure: Duration | undefined = undefined;
     if (nextSection) {
       const nextDepartureTimeLock = isForward
         ? nextSection.sourceDeparture
         : nextSection.targetDeparture;
-      departure = getTimeLockTimeOffset(nextDepartureTimeLock, trainrunStartTimeLock);
+
+      departure = getTimeLockTimeOffset(nextDepartureTimeLock, trainrunStartTimeLock)?.add(
+        firstStopForDuration
+      );
     }
 
     if (!arrival && !departure) {
@@ -307,8 +327,19 @@ const generateSchedule = (
     // If missing arrival time, default to a zero stop duration
     arrival = arrival || departure!;
 
+    const lastStopFor = oldSchedule?.at(-1)?.stop_for || 'PT0S';
     let stop_for: Duration | null = null;
-    if (isStopTransit) stop_for = departure ? departure.sub(arrival) : Duration.zero;
+    if (isStopTransit) {
+      if (index === trainrunSections.length - 1) {
+        if (lastStopFor) {
+          stop_for = Duration.parse(lastStopFor);
+        }
+      } else {
+        const oldScheduleStopFor = oldSchedule?.[index + 1].stop_for || 'PT0S';
+
+        stop_for = departure ? departure.sub(arrival) : Duration.parse(oldScheduleStopFor);
+      }
+    }
 
     return {
       at: path[index + 1].key,
@@ -318,6 +349,8 @@ const generateSchedule = (
       reception_signal: 'OPEN',
     };
   });
+
+  return [firstScheduleItem, ...scheduleItems];
 };
 
 /**
@@ -360,16 +393,24 @@ export const generatePathAndSchedule = (
   trainrunDirection: TRAINRUN_DIRECTIONS = TRAINRUN_DIRECTIONS.FORWARD,
   paced: TrainSchedule['paced'],
   state?: MacroEditorState,
-  pathOverride?: PathItem[]
+  pathOverride?: PathItem[],
+  oldSchedule?: ScheduleItem[]
 ): Pick<TrainSchedule, 'start_time' | 'path' | 'schedule'> => {
   let sections = trainrunSections;
   if (trainrunDirection === TRAINRUN_DIRECTIONS.BACKWARD) {
     sections = [...trainrunSections].reverse();
   }
 
-  const startTime = calculateStartTime(sections, baseStartTime, trainrunDirection, paced);
+  const startTime = calculateStartTime(
+    sections,
+    baseStartTime,
+    trainrunDirection,
+    paced,
+    oldSchedule
+  );
   const path = pathOverride ?? generatePath(sections, nodes, trainrunDirection, state);
-  const schedule = generateSchedule(sections, nodes, trainrunDirection, path);
+  const schedule = generateSchedule(sections, nodes, trainrunDirection, path, oldSchedule);
+  // TODO: special case: start time goes form 0:00 to 23:59 instead of 0:59
   return { start_time: startTimeToMs(startTime), path, schedule };
 };
 
@@ -631,7 +672,8 @@ export const handleUpdateTrainSchedule = async ({
     TRAINRUN_DIRECTIONS.FORWARD,
     paced,
     state,
-    updatedTags.has('nodes') ? undefined : oldForwardTrainSchedule.path
+    updatedTags.has('nodes') ? undefined : oldForwardTrainSchedule.path,
+    oldForwardTrainSchedule.schedule
   );
   await populateSecondaryCodesInPath(forwardPath, infraId, dispatch);
 
