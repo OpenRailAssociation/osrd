@@ -22,6 +22,9 @@
     letter-spacing: 0;
     text-align: left;
     vertical-align: top;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 
     @apply text-grey-80 font-sans font-semibold;
 
