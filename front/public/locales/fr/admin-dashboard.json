@@ -3,6 +3,7 @@
   "editGroups": "Modifier les groupes",
   "roles": {
     "Admin": "Admin",
+    "DebugSTDCM": "Accès déverminage ST DCM",
     "OperationalStudies": "Études d'exploitation",
     "Stdcm": "ST DCM"
   },

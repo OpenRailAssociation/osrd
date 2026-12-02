@@ -1,7 +1,7 @@
 model
   schema 1.1
 
-type role # 3 roles in DB: role:OperationalStudies, role:Stdcm, role:Admin
+type role # 4 roles in DB: role:OperationalStudies, role:Stdcm, role:DebugSTDCM, role:Admin
 
 type user
   relations
