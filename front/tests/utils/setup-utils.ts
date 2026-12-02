@@ -30,7 +30,6 @@ import { SCENARIO_URLS } from '../assets/operation-studies/scenario-const';
 import { STUDY_DATA } from '../assets/operation-studies/study-const';
 import {
   getApiRequest,
-  getInfra,
   listApiRequest,
   retrieveLatestStdcmEnvironment,
   postApiRequest,
@@ -38,6 +37,7 @@ import {
 } from './api-utils';
 import { createDateInSpecialTimeZone } from './date-utils';
 import { readJsonFile } from './file-utils';
+import { getInfra } from './infra-utils';
 import { addGrants } from './permission-utils';
 import { setTowedRollingStock } from './rolling-stock-utils';
 import createScenario from './scenario';
@@ -156,17 +156,18 @@ export async function createStudy(projectId: number, studyName = globalStudyName
 
 export async function createScenarioOwnedBy(
   user: E2EUser,
-  projectName: string
+  projectName: string,
+  scenarioInfraId?: number
 ): Promise<{ project: Project; scenarioUrl: string; infraId: number }> {
-  const infra = await getInfra();
+  const infraId = scenarioInfraId ?? (await getInfra()).id;
   const project = await createProject(projectName);
   const study = await createStudy(project.id);
-  const { scenario } = await createScenario(undefined, project.id, study.id, infra.id);
+  const { scenario } = await createScenario(undefined, project.id, study.id, infraId);
   await addGrants('project', project.id, [{ subject: user, grant: 'OWNER' }]);
   return {
     project,
     scenarioUrl: SCENARIO_URLS.scenario(project.id, study.id, scenario.id),
-    infraId: infra.id,
+    infraId,
   };
 }
 
@@ -256,10 +257,12 @@ export async function createDataForTests(): Promise<void> {
         { subject: E2E_USERS.projectOutsider, grant: 'READER' },
         { subject: E2E_USERS.limited, grant: 'RESTRICTED_READER' },
         { subject: E2E_USERS.stranger, grant: 'RESTRICTED_READER' },
+        { subject: E2E_USERS.reader, grant: 'RESTRICTED_READER' },
       ]),
       addGrants('rolling_stock', allRollingStockIds, [
         { subject: E2E_USERS.stdcmOnly, grant: 'READER' },
         { subject: E2E_USERS.projectOutsider, grant: 'READER' },
+        { subject: E2E_USERS.limited, grant: 'RESTRICTED_READER' },
       ]),
     ]);
   } catch (error) {

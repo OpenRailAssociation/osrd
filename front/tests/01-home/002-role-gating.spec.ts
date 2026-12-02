@@ -6,8 +6,7 @@ import { electricRollingStockName, infrastructureName } from '../assets/constant
 import { STDCM_URL } from '../assets/constants/stdcm/stdcm-const';
 import { PROJECT_URLS } from '../assets/operation-studies/project-const';
 import test from '../page-object-fixture';
-import { waitForInfraStateToBeCached } from '../utils';
-import { getInfra } from '../utils/api-utils';
+import { getInfra, waitForInfraStateToBeCached } from '../utils/infra-utils';
 
 test.describe('Role gating', { tag: ['@home', '@permissions'] }, () => {
   /** *************** Test 1 **************** */
@@ -55,6 +54,7 @@ test.describe('Role gating', { tag: ['@home', '@permissions'] }, () => {
     homePage,
     projectPage,
     rollingStockEditorPage,
+    infraSelectorModal,
   }) => {
     await homePage.impersonateUser(E2E_USERS.projectOutsider);
 
@@ -67,8 +67,10 @@ test.describe('Role gating', { tag: ['@home', '@permissions'] }, () => {
     await rollingStockEditorPage.openRollingStockEditorAndCheckRollingStockIsListed(
       electricRollingStockName
     );
-    await homePage.openAppAndCheckInfraIsListed(INFRA_EDITOR_URL, infrastructureName);
-    await homePage.openAppAndCheckInfraIsListed(MAP_URL, infrastructureName);
+    for (const appUrl of [INFRA_EDITOR_URL, MAP_URL]) {
+      await infraSelectorModal.openInfraSelector(appUrl);
+      await infraSelectorModal.searchInfra(infrastructureName);
+    }
 
     await page.goto(STDCM_URL);
     await homePage.expectAccessDeniedPage();

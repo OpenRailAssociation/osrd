@@ -10,7 +10,8 @@ import type {
 } from 'common/api/osrdEditoastApi';
 
 import { SCENARIO_DATA } from '../assets/operation-studies/scenario-const';
-import { postApiRequest, getInfra, getProject, getStudy } from './api-utils';
+import { postApiRequest, getProject, getStudy } from './api-utils';
+import { getInfra } from './infra-utils';
 
 // Define the SetupResult type to structure the returned setup data.
 type SetupResult = {

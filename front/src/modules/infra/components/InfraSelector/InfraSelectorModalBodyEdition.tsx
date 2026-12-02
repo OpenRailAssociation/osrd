@@ -136,7 +136,7 @@ const InfraSelectorModalBodyEdition = ({
         <div className="text-center small text-muted">
           {infrasList && t('infraManagement.infrasFound', { count: infrasList.length })}
         </div>
-        <div className="infraslist">
+        <div className="infraslist" data-testid="infra-edition-list">
           {infrasList.map((infra) => (
             <InfraSelectorEditionItem
               infra={infra}

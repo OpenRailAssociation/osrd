@@ -7,7 +7,8 @@ import ROLLING_STOCK_NAMES, {
   trainScheduleProjectName,
 } from './assets/constants/project-const';
 import { logger } from './logging-fixture';
-import { deleteApiRequest, deleteStdcmEnvironment, listStdcmEnvironment } from './utils/api-utils';
+import { deleteStdcmEnvironment, listStdcmEnvironment } from './utils/api-utils';
+import { deleteInfra } from './utils/infra-utils';
 import { deleteE2eUsersAndGroup } from './utils/permission-utils';
 import { deleteProject, deleteRollingStocks } from './utils/teardown-utils';
 
@@ -39,7 +40,7 @@ teardown('teardown', async ({ browser }) => {
     await deleteE2eUsersAndGroup();
 
     // Delete infra
-    await deleteApiRequest(`/api/infra/${process.env.TEST_INFRA_ID}`);
+    await deleteInfra(Number(process.env.TEST_INFRA_ID));
 
     logger.info('Test data teardown completed successfully.');
   } catch (error) {

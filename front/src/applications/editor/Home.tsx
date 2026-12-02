@@ -20,7 +20,7 @@ export default function HomeEditorUnplugged() {
             {t('applications.infrastructures-editor')}
             {infra ? (
               <span className="ml-2 text-muted">
-                <span>{`${t('infrastructure')} ${infra.name}`}</span>
+                <span data-testid="navbar-infra-name">{`${t('infrastructure')} ${infra.name}`}</span>
                 {infra.locked && (
                   <span className="ml-2 text-yellow">
                     <Lock />
