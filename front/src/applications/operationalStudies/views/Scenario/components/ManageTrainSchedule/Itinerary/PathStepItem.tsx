@@ -105,6 +105,7 @@ type PathStepProps = {
   onCustomOpCreation: OnCustomOpCreation;
   findExistingOp: FindExistingOp;
   onSubFormHasErrors: OnSubFormHasErrors;
+  customOpName: string | undefined;
   onSubFormNameChange: (name: string) => void;
   onOpFocus: () => void;
   onOpBlur: () => void;
@@ -146,6 +147,7 @@ const PathStepItem = ({
   onCustomOpCreation,
   findExistingOp,
   onSubFormHasErrors,
+  customOpName,
   onSubFormNameChange,
   onOpFocus,
   onOpBlur,
@@ -178,7 +180,9 @@ const PathStepItem = ({
   const unrecognizedWaypointsActivated = useSelector(getFeatureFlag('unrecognizedWaypoints'));
 
   const [trackNameQuery, setTrackNameQuery] = useState('');
-  const [subFormName, setSubFormName] = useState('');
+  const [localSubFormName, setSubFormName] = useState('');
+  // The name of a custom op is shared by all the steps using it
+  const subFormName = customOpName ?? localSubFormName;
 
   const [hasTypedOpName, setHasTypedOpName] = useState(false);
   const canAddCustomOp = unrecognizedWaypointsActivated && hasTypedOpName;

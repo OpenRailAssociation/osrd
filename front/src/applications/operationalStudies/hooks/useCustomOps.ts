@@ -35,6 +35,15 @@ export const useCustomOps = ({ scenarioId, pathSteps, pathStepsMetadataByKey }: 
     setCustomOps((prev) => [...prev.filter((op) => op.id !== customOp.id), customOp]);
   };
 
+  const getCustomOpName = (location: PathStep['location']) => {
+    if (location?.type !== 'operational_point_part_reference') return undefined;
+    const opRef = location.operational_point;
+    if (opRef.type !== 'domestic') return undefined;
+    return customOps.find(
+      (op) => op.countryCode === opRef.country_code && op.mainCode === opRef.main_code
+    )?.name;
+  };
+
   const setUnknownOpName = (stepKey: string, name: string) => {
     const location = pathSteps.find(({ key }) => key === stepKey)?.location;
     if (location?.type !== 'operational_point_part_reference') return;
@@ -59,7 +68,8 @@ export const useCustomOps = ({ scenarioId, pathSteps, pathStepsMetadataByKey }: 
       .filter((op) => op !== null)
       .filter((op) => !customOps.some((customOp) => hasSameCountryAndMainCodes(customOp, op)));
 
-    return [...customOps, ...unknownOps];
+    const namedCustomOps = customOps.map((op) => ({ ...op, name: op.name || op.mainCode }));
+    return [...namedCustomOps, ...unknownOps];
   }, [pathSteps, pathStepsMetadataByKey, customOps]);
 
   const findExistingOp = async (
@@ -124,5 +134,11 @@ export const useCustomOps = ({ scenarioId, pathSteps, pathStepsMetadataByKey }: 
     return infraOpsSuggestions.at(0) ?? macroNodeSuggestions.at(0) ?? null;
   };
 
-  return { customOpSuggestions, upsertCustomOp, setUnknownOpName, findExistingOp };
+  return {
+    customOpSuggestions,
+    upsertCustomOp,
+    setUnknownOpName,
+    getCustomOpName,
+    findExistingOp,
+  };
 };

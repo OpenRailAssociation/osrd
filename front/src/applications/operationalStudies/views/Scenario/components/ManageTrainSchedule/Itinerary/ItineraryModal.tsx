@@ -338,11 +338,12 @@ const ItineraryModal = ({
     pendingStepKeyRef
   );
 
-  const { customOpSuggestions, upsertCustomOp, setUnknownOpName, findExistingOp } = useCustomOps({
-    scenarioId: scenario.id,
-    pathSteps,
-    pathStepsMetadataByKey,
-  });
+  const { customOpSuggestions, upsertCustomOp, setUnknownOpName, getCustomOpName, findExistingOp } =
+    useCustomOps({
+      scenarioId: scenario.id,
+      pathSteps,
+      pathStepsMetadataByKey,
+    });
 
   const {
     activeStepKey,
@@ -1082,6 +1083,7 @@ const ItineraryModal = ({
                         handleCustomOpCreation(pathStep.key, name, opRef, existingOp)
                       }
                       findExistingOp={findExistingOp}
+                      customOpName={getCustomOpName(pathStep.location)}
                       onSubFormNameChange={(name) => setUnknownOpName(pathStep.key, name)}
                       onSubFormHasErrors={(hasErrors) => {
                         setSubFormHasErrorsByStepKey((prev) => ({
