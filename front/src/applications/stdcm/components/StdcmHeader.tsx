@@ -41,7 +41,7 @@ const StdcmHeader = ({
   showHelpModule,
 }: StdcmHeaderProps) => {
   const { t } = useTranslation(['stdcm', 'translation']);
-  const { isSuperUser } = useAuthz();
+  const { isSuperUser, userRoles } = useAuthz();
   const { impersonatedUser, impersonate } = useAuth();
   const railwayManagerUrl = useSelector(getRailwayManagerInterfaceUrl);
   const [showRequestsSentModal, setShowRequestsSentModal] = useState(false);
@@ -56,7 +56,7 @@ const StdcmHeader = ({
       <LogoSTDCM />
       <div className="flex-grow-1 d-flex justify-content-center" />
       <div className="stdcm-header__debug">
-        {isSuperUser && (
+        {(isSuperUser || userRoles.includes('DebugStdcm')) && (
           <button
             data-testid="stdcm-debug-button"
             type="button"

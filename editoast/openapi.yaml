@@ -18389,6 +18389,7 @@ components:
       - Admin
       - Stdcm
       - OperationalStudies
+      - DebugStdcm
     RollingResistancePerWeight:
       type: object
       required:

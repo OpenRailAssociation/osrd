@@ -81,7 +81,12 @@ function RolesInput({ roles, onChange }: { roles: Role[]; onChange: (roles: Role
   'use memo';
   const { t } = useTranslation('admin-dashboard');
   // checks no unknown role is in the list
-  const ROLES = ['Stdcm', 'OperationalStudies', 'Admin'] as const satisfies readonly Role[];
+  const ROLES = [
+    'Stdcm',
+    'OperationalStudies',
+    'DebugStdcm',
+    'Admin',
+  ] as const satisfies readonly Role[];
   // checks all `Role` values are in the list
   roles satisfies readonly (typeof ROLES)[number][];
   return (
