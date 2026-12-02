@@ -230,14 +230,18 @@ where
                     let results_tx = results_tx.clone();
                     let vk_client = vk_client.clone();
                     async move {
-                        for (input, correlation_key, cache_key, cache_entry) in
-                            cache_fetch(&vk_client, inputs).await
-                        {
+                        let cache_results = cache_fetch(&vk_client, inputs).await;
+                        if results_tx.is_closed() {
+                            // consumer dropped before we got cache results
+                            return;
+                        }
+                        for (input, correlation_key, cache_key, cache_entry) in cache_results {
                             if let Some(cached_value) = cache_entry {
-                                let _ = results_tx.unbounded_send(Correlated::new(
-                                    correlation_key,
-                                    Ok(cached_value),
-                                ));
+                                let result = Correlated::new(correlation_key, Ok(cached_value));
+                                if results_tx.unbounded_send(result).is_err() {
+                                    // consumer dropped
+                                    break;
+                                }
                                 continue;
                             }
                             let ctx = ctx.clone();
