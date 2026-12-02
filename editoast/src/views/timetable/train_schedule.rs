@@ -40,13 +40,16 @@ use models::prelude::*;
 use models::round_trips::TrainScheduleRoundTrips;
 use models::train_schedule::BaseTrainOrOccurrenceId;
 use models::train_schedule::train_schedule_schema_from_model;
+use schemas::TrainOccurrence;
 use schemas::TrainScheduleExceptionChangeGroups;
 use schemas::infra::OperationalPoint;
 use schemas::paced_train::RollingStockChangeGroup;
 use schemas::paced_train::TrainSchedule;
 use schemas::primitives::NonBlankString;
+use schemas::primitives::StrictlyPositiveDuration;
 use schemas::primitives::TimeWindow;
 use schemas::rolling_stock::RollingResistanceRaw;
+use schemas::rolling_stock::TrainCategory;
 use schemas::train_schedule::OperationalPointPartReference;
 use schemas::train_schedule::OperationalPointReference;
 use schemas::train_schedule::PathItemLocation;
@@ -148,12 +151,75 @@ pub(in crate::views) struct TrainScheduleResponse {
     pub train_schedule: TrainSchedule,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq)]
+pub(in crate::views) struct TrainScheduleResponseWithoutExceptions {
+    pub id: i64,
+    pub timetable_id: i64,
+    #[serde(flatten)]
+    pub train_schedule: TrainScheduleWithoutExceptions,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
+pub struct PacedWithoutExceptions {
+    /// Duration of the paced train, an ISO 8601 format is expected
+    pub time_window: StrictlyPositiveDuration,
+    /// Time between two occurrences, an ISO 8601 format is expected
+    pub interval: StrictlyPositiveDuration,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
+pub struct TrainScheduleWithoutExceptions {
+    #[serde(flatten)]
+    #[schema(inline)]
+    pub train_occurrence: TrainOccurrence,
+    #[schema(inline)]
+    pub paced: Option<PacedWithoutExceptions>,
+}
+
 impl From<models::TrainSchedule> for TrainScheduleResponse {
     fn from(train_schedule: models::TrainSchedule) -> Self {
         Self {
             id: train_schedule.id,
             timetable_id: train_schedule.timetable_id,
             train_schedule: train_schedule_schema_from_model(train_schedule, vec![]),
+        }
+    }
+}
+
+impl From<models::TrainSchedule> for TrainScheduleResponseWithoutExceptions {
+    fn from(train_schedule: models::TrainSchedule) -> Self {
+        Self {
+            id: train_schedule.id,
+            timetable_id: train_schedule.timetable_id,
+            train_schedule: TrainScheduleWithoutExceptions {
+                train_occurrence: TrainOccurrence {
+                    train_name: train_schedule.train_name,
+                    labels: train_schedule.labels.to_vec(),
+                    rolling_stock_name: train_schedule.rolling_stock_name,
+                    start_time: train_schedule.start_time,
+                    schedule: train_schedule.schedule,
+                    margins: train_schedule.margins,
+                    initial_speed: train_schedule.initial_speed,
+                    comfort: train_schedule.comfort,
+                    path: train_schedule.path,
+                    constraint_distribution: train_schedule.constraint_distribution,
+                    speed_limit_tag: train_schedule.speed_limit_tag.map(Into::into),
+                    power_restrictions: train_schedule.power_restrictions,
+                    options: train_schedule.options,
+                    category: train_schedule
+                        .main_category
+                        .map(|main_category| TrainCategory::main(main_category.0))
+                        .xor(train_schedule.sub_category.map(TrainCategory::sub)),
+                },
+                paced: train_schedule.time_window.and_then(|time_window| {
+                    train_schedule
+                        .interval
+                        .map(|interval| PacedWithoutExceptions {
+                            time_window: time_window.try_into().unwrap(),
+                            interval: interval.try_into().unwrap(),
+                        })
+                }),
+            },
         }
     }
 }
@@ -170,7 +236,7 @@ pub(in crate::views) struct TrainScheduleIdParam {
     tags = ["timetable", "train_schedule"],
     params(TrainScheduleIdParam),
     responses(
-        (status = 200, body = TrainScheduleResponse, description = "The requested train schedule")
+        (status = 200, body = TrainScheduleResponseWithoutExceptions, description = "The requested train schedule")
     )
 )]
 pub(in crate::views) async fn get_by_id(
@@ -178,7 +244,7 @@ pub(in crate::views) async fn get_by_id(
     Path(TrainScheduleIdParam {
         id: train_schedule_id,
     }): Path<TrainScheduleIdParam>,
-) -> Result<impl IntoResponse> {
+) -> Result<Json<TrainScheduleResponseWithoutExceptions>> {
     let conn = &mut db_pool.get().await?;
 
     let train_schedule =
@@ -187,10 +253,17 @@ pub(in crate::views) async fn get_by_id(
         })
         .await?;
 
-    Ok(Json(TrainScheduleResponse::from(train_schedule)))
+    Ok(Json(TrainScheduleResponseWithoutExceptions::from(
+        train_schedule,
+    )))
 }
 
 /// Update a paced train
+///
+/// If the pace has changed, delete all the exceptions and linkings associated with the paced train.
+///
+/// The exceptions provided in the request body are ignored: they will not be created if they don't
+/// exist yet and and will not be kept either if the train pace has changed.
 #[editoast_derive::route(authz::Role::OperationalStudies)]
 #[utoipa::path(
     put, path = "",
@@ -218,7 +291,7 @@ pub(in crate::views) async fn update_train_schedule(
                 })
                 .await?;
 
-            if !train_schedule.has_same_pace(train_schedule_base.clone().paced.as_ref()) {
+            if !train_schedule.has_same_pace(train_schedule_base.paced.as_ref()) {
                 let conn = &mut tx.clone();
                 TrainScheduleException::delete_exceptions_for_train_schedule(
                     conn,
@@ -2481,13 +2554,10 @@ mod tests {
         updated_train_schedule.paced.as_mut().unwrap().interval =
             jiff::SignedDuration::from_mins(30).try_into().unwrap();
 
-        app.put(&format!(
-            "/train_schedules/{}?timetable_id={}",
-            train_schedule.id, timetable.id
-        ))
-        .json(&json!(&updated_train_schedule))
-        .await
-        .assert_status_no_content();
+        app.put(&format!("/train_schedules/{}", train_schedule.id))
+            .json(&json!(&updated_train_schedule))
+            .await
+            .assert_status_no_content();
 
         let exceptions_after = TrainScheduleException::retrieve_exceptions_by_train_schedules(
             &mut pool.get_ok(),
@@ -2531,13 +2601,10 @@ mod tests {
         updated_train_schedule.paced.as_mut().unwrap().interval =
             jiff::SignedDuration::from_mins(30).try_into().unwrap();
 
-        app.put(&format!(
-            "/train_schedules/{}?timetable_id={}",
-            source_train_schedule.id, timetable.id
-        ))
-        .json(&json!(&updated_train_schedule))
-        .await
-        .assert_status_no_content();
+        app.put(&format!("/train_schedules/{}", source_train_schedule.id))
+            .json(&json!(&updated_train_schedule))
+            .await
+            .assert_status_no_content();
 
         let linkings = TrainScheduleLinking::list(&mut pool.get_ok(), SelectionSettings::new())
             .await
@@ -2554,7 +2621,7 @@ mod tests {
         let app = test_app!().skip_authz().build();
         let pool = app.db_pool();
 
-        let (timetable, train_schedule_set) =
+        let (_, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut pool.get_ok()).await;
         let paced_train =
             create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
@@ -2565,16 +2632,10 @@ mod tests {
         paced_train_base.paced.as_mut().unwrap().interval =
             SignedDuration::from_mins(15).try_into().unwrap();
 
-        app.put(
-            format!(
-                "/train_schedules/{}?timetable_id={}",
-                paced_train.id, timetable.id
-            )
-            .as_str(),
-        )
-        .json(&json!(&paced_train_base))
-        .await
-        .assert_status_no_content();
+        app.put(&format!("/train_schedules/{}", paced_train.id))
+            .json(&json!(&paced_train_base))
+            .await
+            .assert_status_no_content();
 
         let updated_paced_train = models::TrainSchedule::retrieve(pool.get_ok(), paced_train.id)
             .await
@@ -2634,13 +2695,10 @@ mod tests {
             .get(&format!("/train_schedules/{}", paced_train.id))
             .await
             .assert_status_ok()
-            .json::<TrainScheduleResponse>();
+            .json::<TrainScheduleResponseWithoutExceptions>();
 
-        assert_eq!(response.timetable_id, train_schedule_set.timetable_id);
-        assert_eq!(
-            response.train_schedule,
-            train_schedule_schema_from_model(paced_train, vec![])
-        );
+        let expected_train_schedule = TrainScheduleResponseWithoutExceptions::from(paced_train);
+        assert_eq!(response, expected_train_schedule);
     }
 
     struct SimulationTestsSetup {
@@ -4909,7 +4967,7 @@ mod tests {
             ))
             .await
             .assert_status_ok()
-            .json::<TrainScheduleResponse>();
+            .json::<TrainScheduleResponseWithoutExceptions>();
         assert_eq!(
             response.timetable_id,
             train_schedule_set_to_move.timetable_id

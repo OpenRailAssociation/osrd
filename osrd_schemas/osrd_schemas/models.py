@@ -4421,6 +4421,17 @@ class TrainScheduleSetUpdateForm(BaseModel):
     published: StrictBool
 
 
+class Paced1(BaseModel):
+    interval: Annotated[timedelta, Field(examples=["PT2H"])]
+    """
+    Time between two occurrences, an ISO 8601 format is expected
+    """
+    time_window: Annotated[timedelta, Field(examples=["PT2H"])]
+    """
+    Duration of the paced train, an ISO 8601 format is expected
+    """
+
+
 class Version(BaseModel):
     git_describe: StrictStr | None
 
@@ -7170,6 +7181,28 @@ class TrainScheduleSimulationSummaryResult(BaseModel):
     )
 
 
+class TrainScheduleWithoutExceptions(BaseModel):
+    category: TrainCategoryMain | TrainCategorySub | None = None
+    comfort: Comfort | None = None
+    constraint_distribution: Distribution
+    initial_speed: StrictFloat | None = None
+    labels: list[StrictStr] | None = None
+    margins: Margins | None = None
+    options: TrainScheduleOptions | None = None
+    path: list[PathItem]
+    power_restrictions: list[PowerRestrictionItem] | None = None
+    rolling_stock_name: StrictStr
+    schedule: list[ScheduleItem] | None = None
+    speed_limit_tag: NonBlankString | None = None
+    start_time: StrictInt
+    """
+    For calendar timetables: elapsed ms since 1970-01-01T00:00:00Z.
+    For hourly timetables: elapsed ms since the timetable start.
+    """
+    train_name: StrictStr
+    paced: Paced1 | None = None
+
+
 class CoreOperationalPointOnPath(BaseModel):
     """
     Operational point along a path.
@@ -7584,6 +7617,11 @@ class TrainScheduleExceptionChangeGroups(BaseModel):
     speed_limit_tag: SpeedLimitTagChangeGroup | None = None
     start_time: StartTimeChangeGroup | None = None
     train_name: TrainNameChangeGroup | None = None
+
+
+class TrainScheduleResponseWithoutExceptions(TrainScheduleWithoutExceptions):
+    id: StrictInt
+    timetable_id: StrictInt
 
 
 class InfraObjectOperationalPoint(BaseModel):
