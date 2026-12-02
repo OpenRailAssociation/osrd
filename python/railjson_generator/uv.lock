@@ -384,7 +384,7 @@ wheels = [
 
 [[package]]
 name = "osrd-schemas"
-version = "0.7.0"
+version = "0.8.0"
 source = { editable = "../../osrd_schemas" }
 dependencies = [
     { name = "datamodel-code-generator", extra = ["black", "isort"] },

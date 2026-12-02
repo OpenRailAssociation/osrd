@@ -145,7 +145,7 @@ const useUpdateTimesStopsTable = (
   trainSchedulesWithDetails: TrainScheduleWithDetails[]
 ) => {
   const dispatch = useAppDispatch();
-  const { timetableId, timetableType } = useScenarioContext();
+  const { timetableType } = useScenarioContext();
   const { upsertTrainSchedules } = useTimetableContext();
   const [updateTrainSchedule] = osrdEditoastApi.endpoints.putTrainSchedulesById.useMutation();
 
@@ -503,7 +503,8 @@ const useUpdateTimesStopsTable = (
         existingException,
         occurrenceIndex,
         trainScheduleId,
-        timetableId
+        // The exceptions belong to the timetable of their train schedule
+        originalPacedTrainWithDetails.timetable_id
       );
 
       const updatedExceptions = updatePacedTrainExceptionsList(
@@ -519,7 +520,7 @@ const useUpdateTimesStopsTable = (
         paced: { ...originalPacedTrain.paced, exceptions: updatedExceptions },
       });
     },
-    [selectedTrain, trainSchedulesWithDetails, timetableId, dispatch, persistTrain]
+    [selectedTrain, trainSchedulesWithDetails, dispatch, persistTrain]
   );
 
   /**
@@ -546,7 +547,6 @@ const useUpdateTimesStopsTable = (
       }
 
       const updateResult = await updatePacedTrainSchedule({
-        timetableId,
         trainScheduleId: editoastId,
         originalTrainSchedule: originalPacedTrainWithDetails,
         updatedTrainSchedule: updatedTrain,
@@ -557,7 +557,7 @@ const useUpdateTimesStopsTable = (
 
       return updateResult.success ? 'updated' : 'skipped';
     },
-    [selectedTrain, dispatch, timetableId, upsertTrainSchedules, trainSchedulesWithDetails]
+    [selectedTrain, dispatch, upsertTrainSchedules, trainSchedulesWithDetails]
   );
 
   /**

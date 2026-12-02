@@ -22,7 +22,7 @@ import { postFullImportPayload } from './helpers/postPayloads';
 const useImportTrainSchedules = () => {
   const { t } = useTranslation('operational-studies', { keyPrefix: 'importTrains' });
   const dispatch = useAppDispatch();
-  const { scenario, timetableId, timetableType, infraId, sandboxId } = useScenarioContext();
+  const { scenario, timetableType, infraId, sandboxId } = useScenarioContext();
   const { upsertTrainSchedules, trainSchedules } = useTimetableContext();
 
   const subCategories = useSubCategoryContext();
@@ -75,7 +75,6 @@ const useImportTrainSchedules = () => {
 
       const importedTrainSchedules = await postFullImportPayload(
         sandboxId,
-        timetableId,
         scenario.id,
         timetableJsonPayload,
         subCategories,

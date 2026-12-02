@@ -3,7 +3,6 @@ import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useItineraryModalContext } from 'applications/operationalStudies/hooks/useItineraryModalContext';
-import { useScenarioContext } from 'applications/operationalStudies/hooks/useScenarioContext';
 import { useTimetableContext } from 'applications/operationalStudies/hooks/useTimetableContext';
 import { updateTrainSchedule } from 'applications/operationalStudies/views/Scenario/components/ManageTrainSchedule/hooks/useUpdateTrainSchedule';
 import type { PathfindingResult } from 'common/api/osrdEditoastApi';
@@ -42,7 +41,6 @@ const TrainHeader = ({ train, path, trainSchedulesWithDetails }: TrainHeaderProp
   const { t } = useTranslation(['operational-studies']);
 
   const dispatch = useAppDispatch();
-  const { timetableId } = useScenarioContext();
   const { upsertTrainSchedules } = useTimetableContext();
   const occurrenceId = isOccurrenceId(train.id) ? train.id : undefined;
   const trainScheduleId = extractEditoastIdFromTrainId(train.id);
@@ -67,7 +65,6 @@ const TrainHeader = ({ train, path, trainSchedulesWithDetails }: TrainHeaderProp
       originalTrainSchedule,
       occurrenceId,
       updatedTrainSchedule: updatedTrain,
-      timetableId,
       addedExceptions: extraOccurrencesChanges?.addedExceptions ?? [],
       deletedAddedExceptionId: extraOccurrencesChanges?.deletedAddedExceptionId,
       dispatch,

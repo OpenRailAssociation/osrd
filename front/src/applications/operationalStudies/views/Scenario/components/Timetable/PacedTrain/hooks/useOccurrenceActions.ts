@@ -36,14 +36,12 @@ type OccurrenceActionsParams = {
     originalTrainSchedule?: PacedTrainWithDetails,
     occurrenceId?: OccurrenceId
   ) => void;
-  timetableId: number;
 };
 
 const useOccurrenceActions = ({
   pacedTrain,
   occurrences,
   selectPacedTrainToEdit,
-  timetableId,
 }: OccurrenceActionsParams) => {
   const dispatch = useAppDispatch();
 
@@ -168,7 +166,8 @@ const useOccurrenceActions = ({
           dispatch,
           [exceptionToCreate],
           pacedTrain.id,
-          timetableId
+          // The exceptions belong to the timetable of their train schedule
+          pacedTrain.timetable_id
         );
         exceptionsToUpdate = { ...exceptionToCreate, id: createdException.id };
       }
@@ -196,7 +195,7 @@ const useOccurrenceActions = ({
         // TODO exceptions : update projected occurrence id in issue https://github.com/OpenRailAssociation/osrd/issues/11476
       }
     },
-    [pacedTrain, occurrences, selectedTrainId, timetableId, upsertWithNewExceptions, dispatch]
+    [pacedTrain, occurrences, selectedTrainId, upsertWithNewExceptions, dispatch]
   );
 
   /**

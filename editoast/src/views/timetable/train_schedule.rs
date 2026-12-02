@@ -280,7 +280,6 @@ pub(in crate::views) async fn delete(
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 pub(in crate::views) struct SimulationBatchForm {
     infra_id: i64,
-    timetable_id: i64,
     electrical_profile_set_id: Option<i64>,
     ids: HashSet<i64>,
 }
@@ -349,7 +348,6 @@ pub(in crate::views) async fn simulation_summary(
     Extension(core_client): Extension<CoreClient>,
     Json(SimulationBatchForm {
         infra_id,
-        timetable_id,
         electrical_profile_set_id,
         ids: train_schedule_ids,
     }): Json<SimulationBatchForm>,
@@ -399,7 +397,6 @@ pub(in crate::views) async fn simulation_summary(
 
     let mut exceptions = TrainScheduleException::retrieve_exceptions_by_train_schedules(
         conn,
-        timetable_id,
         &train_schedule_ids.into_iter().collect_vec(),
     )
     .await?
@@ -1143,7 +1140,6 @@ pub(in crate::views) async fn project_path(
     Extension(core_client): Extension<CoreClient>,
     Json(ProjectPathForm {
         infra_id,
-        timetable_id,
         ids: train_schedule_ids,
         track_section_ranges,
         electrical_profile_set_id,
@@ -1172,15 +1168,12 @@ pub(in crate::views) async fn project_path(
         .await?;
 
     let train_schedule_ids = train_schedules.iter().map(|t| t.id).collect::<Vec<_>>();
-    let mut exceptions = TrainScheduleException::retrieve_exceptions_by_train_schedules(
-        conn,
-        timetable_id,
-        &train_schedule_ids,
-    )
-    .await?
-    .into_iter()
-    .map_into::<schemas::TrainScheduleException>()
-    .into_group_map_by(|e| e.train_schedule_id);
+    let mut exceptions =
+        TrainScheduleException::retrieve_exceptions_by_train_schedules(conn, &train_schedule_ids)
+            .await?
+            .into_iter()
+            .map_into::<schemas::TrainScheduleException>()
+            .into_group_map_by(|e| e.train_schedule_id);
 
     let simulation_contexts: Vec<SimulationContext> = train_schedules
         .iter()
@@ -1329,7 +1322,6 @@ pub(in crate::views) async fn project_path_op(
     Json(ProjectPathOperationalPointForm {
         infra_id,
         train_ids,
-        timetable_id,
         electrical_profile_set_id,
         operational_points_refs,
         operational_points_distances,
@@ -1360,7 +1352,6 @@ pub(in crate::views) async fn project_path_op(
 
     let mut exceptions = TrainScheduleException::retrieve_exceptions_by_train_schedules(
         conn,
-        timetable_id,
         &train_ids.into_iter().collect_vec(),
     )
     .await?
@@ -1567,7 +1558,6 @@ pub(in crate::views) async fn occupancy_blocks(
     Extension(core_client): Extension<CoreClient>,
     Json(OccupancyBlockForm {
         infra_id,
-        timetable_id,
         ids: train_schedule_ids,
         path,
         electrical_profile_set_id,
@@ -1597,7 +1587,6 @@ pub(in crate::views) async fn occupancy_blocks(
 
     let exceptions = models::TrainScheduleException::retrieve_exceptions_by_train_schedules(
         conn,
-        timetable_id,
         &train_schedules.iter().map(|t| t.id).collect::<Vec<_>>(),
     )
     .await?
@@ -1785,7 +1774,6 @@ pub(in crate::views) struct TrackOccupancyForm {
     train_schedule_ids: Vec<i64>,
     operational_point_reference: OperationalPointReference,
     infra_id: i64,
-    timetable_id: i64,
     electrical_profile_set_id: Option<i64>,
     use_simulation: bool,
 }
@@ -1836,7 +1824,6 @@ pub(in crate::views) async fn track_occupancy(
         train_schedule_ids,
         operational_point_reference,
         infra_id,
-        timetable_id,
         electrical_profile_set_id,
         use_simulation,
     }): Json<TrackOccupancyForm>,
@@ -1866,15 +1853,12 @@ pub(in crate::views) async fn track_occupancy(
         )
         .await?;
 
-    let mut exceptions = TrainScheduleException::retrieve_exceptions_by_train_schedules(
-        conn,
-        timetable_id,
-        &train_schedule_ids,
-    )
-    .await?
-    .into_iter()
-    .map_into::<schemas::TrainScheduleException>()
-    .into_group_map_by(|e| e.train_schedule_id);
+    let mut exceptions =
+        TrainScheduleException::retrieve_exceptions_by_train_schedules(conn, &train_schedule_ids)
+            .await?
+            .into_iter()
+            .map_into::<schemas::TrainScheduleException>()
+            .into_group_map_by(|e| e.train_schedule_id);
 
     let (train_ids, trains): (Vec<_>, Vec<_>) = train_schedules
         .iter()
@@ -2248,10 +2232,26 @@ pub(in crate::views) async fn move_train_schedules_to_another_train_schedule_set
 
     TrainScheduleRoundTrips::delete_batch(&mut db_pool.get().await?, to_break).await?;
 
-    // Move the train schedules to the timetable of the train schedule set
-    let _: (Vec<_>, _) = models::TrainSchedule::changeset()
-        .timetable_id(train_schedule_set.timetable_id)
-        .update_batch(&mut db_pool.get().await?, train_schedule_ids)
+    db_pool
+        .get()
+        .await?
+        .transaction(async move |tx| {
+            // Move the train schedules to the timetable of the train schedule set
+            let _: (Vec<_>, _) = models::TrainSchedule::changeset()
+                .timetable_id(train_schedule_set.timetable_id)
+                .update_batch(&mut tx.clone(), train_schedule_ids.clone())
+                .await?;
+
+            // Move their exceptions along
+            TrainScheduleException::move_exceptions_to_timetable(
+                &mut tx.clone(),
+                &train_schedule_ids,
+                train_schedule_set.timetable_id,
+            )
+            .await?;
+
+            Ok::<_, crate::error::InternalError>(())
+        })
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
@@ -2278,6 +2278,7 @@ mod tests {
     use jiff::SignedDuration;
     use models::TrainScheduleException;
 
+    use models::TrainScheduleSet;
     use models::rolling_stock::TrainMainCategory;
     use models::timetable::Timetable;
     use models::train_schedule_linking::TrainScheduleLinkingChangeset;
@@ -2475,7 +2476,6 @@ mod tests {
 
         let exceptions_before = TrainScheduleException::retrieve_exceptions_by_train_schedules(
             &mut pool.get_ok(),
-            timetable.id,
             &[train_schedule.id],
         )
         .await
@@ -2493,7 +2493,6 @@ mod tests {
 
         let exceptions_after = TrainScheduleException::retrieve_exceptions_by_train_schedules(
             &mut pool.get_ok(),
-            timetable.id,
             &[train_schedule.id],
         )
         .await
@@ -4707,7 +4706,6 @@ mod tests {
                 train_schedule_ids: vec![train_schedule.id],
                 operational_point_reference,
                 infra_id: small_infra.id,
-                timetable_id: timetable.id,
                 electrical_profile_set_id: None,
                 use_simulation,
             })
@@ -4907,6 +4905,62 @@ mod tests {
             response.timetable_id,
             train_schedule_set_to_move.timetable_id
         );
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn move_train_schedules_moves_their_exceptions() {
+        let app = test_app!().skip_authz().build();
+        let db_pool = app.db_pool();
+
+        // A scenario timetable including a sandbox
+        let (_, sandbox) = create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
+
+        let train_schedule_set = TrainScheduleSet::create_with_timetable(
+            &mut db_pool.get_ok(),
+            Timetable::changeset().name(Some("train_schedule_set_1".into())),
+        )
+        .await
+        .expect("Failed to create train_schedule_set");
+
+        let train_schedule =
+            create_simple_paced_train(&mut db_pool.get_ok(), sandbox.timetable_id).await;
+        let exception = create_train_schedule_exception(
+            &mut db_pool.get_ok(),
+            sandbox.timetable_id,
+            train_schedule.id,
+            Some(1),
+            None,
+            None,
+        )
+        .await;
+
+        // Sandbox -> ts_set: the exception goes to the timetable of the set
+        app.patch("/train_schedules/move")
+            .json(&MoveTrainSchedulesForm {
+                train_schedule_ids: vec![train_schedule.id],
+                train_schedule_set_id: train_schedule_set.id,
+            })
+            .await
+            .assert_status_no_content();
+        let moved = TrainScheduleException::retrieve(db_pool.get_ok(), exception.id)
+            .await
+            .expect("Failed to retrieve exception")
+            .expect("The exception should still exist");
+        assert_eq!(moved.timetable_id, train_schedule_set.timetable_id);
+
+        // ts_set -> sandbox: the exception goes back to the timetable of the sandbox
+        app.patch("/train_schedules/move")
+            .json(&MoveTrainSchedulesForm {
+                train_schedule_ids: vec![train_schedule.id],
+                train_schedule_set_id: sandbox.id,
+            })
+            .await
+            .assert_status_no_content();
+        let moved = TrainScheduleException::retrieve(db_pool.get_ok(), exception.id)
+            .await
+            .expect("Failed to retrieve exception")
+            .expect("The exception should still exist");
+        assert_eq!(moved.timetable_id, sandbox.timetable_id);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
