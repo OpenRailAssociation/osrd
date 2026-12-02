@@ -1,15 +1,13 @@
 package fr.sncf.osrd.stdcm.graph
 
 import fr.sncf.osrd.api.FullInfra
-import fr.sncf.osrd.api.StepType
 import fr.sncf.osrd.envelope_sim.Comfort
 import fr.sncf.osrd.envelope_sim.allowances.AllowanceValue
-import fr.sncf.osrd.path.interfaces.PhysicsPath
-import fr.sncf.osrd.path.interfaces.TrainPath
 import fr.sncf.osrd.railjson.schema.schedule.RJSTrainStop.RJSReceptionSignal.OPEN
 import fr.sncf.osrd.railjson.schema.schedule.RJSTrainStop.RJSReceptionSignal.SHORT_SLIP_STOP
 import fr.sncf.osrd.stdcm.STDCMCompleteResult
 import fr.sncf.osrd.stdcm.STDCMPartialResult
+import fr.sncf.osrd.stdcm.infra_exploration.LocatedStep
 import fr.sncf.osrd.stdcm.infra_exploration.StepTracker
 import fr.sncf.osrd.stdcm.preprocessing.interfaces.BlockAvailabilityInterface
 import fr.sncf.osrd.train.RollingStock
@@ -18,7 +16,6 @@ import fr.sncf.osrd.utils.DistanceRangeMap
 import fr.sncf.osrd.utils.arePositionsEqual
 import fr.sncf.osrd.utils.isTimeStrictlyPositive
 import fr.sncf.osrd.utils.toGeoPoint
-import fr.sncf.osrd.utils.units.Offset
 import fr.sncf.osrd.utils.units.meters
 import io.opentelemetry.api.trace.SpanKind
 import io.opentelemetry.instrumentation.annotations.WithSpan
@@ -72,16 +69,6 @@ class STDCMPostProcessing(private val graph: STDCMGraph) {
                 updatedTimeData,
             )
         val seenInputSteps = lastExplorer.getStepTracker().getSeenInputSteps()
-        val maxRollingStockLength = rollingStocks.maxOf { it.length }.meters
-
-        val inputOpOffsets = seenInputSteps.mapIndexedNotNull { index, step ->
-            when {
-                index == 0 || index == seenInputSteps.lastIndex -> step.travelledPathOffset
-                step.originalStep.isStop -> null
-                else -> step.travelledPathOffset - maxRollingStockLength
-            }
-        }
-
         val res =
             STDCMCompleteResult(
                 trainPath,
@@ -94,9 +81,7 @@ class STDCMPostProcessing(private val graph: STDCMGraph) {
                     as DistanceRangeMap<RollingStock>,
                 routes,
                 updatedTimeData.departureTime,
-                // Allow us to display OP, a hack that will be fixed
-                // after the redesign of simulation data models
-                makePathStops(stops, trainPath, inputOpOffsets),
+                makePathSteps(stops, seenInputSteps),
                 withAllowance.engineeringAllowanceRanges,
             )
         return if (res.envelope.totalTime > maxRunTime) {
@@ -243,17 +228,15 @@ class STDCMPostProcessing(private val graph: STDCMGraph) {
         return res
     }
 
-    /** Builds the list of stops from OP */
-    private fun makeOpStops(
-        trainPath: TrainPath,
-        inputOpOffsets: List<Offset<PhysicsPath>>,
+    /** Builds the list of user's waypoints */
+    private fun makeWaypoints(
+        inputSteps: List<LocatedStep>,
     ): List<TrainStop> {
         val res = ArrayList<TrainStop>()
-        for ((_, offset) in trainPath.getOperationalPointParts()) {
-            val stepTypes =
-                if (inputOpOffsets.contains(offset)) setOf(StepType.INPUT_WAYPOINT)
-                else setOf(StepType.PATH_WAYPOINT)
-            res.add(TrainStop(offset.meters, 0.0, OPEN, stepTypes))
+        for (step in inputSteps) {
+            res.add(
+                TrainStop(step.travelledPathOffset.meters, 0.0, OPEN, step.originalStep.stepTypes),
+            )
         }
         return res
     }
@@ -275,16 +258,25 @@ class STDCMPostProcessing(private val graph: STDCMGraph) {
     }
 
     /**
-     * Make the path's ordered list of stops, in order. Both user-defined stops and operational
-     * points.
+     * Make the path's ordered list of steps, in order. Both user-defined stops, steps and forced
+     * stops.
      */
-    private fun makePathStops(
+    private fun makePathSteps(
         stops: List<TrainStop>,
-        trainPath: TrainPath,
-        inputOpOffsets: List<Offset<PhysicsPath>>,
+        inputSteps: List<LocatedStep>,
     ): List<TrainStop> {
         val mutStops = stops.toMutableList()
-        mutStops.addAll(makeOpStops(trainPath, inputOpOffsets))
+        val mutInputSteps = inputSteps.toMutableList()
+        for (stop in stops) {
+            mutInputSteps.remove(
+                mutInputSteps.find {
+                    stop.stepTypes == it.originalStep.stepTypes &&
+                        stop.position == it.travelledPathOffset.meters &&
+                        stop.duration == it.originalStep.duration
+                },
+            )
+        }
+        mutStops.addAll(makeWaypoints(mutInputSteps))
         return sortAndMergeStopsDuplicates(mutStops)
     }
 }

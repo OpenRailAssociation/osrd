@@ -28,7 +28,9 @@ data class STDCMCompleteResult(
     val rollingStocks: DistanceRangeMap<RollingStock>,
     val routePath: List<RouteId>,
     val departureTime: Double,
-    val stopResults: List<TrainStop>,
+    // Contains all input steps including the origin and the destination and all the stops including
+    // input stops and forced stops.
+    val stepResults: List<TrainStop>,
     val engineeringAllowanceRanges: List<EngineeringAllowanceRange>,
 ) : STDCMResult
 

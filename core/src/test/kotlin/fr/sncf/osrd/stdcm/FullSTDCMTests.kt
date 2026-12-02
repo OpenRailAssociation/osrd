@@ -318,7 +318,7 @@ class FullSTDCMTests {
                 .run()!!
         assertTrue(res is STDCMCompleteResult)
         val resSuccess = res as STDCMCompleteResult
-        assertTrue(resSuccess.stopResults.first().duration > 5_000.0) {
+        assertTrue(resSuccess.stepResults.filter { it.isStop }.first().duration > 5_000.0) {
             "if a solution can be found without lengthening the stop, the test itself is broken"
         }
     }
