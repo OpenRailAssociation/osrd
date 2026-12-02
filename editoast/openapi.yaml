@@ -7058,6 +7058,216 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TrainScheduleException'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: The occurrence index '{occurrence_index}' is already used for another exception of the same train schedule
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - occurrence_index
+                      properties:
+                        occurrence_index:
+                          type: string
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '400'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_exception:occurrence_index_already_used
+                - type: object
+                  description: Occurrence index '{occurrence_index}' is invalid for train schedule '{train_schedule_id}' with time window '{time_window}' and interval '{interval}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - train_schedule_id
+                      - occurrence_index
+                      - time_window
+                      - interval
+                      properties:
+                        interval:
+                          type: string
+                        occurrence_index:
+                          type: integer
+                          format: int64
+                        time_window:
+                          type: string
+                        train_schedule_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '400'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_exception:invalid_occurrence_index
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Timetable {timetable_id} could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - timetable_id
+                      properties:
+                        timetable_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:timetable:not_found
+                - type: object
+                  description: Train schedule '{train_schedule_id}', could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - train_schedule_id
+                      properties:
+                        train_schedule_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_exception:train_schedule_not_found
+                - type: object
+                  description: Train schedule '{train_schedule_id}' is not a paced train
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - train_schedule_id
+                      properties:
+                        train_schedule_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_exception:not_paced_train
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /timetable/{id}/train_schedule_linkings:
     post:
       tags:
@@ -7690,6 +7900,243 @@ paths:
       responses:
         '204':
           description: The train schedule exception has been updated
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: The occurrence index '{occurrence_index}' is already used for another exception of the same train schedule
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - occurrence_index
+                      properties:
+                        occurrence_index:
+                          type: string
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '400'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_exception:occurrence_index_already_used
+                - type: object
+                  description: Occurrence index '{occurrence_index}' is invalid for train schedule '{train_schedule_id}' with time window '{time_window}' and interval '{interval}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - train_schedule_id
+                      - occurrence_index
+                      - time_window
+                      - interval
+                      properties:
+                        interval:
+                          type: string
+                        occurrence_index:
+                          type: integer
+                          format: int64
+                        time_window:
+                          type: string
+                        train_schedule_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '400'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_exception:invalid_occurrence_index
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Train schedule exception '{exception_id}' could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - exception_id
+                      properties:
+                        exception_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_exception:not_found
+                - type: object
+                  description: Timetable {timetable_id} could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - timetable_id
+                      properties:
+                        timetable_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:timetable:not_found
+                - type: object
+                  description: Train schedule '{train_schedule_id}', could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - train_schedule_id
+                      properties:
+                        train_schedule_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_exception:train_schedule_not_found
+                - type: object
+                  description: Train schedule '{train_schedule_id}' is not a paced train
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - train_schedule_id
+                      properties:
+                        train_schedule_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_exception:not_paced_train
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /train_schedule_exceptions/delete:
     post:
       tags:
@@ -7714,6 +8161,87 @@ paths:
       responses:
         '204':
           description: The train schedule exception was deleted successfully
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: '{count} train schedule exception(s) could not be found'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_exception:batch_not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /train_schedule_sets:
     get:
       tags:
@@ -11693,14 +12221,6 @@ components:
       - $ref: '#/components/schemas/EditoastTrainScheduleErrorRollingStockNotFound'
       - $ref: '#/components/schemas/EditoastTrainScheduleErrorSimulationFailed'
       - $ref: '#/components/schemas/EditoastTrainScheduleErrorTrainScheduleSetNotFound'
-      - $ref: '#/components/schemas/EditoastTrainScheduleExceptionErrorBatchNotFound'
-      - $ref: '#/components/schemas/EditoastTrainScheduleExceptionErrorDatabase'
-      - $ref: '#/components/schemas/EditoastTrainScheduleExceptionErrorInvalidOccurrenceIndex'
-      - $ref: '#/components/schemas/EditoastTrainScheduleExceptionErrorNotFound'
-      - $ref: '#/components/schemas/EditoastTrainScheduleExceptionErrorNotPacedTrain'
-      - $ref: '#/components/schemas/EditoastTrainScheduleExceptionErrorOccurrenceIndexAlreadyUsed'
-      - $ref: '#/components/schemas/EditoastTrainScheduleExceptionErrorTimetableNotFound'
-      - $ref: '#/components/schemas/EditoastTrainScheduleExceptionErrorTrainScheduleNotFound'
       - $ref: '#/components/schemas/EditoastUnexpectedJoinError'
       - $ref: '#/components/schemas/EditoastWorkScheduleErrorDatabase'
       - $ref: '#/components/schemas/EditoastWorkScheduleErrorNameAlreadyUsed'
@@ -14164,210 +14684,6 @@ components:
           type: string
           enum:
           - editoast:train_schedule:TrainScheduleSetNotFound
-    EditoastTrainScheduleExceptionErrorBatchNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastTrainScheduleExceptionErrorBatchNotFoundContext
-          required:
-          - count
-          properties:
-            count:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:train_schedule_exception:BatchNotFound
-    EditoastTrainScheduleExceptionErrorDatabase:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastTrainScheduleExceptionErrorDatabaseContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:train_schedule_exception:Database
-    EditoastTrainScheduleExceptionErrorInvalidOccurrenceIndex:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastTrainScheduleExceptionErrorInvalidOccurrenceIndexContext
-          required:
-          - interval
-          - occurrence_index
-          - time_window
-          - train_schedule_id
-          properties:
-            interval:
-              type: string
-            occurrence_index:
-              type: integer
-            time_window:
-              type: string
-            train_schedule_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:train_schedule_exception:InvalidOccurrenceIndex
-    EditoastTrainScheduleExceptionErrorNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastTrainScheduleExceptionErrorNotFoundContext
-          required:
-          - exception_id
-          properties:
-            exception_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:train_schedule_exception:NotFound
-    EditoastTrainScheduleExceptionErrorNotPacedTrain:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastTrainScheduleExceptionErrorNotPacedTrainContext
-          required:
-          - train_schedule_id
-          properties:
-            train_schedule_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:train_schedule_exception:NotPacedTrain
-    EditoastTrainScheduleExceptionErrorOccurrenceIndexAlreadyUsed:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastTrainScheduleExceptionErrorOccurrenceIndexAlreadyUsedContext
-          required:
-          - occurrence_index
-          properties:
-            occurrence_index:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:train_schedule_exception:OccurrenceIndexAlreadyUsed
-    EditoastTrainScheduleExceptionErrorTimetableNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastTrainScheduleExceptionErrorTimetableNotFoundContext
-          required:
-          - timetable_id
-          properties:
-            timetable_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:train_schedule_exception:TimetableNotFound
-    EditoastTrainScheduleExceptionErrorTrainScheduleNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastTrainScheduleExceptionErrorTrainScheduleNotFoundContext
-          required:
-          - train_schedule_id
-          properties:
-            train_schedule_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:train_schedule_exception:TrainScheduleNotFound
     EditoastUnexpectedJoinError:
       type: object
       required:

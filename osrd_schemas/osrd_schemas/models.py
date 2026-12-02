@@ -2397,135 +2397,6 @@ class EditoastTrainScheduleErrorTrainScheduleSetNotFound(BaseModel):
     )
 
 
-class EditoastTrainScheduleExceptionErrorBatchNotFoundContext(BaseModel):
-    count: StrictInt
-
-
-class EditoastTrainScheduleExceptionErrorBatchNotFound(BaseModel):
-    context: Annotated[
-        EditoastTrainScheduleExceptionErrorBatchNotFoundContext | None,
-        Field(title="EditoastTrainScheduleExceptionErrorBatchNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:train_schedule_exception:BatchNotFound"] = (
-        "editoast:train_schedule_exception:BatchNotFound"
-    )
-
-
-class EditoastTrainScheduleExceptionErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(title="EditoastTrainScheduleExceptionErrorDatabaseContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:train_schedule_exception:Database"] = (
-        "editoast:train_schedule_exception:Database"
-    )
-
-
-class EditoastTrainScheduleExceptionErrorInvalidOccurrenceIndexContext(BaseModel):
-    interval: StrictStr
-    occurrence_index: StrictInt
-    time_window: StrictStr
-    train_schedule_id: StrictInt
-
-
-class EditoastTrainScheduleExceptionErrorInvalidOccurrenceIndex(BaseModel):
-    context: Annotated[
-        EditoastTrainScheduleExceptionErrorInvalidOccurrenceIndexContext | None,
-        Field(title="EditoastTrainScheduleExceptionErrorInvalidOccurrenceIndexContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:train_schedule_exception:InvalidOccurrenceIndex"] = (
-        "editoast:train_schedule_exception:InvalidOccurrenceIndex"
-    )
-
-
-class EditoastTrainScheduleExceptionErrorNotFoundContext(BaseModel):
-    exception_id: StrictInt
-
-
-class EditoastTrainScheduleExceptionErrorNotFound(BaseModel):
-    context: Annotated[
-        EditoastTrainScheduleExceptionErrorNotFoundContext | None,
-        Field(title="EditoastTrainScheduleExceptionErrorNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:train_schedule_exception:NotFound"] = (
-        "editoast:train_schedule_exception:NotFound"
-    )
-
-
-class EditoastTrainScheduleExceptionErrorNotPacedTrainContext(BaseModel):
-    train_schedule_id: StrictInt
-
-
-class EditoastTrainScheduleExceptionErrorNotPacedTrain(BaseModel):
-    context: Annotated[
-        EditoastTrainScheduleExceptionErrorNotPacedTrainContext | None,
-        Field(title="EditoastTrainScheduleExceptionErrorNotPacedTrainContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:train_schedule_exception:NotPacedTrain"] = (
-        "editoast:train_schedule_exception:NotPacedTrain"
-    )
-
-
-class EditoastTrainScheduleExceptionErrorOccurrenceIndexAlreadyUsedContext(BaseModel):
-    occurrence_index: StrictStr
-
-
-class EditoastTrainScheduleExceptionErrorOccurrenceIndexAlreadyUsed(BaseModel):
-    context: Annotated[
-        EditoastTrainScheduleExceptionErrorOccurrenceIndexAlreadyUsedContext | None,
-        Field(
-            title="EditoastTrainScheduleExceptionErrorOccurrenceIndexAlreadyUsedContext"
-        ),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:train_schedule_exception:OccurrenceIndexAlreadyUsed"] = (
-        "editoast:train_schedule_exception:OccurrenceIndexAlreadyUsed"
-    )
-
-
-class EditoastTrainScheduleExceptionErrorTimetableNotFoundContext(BaseModel):
-    timetable_id: StrictInt
-
-
-class EditoastTrainScheduleExceptionErrorTimetableNotFound(BaseModel):
-    context: Annotated[
-        EditoastTrainScheduleExceptionErrorTimetableNotFoundContext | None,
-        Field(title="EditoastTrainScheduleExceptionErrorTimetableNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:train_schedule_exception:TimetableNotFound"] = (
-        "editoast:train_schedule_exception:TimetableNotFound"
-    )
-
-
-class EditoastTrainScheduleExceptionErrorTrainScheduleNotFoundContext(BaseModel):
-    train_schedule_id: StrictInt
-
-
-class EditoastTrainScheduleExceptionErrorTrainScheduleNotFound(BaseModel):
-    context: Annotated[
-        EditoastTrainScheduleExceptionErrorTrainScheduleNotFoundContext | None,
-        Field(title="EditoastTrainScheduleExceptionErrorTrainScheduleNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:train_schedule_exception:TrainScheduleNotFound"] = (
-        "editoast:train_schedule_exception:TrainScheduleNotFound"
-    )
-
-
 class EditoastUnexpectedJoinError(BaseModel):
     context: Annotated[
         dict[str, Any] | None, Field(title="EditoastUnexpectedJoinErrorContext")
@@ -5007,14 +4878,6 @@ class EditoastError(
         | EditoastTrainScheduleErrorRollingStockNotFound
         | EditoastTrainScheduleErrorSimulationFailed
         | EditoastTrainScheduleErrorTrainScheduleSetNotFound
-        | EditoastTrainScheduleExceptionErrorBatchNotFound
-        | EditoastTrainScheduleExceptionErrorDatabase
-        | EditoastTrainScheduleExceptionErrorInvalidOccurrenceIndex
-        | EditoastTrainScheduleExceptionErrorNotFound
-        | EditoastTrainScheduleExceptionErrorNotPacedTrain
-        | EditoastTrainScheduleExceptionErrorOccurrenceIndexAlreadyUsed
-        | EditoastTrainScheduleExceptionErrorTimetableNotFound
-        | EditoastTrainScheduleExceptionErrorTrainScheduleNotFound
         | EditoastUnexpectedJoinError
         | EditoastWorkScheduleErrorDatabase
         | EditoastWorkScheduleErrorNameAlreadyUsed
@@ -5164,14 +5027,6 @@ class EditoastError(
         | EditoastTrainScheduleErrorRollingStockNotFound
         | EditoastTrainScheduleErrorSimulationFailed
         | EditoastTrainScheduleErrorTrainScheduleSetNotFound
-        | EditoastTrainScheduleExceptionErrorBatchNotFound
-        | EditoastTrainScheduleExceptionErrorDatabase
-        | EditoastTrainScheduleExceptionErrorInvalidOccurrenceIndex
-        | EditoastTrainScheduleExceptionErrorNotFound
-        | EditoastTrainScheduleExceptionErrorNotPacedTrain
-        | EditoastTrainScheduleExceptionErrorOccurrenceIndexAlreadyUsed
-        | EditoastTrainScheduleExceptionErrorTimetableNotFound
-        | EditoastTrainScheduleExceptionErrorTrainScheduleNotFound
         | EditoastUnexpectedJoinError
         | EditoastWorkScheduleErrorDatabase
         | EditoastWorkScheduleErrorNameAlreadyUsed

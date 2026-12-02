@@ -302,12 +302,10 @@
       "TrainScheduleSetNotFound": "Zugpaket '{{train_schedule_set_id}}' nicht gefunden"
     },
     "train_schedule_exception": {
-      "BatchNotFound": "'{{count}}' Zugfahrplan-Ausnahme(n) nicht gefunden",
-      "Database": "Interner Fehler (Datenbank)",
-      "NotFound": "Zugfahrplan-Ausnahme '{{exception_id}}' nicht gefunden",
-      "NotPacedTrain": "Zugfahrplan '{{train_schedule_id}}' ist keine Taktleistung",
-      "TimetableNotFound": "Fahrplan '{{timetable_id}}' nicht gefunden",
-      "TrainScheduleNotFound": "Zugfahrplan '{{train_schedule_id}}' nicht gefunden"
+      "batch_not_found": "'{{count}}' Zugfahrplan-Ausnahme(n) nicht gefunden",
+      "not_found": "Zugfahrplan-Ausnahme '{{exception_id}}' nicht gefunden",
+      "not_paced_train": "Zugfahrplan '{{train_schedule_id}}' ist keine Taktleistung",
+      "train_schedule_not_found": "Zugfahrplan '{{train_schedule_id}}' nicht gefunden"
     },
     "train_schedule_linking": {
       "timetable_not_found": "Fahrplan '{{timetable_id}}' nicht gefunden"
