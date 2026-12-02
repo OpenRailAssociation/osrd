@@ -360,7 +360,7 @@ class STDCMEndpoint(
             temporarySpeedLimitManager: TemporarySpeedLimitManager?,
             comfort: Comfort,
         ): SimulationSuccess {
-            val scheduleItems = parseSimulationScheduleItems(path.stopResults).toMutableList()
+            val scheduleItems = parseSimulationScheduleItems(path.stepResults).toMutableList()
             // Add a short stop at the end to avoid signal propagation
             scheduleItems.add(
                 SimulationScheduleItem(
@@ -705,9 +705,9 @@ fun parseMarginValue(margin: MarginValue): AllowanceValue? {
 }
 
 private fun parseSimulationScheduleItems(
-    trainStops: List<TrainStop>,
+    trainSteps: List<TrainStop>,
 ): List<SimulationScheduleItem> {
-    val trainInputSteps = trainStops.filter { stop -> stop.stepTypes.any { it.isInput } }
+    val trainInputSteps = trainSteps.filter { stop -> stop.stepTypes.any { it.isInput } }
     return dedupScheduleItems(
         trainInputSteps.map {
             val duration = if (it.duration > 0.0) it.duration.seconds else null

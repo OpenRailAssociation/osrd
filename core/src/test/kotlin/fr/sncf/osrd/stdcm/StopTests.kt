@@ -72,8 +72,9 @@ class StopTests {
         Assertions.assertEquals(
             listOf(
                 TrainStop(expectedOffset, 10000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP)),
+                getStopDestination(200.0),
             ),
-            resSuccess.stopResults,
+            resSuccess.stepResults.filter { it.isStop },
         )
     }
 
@@ -169,7 +170,10 @@ class StopTests {
         val resSuccess = res as STDCMCompleteResult
         checkStop(
             resSuccess,
-            listOf(TrainStop(100.0, 10000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP))),
+            listOf(
+                TrainStop(100.0, 10000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP)),
+                getStopDestination(200.0),
+            ),
         )
     }
 
@@ -202,7 +206,10 @@ class StopTests {
         val resSuccess = res as STDCMCompleteResult
         checkStop(
             resSuccess,
-            listOf(TrainStop(100.0, 10000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP))),
+            listOf(
+                TrainStop(100.0, 10000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP)),
+                getStopDestination(200.0),
+            ),
         )
     }
 
@@ -254,7 +261,8 @@ class StopTests {
 
         val blocks = resSuccess.trainPath.getBlocks().map { infra.getBlockName(it.value) }
         Assertions.assertEquals(listOf("a->b", "b->x", "x->d", "d->e"), blocks)
-        Assertions.assertNotEquals(stop, resSuccess.stopResults.isEmpty())
+        // Remove destination
+        Assertions.assertNotEquals(stop, resSuccess.stepResults.dropLast(1).none { it.isStop })
         Assertions.assertEquals(stop, resSuccess.envelope.interpolateSpeed(101100.0) == 0.0)
     }
 
@@ -334,7 +342,10 @@ class StopTests {
         val resSuccess = res as STDCMCompleteResult
         checkStop(
             resSuccess,
-            listOf(TrainStop(50.0, 10000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP))),
+            listOf(
+                TrainStop(50.0, 10000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP)),
+                getStopDestination(201.0),
+            ),
         )
         occupancyTest(resSuccess, occupancy)
     }
@@ -397,7 +408,10 @@ class StopTests {
             )
 
         val expectedStops =
-            listOf(TrainStop(51.0, 1000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP)))
+            listOf(
+                TrainStop(51.0, 1000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP)),
+                getStopDestination(1102.0),
+            )
         checkStop(res.withAllowance!! as STDCMCompleteResult, expectedStops)
         checkStop(res.withoutAllowance!! as STDCMCompleteResult, expectedStops)
         occupancyTest(res.withAllowance, occupancy, 2 * timeStep)
@@ -474,7 +488,10 @@ class StopTests {
                     ),
             )
         val expectedStops =
-            listOf(TrainStop(51.0, 1000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP)))
+            listOf(
+                TrainStop(51.0, 1000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP)),
+                getStopDestination(2002.0),
+            )
         checkStop(res.withAllowance!! as STDCMCompleteResult, expectedStops)
         checkStop(res.withoutAllowance!! as STDCMCompleteResult, expectedStops)
         occupancyTest(res.withAllowance, occupancy, 2 * timeStep)
@@ -605,7 +622,7 @@ class StopTests {
         assert(
             10_000 <=
                 resWithConflictSuccess.envelope.interpolateArrivalAt(200.0) +
-                    resWithConflictSuccess.stopResults.first().duration +
+                    resWithConflictSuccess.stepResults.first { it.isStop }.duration +
                     3 * timeStep,
         )
         occupancyTest(resWithConflictSuccess, occupancy)
@@ -679,7 +696,7 @@ class StopTests {
         assert(
             10_000 <=
                 resWithConflictSuccess.envelope.interpolateArrivalAt(200.0) +
-                    resWithConflictSuccess.stopResults.first().duration +
+                    resWithConflictSuccess.stepResults.first { it.isStop }.duration +
                     3 * timeStep,
         )
         occupancyTest(resWithConflictSuccess, occupancy)
@@ -770,7 +787,7 @@ class StopTests {
 
         occupancyTest(resSuccess, occupancy)
         assertEquals(7_000.0, resSuccess.departureTime, timeStep)
-        assertEquals(5_000.0, resSuccess.stopResults.first().duration, timeStep)
+        assertEquals(5_000.0, resSuccess.stepResults.first { it.isStop }.duration, timeStep)
     }
 
     /** Checks that we can follow end scheduled points and adjust stop durations */
@@ -851,7 +868,7 @@ class StopTests {
         val arrivalTime =
             resSuccess.departureTime +
                 resSuccess.envelope.totalTime +
-                resSuccess.stopResults.first().duration
+                resSuccess.stepResults.first { it.isStop }.duration
         assertTrue(resSuccess.departureTime >= 3_000.0)
         assertEquals(15_000.0, arrivalTime, 2 * timeStep)
     }
@@ -912,7 +929,7 @@ class StopTests {
         Assertions.assertTrue(res is STDCMCompleteResult)
         val resSuccess = res as STDCMCompleteResult
         occupancyTest(resSuccess, occupancy)
-        assertEquals(resSuccess.stopResults[0].duration, 1.0, 2 * timeStep)
+        assertEquals(resSuccess.stepResults.first { it.isStop }.duration, 1.0, 2 * timeStep)
     }
 
     /**
@@ -1067,8 +1084,9 @@ class StopTests {
             allowLonger: Boolean = true,
         ) {
             // Check that the stops are properly returned
-            assertEquals(expectedStops.size, res.stopResults.size)
-            for ((expected, actual) in expectedStops zip res.stopResults) {
+            val resStops = res.stepResults.filter { it.isStop }
+            assertEquals(expectedStops.size, resStops.size)
+            for ((expected, actual) in expectedStops zip resStops) {
                 if (allowLonger) assertTrue(expected.duration <= actual.duration)
                 else assertEquals(expected.duration, actual.duration)
                 assertEquals(expected.position, actual.position)
@@ -1079,6 +1097,10 @@ class StopTests {
             for (stop in expectedStops) Assertions.assertTrue(
                 areSpeedsEqual(0.0, res.envelope.interpolateSpeed(stop.position)),
             )
+        }
+
+        fun getStopDestination(position: Double): TrainStop {
+            return TrainStop(position, 0.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP))
         }
     }
 }
