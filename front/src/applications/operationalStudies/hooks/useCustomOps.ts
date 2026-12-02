@@ -107,7 +107,6 @@ export const useCustomOps = ({ scenarioId, pathSteps, pathStepsMetadataByKey }: 
         mainCode: op.main_code,
         countryCode: op.country_code,
         secondaryCodeList: [{ code: op.secondary_code ?? null, name: null }],
-        source: 'infra',
       });
       return acc;
     }, []);
@@ -119,7 +118,6 @@ export const useCustomOps = ({ scenarioId, pathSteps, pathStepsMetadataByKey }: 
         mainCode: mainCode,
         countryCode: countryCode,
         secondaryCodeList: [{ code: secondaryCode ?? null, name: null }],
-        source: 'macroNode',
       });
       return acc;
     }, []);

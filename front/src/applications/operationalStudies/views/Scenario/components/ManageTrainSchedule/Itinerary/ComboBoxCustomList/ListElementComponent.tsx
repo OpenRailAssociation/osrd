@@ -20,7 +20,6 @@ export type OperationalPointSuggestion = {
   name: string;
   countryCode: string;
   secondaryCodeList: OpSecondaryCode[];
-  source: 'infra' | 'pending' | 'macroNode';
 };
 
 export type ListElementComponentProps = {
@@ -38,7 +37,7 @@ export const ListElementComponent = ({
   onSelect,
 }: ListElementComponentProps) => {
   const [isNameHovered, setIsNameHovered] = useState(false);
-  const isCustom = suggestion.source === 'pending';
+  const isCustom = suggestion.secondaryCodeList.every((sc) => sc.isPending);
 
   return (
     <div
