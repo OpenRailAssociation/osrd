@@ -27,7 +27,6 @@ import fr.sncf.osrd.envelope_sim_infra.computeMRSP
 import fr.sncf.osrd.path.interfaces.hasDuplicateTracks
 import fr.sncf.osrd.pathfinding.Pathfinding
 import fr.sncf.osrd.railjson.schema.common.graph.EdgeDirection
-import fr.sncf.osrd.railjson.schema.schedule.RJSTrainStop
 import fr.sncf.osrd.reporting.exceptions.ErrorType
 import fr.sncf.osrd.reporting.exceptions.OSRDError
 import fr.sncf.osrd.signaling.etcs_level2.ETCS_LEVEL2
@@ -357,14 +356,6 @@ class STDCMEndpoint(
             comfort: Comfort,
         ): SimulationSuccess {
             val scheduleItems = parseSimulationScheduleItems(path.stepResults).toMutableList()
-            // Add a short stop at the end to avoid signal propagation
-            scheduleItems.add(
-                SimulationScheduleItem(
-                    path.trainPath.getLength(),
-                    null,
-                    StopDetails(0.1.seconds, RJSTrainStop.RJSReceptionSignal.STOP, false),
-                ),
-            )
             val reportTrain =
                 runScheduleMetadataExtractor(
                     path.envelope,
@@ -372,6 +363,7 @@ class STDCMEndpoint(
                     infra,
                     path.rollingStocks as DistanceRangeMap<PhysicsRollingStock>,
                     scheduleItems,
+                    true,
                 )
 
             // Lighter description of the same simulation result

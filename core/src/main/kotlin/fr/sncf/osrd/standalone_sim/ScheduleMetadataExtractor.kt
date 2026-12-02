@@ -6,6 +6,7 @@ import fr.sncf.osrd.api.standalone_sim.CompleteReportTrain
 import fr.sncf.osrd.api.standalone_sim.DriverAction
 import fr.sncf.osrd.api.standalone_sim.ReportTrain
 import fr.sncf.osrd.api.standalone_sim.SimulationScheduleItem
+import fr.sncf.osrd.api.standalone_sim.StopDetails
 import fr.sncf.osrd.conflicts.*
 import fr.sncf.osrd.conflicts.RoutingRequirement.RoutingZoneRequirement
 import fr.sncf.osrd.conflicts.SpacingResourceGenerator
@@ -26,6 +27,7 @@ import fr.sncf.osrd.path.interfaces.RouteRange
 import fr.sncf.osrd.path.interfaces.TrainPath
 import fr.sncf.osrd.path.interfaces.ZoneRange
 import fr.sncf.osrd.path.interfaces.getNonBacktrackingSubPathBoundariesContainingOffset
+import fr.sncf.osrd.railjson.schema.schedule.RJSTrainStop
 import fr.sncf.osrd.signaling.SigSystemManager
 import fr.sncf.osrd.signaling.SignalingTrainState
 import fr.sncf.osrd.signaling.ZoneStatus
@@ -49,6 +51,7 @@ import fr.sncf.osrd.utils.units.seconds
 
 // Reserve clear track with a margin for the reaction time of the driver
 const val CLOSED_SIGNAL_RESERVATION_MARGIN = 20.0
+val SIGNAL_PROPAGATION_STOP_DURATION = 0.1.seconds
 
 /** Use an already computed envelope to extract various metadata about a trip. */
 fun runScheduleMetadataExtractor(
@@ -57,12 +60,28 @@ fun runScheduleMetadataExtractor(
     fullInfra: FullInfra,
     rollingStocks: DistanceRangeMap<PhysicsRollingStock>,
     schedule: List<SimulationScheduleItem>,
+    avoidSignalPropagation: Boolean,
     context: EnvelopeSimContext? = null,
 ): CompleteReportTrain {
     assert(envelope.continuous)
 
+    val mutSchedule = schedule.toMutableList()
+    // Add a short stop at the end to avoid signal propagation
+    if (avoidSignalPropagation) {
+        mutSchedule.add(
+            SimulationScheduleItem(
+                trainPath.getLength(),
+                null,
+                StopDetails(
+                    SIGNAL_PROPAGATION_STOP_DURATION,
+                    RJSTrainStop.RJSReceptionSignal.STOP,
+                    false,
+                ),
+            ),
+        )
+    }
     val legacyStops =
-        schedule
+        mutSchedule
             .filter { it.stopDetails != null }
             .map {
                 TrainStop(
@@ -92,7 +111,7 @@ fun runScheduleMetadataExtractor(
     }
 
     val pathStops =
-        schedule
+        mutSchedule
             .filter { it.stopDetails != null }
             .map { PathStop(it.pathOffset, it.stopDetails!!.receptionSignal) }
     val closedSignalStops = pathStops.filter { it.receptionSignal.isStopOnClosedSignal }
@@ -142,7 +161,11 @@ fun runScheduleMetadataExtractor(
             zoneOccupationChangeEvents,
             rollingStocks,
         )
-    val reportTrain = makeSimpleReportTrain(envelope, trainPath, rollingStocks, schedule)
+    // Remove the short stop at the end of schedule that was added to avoid signal propagation
+    if (avoidSignalPropagation) {
+        mutSchedule.removeLast()
+    }
+    val reportTrain = makeSimpleReportTrain(envelope, trainPath, rollingStocks, mutSchedule)
     return CompleteReportTrain(
         reportTrain.positions,
         reportTrain.times,
