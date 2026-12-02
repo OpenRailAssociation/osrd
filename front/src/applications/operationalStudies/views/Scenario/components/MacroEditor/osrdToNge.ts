@@ -606,7 +606,10 @@ const getNgeTrainrunSectionsWithNodes = (
           sourceDeparture = createDepartureTimeLock(sourceScheduleEntry, startTime);
         }
 
-        const targetArrival = createArrivalTimeLock(targetScheduleEntry, startTime);
+        const targetArrival =
+          i === pathNodeKeys.length - 1
+            ? createDepartureTimeLock(targetScheduleEntry, startTime)
+            : createArrivalTimeLock(targetScheduleEntry, startTime);
 
         let targetDeparture = { ...DEFAULT_TIME_LOCK };
         if (returnStartTime) {
