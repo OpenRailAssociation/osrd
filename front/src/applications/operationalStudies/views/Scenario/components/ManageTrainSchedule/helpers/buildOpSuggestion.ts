@@ -51,7 +51,6 @@ export const buildCustomOpSuggestion = (
       existingOp && secondaryCode === null
         ? secondaryCodeList
         : [...secondaryCodeList, { code: secondaryCode, name: null, isPending: true }],
-    source: existingOp?.source ?? 'pending',
   };
 };
 
@@ -74,7 +73,6 @@ export const buildOpSuggestion = (
         name: r.name,
         countryCode: r.country_code,
         secondaryCodeList: [secondaryEntry],
-        source: 'infra',
       });
     } else if (!existing.secondaryCodeList.some((c) => c.code === secondaryCode)) {
       existing.secondaryCodeList.push(secondaryEntry);
@@ -102,6 +100,5 @@ export const buildMacroNodeSuggestion = (
     mainCode: opRef.main_code,
     countryCode: opRef.country_code,
     secondaryCodeList: [{ code: opRef.secondary_code ?? null, name: null }],
-    source: 'macroNode',
   };
 };
