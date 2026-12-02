@@ -23,7 +23,7 @@ import { useDebounce } from 'utils/hooks/useDebounce';
 
 const UserSettings = () => {
   const [postSearch] = osrdEditoastApi.endpoints.postSearch.useLazyQuery();
-  const [inputValue, setInputValue] = useState('');
+  const [userSearchQuery, setUserSearchQuery] = useState('');
   const [userList, setUserList] = useState<SearchResultItemUser[]>([]);
   const userPreferences = useSelector(getUserPreferences);
   const [safeWordText, setSafeWordText] = useState(userPreferences.safeWord);
@@ -51,15 +51,15 @@ const UserSettings = () => {
       setUserList(user);
     } catch (error) {
       setUserList([]);
-      setInputValue('');
+      setUserSearchQuery('');
       console.error('Error while fetching user list', error);
     }
   };
 
   useEffect(() => {
-    if (!impersonatedUser) void getUserList(inputValue);
+    if (!impersonatedUser) void getUserList(debouncedUserSearchQuery);
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
-  }, [inputValue, impersonatedUser]);
+  }, [debouncedUserSearchQuery, impersonatedUser]);
 
   const getSubjectName = useCallback((subject: SearchResultItemUser) => subject.name, []);
   const userComboBoxDefaultProps = useDefaultComboBox(userList, getSubjectName);
@@ -137,7 +137,7 @@ const UserSettings = () => {
               {...userComboBoxDefaultProps}
               autoComplete="off"
               narrow
-              onChange={setInputValue}
+              onChange={setUserSearchQuery}
             />
           </>
         )}
