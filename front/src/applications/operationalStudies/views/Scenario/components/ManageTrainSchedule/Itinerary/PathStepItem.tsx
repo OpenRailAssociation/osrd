@@ -421,7 +421,7 @@ const PathStepItem = ({
             onDelete();
           }}
         >
-          <span className="counter" data-testId="path-step-counter">
+          <span className="counter" data-testid="path-step-counter">
             {!isTrailingPlaceHolder && index}
           </span>
           {!isOnlyStep && (
