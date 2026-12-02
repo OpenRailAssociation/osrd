@@ -37,7 +37,7 @@ export const ListElementComponent = ({
   onSelect,
 }: ListElementComponentProps) => {
   const [isNameHovered, setIsNameHovered] = useState(false);
-  const isCustom = suggestion.secondaryCodeList.every((sc) => sc.isPending);
+  const isCustom = suggestion.secondaryCodeList.every((sc) => sc.isPending || !sc.name);
 
   return (
     <div
