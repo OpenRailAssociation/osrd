@@ -2,29 +2,26 @@ import { useCallback, useContext, useEffect, useState } from 'react';
 
 import { ComboBox, Switch, useDefaultComboBox } from '@osrd-project/ui-core';
 import { Gear, ShieldCheck } from '@osrd-project/ui-icons';
+import { skipToken } from '@reduxjs/toolkit/query';
 import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
-import {
-  osrdEditoastApi,
-  type SearchResultItemUser,
-  type PostSearchApiArg,
-} from 'common/api/osrdEditoastApi';
+import { osrdEditoastApi, type SearchResultItemUser } from 'common/api/osrdEditoastApi';
 import useAuthz from 'common/authorization/hooks/useAuthz';
 import InputSNCF from 'common/BootstrapSNCF/InputSNCF';
 import { ModalBodySNCF, ModalHeaderSNCF } from 'common/BootstrapSNCF/ModalSNCF';
 import { ModalContext } from 'common/BootstrapSNCF/ModalSNCF/ModalProvider';
+import { setFailure } from 'reducers/main';
 import { FEATURE_FLAGS, updateFeatureFlags, updateSafeWord } from 'reducers/user';
 import { getUserPreferences } from 'reducers/user/userSelectors';
 import { useAppDispatch } from 'store';
+import { castErrorToFailure } from 'utils/error';
 import useAuth from 'utils/hooks/useAuth';
 import { useDebounce } from 'utils/hooks/useDebounce';
 
 const UserSettings = () => {
-  const [postSearch] = osrdEditoastApi.endpoints.postSearch.useLazyQuery();
   const [userSearchQuery, setUserSearchQuery] = useState('');
-  const [userList, setUserList] = useState<SearchResultItemUser[]>([]);
   const userPreferences = useSelector(getUserPreferences);
   const [safeWordText, setSafeWordText] = useState(userPreferences.safeWord);
   const dispatch = useAppDispatch();
@@ -35,31 +32,27 @@ const UserSettings = () => {
   const debouncedUserSearchQuery = useDebounce(userSearchQuery, 500);
   const debouncedSafeWord = useDebounce(safeWordText, 500);
 
-  const getUserList = async (input: string) => {
-    const payload: PostSearchApiArg = {
-      // todo: find a way to communicate to the user that search results can go over this limit
-      // infinite scroll would also be a solution
-      // not prioizing exact matches could also be an issue (for example for a user with a short name)
-      pageSize: 25,
-      searchPayload: {
-        object: 'user',
-        query: ['search', ['name'], input],
-      },
-    };
-    try {
-      const user = (await postSearch(payload).unwrap()) as SearchResultItemUser[];
-      setUserList(user);
-    } catch (error) {
-      setUserList([]);
-      setUserSearchQuery('');
-      console.error('Error while fetching user list', error);
-    }
-  };
+  const { data: rawUserList = [], error } = osrdEditoastApi.endpoints.postSearch.useQuery(
+    isSuperUser && !impersonatedUser
+      ? {
+          // todo: find a way to communicate to the user that search results can go over this limit
+          // infinite scroll would also be a solution
+          // not prioizing exact matches could also be an issue (for example for a user with a short name)
+          pageSize: 25,
+          searchPayload: {
+            object: 'user',
+            query: ['search', ['name'], debouncedUserSearchQuery],
+          },
+        }
+      : skipToken
+  );
+  const userList = rawUserList as SearchResultItemUser[];
 
   useEffect(() => {
-    if (!impersonatedUser) void getUserList(debouncedUserSearchQuery);
-    /* eslint-disable-next-line react-hooks/exhaustive-deps */
-  }, [debouncedUserSearchQuery, impersonatedUser]);
+    if (error) {
+      dispatch(setFailure(castErrorToFailure(error)));
+    }
+  }, [error, dispatch]);
 
   const getSubjectName = useCallback((subject: SearchResultItemUser) => subject.name, []);
   const userComboBoxDefaultProps = useDefaultComboBox(userList, getSubjectName);
