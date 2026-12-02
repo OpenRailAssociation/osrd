@@ -328,14 +328,12 @@
       "TrainScheduleSetNotFound": "Paquet de train '{{train_schedule_set_id}}' non trouvé"
     },
     "train_schedule_exception": {
-      "BatchNotFound": "'{{count}}' exception(s) non trouvée(s)",
-      "Database": "Erreur interne (base de données)",
-      "InvalidOccurrenceIndex": "L'index d'occurrence '{{occurrence_index}}' est invalide pour la circulation '{{train_schedule_id}}' avec une fenêtre temporelle de '{{time_window}}' et un intervalle de '{{interval}}'",
-      "NotFound": "Exception '{{exception_id}}' non trouvée",
-      "NotPacedTrain": "La circulation '{{train_schedule_id}}' n'est pas une mission",
-      "OccurrenceIndexAlreadyUsed": "L'index d'occurrence '{{occurrence_index}}' est déjà utilisé pour une autre exception de la même circulation",
-      "TimetableNotFound": "Grille horaire '{{timetable_id}}' non trouvée",
-      "TrainScheduleNotFound": "La circulation '{{train_schedule_id}}' n’a pas été trouvée"
+      "batch_not_found": "'{{count}}' exception(s) non trouvée(s)",
+      "invalid_occurrence_index": "L'index d'occurrence '{{occurrence_index}}' est invalide pour la circulation '{{train_schedule_id}}' avec une fenêtre temporelle de '{{time_window}}' et un intervalle de '{{interval}}'",
+      "not_found": "Exception '{{exception_id}}' non trouvée",
+      "not_paced_train": "La circulation '{{train_schedule_id}}' n'est pas une mission",
+      "occurrence_index_already_used": "L'index d'occurrence '{{occurrence_index}}' est déjà utilisé pour une autre exception de la même circulation",
+      "train_schedule_not_found": "La circulation '{{train_schedule_id}}' n’a pas été trouvée"
     },
     "train_schedule_linking": {
       "different_paced_train_time_windows": "Les circulations '{{source_train_schedule_id}}' et '{{target_train_schedule_id}}' ne partagent pas la même fenêtre temporelle, elles ne peuvent pas être reliées par un enchaînement dans une trame",
