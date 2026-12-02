@@ -2481,13 +2481,10 @@ mod tests {
         updated_train_schedule.paced.as_mut().unwrap().interval =
             jiff::SignedDuration::from_mins(30).try_into().unwrap();
 
-        app.put(&format!(
-            "/train_schedules/{}?timetable_id={}",
-            train_schedule.id, timetable.id
-        ))
-        .json(&json!(&updated_train_schedule))
-        .await
-        .assert_status_no_content();
+        app.put(&format!("/train_schedules/{}", train_schedule.id))
+            .json(&json!(&updated_train_schedule))
+            .await
+            .assert_status_no_content();
 
         let exceptions_after = TrainScheduleException::retrieve_exceptions_by_train_schedules(
             &mut pool.get_ok(),
@@ -2531,13 +2528,10 @@ mod tests {
         updated_train_schedule.paced.as_mut().unwrap().interval =
             jiff::SignedDuration::from_mins(30).try_into().unwrap();
 
-        app.put(&format!(
-            "/train_schedules/{}?timetable_id={}",
-            source_train_schedule.id, timetable.id
-        ))
-        .json(&json!(&updated_train_schedule))
-        .await
-        .assert_status_no_content();
+        app.put(&format!("/train_schedules/{}", source_train_schedule.id))
+            .json(&json!(&updated_train_schedule))
+            .await
+            .assert_status_no_content();
 
         let linkings = TrainScheduleLinking::list(&mut pool.get_ok(), SelectionSettings::new())
             .await
@@ -2554,7 +2548,7 @@ mod tests {
         let app = test_app!().skip_authz().build();
         let pool = app.db_pool();
 
-        let (timetable, train_schedule_set) =
+        let (_, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut pool.get_ok()).await;
         let paced_train =
             create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
@@ -2565,16 +2559,10 @@ mod tests {
         paced_train_base.paced.as_mut().unwrap().interval =
             SignedDuration::from_mins(15).try_into().unwrap();
 
-        app.put(
-            format!(
-                "/train_schedules/{}?timetable_id={}",
-                paced_train.id, timetable.id
-            )
-            .as_str(),
-        )
-        .json(&json!(&paced_train_base))
-        .await
-        .assert_status_no_content();
+        app.put(&format!("/train_schedules/{}", paced_train.id))
+            .json(&json!(&paced_train_base))
+            .await
+            .assert_status_no_content();
 
         let updated_paced_train = models::TrainSchedule::retrieve(pool.get_ok(), paced_train.id)
             .await
