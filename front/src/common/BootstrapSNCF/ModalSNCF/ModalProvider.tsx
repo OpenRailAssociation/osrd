@@ -21,11 +21,13 @@ export type ModalContextType = {
   isOpen: boolean;
   size?: string;
   className?: string;
+  innerClassName?: string;
   content: ReactNode | React.JSX.Element | null;
   openModal: (
     content: ReactNode | React.JSX.Element | null,
     size?: string,
-    optionalClasses?: string
+    className?: string,
+    innerClassName?: string
   ) => void;
   closeModal: () => void;
 };
@@ -47,7 +49,7 @@ export const ModalContext = createContext(initialModalContext);
 
 export const ModalSNCF = () => {
   const modalRef = useRef<HTMLDivElement>(null);
-  const { isOpen, content, closeModal, size, className } = useContext(ModalContext);
+  const { isOpen, content, closeModal, size, className, innerClassName } = useContext(ModalContext);
 
   useOutsideClick(modalRef, () => {
     if (modalRef.current?.classList.contains('no-close-modal')) return;
@@ -69,7 +71,7 @@ export const ModalSNCF = () => {
         className={cx('modal-dialog modal-dialog-centered', className, size && `modal-${size}`)}
         role="document"
       >
-        <div className="modal-content" data-testid="modal-content">
+        <div className={cx('modal-content', innerClassName)} data-testid="modal-content">
           {content}
         </div>
       </div>
@@ -84,24 +86,28 @@ export const ModalProvider = ({ children }: PropsWithChildren) => {
   const location = useLocation();
   const [modalContext, setModalContext] = useState<ModalContextType>(initialModalContext);
 
-  const openModal: ModalContextType['openModal'] = useCallback((content, size, className) => {
-    document.body.classList.add('modal-open');
-    setModalContext((prev) => ({
-      ...prev,
-      isOpen: false,
-      size,
-      className,
-      content,
-    }));
-    setTimeout(
-      () =>
-        setModalContext((prev) => ({
-          ...prev,
-          isOpen: true,
-        })),
-      0
-    );
-  }, []);
+  const openModal: ModalContextType['openModal'] = useCallback(
+    (content, size, className, innerClassName) => {
+      document.body.classList.add('modal-open');
+      setModalContext((prev) => ({
+        ...prev,
+        isOpen: false,
+        size,
+        className,
+        innerClassName,
+        content,
+      }));
+      setTimeout(
+        () =>
+          setModalContext((prev) => ({
+            ...prev,
+            isOpen: true,
+          })),
+        0
+      );
+    },
+    []
+  );
 
   const closeModal = useCallback(() => {
     setModalContext((prev) => ({
@@ -115,6 +121,7 @@ export const ModalProvider = ({ children }: PropsWithChildren) => {
         isOpen: false,
         size: undefined,
         className: undefined,
+        innerClassName: undefined,
         content: null,
       }));
     }, 0);
