@@ -191,7 +191,6 @@ zstd = "0.14.0"
 
 [dependencies]
 anyhow = "1.0"
-approx.workspace = true
 authz.workspace = true
 axum = { version = "0.8.7", default-features = false, features = [
   "http1",
@@ -253,7 +252,6 @@ petgraph = "0.8.2"
 phf.workspace = true
 postgis_diesel.workspace = true
 profile_connection_scan = { path = "./profile_connection_scan" }
-proptest.workspace = true
 rand.workspace = true
 rangemap.workspace = true
 schemas.workspace = true
@@ -285,6 +283,7 @@ utoipa.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+approx.workspace = true
 authz = { workspace = true }
 axum = { version = "0.8.4", default-features = false, features = [
   "macros",
@@ -297,6 +296,7 @@ database = { workspace = true, features = ["testing"] }
 fga = { path = "./fga", features = ["test_utilities"] }
 models = { workspace = true, features = ["testing"] }
 pretty_assertions.workspace = true
+proptest.workspace = true
 rstest.workspace = true
 schemas = { workspace = true, features = ["testing"] }
 tempfile.workspace = true
