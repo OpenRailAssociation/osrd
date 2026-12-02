@@ -5218,6 +5218,165 @@ paths:
                           description: |-
                             `train` is `None` if no similar train
                             was found for the segment; otherwise, it is `Some`.
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Rolling stock '{rolling_stock_name}' does not exist
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - rolling_stock_name
+                      properties:
+                        rolling_stock_name:
+                          type: string
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '400'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:timetable:similar_trains:rolling_stock_not_found
+                - type: object
+                  description: Speed limit tag '{speed_limit_tag}' does not exist
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - speed_limit_tag
+                      properties:
+                        speed_limit_tag:
+                          type: string
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '400'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:timetable:similar_trains:speed_limit_not_found
+                - type: object
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '400'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:timetable:similar_trains:invalid_train
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Trains traffic is empty
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:timetable:similar_trains:empty_trains_traffic
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /sprites/signaling_systems:
     get:
       tags:
@@ -12056,11 +12215,6 @@ components:
       - $ref: '#/components/schemas/EditoastScenarioErrorStudyNotFound'
       - $ref: '#/components/schemas/EditoastSearchApiErrorObjectType'
       - $ref: '#/components/schemas/EditoastSearchApiErrorSearchEngineError'
-      - $ref: '#/components/schemas/EditoastSimilarTrainsErrorDatabase'
-      - $ref: '#/components/schemas/EditoastSimilarTrainsErrorEmptyTrainsTraffic'
-      - $ref: '#/components/schemas/EditoastSimilarTrainsErrorInvalidPath'
-      - $ref: '#/components/schemas/EditoastSimilarTrainsErrorRollingStockNotFound'
-      - $ref: '#/components/schemas/EditoastSimilarTrainsErrorSpeedLimitNotFound'
       - $ref: '#/components/schemas/EditoastStdcmErrorBatchRollingStockNotFound'
       - $ref: '#/components/schemas/EditoastStdcmErrorDatabase'
       - $ref: '#/components/schemas/EditoastStdcmErrorInfraNotFound'
@@ -13393,116 +13547,6 @@ components:
           type: string
           enum:
           - editoast:search:SearchEngineError
-    EditoastSimilarTrainsErrorDatabase:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastSimilarTrainsErrorDatabaseContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 500
-        type:
-          type: string
-          enum:
-          - editoast:timetable:similar_trains:Database
-    EditoastSimilarTrainsErrorEmptyTrainsTraffic:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastSimilarTrainsErrorEmptyTrainsTrafficContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:timetable:similar_trains:EmptyTrainsTraffic
-    EditoastSimilarTrainsErrorInvalidPath:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastSimilarTrainsErrorInvalidPathContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:timetable:similar_trains:InvalidPath
-    EditoastSimilarTrainsErrorRollingStockNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastSimilarTrainsErrorRollingStockNotFoundContext
-          required:
-          - rolling_stock_name
-          properties:
-            rolling_stock_name:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:timetable:similar_trains:RollingStockNotFound
-    EditoastSimilarTrainsErrorSpeedLimitNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastSimilarTrainsErrorSpeedLimitNotFoundContext
-          required:
-          - speed_limit_tag
-          properties:
-            speed_limit_tag:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:timetable:similar_trains:SpeedLimitNotFound
     EditoastStdcmErrorBatchRollingStockNotFound:
       type: object
       required:
