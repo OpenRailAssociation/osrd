@@ -612,6 +612,7 @@
             label {
               // TODO bootstrap: We have to override here because of bootstrap. This should be removed when removing the library.
               margin-bottom: 0;
+              display: block !important; // to allow ellipsis to work correctly
             }
 
             // TODO : These 2 next overrides should be removed when prop `narrow` is changed to work with `required`.
