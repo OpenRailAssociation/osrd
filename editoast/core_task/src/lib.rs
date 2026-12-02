@@ -209,8 +209,7 @@ where
          *     input)                                     |                                  |
          *                                                |                                  |
          *                                                +--------> ... --------------------+
-         *                                  (spawns several tasks
-         *                                   via for_each_concurrent)
+         *                                  (spawns several tasks)
          */
 
         let cache = Arc::new(BufCacheWriter::new(
@@ -239,8 +238,13 @@ where
                                     correlation_key,
                                     Ok(cached_value),
                                 ));
-                            } else {
-                                match input.compute(ctx.clone()).await {
+                                continue;
+                            }
+                            let ctx = ctx.clone();
+                            let cache = cache.clone();
+                            let results_tx = results_tx.clone();
+                            let fut = async move {
+                                match input.compute(ctx).await {
                                     Ok(value) => {
                                         #[cfg(not(test))]
                                         let serialized = serde_json::to_value(&value).unwrap();
@@ -263,8 +267,9 @@ where
                                             Err(err),
                                         ));
                                     }
-                                };
-                            }
+                                }
+                            };
+                            tokio::spawn(fut.in_current_span());
                         }
                     }
                 })
