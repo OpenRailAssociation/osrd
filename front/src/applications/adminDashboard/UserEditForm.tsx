@@ -33,6 +33,7 @@ export type UserEditFormState = {
 };
 
 type InfoInputProps = Pick<UserEditFormState, 'name' | 'identities'> & {
+  initialIdentities: UserEditFormState['identities'];
   providerList: string[];
   conflicts: Set<string>;
   onChange: (change: Pick<UserEditFormState, 'name' | 'identities'>) => void;
@@ -89,7 +90,12 @@ function RolesInput({ roles, onChange }: { roles: Role[]; onChange: (roles: Role
         const label = t(`roles.${role}`);
         return {
           id: index,
-          props: { label, small: true, checked: roles.includes(role), onChange: () => {} },
+          props: {
+            label,
+            small: true,
+            checked: roles.includes(role),
+            onChange: () => {},
+          },
         };
       })}
       onChange={(checkedItems) => {
@@ -123,12 +129,13 @@ function IdentityInput({
 }) {
   'use memo';
   const { t } = useTranslation('admin-dashboard', { keyPrefix: 'userForm' });
+
   return (
     <>
       <Select
         id={`admin-dashboard-provider-${identityKey}`}
         aria-labelledby={PROVIDER_LABEL_ID}
-        value={provider && providerList.includes(provider) ? provider : undefined}
+        value={provider || undefined}
         options={providerList}
         placeholder={t('chooseProvider')}
         narrow={true}
@@ -183,7 +190,14 @@ function detectInvalidInput(identities: UserEditFormState['identities']) {
   return { conflicts, incomplete };
 }
 
-function InfoInput({ name, identities, providerList, conflicts, onChange }: InfoInputProps) {
+function InfoInput({
+  name,
+  identities,
+  initialIdentities,
+  providerList,
+  conflicts,
+  onChange,
+}: InfoInputProps) {
   'use memo';
 
   const { t } = useTranslation('admin-dashboard', { keyPrefix: 'userForm' });
@@ -199,37 +213,51 @@ function InfoInput({ name, identities, providerList, conflicts, onChange }: Info
           <span id={IDENTIFIER_LABEL_ID} className="identity-label-identifier">
             {t('identifier')}
           </span>
-          {identities.map(({ key, provider, identifier }) => (
-            <IdentityInput
-              key={key}
-              identityKey={key}
-              providerList={providerList}
-              provider={provider}
-              identifier={identifier}
-              deletable={deletable}
-              conflict={conflicts.has(key)}
-              onChange={(data) => {
-                onChange({
-                  name,
-                  identities: identities.map((identity) =>
-                    identity.key === key ? { key, ...data } : identity
-                  ),
-                });
-              }}
-              onDelete={() => {
-                onChange({
-                  name,
-                  identities: identities.filter((identity) => identity.key !== key),
-                });
-              }}
-            />
-          ))}
+          {identities.map(({ key, provider, identifier }) => {
+            // The initial provider may not be included in the providerList when we encounter
+            // a user with an identity setup for an old (or unknown) provider.
+            const initialProvider = initialIdentities.find(
+              (identity) => identity.key === key
+            )?.provider;
+            const providerOptions =
+              initialProvider && !providerList.includes(initialProvider)
+                ? [...providerList, initialProvider]
+                : providerList;
+            return (
+              <IdentityInput
+                key={key}
+                identityKey={key}
+                providerList={providerOptions}
+                provider={provider}
+                identifier={identifier}
+                deletable={deletable}
+                conflict={conflicts.has(key)}
+                onChange={(data) => {
+                  onChange({
+                    name,
+                    identities: identities.map((identity) =>
+                      identity.key === key ? { key, ...data } : identity
+                    ),
+                  });
+                }}
+                onDelete={() => {
+                  onChange({
+                    name,
+                    identities: identities.filter((identity) => identity.key !== key),
+                  });
+                }}
+              />
+            );
+          })}
         </div>
         <button
           className="add-identity-button"
           type="button"
           onClick={() => {
-            onChange({ name, identities: [...identities, { key: uuidv4(), identifier: '' }] });
+            onChange({
+              name,
+              identities: [...identities, { key: uuidv4(), identifier: '' }],
+            });
           }}
         >
           {t('addIdentity')}
@@ -279,6 +307,7 @@ export default function UserEditForm({
         <form className="user-edit-form" onSubmit={(e) => e.preventDefault()}>
           <InfoInput
             identities={state.identities}
+            initialIdentities={initialState.identities}
             providerList={providerValues}
             conflicts={conflicts}
             name={state.name}
