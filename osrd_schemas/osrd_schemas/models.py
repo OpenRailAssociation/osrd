@@ -4510,6 +4510,10 @@ class SimulatedStep(BaseModel):
     """
     The identifier of the operational point reached at this step
     """
+    local_track: Annotated[StrictStr, Field(title="Local Track Name")]
+    """
+    The name of the occupied track local to the current operational point
+    """
     matching_requested_step_index: Annotated[
         StrictInt | None, Field(title="Matching Requested Step Index")
     ] = None

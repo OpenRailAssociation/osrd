@@ -350,6 +350,8 @@ export type SimulatedStep = {
   path_item_position: number;
   /** The identifier of the operational point reached at this step */
   op_id: string;
+  /** The name of the occupied track local to the current operational point */
+  local_track: string;
   /** The index of the requested step. */
   matching_requested_step_index?: number;
 };

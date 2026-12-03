@@ -109,6 +109,7 @@ function simulatedStepsFromPathProperties(
     }
     return {
       op_id: op.id,
+      local_track: op.part.local_track_name,
       path_item_time: interp(op.position),
       path_item_position: op.position,
       matching_requested_step_index: matchingStep?.matching_requested_step_index,

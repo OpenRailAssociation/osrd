@@ -294,6 +294,10 @@ components:
           type: string
           title: Operational Point Identifier
           description: The identifier of the operational point reached at this step
+        local_track:
+          type: string
+          title: Local Track Name
+          description: The name of the occupied track local to the current operational point
         matching_requested_step_index:
           type: integer
           title: Matching Requested Step Index
@@ -303,6 +307,7 @@ components:
         - path_item_time
         - path_item_position
         - op_id
+        - local_track
     SimilarTrain:
       properties:
         path_date:
