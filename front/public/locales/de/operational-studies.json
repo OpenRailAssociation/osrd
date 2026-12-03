@@ -416,7 +416,13 @@
       "stop": "Halt",
       "track": "Gleis",
       "trainName": "Zugname",
-      "uic": "UIC"
+      "uic": "UIC",
+      "waypointStatus": {
+        "recognizedOperationalPoint": "In der Infrastruktur erkannte Betriebsstelle",
+        "recognizedTrackOffset": "In der Infrastruktur erkannte freie Stelle",
+        "unrecognizedOperationalPoint": "In der Infrastruktur nicht erkannte Betriebsstelle",
+        "unrecognizedTrackOffset": "In der Infrastruktur nicht erkannte freie Stelle"
+      }
     },
     "launchPathFinding": "Wegefindung starten",
     "missingPathSteps": "Mindestens ein Wegepunkt wurde im Netz nicht gefunden.",
