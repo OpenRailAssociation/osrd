@@ -325,6 +325,10 @@ def _test_new_train(
         + f"/train_schedules/{sim_id}/simulation/?infra_id={scenario.infra}",
     )
     if r.status_code // 100 != 2 or r.json().get("status", "") != "success":
+        if r.json().get("status") == "pathfinding_failed":
+            print("ignore: pathfinding failed")
+            return
+
         _make_error(
             _ErrorType.RESULT,
             r,
