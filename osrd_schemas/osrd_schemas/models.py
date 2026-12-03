@@ -4488,9 +4488,9 @@ class RequestedStep(BaseModel):
     """
     New consist to use from this step onward. Not included for the first step.
     """
-    duration: Annotated[StrictInt, Field(title="Duration")]
+    duration: Annotated[StrictInt | None, Field(title="Stop Duration")] = None
     """
-    Duration in ms
+    Requested stop duration in ms, if any
     """
     location: Location
     timing_data: TimingData | None = None

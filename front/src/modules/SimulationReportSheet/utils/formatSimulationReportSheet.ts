@@ -517,7 +517,6 @@ export const transformStepsToApiFormat = (
 ): RequestedStep[] =>
   steps.map((step, index) => {
     const baseStep: RequestedStep = {
-      duration: 0,
       location: {
         uic: step.operationalPoint!.uic,
         secondary_code: step.operationalPoint!.secondaryCode!,
@@ -540,7 +539,7 @@ export const transformStepsToApiFormat = (
 
       return {
         ...baseStep,
-        duration: step.stopFor?.ms || 0,
+        duration: step.stopFor?.ms,
         type: STOP_TYPE_MAPPING[stopType],
         consist_change: formatedConsistChange,
       };

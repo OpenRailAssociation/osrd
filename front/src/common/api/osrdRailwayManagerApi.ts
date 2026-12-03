@@ -376,8 +376,8 @@ export type StepType = 'VIA' | 'DRIVER_SWITCH' | 'STOP' | 'BACKTRACK';
 export type RequestedStep = {
   /** New consist to use from this step onward. Not included for the first step. */
   consist_change?: ConsistChange;
-  /** Duration in ms */
-  duration: number;
+  /** Requested stop duration in ms, if any */
+  duration?: number;
   location: Location;
   timing_data?: TimingData;
   type?: StepType;

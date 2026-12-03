@@ -268,8 +268,8 @@ components:
           description: New consist to use from this step onward. Not included for the first step.
         duration:
           type: integer
-          title: Duration
-          description: Duration in ms
+          title: Stop Duration
+          description: Requested stop duration in ms, if any
         location:
           $ref: '#/components/schemas/Location'
         timing_data:
@@ -278,7 +278,6 @@ components:
           $ref: '#/components/schemas/StepType'
       type: object
       required:
-        - duration
         - location
       title: RequestedStep
     SimulatedStep:
