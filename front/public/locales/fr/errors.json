@@ -151,18 +151,10 @@
       "UnsupportedTimetableType": "Les trames ne sont pas gérées."
     },
     "macro_node": {
-      "Database": "Erreur interne",
-      "NotFound": "Noeud {{node_id}} non trouvé.",
-      "ScenarioNotFound": "Scénario '{{scenario_id}}' non trouvé"
+      "not_found": "Noeud {{node_id}} non trouvé."
     },
     "macro_note": {
-      "Database": "Erreur interne (base de données)",
-      "NotFound": "Note '{{note_id}}' non trouvée.",
-      "ScenarioNotFound": "Scénario '{{scenario_id}}' non trouvé",
-      "WrongScenario": "La note '{note_id}' n'appartient pas au scénario '{scenario_id}'"
-    },
-    "match_macro_nodes": {
-      "scenario_not_found": "Scénario '{{scenario_id}}' non trouvé"
+      "not_found": "Note '{{note_id}}' non trouvée."
     },
     "model": {
       "ModelError": "Erreur interne (requêtage base de données)"

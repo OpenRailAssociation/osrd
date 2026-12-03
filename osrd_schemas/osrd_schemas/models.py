@@ -1130,84 +1130,6 @@ class EditoastListErrorsErrorsWrongErrorTypeProvided(BaseModel):
     )
 
 
-class EditoastMacroNodeErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None, Field(title="EditoastMacroNodeErrorDatabaseContext")
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:macro_node:Database"] = "editoast:macro_node:Database"
-
-
-class EditoastMacroNodeErrorNotFoundContext(BaseModel):
-    node_id: StrictInt
-
-
-class EditoastMacroNodeErrorNotFound(BaseModel):
-    context: Annotated[
-        EditoastMacroNodeErrorNotFoundContext | None,
-        Field(title="EditoastMacroNodeErrorNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:macro_node:NotFound"] = "editoast:macro_node:NotFound"
-
-
-class EditoastMacroNodeErrorScenarioNotFoundContext(BaseModel):
-    scenario_id: StrictInt
-
-
-class EditoastMacroNodeErrorScenarioNotFound(BaseModel):
-    context: Annotated[
-        EditoastMacroNodeErrorScenarioNotFoundContext | None,
-        Field(title="EditoastMacroNodeErrorScenarioNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:macro_node:ScenarioNotFound"] = (
-        "editoast:macro_node:ScenarioNotFound"
-    )
-
-
-class EditoastMacroNoteErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None, Field(title="EditoastMacroNoteErrorDatabaseContext")
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:macro_note:Database"] = "editoast:macro_note:Database"
-
-
-class EditoastMacroNoteErrorNotFoundContext(BaseModel):
-    note_id: StrictInt
-
-
-class EditoastMacroNoteErrorNotFound(BaseModel):
-    context: Annotated[
-        EditoastMacroNoteErrorNotFoundContext | None,
-        Field(title="EditoastMacroNoteErrorNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:macro_note:NotFound"] = "editoast:macro_note:NotFound"
-
-
-class EditoastMacroNoteErrorScenarioNotFoundContext(BaseModel):
-    scenario_id: StrictInt
-
-
-class EditoastMacroNoteErrorScenarioNotFound(BaseModel):
-    context: Annotated[
-        EditoastMacroNoteErrorScenarioNotFoundContext | None,
-        Field(title="EditoastMacroNoteErrorScenarioNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:macro_note:ScenarioNotFound"] = (
-        "editoast:macro_note:ScenarioNotFound"
-    )
-
-
 class EditoastModelError(BaseModel):
     context: Annotated[
         dict[str, Any] | None, Field(title="EditoastModelErrorContext")
@@ -4113,24 +4035,40 @@ class EditoastLayersViewNotFound(BaseModel):
     type: Literal["editoast:layers:view_not_found"] = "editoast:layers:view_not_found"
 
 
-class EditoastMatchMacroNodesScenarioNotFoundContext(BaseModel):
-    scenario_id: StrictInt
+class EditoastMacroNodeNotFoundContext(BaseModel):
+    node_id: StrictInt
 
 
-class EditoastMatchMacroNodesScenarioNotFound(BaseModel):
+class EditoastMacroNodeNotFound(BaseModel):
     """
-    Scenario '{scenario_id}', could not be found
+    Node '{node_id}', could not be found
     """
 
     context: Annotated[
-        EditoastMatchMacroNodesScenarioNotFoundContext,
-        Field(title="EditoastMatchMacroNodesScenarioNotFoundContext"),
+        EditoastMacroNodeNotFoundContext,
+        Field(title="EditoastMacroNodeNotFoundContext"),
     ]
     message: StrictStr
     status: Literal[404] = 404
-    type: Literal["editoast:match_macro_nodes:scenario_not_found"] = (
-        "editoast:match_macro_nodes:scenario_not_found"
-    )
+    type: Literal["editoast:macro_node:not_found"] = "editoast:macro_node:not_found"
+
+
+class EditoastMacroNoteNotFoundContext(BaseModel):
+    note_id: StrictInt
+
+
+class EditoastMacroNoteNotFound(BaseModel):
+    """
+    Note '{note_id}', could not be found
+    """
+
+    context: Annotated[
+        EditoastMacroNoteNotFoundContext,
+        Field(title="EditoastMacroNoteNotFoundContext"),
+    ]
+    message: StrictStr
+    status: Literal[404] = 404
+    type: Literal["editoast:macro_note:not_found"] = "editoast:macro_note:not_found"
 
 
 class EditoastMiddlewareForbiddenImpersonation(BaseModel):
@@ -5421,12 +5359,6 @@ class EditoastError(
         | EditoastLevelCrossingErrorUnsupportedTimetableType
         | EditoastLinesErrorsLineNotFound
         | EditoastListErrorsErrorsWrongErrorTypeProvided
-        | EditoastMacroNodeErrorDatabase
-        | EditoastMacroNodeErrorNotFound
-        | EditoastMacroNodeErrorScenarioNotFound
-        | EditoastMacroNoteErrorDatabase
-        | EditoastMacroNoteErrorNotFound
-        | EditoastMacroNoteErrorScenarioNotFound
         | EditoastModelError
         | EditoastOperationErrorEmptyId
         | EditoastOperationErrorInvalidPatch
@@ -5538,12 +5470,6 @@ class EditoastError(
         | EditoastLevelCrossingErrorUnsupportedTimetableType
         | EditoastLinesErrorsLineNotFound
         | EditoastListErrorsErrorsWrongErrorTypeProvided
-        | EditoastMacroNodeErrorDatabase
-        | EditoastMacroNodeErrorNotFound
-        | EditoastMacroNodeErrorScenarioNotFound
-        | EditoastMacroNoteErrorDatabase
-        | EditoastMacroNoteErrorNotFound
-        | EditoastMacroNoteErrorScenarioNotFound
         | EditoastModelError
         | EditoastOperationErrorEmptyId
         | EditoastOperationErrorInvalidPatch

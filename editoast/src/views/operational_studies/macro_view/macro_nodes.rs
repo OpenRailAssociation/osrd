@@ -9,7 +9,6 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use database::DbConnectionPool;
-use editoast_derive::EditoastError;
 use editoast_derive::ViewError;
 use itertools::Itertools as _;
 use serde::Deserialize;
@@ -18,10 +17,10 @@ use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-use crate::error::Result;
 use crate::views::DatabaseError;
+use crate::views::operational_studies::hierarchy::scenario::ScenarioError;
 use crate::views::operational_studies::hierarchy::scenario::ScenarioIdParam;
+use crate::views::operational_studies::hierarchy::scenario::ScenarioNotFound;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
@@ -33,32 +32,27 @@ use models::scenario::Scenario;
 use models::tags::Tags;
 use schemas::train_schedule::OperationalPointReference;
 
-#[derive(Debug, Error, EditoastError, derive_more::From)]
-#[editoast_error(base_id = "macro_node")]
-enum MacroNodeError {
-    #[error("Scenario '{scenario_id}', could not be found")]
-    #[editoast_error(status = 404)]
-    ScenarioNotFound { scenario_id: i64 },
-
-    #[error("Node '{node_id}', could not be found")]
-    #[editoast_error(status = 404)]
-    NotFound { node_id: i64 },
-
-    #[error(transparent)]
-    #[editoast_error(status = 500)]
-    #[from(models::Error, database::DatabaseError)]
-    Database(models::Error),
+#[derive(Debug, Error, ViewError)]
+#[error("Node '{node_id}', could not be found")]
+#[view_error(status = NOT_FOUND, context, path = macro_node::not_found)]
+pub(in crate::views) struct MacroNodeNotFound {
+    node_id: i64,
 }
 
-impl From<models::scenario::Error> for MacroNodeError {
-    fn from(e: models::scenario::Error) -> Self {
-        match e {
-            models::scenario::Error::NotFound { scenario_id } => {
-                MacroNodeError::ScenarioNotFound { scenario_id }
-            }
-            models::scenario::Error::Database(e) => MacroNodeError::Database(e),
-        }
-    }
+#[derive(Debug, Error, ViewError, derive_more::From)]
+pub(in crate::views) enum MacroNodeError {
+    #[error(transparent)]
+    #[from(models::scenario::Error, ScenarioNotFound)]
+    Scenario(#[view_error] ScenarioError),
+    #[error(transparent)]
+    NotFound(
+        #[from]
+        #[view_error]
+        MacroNodeNotFound,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
 #[derive(IntoParams, Deserialize)]
@@ -157,14 +151,14 @@ pub(in crate::views) struct ListMacroNodesQueryParams {
     params(ListMacroNodesQueryParams, PaginationQueryParams<100>),
     responses(
         (status = 200, body = MacroNodeListResponse, description = "List of macro nodes for the requested scenario"),
+        DatabaseError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Query(ListMacroNodesQueryParams { scenario_id }): Query<ListMacroNodesQueryParams>,
     Query(pagination_params): Query<PaginationQueryParams<100>>,
-) -> Result<Json<MacroNodeListResponse>> {
+) -> Result<Json<MacroNodeListResponse>, DatabaseError> {
     // Checking role
     let mut conn = db_pool.get().await?;
 
@@ -186,6 +180,16 @@ pub(in crate::views) async fn list(
     }))
 }
 
+#[derive(Debug, Error, ViewError, derive_more::From)]
+pub(in crate::views) enum CreateMacroNodeError {
+    #[error(transparent)]
+    #[from(models::scenario::Error, ScenarioNotFound)]
+    Scenario(#[view_error] ScenarioError),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
 /// Create macro nodes in batch
 #[editoast_derive::route(Role::OperationalStudies)]
 #[utoipa::path(
@@ -194,16 +198,16 @@ pub(in crate::views) async fn list(
     request_body = MacroNodeBatchForm,
     responses(
         (status = 201, body = MacroNodeBatchResponse, description = "Macro nodes created"),
+        CreateMacroNodeError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn create(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Json(MacroNodeBatchForm {
         macro_nodes,
         scenario_id,
     }): Json<MacroNodeBatchForm>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, CreateMacroNodeError> {
     // Checking role
     let created = Scenario::transactional_content_update(
         db_pool.get().await?,
@@ -216,11 +220,10 @@ pub(in crate::views) async fn create(
 
             let macro_nodes: Vec<_> = MacroNode::create_batch(&mut conn, changesets).await?;
 
-            Ok::<_, MacroNodeError>(macro_nodes)
+            Ok::<_, CreateMacroNodeError>(macro_nodes)
         },
     )
-    .await
-    .map_err(MacroNodeError::from)??;
+    .await??;
 
     Ok((
         StatusCode::CREATED,
@@ -244,9 +247,12 @@ pub(in crate::views) struct MatchMacroNodesResponse {
 
 #[derive(Debug, Error, ViewError, derive_more::From)]
 pub(in crate::views) enum MatchMacroNodesError {
-    #[error("Scenario '{scenario_id}', could not be found")]
-    #[view_error(status = NOT_FOUND, context)]
-    ScenarioNotFound { scenario_id: i64 },
+    #[error(transparent)]
+    ScenarioNotFound(
+        #[from]
+        #[view_error]
+        ScenarioNotFound,
+    ),
     #[error(transparent)]
     #[from(forward)]
     Database(#[view_error] DatabaseError),
@@ -274,7 +280,7 @@ pub(in crate::views) async fn match_macro_nodes(
 ) -> std::result::Result<Json<MatchMacroNodesResponse>, MatchMacroNodesError> {
     let mut conn = db_pool.get().await?;
     let scenario = Scenario::retrieve_or_fail(conn.clone(), scenario_id, || {
-        MatchMacroNodesError::ScenarioNotFound { scenario_id }
+        MatchMacroNodesError::from(ScenarioNotFound { scenario_id })
     })
     .await?;
     let settings = SelectionSettings::new()
@@ -327,6 +333,19 @@ pub(in crate::views) async fn match_macro_nodes(
     }))
 }
 
+#[derive(Debug, Error, ViewError, derive_more::From)]
+pub(in crate::views) enum GetMacroNodeError {
+    #[error(transparent)]
+    NotFound(
+        #[from]
+        #[view_error]
+        MacroNodeNotFound,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
 /// Retrieve a macro node by id
 #[editoast_derive::route(Role::OperationalStudies)]
 #[utoipa::path(
@@ -335,19 +354,21 @@ pub(in crate::views) async fn match_macro_nodes(
     params(MacroNodeIdParam),
     responses(
         (status = 200, body = MacroNodeResponse, description = "The requested Macro node"),
+        GetMacroNodeError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(MacroNodeIdParam { node_id }): Path<MacroNodeIdParam>,
-) -> Result<Json<MacroNodeResponse>> {
+) -> Result<Json<MacroNodeResponse>, GetMacroNodeError> {
     // Checking role
     let conn = db_pool.get().await?;
 
     // Get the node
-    let macro_node =
-        MacroNode::retrieve_or_fail(conn, node_id, || MacroNodeError::NotFound { node_id }).await?;
+    let macro_node = MacroNode::retrieve_or_fail(conn, node_id, || {
+        GetMacroNodeError::from(MacroNodeNotFound { node_id })
+    })
+    .await?;
 
     Ok(Json(MacroNodeResponse::from(macro_node)))
 }
@@ -361,20 +382,20 @@ pub(in crate::views) async fn get(
     request_body = MacroNodeForm,
     responses(
         (status = 200, body = MacroNodeResponse, description = "The updated macro node"),
+        MacroNodeError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn update(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(MacroNodeIdParam { node_id }): Path<MacroNodeIdParam>,
     Json(data): Json<MacroNodeForm>,
-) -> Result<Json<MacroNodeResponse>> {
+) -> Result<Json<MacroNodeResponse>, MacroNodeError> {
     let conn = db_pool.get().await?;
 
     let updated_macro_node = conn
         .transaction(async move |conn| {
             let node = MacroNode::retrieve_or_fail(conn.clone(), node_id, || {
-                MacroNodeError::NotFound { node_id }
+                MacroNodeError::from(MacroNodeNotFound { node_id })
             })
             .await?;
 
@@ -384,14 +405,15 @@ pub(in crate::views) async fn update(
                 async move |mut conn, scenario, _study, _project| {
                     let node = data
                         .into_macro_node_changeset(scenario.id)
-                        .update_or_fail(&mut conn, node_id, || MacroNodeError::NotFound { node_id })
+                        .update_or_fail(&mut conn, node_id, || {
+                            MacroNodeError::from(MacroNodeNotFound { node_id })
+                        })
                         .await?;
 
                     Ok::<_, MacroNodeError>(node)
                 },
             )
-            .await
-            .map_err(MacroNodeError::from)??;
+            .await??;
 
             Ok::<_, MacroNodeError>(updated_macro_node)
         })
@@ -408,18 +430,18 @@ pub(in crate::views) async fn update(
     params(MacroNodeIdParam),
     responses(
         (status = 204, description = "The macro node was deleted successfully"),
+        MacroNodeError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delete(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(MacroNodeIdParam { node_id }): Path<MacroNodeIdParam>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, MacroNodeError> {
     let conn = db_pool.get().await?;
 
     conn.transaction(async move |conn| {
         let node = MacroNode::retrieve_or_fail(conn.clone(), node_id, || {
-            MacroNodeError::NotFound { node_id }
+            MacroNodeError::from(MacroNodeNotFound { node_id })
         })
         .await?;
 
@@ -431,8 +453,7 @@ pub(in crate::views) async fn delete(
                 Ok::<_, MacroNodeError>(())
             },
         )
-        .await
-        .map_err(MacroNodeError::from)??;
+        .await??;
 
         Ok::<_, MacroNodeError>(())
     })
@@ -596,10 +617,7 @@ pub mod test {
             .assert_status_not_found()
             .json();
 
-        assert_eq!(
-            error["type"],
-            "editoast:match_macro_nodes:scenario_not_found"
-        );
+        assert_eq!(error["type"], "editoast:scenario:not_found");
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
