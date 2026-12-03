@@ -1,6 +1,7 @@
 import datetime
 import json
 import math
+import os
 import random
 import time
 from collections import defaultdict
@@ -9,7 +10,7 @@ from dataclasses import dataclass, field
 from enum import Enum, IntEnum
 from functools import cache
 from pathlib import Path
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from osrd_schemas.switch_type import builtin_node_types
 from requests import Response, Session, Timeout
@@ -29,6 +30,8 @@ _INFRA_NAME = "small_infra"
 _ROLLING_STOCK_NAME = "fast_rolling_stock"
 
 _EDITOAST_URL = "http://127.0.0.1:8090/"
+
+_FORCED_OP_STOPS = os.environ.get("FUZZER_FORCED_OP_STOPS")
 
 
 """
@@ -59,6 +62,7 @@ def run(
     """
     print("loading infra")
     infra_graph = _make_graph(editoast_url, scenario.infra, session)
+    forced_op_stops = get_forced_op_stops(_FORCED_OP_STOPS)
     # The prelude allows us to keep track of path/schedule requests sent so far,
     # so we can easily reproduce the current state.
     prelude = []
@@ -82,6 +86,7 @@ def run(
                 session,
                 prelude,
                 rs_name,
+                forced_op_stops,
             )
         except Exception as e:
             if log_folder is None:
@@ -102,6 +107,26 @@ def run(
         if seed % scenario_ttl == 0:
             scenario = _reset_timetable(editoast_url, scenario, session)
             prelude = []
+
+
+def get_forced_op_stops(forced_op_stops_file: str | None) -> list[Any]:
+    forced_op_stops = []
+    if (forced_op_stops_file is not None) and (forced_op_stops_file.strip() != ""):
+        with Path(forced_op_stops_file).open() as forced_stops_file:
+            # hoping for a simple valid list
+            forced_op_stops = json.load(forced_stops_file)
+    # if it's a dict, search for "forced_op_stops" key (like in core input payload)
+    if isinstance(forced_op_stops, dict) and "forced_op_stops" in forced_op_stops:
+        forced_op_stops = forced_op_stops["forced_op_stops"]
+
+    if not isinstance(forced_op_stops, list):
+        print("Did not find a valid forced OP stop list in file")
+        forced_op_stops = []
+
+    if isinstance(forced_op_stops, list):
+        print(f"Using {len(forced_op_stops)} forced OP stops")
+
+    return forced_op_stops
 
 
 def get_infra(editoast_url: str, infra_name: str, session: Session) -> int:
@@ -232,6 +257,7 @@ def _run_test(
     session: Session,
     prelude: list,
     rolling_stock_name: str,
+    forced_op_stops: list[Any],
 ):
     """
     Runs a single random test
@@ -254,7 +280,15 @@ def _run_test(
             prelude,
         )
     else:
-        _test_stdcm(editoast_url, session, scenario, rolling_stock.id, path, prelude)
+        _test_stdcm(
+            editoast_url,
+            session,
+            scenario,
+            rolling_stock.id,
+            path,
+            forced_op_stops,
+            prelude,
+        )
 
 
 def _test_new_train(
@@ -307,6 +341,7 @@ def _test_stdcm(
     scenario: Scenario,
     rolling_stock: int,
     path: list[tuple[str, float]],
+    forced_op_stops: list[Any],
     prelude: list,
 ):
     """
@@ -314,7 +349,7 @@ def _test_stdcm(
     Not finding a path isn't considered as an error.
     """
     print("testing stdcm")
-    stdcm_payload = _make_stdcm_payload(path, rolling_stock)
+    stdcm_payload = _make_stdcm_payload(path, rolling_stock, forced_op_stops)
     r = _post_with_timeout(
         session,
         editoast_url + f"/timetable/{scenario.timetable}/stdcm/?infra={scenario.infra}",
@@ -335,10 +370,15 @@ def _test_stdcm(
     print("test PASSED")
 
 
-def _make_stdcm_payload(path: list[tuple[str, float]], rolling_stock: int) -> dict:
+def _make_stdcm_payload(
+    path: list[tuple[str, float]],
+    rolling_stock: int,
+    forced_op_stops: list[Any],
+) -> dict:
     """
     Creates a payload for an STDCM request
     """
+
     steps = [_convert_stop_stdcm(stop) for stop in path]
     for idx in [0, -1]:
         steps[idx]["pathfinding_item"]["can_backtrack"] = False
@@ -362,6 +402,7 @@ def _make_stdcm_payload(path: list[tuple[str, float]], rolling_stock: int) -> di
                 }
             ],
         },
+        "forced_op_stops": forced_op_stops,
     }
     res["steps"][-1]["duration"] = 1  # Force a stop at the end
     allowance_value = _make_random_margin_value()
