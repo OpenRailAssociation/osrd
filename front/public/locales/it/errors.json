@@ -143,15 +143,10 @@
       "UnsupportedTimetableType": "Tabelle orarie per ogni ora non supportate."
     },
     "macro_node": {
-      "Database": "Errore interno",
-      "NotFound": "Nodo {{node_id}} non trovato.",
-      "ScenarioNotFound": "Scenario '{{scenario_id}}' non trovato"
+      "not_found": "Nodo {{node_id}} non trovato."
     },
     "macro_note": {
-      "Database": "Errore interno (database)",
-      "NotFound": "Nota '{{note_id}}' non trovata.",
-      "ScenarioNotFound": "Scenario '{{scenario_id}}' non trovato",
-      "WrongScenario": "Nota '{note_id}' non appartiene allo scenario '{scenario_id}'"
+      "not_found": "Nota '{{note_id}}' non trovata."
     },
     "model": {
       "ModelError": "Errore interno (richiesta al database)"
@@ -212,6 +207,7 @@
       "StudyNotFound": "Studio '{{study_id}}' non trovato",
       "TimetableNotFound": "Tabella oraria '{{timetable_id}}' non trovata"
     },
+    "scenario_not_found": "Scenario '{{scenario_id}}' non trovato",
     "search": {
       "ArgMissing": "Argomento di tipo {{expected}} alla posizione {{arg_pos}} mancante"
     }

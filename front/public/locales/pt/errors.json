@@ -135,15 +135,10 @@
       "UnsupportedTimetableType": "As grelhas horárias não são suportadas."
     },
     "macro_node": {
-      "Database": "Erro interno",
-      "NotFound": "Nó {{node_id}} não encontrado.",
-      "ScenarioNotFound": "Cenário '{{scenario_id}}' não encontrado"
+      "not_found": "Nó {{node_id}} não encontrado."
     },
     "macro_note": {
-      "Database": "Erro interno (base de dados)",
-      "NotFound": "Nó '{{note_id}}' não encontrado.",
-      "ScenarioNotFound": "Cenário '{{scenario_id}}' não encontrado",
-      "WrongScenario": "A nota '{note_id}' não pertence ao cenário '{scenario_id}'"
+      "not_found": "Nó '{{note_id}}' não encontrado."
     },
     "model": {
       "ModelError": "Erro interno (consulta de base de dados)"
@@ -202,6 +197,7 @@
       "NotFound": "Cenário não encontrado",
       "StudyNotFound": "Estudo '{{study_id}}' não encontrado"
     },
+    "scenario_not_found": "Cenário '{{scenario_id}}' não encontrado",
     "search": {
       "ArgMissing": "Argumento do tipo {{expected}} em falta na posição {{arg_pos}}",
       "ArgTypeMismatch": "Argumento do tipo {{expected}} esperado na posição {{arg_pos}}, mas foi recebido {{actual}}",
