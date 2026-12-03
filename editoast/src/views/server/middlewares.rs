@@ -10,22 +10,40 @@ use axum::extract::State;
 use axum::middleware::Next;
 use axum::response::Response;
 use core_client::CoreClient;
+use editoast_derive::ViewError;
 use models::authn::user::AddIdentitiesError;
 
 use crate::AppState;
 use crate::authentication::AuthenticationParameters;
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-use crate::error::Result;
-use crate::views::AuthorizationError;
+use crate::views::DatabaseError;
 use crate::views::FeatureFlag;
+use crate::views::OpenFgaError;
 
-#[tracing::instrument(skip_all, fields(authn))]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
+#[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
+pub(in crate::views) enum MiddlewareError {
+    #[error("user must be authenticated")]
+    #[view_error(status = UNAUTHORIZED)]
+    Unauthenticated,
+    #[error("user must be an admin to impersonate")]
+    #[view_error(status = FORBIDDEN)]
+    ForbiddenImpersonation,
+    #[error("impersonated user '{identity}' not found")]
+    #[view_error(status = NOT_FOUND, context)]
+    ImpersonatedUserNotFound { identity: String },
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+    #[error(transparent)]
+    #[from(fga::client::Error)]
+    OpenFga(#[view_error] OpenFgaError),
+}
+
+#[tracing::instrument(skip_all, fields(authn), err)]
 pub(in crate::views) async fn authentication_extraction_middleware(
     State(AppState { .. }): State<AppState>,
     mut req: Request,
     next: Next,
-) -> Result<Response> {
+) -> Result<Response, MiddlewareError> {
     const IDENTITY: &str = "x-remote-user-identity";
     const NAME: &str = "x-remote-user-name";
     const SKIP_AUTHZ: &str = "x-osrd-skip-authz";
@@ -69,7 +87,7 @@ pub(in crate::views) async fn authentication_extraction_middleware(
                 skip,
                 "invalid authentication parameters"
             );
-            AuthorizationError::Unauthenticated
+            MiddlewareError::Unauthenticated
         },
     )?;
 
@@ -85,8 +103,7 @@ pub(in crate::views) async fn authentication_extraction_middleware(
 /// - the impersonator must be an admin
 /// - the impersonated user must already exist in the database, we do not create it if it does not
 /// - push the roles of the origin user in the request extensions
-#[tracing::instrument(skip_all, fields(user.id, user.name, user.roles, authz.state))]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
+#[tracing::instrument(skip_all, fields(user.id, user.name, user.roles, authz.state), err)]
 pub(in crate::views) async fn authentication_validation_middleware(
     Extension(authn): Extension<crate::authentication::Mode>,
     State(AppState {
@@ -94,7 +111,7 @@ pub(in crate::views) async fn authentication_validation_middleware(
     }): State<AppState>,
     mut req: Request,
     next: Next,
-) -> Result<Response> {
+) -> Result<Response, MiddlewareError> {
     fn warn_on_name_mismatch(user: &models::User, identity: &str, header_name: &str) {
         if user.name != header_name {
             tracing::warn!(
@@ -111,11 +128,10 @@ pub(in crate::views) async fn authentication_validation_middleware(
         (Some(user), ::authz::v2::subject_roles(subject))
     }
 
-    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     async fn register_origin_user(
         conn: database::DbConnection,
         (identity, name): (&str, &str),
-    ) -> Result<(Option<models::User>, ::authz::v2::Protected<Vec<Role>>)> {
+    ) -> Result<(Option<models::User>, ::authz::v2::Protected<Vec<Role>>), MiddlewareError> {
         tracing::info!(identity, name, "registering new user");
         let user = match models::User::register(conn, vec![identity.to_owned()], name.to_owned())
             .await
@@ -132,11 +148,10 @@ pub(in crate::views) async fn authentication_validation_middleware(
         Ok((Some(user), ::authz::v2::Protected::default())) // new users cannot have roles
     }
 
-    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     async fn check_impersonation_privilege(
         openfga: &fga::Client,
         user: &models::User,
-    ) -> Result<()> {
+    ) -> Result<(), MiddlewareError> {
         let Ok(roles) = ::authz::v2::subject_roles(::authz::Subject::user(user.id))
             .access_authorized::<Infallible>(openfga)
             .access()
@@ -144,7 +159,7 @@ pub(in crate::views) async fn authentication_validation_middleware(
         if roles.contains(&Role::Admin) {
             Ok(())
         } else {
-            Err(AuthorizationError::ForbiddenImpersonation.into())
+            Err(MiddlewareError::ForbiddenImpersonation)
         }
     }
 
@@ -153,8 +168,7 @@ pub(in crate::views) async fn authentication_validation_middleware(
             let conn = db_pool.get().await?;
             conn.transaction(async |conn| {
                 let user = models::User::retrieve_by_identity(identity, conn.clone()).await?;
-                #[expect(deprecated, reason = "ViewError migration is ongoing")]
-                Ok::<_, crate::error::InternalError>(if let Some(user) = user {
+                Ok::<_, MiddlewareError>(if let Some(user) = user {
                     warn_on_name_mismatch(&user, identity, name);
                     zip_roles(user)
                 } else {
@@ -181,25 +195,21 @@ pub(in crate::views) async fn authentication_validation_middleware(
                     check_impersonation_privilege(&openfga, &impersonator).await?;
                 } else {
                     // a new user cannot have Admin role
-                    return Err(AuthorizationError::ForbiddenImpersonation.into());
+                    return Err(MiddlewareError::ForbiddenImpersonation);
                 }
                 if let Some(impersonated) = impersonated {
                     Ok(zip_roles(impersonated))
                 } else {
-                    #[expect(deprecated, reason = "ViewError migration is ongoing")]
-                    Err::<_, crate::error::InternalError>(
-                        AuthorizationError::ImpersonatedUserNotFound {
-                            identity: impersonated_identity.to_owned(),
-                        }
-                        .into(),
-                    )
+                    Err(MiddlewareError::ImpersonatedUserNotFound {
+                        identity: impersonated_identity.to_owned(),
+                    })
                 }
             })
             .await?
         }
         crate::authentication::Mode::Skip => (None, ::authz::v2::Protected::default()),
         crate::authentication::Mode::Unauthenticated => {
-            return Err(AuthorizationError::Unauthenticated.into());
+            return Err(MiddlewareError::Unauthenticated);
         }
     };
 
@@ -207,8 +217,7 @@ pub(in crate::views) async fn authentication_validation_middleware(
     let openfga = &openfga; // to remove once OpenFGA is in the AppState directly
     let roles = special_authorizers::Authorize(openfga)
         .access_value(roles_prot)
-        .await
-        .map_err(AuthorizationError::from)?;
+        .await?;
 
     let span = tracing::Span::current();
     if let Some(user) = &user {
@@ -221,7 +230,8 @@ pub(in crate::views) async fn authentication_validation_middleware(
     let authz_user = user
         .as_ref()
         .map(|models::User { id, .. }| ::authz::User(*id));
-    let state = crate::authentication::State::try_new(authn, authz_user, roles.clone())?;
+    let state = crate::authentication::State::try_new(authn, authz_user, roles.clone())
+        .map_err(|_| MiddlewareError::Unauthenticated)?;
     span.record("authz.state", tracing::field::debug(&state));
     req.extensions_mut().insert(state);
     req.extensions_mut().insert(user);
@@ -230,11 +240,10 @@ pub(in crate::views) async fn authentication_validation_middleware(
 }
 
 #[tracing::instrument(level = "debug", skip_all, fields(feature_flags))]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn feature_flags_extraction_middleware(
     mut req: Request,
     next: Next,
-) -> Result<Response> {
+) -> Response {
     const FLAGS: &str = "x-feature-flags";
     let header = req.headers().get(FLAGS).and_then(|h| h.to_str().ok());
     let feature_flags = header.map_or(HashSet::new(), |h| {
@@ -245,23 +254,22 @@ pub(in crate::views) async fn feature_flags_extraction_middleware(
     });
     tracing::Span::current().record("feature_flags", tracing::field::debug(&feature_flags));
     req.extensions_mut().insert(feature_flags);
-    Ok(next.run(req).await)
+    next.run(req).await
 }
 
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn core_client_building_middleware(
     Extension(feature_flags): Extension<HashSet<FeatureFlag>>,
     State(AppState { core_client, .. }): State<AppState>,
     mut req: Request,
     next: Next,
-) -> Result<Response> {
+) -> Response {
     let feature_flags = feature_flags.iter().map(|flag| flag.to_string()).collect();
     let core_client = CoreClient {
         shared: core_client,
         feature_flags,
     };
     req.extensions_mut().insert(core_client);
-    Ok(next.run(req).await)
+    next.run(req).await
 }
 
 #[cfg(test)]

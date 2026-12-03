@@ -623,18 +623,6 @@ class EditoastAuthorizationErrorForbidden(BaseModel):
     )
 
 
-class EditoastAuthorizationErrorForbiddenImpersonation(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(title="EditoastAuthorizationErrorForbiddenImpersonationContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[403] = 403
-    type: Literal["editoast:authorization:ForbiddenImpersonation"] = (
-        "editoast:authorization:ForbiddenImpersonation"
-    )
-
-
 class EditoastAuthorizationErrorForbiddenRevokeLastOwner(BaseModel):
     context: Annotated[
         dict[str, Any] | None,
@@ -644,22 +632,6 @@ class EditoastAuthorizationErrorForbiddenRevokeLastOwner(BaseModel):
     status: Literal[403] = 403
     type: Literal["editoast:authorization:ForbiddenRevokeLastOwner"] = (
         "editoast:authorization:ForbiddenRevokeLastOwner"
-    )
-
-
-class EditoastAuthorizationErrorImpersonatedUserNotFoundContext(BaseModel):
-    identity: StrictStr
-
-
-class EditoastAuthorizationErrorImpersonatedUserNotFound(BaseModel):
-    context: Annotated[
-        EditoastAuthorizationErrorImpersonatedUserNotFoundContext | None,
-        Field(title="EditoastAuthorizationErrorImpersonatedUserNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:authorization:ImpersonatedUserNotFound"] = (
-        "editoast:authorization:ImpersonatedUserNotFound"
     )
 
 
@@ -4320,6 +4292,56 @@ class EditoastMatchMacroNodesScenarioNotFound(BaseModel):
     )
 
 
+class EditoastMiddlewareForbiddenImpersonation(BaseModel):
+    """
+    user must be an admin to impersonate
+    """
+
+    context: Annotated[
+        dict[str, Any], Field(title="EditoastMiddlewareForbiddenImpersonationContext")
+    ]
+    message: StrictStr
+    status: Literal[403] = 403
+    type: Literal["editoast:middleware:forbidden_impersonation"] = (
+        "editoast:middleware:forbidden_impersonation"
+    )
+
+
+class EditoastMiddlewareImpersonatedUserNotFoundContext(BaseModel):
+    identity: StrictStr
+
+
+class EditoastMiddlewareImpersonatedUserNotFound(BaseModel):
+    """
+    impersonated user '{identity}' not found
+    """
+
+    context: Annotated[
+        EditoastMiddlewareImpersonatedUserNotFoundContext,
+        Field(title="EditoastMiddlewareImpersonatedUserNotFoundContext"),
+    ]
+    message: StrictStr
+    status: Literal[404] = 404
+    type: Literal["editoast:middleware:impersonated_user_not_found"] = (
+        "editoast:middleware:impersonated_user_not_found"
+    )
+
+
+class EditoastMiddlewareUnauthenticated(BaseModel):
+    """
+    user must be authenticated
+    """
+
+    context: Annotated[
+        dict[str, Any], Field(title="EditoastMiddlewareUnauthenticatedContext")
+    ]
+    message: StrictStr
+    status: Literal[401] = 401
+    type: Literal["editoast:middleware:unauthenticated"] = (
+        "editoast:middleware:unauthenticated"
+    )
+
+
 class EditoastRoundTripsDuplicateTrainIds(BaseModel):
     """
     The payload contains duplicate train IDs which is not allowed
@@ -5421,9 +5443,7 @@ class EditoastError(
         | EditoastAttachedErrorTrackNotFound
         | EditoastAuthorizationErrorDbError
         | EditoastAuthorizationErrorForbidden
-        | EditoastAuthorizationErrorForbiddenImpersonation
         | EditoastAuthorizationErrorForbiddenRevokeLastOwner
-        | EditoastAuthorizationErrorImpersonatedUserNotFound
         | EditoastAuthorizationErrorOpenFga
         | EditoastAuthorizationErrorUnauthenticated
         | EditoastAuthzErrorDatabase
@@ -5551,9 +5571,7 @@ class EditoastError(
         | EditoastAttachedErrorTrackNotFound
         | EditoastAuthorizationErrorDbError
         | EditoastAuthorizationErrorForbidden
-        | EditoastAuthorizationErrorForbiddenImpersonation
         | EditoastAuthorizationErrorForbiddenRevokeLastOwner
-        | EditoastAuthorizationErrorImpersonatedUserNotFound
         | EditoastAuthorizationErrorOpenFga
         | EditoastAuthorizationErrorUnauthenticated
         | EditoastAuthzErrorDatabase

@@ -496,12 +496,6 @@ pub enum AuthorizationError {
     #[error("Forbidden (403) — cannot revoke ownership from the last owner.")]
     #[editoast_error(status = 403)]
     ForbiddenRevokeLastOwner,
-    #[error("Forbidden (403) — user must be an admin to impersonate")]
-    #[editoast_error(status = 403)]
-    ForbiddenImpersonation,
-    #[error("Not Found (404) — impersonated user '{identity}' not found")]
-    #[editoast_error(status = 404)]
-    ImpersonatedUserNotFound { identity: String },
     #[error(transparent)]
     OpenFga(#[from] fga::client::Error),
     #[error(transparent)]
