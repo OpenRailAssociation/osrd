@@ -24,18 +24,24 @@ _TIMEOUT = 15
 # The public regression test suite expects "small_infra".
 # Regression tests can still be generated with a private infra,
 # but it can't be part of this repository.
-_INFRA_NAME = "small_infra"
+_INFRA_ID = os.environ.get("FUZZER_INFRA_ID")
+_INFRA_NAME = os.environ.get("FUZZER_INFRA_NAME", default="small_infra")
 
-# Consistent rolling stock is useful for regression testing, otherwise set None for randomness.
-_ROLLING_STOCK_NAME = "fast_rolling_stock"
+# Consistent rolling stock is useful for regression testing, otherwise set None for randomness (manual).
+_ROLLING_STOCK_NAME = os.environ.get("FUZZER_ROLLING_STOCK_NAME", "fast_rolling_stock")
 
-_EDITOAST_URL = "http://127.0.0.1:8090/"
+_EDITOAST_URL = os.environ.get("FUZZER_EDITOAST_URL", "http://127.0.0.1:8090/")
 
 _FORCED_OP_STOPS = os.environ.get("FUZZER_FORCED_OP_STOPS")
+
+_SEED = os.environ.get("FUZZER_SEED")
+
+_N_TESTS = int(os.environ.get("FUZZER_N_TESTS", "100"))
 
 
 """
 Generates random tests, running pathfinding + simulations on random paths.
+Usage: `FUZZER_FORCED_OP_STOPS=path/to/forced_op_stops.json FUZZER_INFRA_ID=19 FUZZER_ROLLING_STOCK_NAME=Thomas FUZZER_SEED=42 FUZZER_N_TESTS=10 uv run python -m fuzzer.fuzzer`
 """
 
 
@@ -743,7 +749,11 @@ _to_ms = _to_mm
 
 if __name__ == "__main__":
     main_session = conftest.session_no_fixture()
-    main_infra_id = get_infra(_EDITOAST_URL, _INFRA_NAME, main_session)
+    main_infra_id = (
+        int(_INFRA_ID)
+        if _INFRA_ID is not None
+        else get_infra(_EDITOAST_URL, _INFRA_NAME, main_session)
+    )
     new_scenario = create_scenario(_EDITOAST_URL, main_infra_id, main_session)
     if _ROLLING_STOCK_NAME == "fast_rolling_stock":
         try:
@@ -759,7 +769,8 @@ if __name__ == "__main__":
         new_scenario,
         main_session,
         scenario_ttl=20,
-        n_test=100,
+        n_test=_N_TESTS,
         log_folder=Path(__file__).parent / "errors",
         rolling_stock_name=_ROLLING_STOCK_NAME,
+        seed=int(_SEED) if _SEED is not None else None,
     )
