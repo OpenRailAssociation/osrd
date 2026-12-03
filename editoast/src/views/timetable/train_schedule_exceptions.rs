@@ -25,73 +25,35 @@ use utoipa::ToSchema;
 use crate::views::DatabaseError;
 use crate::views::timetable::TimetableNotFound;
 
-#[derive(Debug, Error, ViewError)]
-#[error(
-    "The occurrence index '{occurrence_index}' is already used for another exception of the same train schedule"
-)]
-#[view_error(status = BAD_REQUEST, context, path=train_schedule_exception::occurrence_index_already_used)]
-pub(in crate::views) struct OccurrenceIndexAlreadyUsed {
-    occurrence_index: String,
-}
-
-#[derive(Debug, Error, ViewError)]
-#[error(
-    "Occurrence index '{occurrence_index}' is invalid for train schedule '{train_schedule_id}' with time window '{time_window}' and interval '{interval}'"
-)]
-#[view_error(status = BAD_REQUEST, context, path=train_schedule_exception::invalid_occurrence_index)]
-pub(in crate::views) struct InvalidOccurrenceIndex {
-    train_schedule_id: i64,
-    occurrence_index: i64,
-    time_window: String,
-    interval: String,
-}
-
-#[derive(Debug, Error, ViewError)]
-#[error("Train schedule '{train_schedule_id}', could not be found")]
-#[view_error(status = NOT_FOUND, context, path = train_schedule_exception::train_schedule_not_found)]
-pub(in crate::views) struct TrainScheduleNotFound {
-    train_schedule_id: i64,
-}
-
-#[derive(Debug, Error, ViewError)]
-#[error("Train schedule '{train_schedule_id}' is not a paced train")]
-#[view_error(status = NOT_FOUND, context, path = train_schedule_exception::not_paced_train)]
-pub(in crate::views) struct NotPacedTrain {
-    train_schedule_id: i64,
-}
-
 #[derive(Debug, Error, ViewError, From)]
-pub(in crate::views) enum CreateTrainScheduleExceptionError {
-    #[error(transparent)]
-    OccurrenceIndexAlreadyUsed(
-        #[from]
-        #[view_error]
-        OccurrenceIndexAlreadyUsed,
-    ),
+pub(in crate::views) enum TrainScheduleExceptionError {
+    #[error(
+        "The occurrence index '{occurrence_index}' is already used for another exception of the same train schedule"
+    )]
+    #[view_error(status = BAD_REQUEST, context)]
+    OccurrenceIndexAlreadyUsed { occurrence_index: String },
     #[error(transparent)]
     TimetableNotFound(
         #[from]
         #[view_error]
         TimetableNotFound,
     ),
-    #[error(transparent)]
-    InvalidOccurrenceIndex(
-        #[from]
-        #[view_error]
-        InvalidOccurrenceIndex,
-    ),
-    #[error(transparent)]
-    TrainScheduleNotFound(
-        #[from]
-        #[view_error]
-        TrainScheduleNotFound,
-    ),
-    #[error(transparent)]
-    NotPacedTrain(
-        #[from]
-        #[view_error]
-        NotPacedTrain,
-    ),
+    #[error(
+        "Occurrence index '{occurrence_index}' is invalid for train schedule '{train_schedule_id}' with time window '{time_window}' and interval '{interval}'"
+    )]
+    #[view_error(status = BAD_REQUEST, context)]
+    InvalidOccurrenceIndex {
+        train_schedule_id: i64,
+        occurrence_index: i64,
+        time_window: String,
+        interval: String,
+    },
+    #[error("Train schedule '{train_schedule_id}', could not be found")]
+    #[view_error(status = NOT_FOUND, context)]
+    TrainScheduleNotFound { train_schedule_id: i64 },
+    #[error("Train schedule '{train_schedule_id}' is not a paced train")]
+    #[view_error(status = NOT_FOUND, context)]
+    NotPacedTrain { train_schedule_id: i64 },
     #[error("{0}")]
     #[from(database::DatabaseError, database::DatabasePoolError)]
     Database(
@@ -101,7 +63,7 @@ pub(in crate::views) enum CreateTrainScheduleExceptionError {
     ),
 }
 
-impl From<models::Error> for CreateTrainScheduleExceptionError {
+impl From<models::Error> for TrainScheduleExceptionError {
     fn from(e: models::Error) -> Self {
         match e {
             models::Error::UniqueViolation {
@@ -112,9 +74,9 @@ impl From<models::Error> for CreateTrainScheduleExceptionError {
                 == "train_schedule_exception_timetable_id_train_schedule_id_occ_key"
                 && column == "timetable_id, train_schedule_id, occurrence_index" =>
             {
-                Self::from(OccurrenceIndexAlreadyUsed {
+                Self::OccurrenceIndexAlreadyUsed {
                     occurrence_index: value,
-                })
+                }
             }
             e => Self::Database(e.into()),
         }
@@ -128,62 +90,8 @@ pub(in crate::views) enum UpdateTrainScheduleExceptionError {
     #[view_error(status = NOT_FOUND, context)]
     NotFound { exception_id: i64 },
     #[error(transparent)]
-    OccurrenceIndexAlreadyUsed(
-        #[from]
-        #[view_error]
-        OccurrenceIndexAlreadyUsed,
-    ),
-    #[error(transparent)]
-    TimetableNotFound(
-        #[from]
-        #[view_error]
-        TimetableNotFound,
-    ),
-    #[error(transparent)]
-    InvalidOccurrenceIndex(
-        #[from]
-        #[view_error]
-        InvalidOccurrenceIndex,
-    ),
-    #[error(transparent)]
-    TrainScheduleNotFound(
-        #[from]
-        #[view_error]
-        TrainScheduleNotFound,
-    ),
-    #[error(transparent)]
-    NotPacedTrain(
-        #[from]
-        #[view_error]
-        NotPacedTrain,
-    ),
-    #[error("{0}")]
-    #[from(database::DatabaseError, database::DatabasePoolError)]
-    Database(
-        #[source]
-        #[view_error]
-        DatabaseError,
-    ),
-}
-
-impl From<models::Error> for UpdateTrainScheduleExceptionError {
-    fn from(e: models::Error) -> Self {
-        match e {
-            models::Error::UniqueViolation {
-                constraint,
-                column,
-                value,
-            } if constraint
-                == "train_schedule_exception_timetable_id_train_schedule_id_occ_key"
-                && column == "timetable_id, train_schedule_id, occurrence_index" =>
-            {
-                Self::from(OccurrenceIndexAlreadyUsed {
-                    occurrence_index: value,
-                })
-            }
-            e => Self::Database(e.into()),
-        }
-    }
+    #[from(forward)]
+    Other(#[view_error] TrainScheduleExceptionError),
 }
 
 #[derive(Debug, Error, ViewError, From)]
@@ -241,55 +149,51 @@ impl From<TrainScheduleExceptionForm> for TrainScheduleExceptionChangeset {
     request_body = inline(TrainScheduleExceptionForm),
     responses(
         (status = 200, description = "The train schedule exception has been created", body = TrainScheduleException),
-        CreateTrainScheduleExceptionError
+        TrainScheduleExceptionError
     )
 )]
 pub(in crate::views) async fn create_train_schedule_exception(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(TimetableIdParam { id: timetable_id }): Path<TimetableIdParam>,
     Json(train_schedule_exception_form): Json<TrainScheduleExceptionForm>,
-) -> Result<impl IntoResponse, CreateTrainScheduleExceptionError> {
+) -> Result<impl IntoResponse, TrainScheduleExceptionError> {
     let conn = &mut db_pool.get().await?;
 
     Timetable::exists_or_fail(conn, timetable_id, || {
-        CreateTrainScheduleExceptionError::from(TimetableNotFound { timetable_id })
+        TrainScheduleExceptionError::from(TimetableNotFound { timetable_id })
     })
     .await?;
 
     let train_schedule = models::TrainSchedule::retrieve_or_fail(
         conn.clone(),
         train_schedule_exception_form.train_schedule_id,
-        || {
-            CreateTrainScheduleExceptionError::from(TrainScheduleNotFound {
-                train_schedule_id: train_schedule_exception_form.train_schedule_id,
-            })
+        || TrainScheduleExceptionError::TrainScheduleNotFound {
+            train_schedule_id: train_schedule_exception_form.train_schedule_id,
         },
     )
     .await?;
 
     if train_schedule.pace().is_none() {
-        return Err(CreateTrainScheduleExceptionError::from(NotPacedTrain {
+        return Err(TrainScheduleExceptionError::NotPacedTrain {
             train_schedule_id: train_schedule_exception_form.train_schedule_id,
-        }));
+        });
     }
 
     if let Some(occurrence_index) = train_schedule_exception_form.occurrence_index
         && !train_schedule.is_exception_occurrence_index_valid(occurrence_index)
     {
-        return Err(CreateTrainScheduleExceptionError::from(
-            InvalidOccurrenceIndex {
-                train_schedule_id: train_schedule_exception_form.train_schedule_id,
-                occurrence_index,
-                time_window: train_schedule
-                    .time_window
-                    .map(|t| pg_interval_to_jiff_duration(t).to_string())
-                    .unwrap_or_else(|| "None".to_string()),
-                interval: train_schedule
-                    .interval
-                    .map(|i| pg_interval_to_jiff_duration(i).to_string())
-                    .unwrap_or_else(|| "None".to_string()),
-            },
-        ));
+        return Err(TrainScheduleExceptionError::InvalidOccurrenceIndex {
+            train_schedule_id: train_schedule_exception_form.train_schedule_id,
+            occurrence_index,
+            time_window: train_schedule
+                .time_window
+                .map(|t| pg_interval_to_jiff_duration(t).to_string())
+                .unwrap_or_else(|| "None".to_string()),
+            interval: train_schedule
+                .interval
+                .map(|i| pg_interval_to_jiff_duration(i).to_string())
+                .unwrap_or_else(|| "None".to_string()),
+        });
     }
 
     let train_schedule_exception_changeset: TrainScheduleExceptionChangeset =
@@ -356,21 +260,25 @@ pub(in crate::views) async fn update(
     let train_schedule = models::TrainSchedule::retrieve_or_fail(
         conn.clone(),
         train_schedule_exception_form.train_schedule_id,
-        || UpdateTrainScheduleExceptionError::from(TrainScheduleNotFound { train_schedule_id }),
+        || {
+            UpdateTrainScheduleExceptionError::from(
+                TrainScheduleExceptionError::TrainScheduleNotFound { train_schedule_id },
+            )
+        },
     )
     .await?;
 
     if train_schedule.pace().is_none() {
-        return Err(UpdateTrainScheduleExceptionError::from(NotPacedTrain {
-            train_schedule_id,
-        }));
+        return Err(UpdateTrainScheduleExceptionError::from(
+            TrainScheduleExceptionError::NotPacedTrain { train_schedule_id },
+        ));
     }
 
     if let Some(occurrence_index) = train_schedule_exception_form.occurrence_index
         && !train_schedule.is_exception_occurrence_index_valid(occurrence_index)
     {
         return Err(UpdateTrainScheduleExceptionError::from(
-            InvalidOccurrenceIndex {
+            TrainScheduleExceptionError::InvalidOccurrenceIndex {
                 train_schedule_id: train_schedule_exception_form.train_schedule_id,
                 occurrence_index,
                 time_window: train_schedule

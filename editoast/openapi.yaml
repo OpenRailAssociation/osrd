@@ -7134,33 +7134,6 @@ paths:
               schema:
                 oneOf:
                 - type: object
-                  description: Timetable {timetable_id} could not be found
-                  required:
-                  - type
-                  - status
-                  - message
-                  - context
-                  properties:
-                    context:
-                      type: object
-                      required:
-                      - timetable_id
-                      properties:
-                        timetable_id:
-                          type: integer
-                          format: int64
-                    message:
-                      type: string
-                    status:
-                      type: integer
-                      format: int32
-                      enum:
-                      - '404'
-                    type:
-                      type: string
-                      enum:
-                      - editoast:timetable:not_found
-                - type: object
                   description: Train schedule '{train_schedule_id}', could not be found
                   required:
                   - type
@@ -7214,6 +7187,33 @@ paths:
                       type: string
                       enum:
                       - editoast:train_schedule_exception:not_paced_train
+                - type: object
+                  description: Timetable {timetable_id} could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - timetable_id
+                      properties:
+                        timetable_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:timetable:not_found
         '500':
           description: ''
           content:
@@ -8003,33 +8003,6 @@ paths:
                       enum:
                       - editoast:train_schedule_exception:not_found
                 - type: object
-                  description: Timetable {timetable_id} could not be found
-                  required:
-                  - type
-                  - status
-                  - message
-                  - context
-                  properties:
-                    context:
-                      type: object
-                      required:
-                      - timetable_id
-                      properties:
-                        timetable_id:
-                          type: integer
-                          format: int64
-                    message:
-                      type: string
-                    status:
-                      type: integer
-                      format: int32
-                      enum:
-                      - '404'
-                    type:
-                      type: string
-                      enum:
-                      - editoast:timetable:not_found
-                - type: object
                   description: Train schedule '{train_schedule_id}', could not be found
                   required:
                   - type
@@ -8083,6 +8056,33 @@ paths:
                       type: string
                       enum:
                       - editoast:train_schedule_exception:not_paced_train
+                - type: object
+                  description: Timetable {timetable_id} could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - timetable_id
+                      properties:
+                        timetable_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:timetable:not_found
         '500':
           description: ''
           content:
