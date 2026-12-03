@@ -549,7 +549,9 @@ def _reset_timetable(
     )
 
     # Create a timetable
-    r = _post_with_timeout(session, editoast_url + "/timetable/", json={})
+    r = _post_with_timeout(
+        session, editoast_url + "/timetable/", json={"timetable_type": "CALENDAR"}
+    )
     timetable_id = r.json()["timetable_id"]
     r = _post_with_timeout(
         session,
@@ -559,6 +561,7 @@ def _reset_timetable(
             "name": None,
             "published": False,
             "description": "",
+            "timetable_type": "CALENDAR",
         },
     )
     train_schedule_set_id = r.json()["id"]
