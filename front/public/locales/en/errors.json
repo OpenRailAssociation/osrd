@@ -323,10 +323,9 @@
         "SpeedLimitNotFound": "Speed limit tag '{{speed_limit_tag}}' does not exist"
       }
     },
-    "towedrollingstocks": {
-      "Database": "Internal error",
-      "IdNotFound": "Towed rolling stock '{{towed_rolling_stock_id}}' could not be found",
-      "IsLocked": "Towed rolling stock '{{towed_rolling_stock_id}}' is locked"
+    "towed_rolling_stocks": {
+      "id_not_found": "Towed rolling stock '{{towed_rolling_stock_id}}' could not be found",
+      "is_locked": "Towed rolling stock '{{towed_rolling_stock_id}}' is locked"
     },
     "train_schedule": {
       "BatchNotFound": "'{{count}}' train schedule(s) could not be found",

@@ -324,10 +324,9 @@
         "SpeedLimitNotFound": "Code de composition '{{speed_limit_tag}}' non trouvé"
       }
     },
-    "towedrollingstocks": {
-      "Database": "Erreur interne",
-      "IdNotFound": "Matériel remorqué '{{towed_rolling_stock_id}}' non trouvé",
-      "IsLocked": "Matériel remorqué '{{towed_rolling_stock_id}}' est verrouillé"
+    "towed_rolling_stocks": {
+      "id_not_found": "Matériel remorqué '{{towed_rolling_stock_id}}' non trouvé",
+      "is_locked": "Matériel remorqué '{{towed_rolling_stock_id}}' est verrouillé"
     },
     "train_schedule": {
       "BatchNotFound": "'{{count}}' circulation(s) sont introuvable(s)",

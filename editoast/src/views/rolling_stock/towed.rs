@@ -1,7 +1,6 @@
 use std::sync::Arc;
 
-use crate::error::InternalError;
-use crate::error::Result;
+use crate::views::DatabaseError;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
@@ -12,7 +11,8 @@ use axum::extract::Query;
 use axum::extract::State;
 use axum::http::StatusCode;
 use database::DbConnectionPool;
-use editoast_derive::EditoastError;
+use derive_more::From;
+use editoast_derive::ViewError;
 use models::TowedRollingStock;
 use models::prelude::*;
 use serde::Deserialize;
@@ -23,21 +23,43 @@ use utoipa::ToSchema;
 
 use schemas::TowedRollingStock as TowedRollingStockForm;
 
-#[derive(Debug, Error, EditoastError)]
-#[editoast_error(base_id = "towedrollingstocks")]
-pub enum TowedRollingStockError {
-    #[error("Towed rolling stock '{towed_rolling_stock_id}' could not be found")]
-    #[editoast_error(status = 404)]
-    IdNotFound { towed_rolling_stock_id: i64 },
-
-    #[error("Towed rolling stock '{towed_rolling_stock_id}' is locked")]
-    #[editoast_error(status = 409)]
-    IsLocked { towed_rolling_stock_id: i64 },
-
-    #[error(transparent)]
-    #[editoast_error(status = 500)]
-    Database(#[from] models::Error),
+#[derive(Debug, Error, ViewError)]
+#[error("Towed rolling stock '{towed_rolling_stock_id}' could not be found")]
+#[view_error(status = NOT_FOUND, context)]
+pub(in crate::views) struct IdNotFound {
+    towed_rolling_stock_id: i64,
 }
+
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum TowedRollingStocksError {
+    #[error(transparent)]
+    IdNotFound(
+        #[from]
+        #[view_error]
+        IdNotFound,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
+#[derive(Debug, Error, ViewError, From)]
+#[view_error(path = towed_rolling_stocks)]
+pub(in crate::views) enum PutTowedRollingStocksError {
+    #[error("Towed rolling stock '{towed_rolling_stock_id}' is locked")]
+    #[view_error(status = CONFLICT)]
+    IsLocked { towed_rolling_stock_id: i64 },
+    #[error(transparent)]
+    IdNotFound(
+        #[from]
+        #[view_error]
+        IdNotFound,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
 #[derive(Debug, Deserialize, IntoParams, ToSchema)]
 #[into_params(parameter_in = Query)]
 pub(in crate::views) struct PostTowedRollingStockQueryParams {
@@ -53,14 +75,15 @@ pub(in crate::views) struct PostTowedRollingStockQueryParams {
     params(PostTowedRollingStockQueryParams),
     request_body = TowedRollingStockForm,
     responses(
-        (status = 200, description = "The created towed rolling stock", body = TowedRollingStock)
+        (status = 200, description = "The created towed rolling stock", body = TowedRollingStock),
+        DatabaseError
     )
 )]
 pub(in crate::views) async fn post(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Query(query_params): Query<PostTowedRollingStockQueryParams>,
     Json(towed_rolling_stock_form): Json<TowedRollingStockForm>,
-) -> Result<Json<TowedRollingStock>> {
+) -> Result<Json<TowedRollingStock>, DatabaseError> {
     let conn = &mut db_pool.get().await?;
     let rolling_stock_changeset: Changeset<TowedRollingStock> = towed_rolling_stock_form.into();
 
@@ -88,12 +111,13 @@ pub(in crate::views) struct TowedRollingStockCountList {
     params(PaginationQueryParams<50>),
     responses(
         (status = 200, body = inline(TowedRollingStockCountList)),
+        DatabaseError
     )
 )]
 pub(in crate::views) async fn get_list(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Query(page_settings): Query<PaginationQueryParams<50>>,
-) -> Result<Json<TowedRollingStockCountList>> {
+) -> Result<Json<TowedRollingStockCountList>, DatabaseError> {
     let settings = page_settings
         .into_selection_settings()
         .order_by(|| TowedRollingStock::ID.asc());
@@ -118,6 +142,7 @@ pub struct TowedRollingStockIdParam {
     params(TowedRollingStockIdParam),
     responses(
         (status = 200, body = TowedRollingStock, description = "The requested towed rolling stock"),
+        TowedRollingStocksError
     )
 )]
 pub(in crate::views) async fn get_by_id(
@@ -125,12 +150,12 @@ pub(in crate::views) async fn get_by_id(
     Path(TowedRollingStockIdParam {
         towed_rolling_stock_id,
     }): Path<TowedRollingStockIdParam>,
-) -> Result<Json<TowedRollingStock>> {
+) -> Result<Json<TowedRollingStock>, TowedRollingStocksError> {
     let towed_rolling_stock =
         TowedRollingStock::retrieve_or_fail(db_pool.get().await?, towed_rolling_stock_id, || {
-            TowedRollingStockError::IdNotFound {
+            TowedRollingStocksError::from(IdNotFound {
                 towed_rolling_stock_id,
-            }
+            })
         })
         .await?;
     Ok(Json(towed_rolling_stock))
@@ -143,7 +168,8 @@ pub(in crate::views) async fn get_by_id(
     params(TowedRollingStockIdParam),
     request_body = TowedRollingStockForm,
     responses(
-        (status = 200, description = "The modified towed rolling stock", body = TowedRollingStock)
+        (status = 200, description = "The modified towed rolling stock", body = TowedRollingStock),
+        PutTowedRollingStocksError
     )
 )]
 pub(in crate::views) async fn put_by_id(
@@ -152,24 +178,23 @@ pub(in crate::views) async fn put_by_id(
         towed_rolling_stock_id,
     }): Path<TowedRollingStockIdParam>,
     Json(towed_rolling_stock_form): Json<TowedRollingStockForm>,
-) -> Result<Json<TowedRollingStock>> {
+) -> Result<Json<TowedRollingStock>, PutTowedRollingStocksError> {
     let new_towed_rolling_stock = db_pool
         .get()
         .await?
-        .transaction::<_, InternalError, _, _>(async move |conn| {
+        .transaction::<_, PutTowedRollingStocksError, _, _>(async move |conn| {
             let existing_rolling_stock =
                 TowedRollingStock::retrieve_or_fail(conn.clone(), towed_rolling_stock_id, || {
-                    TowedRollingStockError::IdNotFound {
+                    PutTowedRollingStocksError::from(IdNotFound {
                         towed_rolling_stock_id,
-                    }
+                    })
                 })
                 .await?;
 
             if existing_rolling_stock.locked {
-                return Err(TowedRollingStockError::IsLocked {
+                return Err(PutTowedRollingStocksError::IsLocked {
                     towed_rolling_stock_id,
-                }
-                .into());
+                });
             }
 
             if towed_rolling_stock_form != existing_rolling_stock.clone().into() {
@@ -179,9 +204,9 @@ pub(in crate::views) async fn put_by_id(
                 let new_towed_rolling_stock = towed_rolling_stock_changeset
                     .update(&mut conn.clone(), towed_rolling_stock_id)
                     .await?
-                    .ok_or(TowedRollingStockError::IdNotFound {
+                    .ok_or(PutTowedRollingStocksError::from(IdNotFound {
                         towed_rolling_stock_id,
-                    })?;
+                    }))?;
                 Ok(new_towed_rolling_stock)
             } else {
                 Ok(existing_rolling_stock)
@@ -206,22 +231,23 @@ pub(in crate::views) struct TowedRollingStockLockedForm {
     params(TowedRollingStockIdParam),
     request_body = TowedRollingStockLockedForm,
     responses(
-        (status = 204, description = "No content when successful")
+        (status = 204, description = "No content when successful"),
+        TowedRollingStocksError
     )
 )]
 pub(in crate::views) async fn patch_by_id_locked(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(towed_rolling_stock_id): Path<i64>,
     Json(TowedRollingStockLockedForm { locked }): Json<TowedRollingStockLockedForm>,
-) -> Result<StatusCode> {
+) -> Result<StatusCode, TowedRollingStocksError> {
     let conn = &mut db_pool.get().await?;
 
     TowedRollingStock::changeset()
         .locked(locked)
         .update_or_fail(conn, towed_rolling_stock_id, || {
-            TowedRollingStockError::IdNotFound {
+            TowedRollingStocksError::from(IdNotFound {
                 towed_rolling_stock_id,
-            }
+            })
         })
         .await?;
 
