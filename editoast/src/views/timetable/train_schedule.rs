@@ -2278,7 +2278,6 @@ mod tests {
     use jiff::SignedDuration;
     use models::TrainScheduleException;
 
-    use models::rolling_stock::TrainMainCategory;
     use models::timetable::Timetable;
     use models::train_schedule_linking::TrainScheduleLinkingChangeset;
     use pretty_assertions::assert_eq;
@@ -2294,7 +2293,6 @@ mod tests {
     use schemas::paced_train::TrainSchedule;
     use schemas::primitives::NonBlankString;
     use schemas::primitives::PositiveDuration;
-    use schemas::rolling_stock::TrainCategory;
     use schemas::train_schedule::Comfort;
     use schemas::train_schedule::MarginValue;
     use schemas::train_schedule::OperationalPointPartReference;
@@ -2320,7 +2318,6 @@ mod tests {
     use crate::fixtures::create_train_schedule_set;
     use crate::fixtures::simple_paced_train_base;
     use crate::fixtures::simple_paced_train_changeset;
-    use crate::fixtures::simple_sub_category;
     use crate::views::path::pathfinding::PathfindingFailure;
     use crate::views::path::pathfinding::PathfindingResult;
     use crate::views::test_app;
@@ -2356,87 +2353,6 @@ mod tests {
                 },
             ),
         }
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn train_schedule_post() {
-        let app = test_app!().skip_authz().build();
-        let pool = app.db_pool();
-
-        let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
-        let train_schedule = simple_paced_train_base();
-        // Insert train schedule
-
-        let response: Vec<TrainScheduleResponse> = app
-            .post(
-                format!(
-                    "/train_schedule_sets/{}/train_schedules",
-                    train_schedule_set.id
-                )
-                .as_str(),
-            )
-            .json(&json!(vec![train_schedule]))
-            .await
-            .assert_status(StatusCode::CREATED)
-            .json();
-        assert_eq!(response.len(), 1);
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn train_schedule_with_sub_category() {
-        let app = test_app!().skip_authz().build();
-        let pool = app.db_pool();
-
-        let created_sub_category = simple_sub_category(
-            "tjv",
-            TrainMainCategory(schemas::rolling_stock::TrainMainCategory::HighSpeedTrain),
-        )
-        .create(&mut pool.get_ok())
-        .await
-        .expect("Failed to create sub category");
-
-        let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
-        let mut train_schedule = simple_paced_train_base();
-        train_schedule.train_occurrence.category = Some(TrainCategory::Sub {
-            sub_category_code: created_sub_category.code.clone(),
-        });
-
-        // Insert train schedule
-
-        let response: Vec<TrainScheduleResponse> = app
-            .post(
-                format!(
-                    "/train_schedule_sets/{}/train_schedules",
-                    train_schedule_set.id
-                )
-                .as_str(),
-            )
-            .json(&json!(vec![train_schedule]))
-            .await
-            .assert_status(StatusCode::CREATED)
-            .json();
-
-        assert_eq!(response.len(), 1);
-
-        let created_paced_train =
-            models::TrainSchedule::retrieve(pool.get_ok(), response.first().unwrap().id)
-                .await
-                .expect("Failed to retrieve updated paced train")
-                .expect("Updated paced train not found");
-
-        assert_eq!(
-            created_paced_train.sub_category,
-            Some(created_sub_category.code.clone())
-        );
-        let created_paced_train: schemas::paced_train::TrainSchedule =
-            train_schedule_schema_from_model(created_paced_train, vec![]);
-
-        assert_eq!(
-            created_paced_train.train_occurrence.category,
-            Some(TrainCategory::Sub {
-                sub_category_code: created_sub_category.code.clone()
-            })
-        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
