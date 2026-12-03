@@ -313,10 +313,9 @@
         "SpeedLimitNotFound": "速限標籤「{{speed_limit_tag}}」不存在"
       }
     },
-    "towedrollingstocks": {
-      "Database": "內部錯誤",
-      "IdNotFound": "找不到被牽引車輛「{{towed_rolling_stock_id}}」",
-      "IsLocked": "被牽引車輛「{{towed_rolling_stock_id}}」已鎖定"
+    "towed_rolling_stocks": {
+      "id_not_found": "找不到被牽引車輛「{{towed_rolling_stock_id}}」",
+      "is_locked": "被牽引車輛「{{towed_rolling_stock_id}}」已鎖定"
     },
     "train_schedule": {
       "BatchNotFound": "找不到「{{count}}」筆列車時刻表",

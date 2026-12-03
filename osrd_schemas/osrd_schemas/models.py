@@ -2153,50 +2153,6 @@ class EditoastTimetableErrorTrainScheduleSetsNotFound(BaseModel):
     )
 
 
-class EditoastTowedRollingStockErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(title="EditoastTowedRollingStockErrorDatabaseContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:towedrollingstocks:Database"] = (
-        "editoast:towedrollingstocks:Database"
-    )
-
-
-class EditoastTowedRollingStockErrorIdNotFoundContext(BaseModel):
-    towed_rolling_stock_id: StrictInt
-
-
-class EditoastTowedRollingStockErrorIdNotFound(BaseModel):
-    context: Annotated[
-        EditoastTowedRollingStockErrorIdNotFoundContext | None,
-        Field(title="EditoastTowedRollingStockErrorIdNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:towedrollingstocks:IdNotFound"] = (
-        "editoast:towedrollingstocks:IdNotFound"
-    )
-
-
-class EditoastTowedRollingStockErrorIsLockedContext(BaseModel):
-    towed_rolling_stock_id: StrictInt
-
-
-class EditoastTowedRollingStockErrorIsLocked(BaseModel):
-    context: Annotated[
-        EditoastTowedRollingStockErrorIsLockedContext | None,
-        Field(title="EditoastTowedRollingStockErrorIsLockedContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[409] = 409
-    type: Literal["editoast:towedrollingstocks:IsLocked"] = (
-        "editoast:towedrollingstocks:IsLocked"
-    )
-
-
 class EditoastTrainScheduleErrorBatchNotFoundContext(BaseModel):
     count: StrictInt
 
@@ -4895,9 +4851,6 @@ class EditoastError(
         | EditoastTimetableErrorTimeout
         | EditoastTimetableErrorTrainScheduleNotFound
         | EditoastTimetableErrorTrainScheduleSetsNotFound
-        | EditoastTowedRollingStockErrorDatabase
-        | EditoastTowedRollingStockErrorIdNotFound
-        | EditoastTowedRollingStockErrorIsLocked
         | EditoastTrainScheduleErrorBatchNotFound
         | EditoastTrainScheduleErrorDatabase
         | EditoastTrainScheduleErrorExceptionNotFound
@@ -5045,9 +4998,6 @@ class EditoastError(
         | EditoastTimetableErrorTimeout
         | EditoastTimetableErrorTrainScheduleNotFound
         | EditoastTimetableErrorTrainScheduleSetsNotFound
-        | EditoastTowedRollingStockErrorDatabase
-        | EditoastTowedRollingStockErrorIdNotFound
-        | EditoastTowedRollingStockErrorIsLocked
         | EditoastTrainScheduleErrorBatchNotFound
         | EditoastTrainScheduleErrorDatabase
         | EditoastTrainScheduleErrorExceptionNotFound
