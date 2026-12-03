@@ -45,7 +45,7 @@ The first time the container starts up, the `osrd-ui` library will be missing. T
 build errors, which should go away as soon as `osrd-ui` gets built. Restarting the `front` container
 helps getting rid of lingering `oxlint` errors.
 
-### Outside of Docker
+### Outside of Docker, with a local backend
 
 If for some reason you can't or don't want to use the docker image during development, you can run
 the server directly from your development host.
@@ -75,3 +75,16 @@ must pass through the `gateway`.
 > [!NOTE]
 > We use `--host 127.0.0.1` to let Vite know it should also bind to Docker's `bridge`
 > network interface, so the `gateway` can proxy the requests accordingly.
+
+### Outside of Docker, with a remote backend
+
+If you want to run the frontend with a remote backend, you can set
+`OSRD_VITE_PROXY`. Note that the frontend's API version must match the
+backend's.
+
+For example, to run the frontend with the [public demo server](https://demo.osrd.fr):
+
+```sh
+export OSRD_VITE_PROXY=https://demo.osrd.fr
+npm start
+```
