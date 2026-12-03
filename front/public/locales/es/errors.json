@@ -116,9 +116,6 @@
     "timetable": {
       "Database": "Error interno (base de datos)"
     },
-    "towedrollingstocks": {
-      "Database": "Error interno"
-    },
     "train_schedule": {
       "InfraNotFound": "No se pudo encontrar la infraestructura «{{infra_id}}»"
     },

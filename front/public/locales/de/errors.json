@@ -272,10 +272,9 @@
         "speed_limit_not_found": "Geschwindigkeitsbegrenzung '{{speed_limit_tag}}' existiert nicht"
       }
     },
-    "towedrollingstocks": {
-      "Database": "Interner Fehler",
-      "IdNotFound": "Wagen '{{towed_rolling_stock_id}}' nicht gefunden",
-      "IsLocked": "Wagen '{{towed_rolling_stock_id}}' ist schreibgeschützt"
+    "towed_rolling_stocks": {
+      "id_not_found": "Wagen '{{towed_rolling_stock_id}}' nicht gefunden",
+      "is_locked": "Wagen '{{towed_rolling_stock_id}}' ist schreibgeschützt"
     },
     "train_schedule": {
       "BatchNotFound": "'{{count}}' Zugfahrplan(e) wurden nicht gefunden",
