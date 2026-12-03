@@ -207,8 +207,7 @@ pub(in crate::views) async fn similar_trains(
             new_train::Waypoint::passing_by(id)
         }
     });
-    let new_train =
-        new_train::NewTrain::new(new_train_waypoints).map_err(SimilarTrainsError::from)?;
+    let new_train = new_train::NewTrain::new(new_train_waypoints)?;
 
     tracing::debug!(
         n_segments = new_train.segment_endpoints().count(),
