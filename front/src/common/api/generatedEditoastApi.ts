@@ -2117,7 +2117,8 @@ export type GetElectricalProfileSetByElectricalProfileSetIdLevelOrderApiResponse
 export type GetElectricalProfileSetByElectricalProfileSetIdLevelOrderApiArg = {
   electricalProfileSetId: number;
 };
-export type GetHealthApiResponse = unknown;
+export type GetHealthApiResponse =
+  /** status 200 Check if Editoast is running correctly */ string;
 export type GetHealthApiArg = void;
 export type GetInfraApiResponse =
   /** status 200 All infras, paginated */ PaginationStats & {
@@ -2208,7 +2209,8 @@ export type GetInfraByInfraIdBboxApiArg = {
   /** An existing infra ID */
   infraId: number;
 };
-export type PostInfraByInfraIdCloneApiResponse = unknown;
+export type PostInfraByInfraIdCloneApiResponse =
+  /** status 200 The new infra ID */ number;
 export type PostInfraByInfraIdCloneApiArg = {
   /** An existing infra ID */
   infraId: number;
@@ -3385,6 +3387,18 @@ export type PostWorkerLoadApiArg = {
     timetable_id?: number | null;
   };
 };
+export type EditoastMiddlewareUnauthenticated = {
+  context: object;
+  message: string;
+  status: 401;
+  type: "editoast:middleware:unauthenticated";
+};
+export type EditoastMiddlewareForbiddenImpersonation = {
+  context: object;
+  message: string;
+  status: 403;
+  type: "editoast:middleware:forbidden_impersonation";
+};
 export type EditoastFileNotFound = {
   context: {
     file: string;
@@ -3393,20 +3407,14 @@ export type EditoastFileNotFound = {
   status: 404;
   type: "editoast:file_not_found";
 };
-export type StandardGrant = "RESTRICTED_READER" | "READER" | "WRITER" | "OWNER";
-export type ResourceType = "infra" | "rolling_stock" | "project";
-export type GrantBody = {
-  grant: StandardGrant;
-  resource_id: number;
-  resource_type: ResourceType;
-  subject_id: number;
+export type EditoastMiddlewareImpersonatedUserNotFound = {
+  context: {
+    identity: string;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:middleware:impersonated_user_not_found";
 };
-export type RevokeBody = {
-  resource_id: number;
-  resource_type: ResourceType;
-  subject_id: number;
-};
-export type Role = "Admin" | "Stdcm" | "OperationalStudies";
 export type EditoastDatabaseInternal = {
   context: object;
   message: string;
@@ -3425,6 +3433,20 @@ export type EditoastDatabaseUnavailable = {
   status: 503;
   type: "editoast:database:unavailable";
 };
+export type StandardGrant = "RESTRICTED_READER" | "READER" | "WRITER" | "OWNER";
+export type ResourceType = "infra" | "rolling_stock" | "project";
+export type GrantBody = {
+  grant: StandardGrant;
+  resource_id: number;
+  resource_type: ResourceType;
+  subject_id: number;
+};
+export type RevokeBody = {
+  resource_id: number;
+  resource_type: ResourceType;
+  subject_id: number;
+};
+export type Role = "Admin" | "Stdcm" | "OperationalStudies";
 export type EditoastGroupNotFound = {
   context: {
     group_id: number;

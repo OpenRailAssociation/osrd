@@ -5,6 +5,7 @@ use heck::ToPascalCase as _;
 use itertools::Either;
 use itertools::Itertools as _;
 use tracing::debug;
+use utoipa::IntoResponses as _;
 use utoipa::OpenApi;
 use utoipa::openapi::HttpMethod;
 use utoipa::openapi::PathItem;
@@ -21,6 +22,7 @@ use utoipa::openapi::schema::SchemaType;
 use utoipa::openapi::schema::Type;
 
 use crate::error::ErrorDefinition;
+use crate::views::server::middlewares::MiddlewareError;
 use crate::views::server::router::FlattenedPath;
 use crate::views::service_router;
 
@@ -206,10 +208,14 @@ impl OpenApiRoot {
         let mut all_schemas = Vec::new();
         for FlattenedPath {
             path_segments,
-            path_item,
+            mut path_item,
             schemas,
         } in flattened_paths
         {
+            for operation in path_item_operations_mut(&mut path_item) {
+                extend_with_middleware_error_responses(&mut operation.responses.responses);
+            }
+
             let mut path = path_segments
                 .into_iter()
                 .map(String::from)
@@ -264,6 +270,48 @@ impl OpenApiRoot {
         set_search_query_titles(&mut openapi);
         check_variant_titles(&openapi);
         openapi
+    }
+}
+
+fn extend_with_middleware_error_responses(
+    responses: &mut BTreeMap<String, RefOr<utoipa::openapi::Response>>,
+) {
+    for (status, response) in MiddlewareError::responses() {
+        match responses.entry(status) {
+            Entry::Vacant(entry) => {
+                entry.insert(response);
+            }
+            Entry::Occupied(mut entry) => {
+                let RefOr::T(existing_response) = entry.get_mut() else {
+                    panic!(
+                        "openapi: responses references are not supported ({})",
+                        entry.key()
+                    );
+                };
+                let RefOr::T(mut mid_response) = response else {
+                    unreachable!(
+                        "openapi: MiddlewareError does not generate responses references (ViewError)"
+                    );
+                };
+                let mid_schema = mid_response
+                    .content
+                    .swap_remove("application/json")
+                    .and_then(|content| content.schema)
+                    .expect("all MiddlewareError responses are a json schema");
+                if let Some(content) = existing_response.content.get_mut("application/json") {
+                    let schema = content
+                        .schema
+                        .take()
+                        .expect("openapi: application/json response without a schema");
+                    content.schema = Some(RefOr::T(Schema::OneOf(
+                        utoipa::openapi::OneOfBuilder::new()
+                            .item(schema)
+                            .item(mid_schema)
+                            .build(),
+                    )));
+                }
+            }
+        }
     }
 }
 
