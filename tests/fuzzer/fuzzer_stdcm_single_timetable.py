@@ -22,12 +22,14 @@ from tests.scenario import Scenario
 
 _TIMEOUT = 300
 
-_EDITOAST_URL = "http://127.0.0.1:8090/"
-_INFRA_NAME = "France"
-_INFRA_ID = None
-_TIMETABLE_ID = 0
-_TRAIN_SCHEDULE_SET_ID = 0
+_EDITOAST_URL = os.environ.get("FUZZER_EDITOAST_URL", "http://127.0.0.1:8090/")
+_INFRA_NAME = os.environ.get("FUZZER_INFRA_NAME", default="France")
+_INFRA_ID = os.environ.get("FUZZER_INFRA_ID")
+_TIMETABLE_ID = int(os.environ.get("FUZZER_TIMETABLE_ID", "0"))
+_TRAIN_SCHEDULE_SET_ID = int(os.environ.get("FUZZER_TRAIN_SCHEDULE_SET_ID", "0"))
 _FORCED_OP_STOPS = os.environ.get("FUZZER_FORCED_OP_STOPS")
+_SEED = os.environ.get("FUZZER_SEED")
+_N_TESTS = int(os.environ.get("FUZZER_N_TESTS", "10000"))
 
 """
 Generates random stdcm requests on a single infra + fixed timetable.
@@ -39,7 +41,7 @@ testing. May not always be up-to-date.
 
 Note: on an imported infra and timetables, tests take a while.
 
-Usage: `FUZZER_FORCED_OP_STOPS=path/to/forced_op_stops.json uv run python -m fuzzer.fuzzer_stdcm_single_timetable`
+Usage: `FUZZER_FORCED_OP_STOPS=path/to/forced_op_stops.json FUZZER_INFRA_ID=19 FUZZER_TIMETABLE_ID=802 FUZZER_SEED=42 FUZZER_N_TESTS=10 uv run python -m fuzzer.fuzzer_stdcm_single_timetable`
 """
 
 
@@ -305,12 +307,17 @@ def _get_towed_rolling_stock_ids(session: Session, editoast_url: str) -> list[in
 
 if __name__ == "__main__":
     session = conftest.session_no_fixture()
-    infra_id = _INFRA_ID or get_infra(_EDITOAST_URL, _INFRA_NAME, session)
+    infra_id = (
+        int(_INFRA_ID)
+        if _INFRA_ID is not None
+        else get_infra(_EDITOAST_URL, _INFRA_NAME, session)
+    )
     run(
         _EDITOAST_URL,
         towed_rs=None,
         scenario=Scenario(-1, -1, -1, infra_id, _TIMETABLE_ID, _TRAIN_SCHEDULE_SET_ID),
         session=session,
-        n_test=10_000,
+        n_test=_N_TESTS,
         log_folder=Path(__file__).parent / "errors",
+        seed=int(_SEED) if _SEED is not None else None,
     )
