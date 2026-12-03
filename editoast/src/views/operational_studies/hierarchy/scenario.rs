@@ -239,10 +239,14 @@ pub(in crate::views) async fn create(
     )
 )]
 pub(in crate::views) async fn delete(
-    State(db_pool): State<Arc<DbConnectionPool>>,
+    State(AppState {
+        db_pool, openfga, ..
+    }): State<AppState>,
+    Extension(authn_state): Extension<authentication::State>,
     Path(ScenarioIdParam { scenario_id }): Path<ScenarioIdParam>,
 ) -> Result<impl IntoResponse> {
     let conn = db_pool.get().await?;
+    let authorizer = authn_state.authorizer(&openfga);
 
     conn.transaction(async move |conn| {
         let scenario = Scenario::retrieve_or_fail(conn.clone(), scenario_id, || {
@@ -253,15 +257,19 @@ pub(in crate::views) async fn delete(
         Study::transactional_content_update(
             conn,
             scenario.study_id,
-            async move |mut conn, _study, _project| {
+            async move |mut conn, _study, project| {
+                project_privilege_check(authz::Project(project.id), ProjectPrivilege::HasAccess)
+                    .run::<AuthorizationError, _>(&authorizer)
+                    .await?;
+
                 scenario.delete(&mut conn).await?;
-                Ok::<_, ScenarioError>(())
+                Ok::<_, InternalError>(())
             },
         )
         .await
         .map_err(ScenarioError::from)??;
 
-        Ok::<_, ScenarioError>(())
+        Ok::<_, InternalError>(())
     })
     .await?;
 
