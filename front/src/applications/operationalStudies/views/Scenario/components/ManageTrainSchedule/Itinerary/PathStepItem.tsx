@@ -46,15 +46,25 @@ type StatusIconProps = {
 };
 
 const StatusIcon = ({ pathStep, isOpValid, isInvalid, isPathStepNameEmpty }: StatusIconProps) => {
+  const { t } = useTranslation('operational-studies', {
+    keyPrefix: 'manageTrainSchedule.itineraryModal',
+  });
   const loc = pathStep.location;
   const icon = !loc ? (
     <Infrastructure size="lg" />
   ) : loc.type === 'track_offset' ? (
-    <TrackOffset size="lg" />
+    <TrackOffset
+      size="lg"
+      title={
+        isOpValid
+          ? t('waypointStatus.recognizedTrackOffset')
+          : t('waypointStatus.unrecognizedTrackOffset')
+      }
+    />
   ) : isOpValid ? (
-    <InfrastructureValid size="lg" />
+    <InfrastructureValid size="lg" title={t('waypointStatus.recognizedOperationalPoint')} />
   ) : (
-    <InfrastructureInvalid size="lg" />
+    <InfrastructureInvalid size="lg" title={t('waypointStatus.unrecognizedOperationalPoint')} />
   );
 
   return (

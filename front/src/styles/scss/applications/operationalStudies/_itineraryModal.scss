@@ -505,10 +505,12 @@
 
                 &:has(.path-step-op-status-icon.valid) {
                   background-color: var(--success5);
+                  cursor: help;
                 }
 
                 &:has(.path-step-op-status-icon.invalid) {
                   background-color: var(--warning5);
+                  cursor: help;
                 }
 
                 &:has(.path-step-op-status-icon.placeholder) {

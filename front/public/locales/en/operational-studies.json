@@ -496,7 +496,13 @@
       "trainName": "Train name",
       "uic": "UIC",
       "uicCode": "UIC code",
-      "unknownTrack": "Unknown track at {{names}}"
+      "unknownTrack": "Unknown track at {{names}}",
+      "waypointStatus": {
+        "recognizedOperationalPoint": "Operational point recognized within the infrastructure",
+        "recognizedTrackOffset": "Free point recognized within the infrastructure",
+        "unrecognizedOperationalPoint": "Operational point not recognized within the infrastructure",
+        "unrecognizedTrackOffset": "Free point not recognized within the infrastructure"
+      }
     },
     "launchPathFinding": "Launch pathfinding",
     "missingPathSteps": "At least one pathstep wasn't found in the infrastructure",
