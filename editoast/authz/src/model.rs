@@ -240,6 +240,7 @@ pub enum Role {
     Admin,
     Stdcm,
     OperationalStudies,
+    DebugSTDCM,
 }
 
 impl fga::model::Type for Role {

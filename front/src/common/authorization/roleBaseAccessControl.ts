@@ -33,7 +33,7 @@ export const REQUIRED_USER_ROLES_FOR: RequiredUserRolesFor = {
     OPERATIONAL_STUDIES: ['OperationalStudies'],
   },
   FEATURES: {
-    ACCESS_STDCM_DEBUG: ['Admin'],
+    ACCESS_STDCM_DEBUG: ['DebugSTDCM'],
     CREATE_NEW_PROJECT_STUDY_SCENARIO: ['OperationalStudies'],
   },
 };

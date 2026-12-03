@@ -3,6 +3,7 @@
   "editGroups": "Edit groups",
   "roles": {
     "Admin": "Admin",
+    "DebugSTDCM": "ST DCM Debugging Access",
     "OperationalStudies": "Operational Studies",
     "Stdcm": "ST DCM"
   },
