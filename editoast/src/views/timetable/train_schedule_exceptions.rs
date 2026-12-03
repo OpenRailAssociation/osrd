@@ -298,8 +298,7 @@ pub(in crate::views) async fn create_train_schedule_exception(
         train_schedule_exception_changeset.timetable_id(timetable_id);
     let train_schedule_exception: TrainScheduleException = train_schedule_exception_changeset
         .create(conn)
-        .await
-        .map_err(CreateTrainScheduleExceptionError::from)?
+        .await?
         .into();
 
     Ok(Json(train_schedule_exception))
