@@ -4506,6 +4506,12 @@ class SimulatedStep(BaseModel):
     """
     The offset in mm from the beginning of the simulation at which the step is reached.
     """
+    stop_duration: Annotated[
+        StrictInt | None, Field(title="Simulated Stop Duration")
+    ] = None
+    """
+    Simulated stop duration in ms, if any
+    """
     op_id: Annotated[StrictStr, Field(title="Operational Point Identifier")]
     """
     The identifier of the operational point reached at this step

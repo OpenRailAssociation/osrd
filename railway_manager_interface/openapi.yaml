@@ -290,6 +290,10 @@ components:
           type: integer
           title: Path Item Position
           description: The offset in mm from the beginning of the simulation at which the step is reached.
+        stop_duration:
+          type: integer
+          title: Simulated Stop Duration
+          description: Simulated stop duration in ms, if any
         op_id:
           type: string
           title: Operational Point Identifier

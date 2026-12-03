@@ -348,6 +348,8 @@ export type SimulatedStep = {
   path_item_time: number;
   /** The offset in mm from the beginning of the simulation at which the step is reached. */
   path_item_position: number;
+  /** Simulated stop duration in ms, if any */
+  stop_duration?: number;
   /** The identifier of the operational point reached at this step */
   op_id: string;
   /** The name of the occupied track local to the current operational point */

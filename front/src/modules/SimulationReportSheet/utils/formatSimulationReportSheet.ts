@@ -100,14 +100,14 @@ function getTimeAtPosition(position: number, train: TrainSimulation): Date {
 
 /**
  * @param position Distance from the beginning of the path in mm
- * @param train Object containing simulated train positions, times, and departure time
+ * @param train Object containing simulated train positions, speed and times
  * @returns The duration in milliseconds between the first and last occurrence of the position in the train simulation, or null if the position is not a stop.
  *
  * Here we do not consider the train departure and arrival as stops unless the stop duration at these points is non zero.
  */
 export function getStopDurationAtPosition(
   position: number,
-  train: TrainSimulation
+  train: Pick<TrainSimulation, 'positions' | 'speeds' | 'times'>
 ): Duration | null {
   const firstIndex = train.positions.indexOf(position);
   const lastIndex = train.positions.lastIndexOf(position);
