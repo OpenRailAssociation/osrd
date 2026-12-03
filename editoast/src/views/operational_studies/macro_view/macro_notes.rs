@@ -8,7 +8,7 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use database::DbConnectionPool;
-use editoast_derive::EditoastError;
+use editoast_derive::ViewError;
 use itertools::Itertools as _;
 use serde::Deserialize;
 use serde::Serialize;
@@ -16,8 +16,9 @@ use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-use crate::error::Result;
+use crate::views::DatabaseError;
+use crate::views::operational_studies::hierarchy::scenario::ScenarioError;
+use crate::views::operational_studies::hierarchy::scenario::ScenarioNotFound;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
@@ -26,32 +27,27 @@ use models::prelude::*;
 use models::scenario::Scenario;
 use models::tags::Tags;
 
-#[derive(Debug, Error, EditoastError, derive_more::From)]
-#[editoast_error(base_id = "macro_note")]
-enum MacroNoteError {
-    #[error("Scenario '{scenario_id}' could not be found")]
-    #[editoast_error(status = 404)]
-    ScenarioNotFound { scenario_id: i64 },
-
-    #[error("Note '{note_id}' could not be found")]
-    #[editoast_error(status = 404)]
-    NotFound { note_id: i64 },
-
-    #[error(transparent)]
-    #[editoast_error(status = 500)]
-    #[from(models::Error, database::DatabaseError)]
-    Database(models::Error),
+#[derive(Debug, Error, ViewError)]
+#[error("Note '{note_id}', could not be found")]
+#[view_error(status = NOT_FOUND, context, path = macro_note::not_found)]
+pub(in crate::views) struct MacroNoteNotFound {
+    note_id: i64,
 }
 
-impl From<models::scenario::Error> for MacroNoteError {
-    fn from(e: models::scenario::Error) -> Self {
-        match e {
-            models::scenario::Error::NotFound { scenario_id } => {
-                MacroNoteError::ScenarioNotFound { scenario_id }
-            }
-            models::scenario::Error::Database(e) => MacroNoteError::Database(e),
-        }
-    }
+#[derive(Debug, Error, ViewError, derive_more::From)]
+pub(in crate::views) enum MacroNoteError {
+    #[error(transparent)]
+    #[from(models::scenario::Error, ScenarioNotFound)]
+    Scenario(#[view_error] ScenarioError),
+    #[error(transparent)]
+    NotFound(
+        #[from]
+        #[view_error]
+        MacroNoteNotFound,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
 #[derive(IntoParams, Deserialize)]
@@ -141,14 +137,14 @@ pub(in crate::views) struct ListMacroNotesQueryParams {
     params(ListMacroNotesQueryParams, PaginationQueryParams<100>),
     responses(
         (status = 200, body = MacroNoteListResponse, description = "List of macro notes for the requested scenario"),
+        DatabaseError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Query(ListMacroNotesQueryParams { scenario_id }): Query<ListMacroNotesQueryParams>,
     Query(pagination_params): Query<PaginationQueryParams<100>>,
-) -> Result<Json<MacroNoteListResponse>> {
+) -> Result<Json<MacroNoteListResponse>, DatabaseError> {
     let mut conn = db_pool.get().await?;
 
     let settings = pagination_params
@@ -166,6 +162,16 @@ pub(in crate::views) async fn list(
     }))
 }
 
+#[derive(Debug, Error, ViewError, derive_more::From)]
+pub(in crate::views) enum CreateMacroNoteError {
+    #[error(transparent)]
+    #[from(models::scenario::Error, ScenarioNotFound)]
+    Scenario(#[view_error] ScenarioError),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
 /// Create a note in batch
 #[editoast_derive::route(Role::OperationalStudies)]
 #[utoipa::path(
@@ -174,16 +180,16 @@ pub(in crate::views) async fn list(
     request_body = MacroNoteBatchForm,
     responses(
         (status = 201, body = MacroNoteBatchResponse, description = "Macro notes created"),
+        CreateMacroNoteError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn create(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Json(MacroNoteBatchForm {
         macro_notes,
         scenario_id,
     }): Json<MacroNoteBatchForm>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, CreateMacroNoteError> {
     let created = Scenario::transactional_content_update(
         db_pool.get().await?,
         scenario_id,
@@ -196,11 +202,10 @@ pub(in crate::views) async fn create(
             let created_macro_notes: Vec<_> =
                 MacroNote::create_batch(&mut conn, changesets).await?;
 
-            Ok::<_, MacroNoteError>(created_macro_notes)
+            Ok::<_, CreateMacroNoteError>(created_macro_notes)
         },
     )
-    .await
-    .map_err(MacroNoteError::from)??;
+    .await??;
 
     Ok((
         StatusCode::CREATED,
@@ -208,6 +213,19 @@ pub(in crate::views) async fn create(
             macro_notes: created.into_iter().map_into().collect(),
         }),
     ))
+}
+
+#[derive(Debug, Error, ViewError, derive_more::From)]
+pub(in crate::views) enum GetMacroNoteError {
+    #[error(transparent)]
+    NotFound(
+        #[from]
+        #[view_error]
+        MacroNoteNotFound,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
 /// Return a specific note
@@ -218,19 +236,21 @@ pub(in crate::views) async fn create(
     params(MacroNoteIdParam),
     responses(
         (status = 200, body = MacroNoteResponse, description = "The requested macro note"),
+        GetMacroNoteError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(MacroNoteIdParam { note_id }): Path<MacroNoteIdParam>,
-) -> Result<Json<MacroNoteResponse>> {
+) -> Result<Json<MacroNoteResponse>, GetMacroNoteError> {
     // Checking role
     let conn = db_pool.get().await?;
 
     // Get the note
-    let macro_note =
-        MacroNote::retrieve_or_fail(conn, note_id, || MacroNoteError::NotFound { note_id }).await?;
+    let macro_note = MacroNote::retrieve_or_fail(conn, note_id, || {
+        GetMacroNoteError::from(MacroNoteNotFound { note_id })
+    })
+    .await?;
 
     Ok(Json(MacroNoteResponse::from(macro_note)))
 }
@@ -244,20 +264,20 @@ pub(in crate::views) async fn get(
     params(MacroNoteIdParam),
     responses(
         (status = 200, body = MacroNoteResponse, description = "The updated macro note"),
+        MacroNoteError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn update(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(MacroNoteIdParam { note_id }): Path<MacroNoteIdParam>,
     Json(note_form): Json<MacroNoteForm>,
-) -> Result<Json<MacroNoteResponse>> {
+) -> Result<Json<MacroNoteResponse>, MacroNoteError> {
     let conn = db_pool.get().await?;
 
     let updated_macro_note = conn
         .transaction(async move |conn| {
             let note = MacroNote::retrieve_or_fail(conn.clone(), note_id, || {
-                MacroNoteError::NotFound { note_id }
+                MacroNoteError::from(MacroNoteNotFound { note_id })
             })
             .await?;
 
@@ -267,14 +287,15 @@ pub(in crate::views) async fn update(
                 async move |mut conn, scenario, _study, _project| {
                     let updated_note = note_form
                         .into_macro_note_changeset(scenario.id)
-                        .update_or_fail(&mut conn, note_id, || MacroNoteError::NotFound { note_id })
+                        .update_or_fail(&mut conn, note_id, || {
+                            MacroNoteError::from(MacroNoteNotFound { note_id })
+                        })
                         .await?;
 
                     Ok::<_, MacroNoteError>(updated_note)
                 },
             )
-            .await
-            .map_err(MacroNoteError::from)??;
+            .await??;
 
             Ok::<_, MacroNoteError>(updated_macro_note)
         })
@@ -291,18 +312,18 @@ pub(in crate::views) async fn update(
     params(MacroNoteIdParam),
     responses(
         (status = 204, description = "The macro note was deleted successfully"),
+        MacroNoteError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delete(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(MacroNoteIdParam { note_id }): Path<MacroNoteIdParam>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, MacroNoteError> {
     let conn = db_pool.get().await?;
 
     conn.transaction(async move |conn| {
         let note = MacroNote::retrieve_or_fail(conn.clone(), note_id, || {
-            MacroNoteError::NotFound { note_id }
+            MacroNoteError::from(MacroNoteNotFound { note_id })
         })
         .await?;
 
@@ -314,8 +335,7 @@ pub(in crate::views) async fn delete(
                 Ok::<_, MacroNoteError>(())
             },
         )
-        .await
-        .map_err(MacroNoteError::from)??;
+        .await??;
 
         Ok::<_, MacroNoteError>(())
     })

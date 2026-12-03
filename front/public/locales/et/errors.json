@@ -150,18 +150,10 @@
       "UnsupportedTimetableType": "Tunnipõhised liiklusgraafikud ei ole toetatud."
     },
     "macro_node": {
-      "Database": "Sisemine viga",
-      "NotFound": "Sõlme {{node_id}} ei leitud.",
-      "ScenarioNotFound": "Stsenaariumi '{{scenario_id}}' ei leitud"
+      "not_found": "Sõlme {{node_id}} ei leitud."
     },
     "macro_note": {
-      "Database": "Sisemine viga (andmebaas)",
-      "NotFound": "Märkust '{{note_id}}' ei leitud.",
-      "ScenarioNotFound": "Stsenaariumi '{{scenario_id}}' ei leitud",
-      "WrongScenario": "Märkus '{note_id}' ei kuulu stsenaariumi '{scenario_id}' juurde"
-    },
-    "match_macro_nodes": {
-      "scenario_not_found": "Stsenaariumi '{{scenario_id}}' ei leitud"
+      "not_found": "Märkust '{{note_id}}' ei leitud."
     },
     "model": {
       "ModelError": "Sisemine viga (andmebaasipäring)"

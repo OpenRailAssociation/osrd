@@ -132,15 +132,10 @@
       "TrainBatchNotFound": "'{{count}}' Dienstleistung(en) nicht gefunden."
     },
     "macro_node": {
-      "Database": "Interner Fehler",
-      "NotFound": "Knoten {{node_id}} nicht gefunden.",
-      "ScenarioNotFound": "Szenario '{{scenario_id}}' nicht gefunden"
+      "not_found": "Knoten {{node_id}} nicht gefunden."
     },
     "macro_note": {
-      "Database": "Interner Fehler (Datenbank)",
-      "NotFound": "Notiz '{{note_id}}' nicht gefunden.",
-      "ScenarioNotFound": "Szenario '{{scenario_id}}' nicht gefunden",
-      "WrongScenario": "Die Notiz '{note_id}' gehört nicht zum Szenario '{scenario_id}'"
+      "not_found": "Notiz '{{note_id}}' nicht gefunden."
     },
     "model": {
       "ModelError": "Interner Fehler (Datenbankabfrage)"

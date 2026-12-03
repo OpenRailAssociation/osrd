@@ -83,7 +83,7 @@ impl ScenarioCreateForm {
 #[error("Scenario '{scenario_id}', could not be found")]
 #[view_error(status = NOT_FOUND, context, path = scenario::not_found)]
 pub(in crate::views) struct ScenarioNotFound {
-    scenario_id: i64,
+    pub scenario_id: i64,
 }
 
 #[derive(Debug, Error, ViewError, From)]

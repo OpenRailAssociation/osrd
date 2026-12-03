@@ -4581,6 +4581,14 @@ export type MacroNodeListResponse = PaginationStats & {
 export type MacroNodeBatchResponse = {
   macro_nodes: MacroNodeResponse[];
 };
+export type EditoastScenarioNotFound = {
+  context: {
+    scenario_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:scenario:not_found";
+};
 export type MacroNodeForm = {
   full_name?: string | null;
   is_collapsed?: boolean;
@@ -4593,6 +4601,14 @@ export type MacroNodeForm = {
 export type MacroNodeBatchForm = {
   macro_nodes: MacroNodeForm[];
   scenario_id: number;
+};
+export type EditoastMacroNodeNotFound = {
+  context: {
+    node_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:macro_node:not_found";
 };
 export type MacroNoteResponse = {
   id: number;
@@ -4618,6 +4634,14 @@ export type MacroNoteForm = {
 export type MacroNoteBatchForm = {
   macro_notes: MacroNoteForm[];
   scenario_id: number;
+};
+export type EditoastMacroNoteNotFound = {
+  context: {
+    note_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:macro_note:not_found";
 };
 export type Project = {
   budget?: number | null;
@@ -4927,14 +4951,6 @@ export type ScenarioResponse = Scenario & {
   timetable_summaries: TimetableSummary[];
   train_schedules_count: number;
 };
-export type EditoastScenarioNotFound = {
-  context: {
-    scenario_id: number;
-  };
-  message: string;
-  status: 404;
-  type: "editoast:scenario:not_found";
-};
 export type ScenarioPatchForm = {
   description?: string | null;
   electrical_profile_set_id?: number | null;
@@ -4959,14 +4975,6 @@ export type ScenarioEventMessage =
       };
     }
   | "FatalError";
-export type EditoastMatchMacroNodesScenarioNotFound = {
-  context: {
-    scenario_id: number;
-  };
-  message: string;
-  status: 404;
-  type: "editoast:match_macro_nodes:scenario_not_found";
-};
 export type SearchResultItemTrack = {
   infra_id: number;
   line_code: number;
