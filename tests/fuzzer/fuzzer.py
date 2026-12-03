@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from enum import Enum, IntEnum
 from functools import cache
 from pathlib import Path
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from osrd_schemas.switch_type import builtin_node_types
 from requests import Response, Session, Timeout
@@ -115,7 +115,7 @@ def run(
             prelude = []
 
 
-def get_forced_op_stops(forced_op_stops_file: str | None) -> list[dict[str, str]]:
+def get_forced_op_stops(forced_op_stops_file: str | None) -> list[Any]:
     forced_op_stops = []
     if (forced_op_stops_file is not None) and (forced_op_stops_file.strip() != ""):
         with Path(forced_op_stops_file).open() as forced_stops_file:
@@ -124,8 +124,14 @@ def get_forced_op_stops(forced_op_stops_file: str | None) -> list[dict[str, str]
     # if it's a dict, search for "forced_op_stops" key (like in core input payload)
     if isinstance(forced_op_stops, dict) and "forced_op_stops" in forced_op_stops:
         forced_op_stops = forced_op_stops["forced_op_stops"]
+
+    if not isinstance(forced_op_stops, list):
+        print("Did not find a valid forced OP stop list in file")
+        forced_op_stops = []
+
     if isinstance(forced_op_stops, list) and forced_op_stops != []:
         print(f"Using {len(forced_op_stops)} forced OP stops")
+
     return forced_op_stops
 
 
@@ -257,7 +263,7 @@ def _run_test(
     session: Session,
     prelude: list,
     rolling_stock_name: str,
-    forced_op_stops: list[dict[str, str]],
+    forced_op_stops: list[Any],
 ):
     """
     Runs a single random test
@@ -345,7 +351,7 @@ def _test_stdcm(
     scenario: Scenario,
     rolling_stock: int,
     path: list[tuple[str, float]],
-    forced_op_stops: list[dict[str, str]],
+    forced_op_stops: list[Any],
     prelude: list,
 ):
     """
@@ -377,7 +383,7 @@ def _test_stdcm(
 def _make_stdcm_payload(
     path: list[tuple[str, float]],
     rolling_stock: int,
-    forced_op_stops: list[dict[str, str]],
+    forced_op_stops: list[Any],
 ) -> dict:
     """
     Creates a payload for an STDCM request

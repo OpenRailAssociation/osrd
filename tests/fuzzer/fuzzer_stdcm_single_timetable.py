@@ -5,6 +5,7 @@ import random
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from requests import Session
 
@@ -179,7 +180,7 @@ def _test_stdcm(
     timetable_range: TimetableTimeRange,
     session: Session,
     towed_rs: list[int],
-    forced_op_stops: list[dict[str, str]],
+    forced_op_stops: list[Any],
 ):
     """
     Run a single test instance
@@ -220,7 +221,7 @@ def _make_stdcm_payload(
     rolling_stock: _RollingStock,
     timetable_range: TimetableTimeRange,
     towed_rs: list[int],
-    forced_op_stops: list[dict[str, str]],
+    forced_op_stops: list[Any],
 ) -> dict:
     """
     Generate a random stdcm payload
