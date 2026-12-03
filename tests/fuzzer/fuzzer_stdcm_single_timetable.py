@@ -50,6 +50,7 @@ class STDCMException(Exception):
     error: str | dict
     status_code: int | None = None
     payload: dict | None = None
+    trace_id: str | None = None
 
 
 @dataclass
@@ -107,6 +108,8 @@ def run(
                             {
                                 "error": e.error,
                                 "payload": e.payload,
+                                "trace_id": e.trace_id,
+                                "status_code": e.status_code,
                             },
                             indent=4,
                             default=lambda o: "<not serializable>",
@@ -186,6 +189,7 @@ def _test_stdcm(
     Run a single test instance
     """
     stdcm_payload = None
+    trace_id = None
     try:
         rolling_stock = _get_random_rolling_stock(editoast_url, session)
         stdcm_payload = _make_stdcm_payload(
@@ -197,6 +201,8 @@ def _test_stdcm(
             json=stdcm_payload,
             timeout=_TIMEOUT,
         )
+        trace_parent = r.headers.get("traceparent")
+        trace_id = trace_parent.split("-")[1] if trace_parent else None
         if r.status_code // 100 != 2:
             is_json = "application/json" in r.headers.get("Content-Type", "")
             if is_json:
@@ -207,13 +213,14 @@ def _test_stdcm(
             raise STDCMException(
                 error=r.json() if is_json else str(r.content),
                 status_code=r.status_code,
+                trace_id=trace_id,
             )
+        print(f"test PASSED: {r.status_code}, {r.content.decode('utf-8')[:128]}")
     except STDCMException as e:
         e.payload = stdcm_payload
         raise
     except Exception as e:  # noqa: BLE001
-        raise STDCMException(error=str(e), payload=stdcm_payload)
-    print("test PASSED")
+        raise STDCMException(error=str(e), payload=stdcm_payload, trace_id=trace_id)
 
 
 def _make_stdcm_payload(
