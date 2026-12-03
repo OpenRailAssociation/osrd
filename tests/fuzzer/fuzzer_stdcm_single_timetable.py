@@ -266,6 +266,7 @@ def _make_steps(op_list: list[str], timetable_range: TimetableTimeRange) -> list
     for i in range(1, n_steps - 1):
         if random.randint(0, 1) == 0:
             steps[i]["duration"] = random.randint(1, 30 * 60 * 1000)
+            steps[i]["pathfinding_item"]["can_backtrack"] = True
     index_set_time = random.randint(-1, 0)  # first or last
     steps[index_set_time]["timing_data"] = {
         "arrival_time": timetable_range.make_random_time(),
