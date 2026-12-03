@@ -339,6 +339,10 @@ def _make_stdcm_payload(path: list[tuple[str, float]], rolling_stock: int) -> di
     """
     Creates a payload for an STDCM request
     """
+    steps = [_convert_stop_stdcm(stop) for stop in path]
+    for idx in [0, -1]:
+        steps[idx]["pathfinding_item"]["can_backtrack"] = False
+
     res = {
         "start_time": datetime.datetime.fromtimestamp(
             _make_random_time() / 1000, tz=datetime.UTC
@@ -347,7 +351,7 @@ def _make_stdcm_payload(path: list[tuple[str, float]], rolling_stock: int) -> di
         "maximum_run_time": random.randint(3_600_000 * 5, 3_600_000 * 10),
         "time_gap_before": random.randint(0, 600_000),
         "time_gap_after": random.randint(0, 600_000),
-        "steps": [_convert_stop_stdcm(stop) for stop in path],
+        "steps": steps,
         "comfort": "STANDARD",
         "margin": "0%",
         "consist_schedule": {
@@ -528,7 +532,7 @@ def _convert_stop_stdcm(stop: tuple[str, float]) -> dict:
                 "track": track_section,
                 "offset": _to_mm(offset),
             },
-            "can_backtrack": False,
+            "can_backtrack": not duration is None,
         },
     }
 
