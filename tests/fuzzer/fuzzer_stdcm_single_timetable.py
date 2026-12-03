@@ -1,5 +1,6 @@
 import datetime
 import json
+import os
 import random
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -13,6 +14,7 @@ from fuzzer.fuzzer import (
     _random_set_element,
     _RollingStock,
     _to_ms,
+    get_forced_op_stops,
     get_infra,
 )
 from tests.scenario import Scenario
@@ -24,6 +26,7 @@ _INFRA_NAME = "France"
 _INFRA_ID = None
 _TIMETABLE_ID = 0
 _TRAIN_SCHEDULE_SET_ID = 0
+_FORCED_OP_STOPS = os.environ.get("FUZZER_FORCED_OP_STOPS")
 
 """
 Generates random stdcm requests on a single infra + fixed timetable.
@@ -35,7 +38,7 @@ testing. May not always be up-to-date.
 
 Note: on an imported infra and timetables, tests take a while.
 
-Usage: `uv run python -m fuzzer.fuzzer_stdcm_single_timetable`
+Usage: `FUZZER_FORCED_OP_STOPS=path/to/forced_op_stops.json uv run python -m fuzzer.fuzzer_stdcm_single_timetable`
 """
 
 
@@ -74,13 +77,20 @@ def run(
     timetable_range = _build_timetable_range(editoast_url, scenario, session)
     seed = seed or random.randint(0, 2**32)
     op_list = list(_make_op_list(editoast_url, scenario.infra, session))
+    forced_op_stops = get_forced_op_stops(_FORCED_OP_STOPS)
     for i in range(n_test):
         seed += 1
         print("seed:", seed)
         random.seed(seed)
         try:
             _test_stdcm(
-                editoast_url, op_list, scenario, timetable_range, session, towed_rs
+                editoast_url,
+                op_list,
+                scenario,
+                timetable_range,
+                session,
+                towed_rs,
+                forced_op_stops,
             )
         except STDCMException as e:
             if log_folder is None:
@@ -167,6 +177,7 @@ def _test_stdcm(
     timetable_range: TimetableTimeRange,
     session: Session,
     towed_rs: list[int],
+    forced_op_stops: list[dict[str, str]],
 ):
     """
     Run a single test instance
@@ -175,7 +186,7 @@ def _test_stdcm(
     try:
         rolling_stock = _get_random_rolling_stock(editoast_url, session)
         stdcm_payload = _make_stdcm_payload(
-            op_list, rolling_stock, timetable_range, towed_rs
+            op_list, rolling_stock, timetable_range, towed_rs, forced_op_stops
         )
         r = session.post(
             editoast_url
@@ -207,6 +218,7 @@ def _make_stdcm_payload(
     rolling_stock: _RollingStock,
     timetable_range: TimetableTimeRange,
     towed_rs: list[int],
+    forced_op_stops: list[dict[str, str]],
 ) -> dict:
     """
     Generate a random stdcm payload
@@ -235,6 +247,7 @@ def _make_stdcm_payload(
                 }
             ],
         },
+        "forced_op_stops": forced_op_stops,
     }
     if towed_rs and random.randint(0, 5) > 0:
         res["towed_rolling_stock_id"] = random.choice(towed_rs)
