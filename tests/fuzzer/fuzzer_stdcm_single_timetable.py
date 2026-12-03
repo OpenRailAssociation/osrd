@@ -11,6 +11,7 @@ import conftest
 from fuzzer.fuzzer import (
     _get_random_rolling_stock,
     _random_set_element,
+    _RollingStock,
     _to_ms,
     get_infra,
 )
@@ -174,7 +175,7 @@ def _test_stdcm(
     try:
         rolling_stock = _get_random_rolling_stock(editoast_url, session)
         stdcm_payload = _make_stdcm_payload(
-            op_list, rolling_stock.id, timetable_range, towed_rs
+            op_list, rolling_stock, timetable_range, towed_rs
         )
         r = session.post(
             editoast_url
@@ -203,7 +204,7 @@ def _test_stdcm(
 
 def _make_stdcm_payload(
     op_list: list[str],
-    rolling_stock: int,
+    rolling_stock: _RollingStock,
     timetable_range: TimetableTimeRange,
     towed_rs: list[int],
 ) -> dict:
@@ -218,10 +219,19 @@ def _make_stdcm_payload(
             "boundaries": [],
             "values": [
                 {
-                    "rolling_stock_id": rolling_stock,
-                    "total_length": random.randint(400, 750),  # 400 to 750m
-                    "total_mass": random.randint(500_000, 2_500_000),  # 500 to 2500t
-                    "max_speed": random.randint(22, 38),  # 80 to 140 km/h
+                    "rolling_stock_id": rolling_stock.id,
+                    "total_length": max(
+                        rolling_stock.length,
+                        random.randint(400, 750),  # 400 to 750m
+                    ),
+                    "total_mass": max(
+                        rolling_stock.mass,
+                        random.randint(500_000, 2_500_000),  # 500 to 2500t
+                    ),
+                    "max_speed": min(
+                        rolling_stock.max_speed,
+                        random.randint(22, 38),  # 80 to 140 km/h
+                    ),
                 }
             ],
         },

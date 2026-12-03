@@ -196,6 +196,9 @@ class _InfraGraph:
 class _RollingStock:
     name: str
     id: int
+    max_speed: float
+    mass: float
+    length: float
 
 
 U = TypeVar("U")
@@ -367,9 +370,13 @@ def _make_stdcm_payload(path: list[tuple[str, float]], rolling_stock: int) -> di
 def _get_rolling_stock(
     editoast_url: str, rolling_stock_name: str, session: Session
 ) -> _RollingStock:
+    rs = conftest.get_rolling_stock(session, editoast_url, rolling_stock_name)
     return _RollingStock(
-        rolling_stock_name,
-        conftest.get_rolling_stock_id(session, editoast_url, rolling_stock_name),
+        rs["name"],
+        rs["id"],
+        rs["max_speed"],
+        rs["mass"],
+        rs["length"],
     )
 
 
@@ -384,7 +391,13 @@ def _get_random_rolling_stock(editoast_url: str, session: Session) -> _RollingSt
         raise RuntimeError(f"Rolling stock error {r.status_code}: {r.content}")
     stocks = r.json()["results"]
     rolling_stock = random.choice(stocks)
-    return _RollingStock(rolling_stock["name"], rolling_stock["id"])
+    return _RollingStock(
+        rolling_stock["name"],
+        rolling_stock["id"],
+        rolling_stock["max_speed"],
+        rolling_stock["mass"],
+        rolling_stock["length"],
+    )
 
 
 def _make_graph(editoast_url: str, infra_id: int, session: Session) -> _InfraGraph:
