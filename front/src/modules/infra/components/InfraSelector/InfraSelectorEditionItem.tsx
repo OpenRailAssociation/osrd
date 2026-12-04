@@ -32,7 +32,7 @@ const InfraSelectorEditionItem = ({
   const { t } = useTranslation();
 
   return (
-    <div className="infraslist-item-edition">
+    <div className="infraslist-item-edition" data-testid={`infra-edition-item-${infra.name}`}>
       {runningDelete ? (
         <InfraSelectorEditionActionsBarDelete setRunningDelete={setRunningDelete} infra={infra} />
       ) : (
@@ -40,6 +40,7 @@ const InfraSelectorEditionItem = ({
           {isFocused !== infra.id && (
             <ProtectedButton
               className="infraslist-item-action delete"
+              data-testid="infra-delete-button"
               title={t('infraManagement.actions.delete')}
               onClick={() => setRunningDelete(true)}
               userPrivileges={userPrivileges}
@@ -65,9 +66,11 @@ const InfraSelectorEditionItem = ({
                 </span>
               ) : (
                 <>
-                  <span className="flex-grow-1 infra-name">{infra.name}</span>
+                  <span className="flex-grow-1 infra-name" data-testid="infra-edition-item-name">
+                    {infra.name}
+                  </span>
                   {infra.locked && (
-                    <span className="infra-lock">
+                    <span className="infra-lock" data-testid="infra-locked-badge">
                       <small>{t('infraManagement.locked')}</small>
                       <Lock />
                     </span>

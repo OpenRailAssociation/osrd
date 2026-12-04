@@ -4,28 +4,20 @@ import { v4 as uuidv4 } from 'uuid';
 import type {
   ElectricalProfileSet,
   GetProjectsApiResponse,
-  GetInfraApiResponse,
   ProjectWithStudies,
   StudyWithScenarios,
   ScenarioWithDetails,
   Project,
-  Infra,
   Study,
   Scenario,
   StdcmSearchEnvironment,
   PaginationStats,
-  WorkerStatus,
   StdcmSearchEnvironmentCreateForm,
   GetStudiesApiResponse,
   GetScenariosApiResponse,
 } from 'common/api/osrdEditoastApi';
 
-import {
-  BASE_URL,
-  globalProjectName,
-  globalStudyName,
-  infrastructureName,
-} from '../assets/constants/project-const';
+import { BASE_URL, globalProjectName, globalStudyName } from '../assets/constants/project-const';
 import { logger } from '../logging-fixture';
 import { readJsonFile } from './file-utils';
 
@@ -140,48 +132,26 @@ export const postApiRequest = async <T, U>(
  * Send a DELETE request to the specified API endpoint.
  *
  * @param url - The API endpoint URL.
+ * @param errorMessage - Optional. Custom error message for failed requests.
+ * @param options - Optional. Query parameters, and whether a 404 (already deleted) is accepted.
  * @returns {Promise<Response>} - The API response.
  */
 export const deleteApiRequest = async (
   url: string,
-  errorMessage?: string
+  errorMessage?: string,
+  {
+    params,
+    ignoreNotFound = false,
+  }: { params?: { [key: string]: string | number | boolean }; ignoreNotFound?: boolean } = {}
 ): Promise<APIResponse> => {
   const apiContext = await getApiContext();
   try {
-    const response = await apiContext.delete(url);
+    const response = await apiContext.delete(url, { params });
+    if (ignoreNotFound && response.status() === 404) return response;
     handleErrorResponse(response, errorMessage);
     return response;
   } finally {
     await apiContext.dispose();
-  }
-};
-
-/**
- * Retrieve infrastructure data by name.
- *
- * @param infraName - The name of the infrastructure to retrieve.
- * @returns {Promise<Infra>} - The matching infrastructure data.
- */
-export const getInfra = async (infraName = infrastructureName): Promise<Infra> => {
-  const infras: GetInfraApiResponse = await getApiRequest('/api/infra');
-  const infra = infras.results.find((i: Infra) => i.name === infraName);
-  return infra!;
-};
-
-/**
- * Check the status of the infrastructure worker.
- *
- * @param infraId - The ID of the infrastructure to load.
- * @returns {Promise<Status>} - The status of the corresponding worker.
- */
-export const getWorkerStatus = async (infraId: number): Promise<WorkerStatus> => {
-  try {
-    const response = await postApiRequest(`/api/worker_load/`, {
-      infra_id: infraId,
-    });
-    return response as WorkerStatus;
-  } catch (error) {
-    throw new Error(`Failed to retrieve worker with infra ID ${infraId}`, { cause: error });
   }
 };
 

@@ -7,7 +7,7 @@ import { logger } from '../logging-fixture';
 class CommonPage {
   readonly page: Page;
   readonly toastContainer: Locator;
-  private readonly toastTitle: Locator;
+  protected readonly toastTitle: Locator;
   private readonly tagField: Locator;
   private readonly closeToastButton: Locator;
   private readonly navigationToHomeButton: Locator;
@@ -15,8 +15,8 @@ class CommonPage {
   private readonly loader: Locator;
   private readonly spinner: Locator;
   private readonly error403: Locator;
-  private readonly userGrant: Locator;
-  protected readonly grantDetailsButton: Locator;
+  private readonly userGrant: (scope: Page | Locator) => Locator;
+  private readonly grantDetailsButton: (scope: Page | Locator) => Locator;
   protected readonly uploadFileDropzone: Locator;
   protected readonly uploadFileSubmitButton: Locator;
 
@@ -31,8 +31,9 @@ class CommonPage {
     this.loader = page.getByTestId('loader');
     this.spinner = page.getByTestId('spinner');
     this.error403 = page.getByTestId('error-403');
-    this.userGrant = page.getByTestId('grant-manager-user-grant');
-    this.grantDetailsButton = page.getByTestId('grant-manager-details-button');
+    // The grant manager is rendered once per card in the list
+    this.userGrant = (scope) => scope.getByTestId('grant-manager-user-grant');
+    this.grantDetailsButton = (scope) => scope.getByTestId('grant-manager-details-button');
     this.uploadFileDropzone = page.getByTestId('upload-file-modal-dropzone');
     this.uploadFileSubmitButton = page.getByTestId('upload-file-modal-download-button');
   }
@@ -89,8 +90,9 @@ class CommonPage {
     await expect(this.error403).toBeVisible();
   }
 
-  async expectUserGrant(grantLabel: string) {
-    await expect(this.userGrant).toHaveText(getUserGrantText(grantLabel));
+  async expectUserGrantAndDetails(grantLabel: string, scope: Page | Locator = this.page) {
+    await expect(this.userGrant(scope)).toHaveText(getUserGrantText(grantLabel));
+    await expect(this.grantDetailsButton(scope)).toBeVisible();
   }
 
   async waitForLoaderToDisappear({ timeout }: { timeout?: number } = {}): Promise<void> {
