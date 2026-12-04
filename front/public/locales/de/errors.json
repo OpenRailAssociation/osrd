@@ -324,12 +324,6 @@
       "Database": "Interner Fehler (Datenbank)",
       "NameAlreadyUsed": "Eine Gruppe von Bauarbeiten mit dem Namen '{{name}}' existiert bereits",
       "WorkScheduleGroupNotFound": "Bauarbeiten-Gruppe mit ID '{{id}}' existiert nicht"
-    },
-    "worker_load": {
-      "Database": "Interner Fehler (Datenbank)",
-      "FetchStatusError": "Interner Fehler (osrdyne)",
-      "InfraNotFound": "Infrastruktur '{{infra_id}}' existiert nicht",
-      "TimetableNotFound": "Fahrplan '{{timetable_id}}' nicht gefunden"
     }
   },
   "pageNotFound": "Die gesuchte Seite existiert nicht."
