@@ -1,5 +1,6 @@
 package fr.sncf.osrd.api
 
+import com.google.common.collect.ImmutableRangeSet
 import com.google.common.collect.Range
 import com.google.common.collect.RangeSet
 import com.google.common.collect.TreeRangeSet
@@ -184,6 +185,11 @@ class TimetableDownloader(
                             ),
                         )
                 }
+            }
+            // Converts tree range sets into immutable range sets
+            // (slightly better memory efficiency)
+            for ((zoneId, treeRangeSet) in zoneUses) {
+                zoneUses[zoneId] = ImmutableRangeSet.copyOf(treeRangeSet)
             }
             STDCMTimetableData(zoneUses, detailedRequirements)
         }
