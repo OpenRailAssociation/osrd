@@ -938,7 +938,7 @@ const ItineraryModal = ({
 
                       <div
                         className="path-step-gap-hitbox"
-                        data-testId="path-step-gap"
+                        data-testid="path-step-gap"
                         onPointerEnter={() => setHoveredGapIndex(i)}
                         onPointerLeave={() => setHoveredGapIndex(null)}
                       >
@@ -946,7 +946,7 @@ const ItineraryModal = ({
                           <button
                             type="button"
                             className="add-pathitem"
-                            data-testId="add-path-step-button"
+                            data-testid="add-path-step-button"
                             onClick={() => handleAddIntermediateStep(i)}
                           >
                             <Plus iconColor="var(--white100)" />
