@@ -18,8 +18,11 @@
     "identifier": "Identifiant",
     "name": "Nom",
     "provider": "Fournisseur",
-    "rolesLabel": "Rôles"
+    "rolesLabel": "Rôles",
+    "saveUser": "Enregistrer"
   },
+  "userUpdated": "Utilisateur mis à jour",
+  "userUpdatedMessage": "{{name}} a été mis à jour.",
   "users_one": "{{count}} utilisateur",
   "users_other": "{{count}} utilisateurs"
 }

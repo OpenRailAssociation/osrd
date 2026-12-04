@@ -18,8 +18,11 @@
     "identifier": "Identifier",
     "name": "Name",
     "provider": "Provider",
-    "rolesLabel": "Roles"
+    "rolesLabel": "Roles",
+    "saveUser": "Save user"
   },
+  "userUpdated": "User updated",
+  "userUpdatedMessage": "{{name}} was updated.",
   "users_one": "{{count}} user",
   "users_other": "{{count}} users"
 }

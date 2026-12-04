@@ -36,6 +36,8 @@
 }
 
 .user-row {
+  background-color: var(--row-bg);
+
   & + & {
     border-top: 1px solid var(--black25);
   }
@@ -45,11 +47,23 @@
   }
 
   &:nth-child(odd of .user-row) {
-    background-color: var(--white100);
+    --row-bg: var(--white100);
   }
 
   &:nth-child(even of .user-row) {
-    background-color: var(--grey5);
+    --row-bg: var(--grey5);
+  }
+
+  &:not([inert]):hover {
+    background-color: var(--grey10);
+  }
+
+  &:not([inert]):active {
+    background-color: var(--grey20);
+  }
+
+  &:not([inert]) > td {
+    cursor: pointer;
   }
 
   td {

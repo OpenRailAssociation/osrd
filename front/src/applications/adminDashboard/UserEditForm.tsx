@@ -15,7 +15,13 @@ const IDENTIFIER_LABEL_ID = 'admin-dashboard-identity-label-identifier';
 
 type GroupId = number;
 
+export enum UserEditFormMode {
+  Add = 'add',
+  Edit = 'edit',
+}
+
 export type UserEditFormState = {
+  mode: UserEditFormMode;
   name: string;
   identities: {
     key: string;
@@ -27,6 +33,7 @@ export type UserEditFormState = {
 };
 
 type InfoInputProps = Pick<UserEditFormState, 'name' | 'identities'> & {
+  initialIdentities: UserEditFormState['identities'];
   providerList: string[];
   conflicts: Set<string>;
   onChange: (change: Pick<UserEditFormState, 'name' | 'identities'>) => void;
@@ -99,6 +106,7 @@ function RolesInput({ roles, onChange }: { roles: Role[]; onChange: (roles: Role
 function IdentityInput({
   identityKey,
   providerList,
+  initialProvider,
   provider,
   identifier,
   deletable,
@@ -108,6 +116,7 @@ function IdentityInput({
 }: {
   identityKey: string;
   providerList: InfoInputProps['providerList'];
+  initialProvider?: string;
   provider?: string;
   identifier: string;
   deletable: boolean;
@@ -117,13 +126,21 @@ function IdentityInput({
 }) {
   'use memo';
   const { t } = useTranslation('admin-dashboard', { keyPrefix: 'userForm' });
+
+  // The initial provider may not be included in the providerList when we encounter
+  // a user with an identity setup for an old (or unknown) provider.
+  const providerOptions =
+    initialProvider && !providerList.includes(initialProvider)
+      ? [...providerList, initialProvider]
+      : providerList;
+
   return (
     <>
       <Select
         id={`admin-dashboard-provider-${identityKey}`}
         aria-labelledby={PROVIDER_LABEL_ID}
-        value={provider && providerList.includes(provider) ? provider : undefined}
-        options={providerList}
+        value={provider || undefined}
+        options={providerOptions}
         placeholder={t('chooseProvider')}
         narrow={true}
         getOptionLabel={(x) => x}
@@ -177,7 +194,14 @@ function detectInvalidInput(identities: UserEditFormState['identities']) {
   return { conflicts, incomplete };
 }
 
-function InfoInput({ name, identities, providerList, conflicts, onChange }: InfoInputProps) {
+function InfoInput({
+  name,
+  identities,
+  initialIdentities,
+  providerList,
+  conflicts,
+  onChange,
+}: InfoInputProps) {
   'use memo';
 
   const { t } = useTranslation('admin-dashboard', { keyPrefix: 'userForm' });
@@ -198,6 +222,7 @@ function InfoInput({ name, identities, providerList, conflicts, onChange }: Info
               key={key}
               identityKey={key}
               providerList={providerList}
+              initialProvider={initialIdentities.find((identity) => identity.key === key)?.provider}
               provider={provider}
               identifier={identifier}
               deletable={deletable}
@@ -273,6 +298,7 @@ export default function UserEditForm({
         <form className="user-edit-form" onSubmit={(e) => e.preventDefault()}>
           <InfoInput
             identities={state.identities}
+            initialIdentities={initialState.identities}
             providerList={providerValues}
             conflicts={conflicts}
             name={state.name}
@@ -292,7 +318,7 @@ export default function UserEditForm({
               onClick={onCancel}
             />
             <Button
-              label={t('addUser')}
+              label={state.mode === UserEditFormMode.Add ? t('addUser') : t('saveUser')}
               type="button"
               isDisabled={incomplete || hasConflicts || !trimmedName}
               isLoading={isLoading}
