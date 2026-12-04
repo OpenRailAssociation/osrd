@@ -21,12 +21,11 @@ import {
   TickLayerX,
   TickLayerYRight,
 } from './layers/index';
-import { clamp, getActiveEtcsBrakingTypes, getGraphOffsets } from './utils';
+import { clamp, getActiveEtcsBrakingTypes, getGraphHeight, getGraphWidth } from './utils';
 
 export type SpeedSpaceChartProps = {
   width: number;
   height: number;
-  backgroundColor: string;
   setHeight: React.Dispatch<React.SetStateAction<number>>;
   fetchEtcsBrakingCurves?: () => Promise<void>;
   etcsBrakingCurves?: EtcsBrakingCurves;
@@ -79,7 +78,6 @@ export type SpeedSpaceChartProps = {
 const SpeedSpaceChart = ({
   width,
   height,
-  backgroundColor,
   data,
   setHeight,
   translations,
@@ -117,9 +115,9 @@ const SpeedSpaceChart = ({
       steps: true,
       declivities: false,
       speedLimits: false,
-      electricalProfiles: false,
+      electricalProfiles: false, 
       powerRestrictions: false,
-      speedLimitTags: false,
+      speedLimitTags: false, 
       ...initialLayersDisplay,
     },
     etcsLayersDisplay: DEFAULT_ETCS_LAYERS_DISPLAY,
@@ -131,7 +129,6 @@ const SpeedSpaceChart = ({
     powerRestrictionsTop,
     speedLimitTagsTop,
     electricalProfileLayerHeight,
-    interactivityLayerHeight,
   } = useMemo(() => {
     const _electricalProfilesOffset = store.layersDisplay.electricalProfiles
       ? LINEAR_LAYERS_HEIGHTS.ELECTRICAL_PROFILES_HEIGHT
@@ -152,34 +149,22 @@ const SpeedSpaceChart = ({
     const _powerRestrictionsTop = _baseLayerPosition + _electricalProfilesOffset;
     const _speedLimitTagsTop = _powerRestrictionsTop + _powerRestrictionsOffset;
 
-    const _interactivityLayerHeight =
-      _mainChartHeight -
-      MARGINS.MARGIN_BOTTOM -
-      MARGINS.MARGIN_TOP +
-      _electricalProfilesOffset +
-      _powerRestrictionsOffset +
-      _speedLimitTagsOffset;
-
     return {
       mainChartHeight: _mainChartHeight,
       powerRestrictionsTop: _powerRestrictionsTop,
       speedLimitTagsTop: _speedLimitTagsTop,
       electricalProfileLayerHeight:
         _mainChartHeight + LINEAR_LAYERS_HEIGHTS.ELECTRICAL_PROFILES_HEIGHT,
-      interactivityLayerHeight: _interactivityLayerHeight,
     };
   }, [height, store.layersDisplay]);
 
-  const { WIDTH_OFFSET, HEIGHT_OFFSET } = getGraphOffsets(
-    width,
-    mainChartHeight,
-    store.layersDisplay.declivities
-  );
+  const GRAPH_HEIGHT = getGraphHeight(mainChartHeight);
+  const GRAPH_WIDTH = getGraphWidth(width, store.layersDisplay.declivities);
 
   const { OFFSET_RIGHT_AXIS } = MARGINS;
-  const adjustedWidthRightAxis = store.layersDisplay.declivities
+  const adjustedWidthRightAxis = (store.layersDisplay.declivities
     ? width - OFFSET_RIGHT_AXIS
-    : width;
+    : width) - 2;
 
   const [isMouseHoveringSettingsPanel, setIsMouseHoveringSettingsPanel] = useState(false);
 
@@ -241,6 +226,7 @@ const SpeedSpaceChart = ({
       ...data,
     }));
   }, [data]);
+  const backgroundColor = 'rgb(247, 246, 238)';
 
   return (
     <div
@@ -302,52 +288,52 @@ const SpeedSpaceChart = ({
         </div>
       )}
       {store.layersDisplay.declivities && (
-        <DeclivityLayer width={WIDTH_OFFSET} height={HEIGHT_OFFSET} store={store} />
+        <DeclivityLayer width={GRAPH_WIDTH} height={GRAPH_HEIGHT} store={store} />
       )}
-      <CurveLayer width={WIDTH_OFFSET} height={HEIGHT_OFFSET} store={store} />
+      <CurveLayer width={GRAPH_WIDTH} height={GRAPH_HEIGHT} store={store} />
       {store.layersDisplay.speedLimits && (
-        <SpeedLimitsLayer width={adjustedWidthRightAxis} height={mainChartHeight} store={store} />
+        <SpeedLimitsLayer width={GRAPH_WIDTH} height={GRAPH_HEIGHT} store={store} />
       )}
       {store.layersDisplay.steps && (
-        <StepsLayer width={adjustedWidthRightAxis} height={mainChartHeight} store={store} />
+        <StepsLayer width={GRAPH_WIDTH} height={GRAPH_HEIGHT} store={store} />
       )}
-      <AxisLayerY width={width} height={mainChartHeight} store={store} />
+      <AxisLayerY width={width} height={GRAPH_HEIGHT} store={store} />
+      {store.layersDisplay.declivities && (
+        <TickLayerYRight width={width} height={GRAPH_HEIGHT} store={store} />
+      )}
       {store.layersDisplay.electricalProfiles && (
         <ElectricalProfileLayer
-          width={adjustedWidthRightAxis}
+          width={width}
           height={electricalProfileLayerHeight}
           store={store}
         />
       )}
       {store.layersDisplay.powerRestrictions && (
         <PowerRestrictionsLayer
-          width={adjustedWidthRightAxis}
+          width={width}
           marginTop={powerRestrictionsTop}
           store={store}
         />
       )}
       {store.layersDisplay.speedLimitTags && (
         <SpeedLimitTagsLayer
-          width={adjustedWidthRightAxis}
+          width={width}
           marginTop={speedLimitTagsTop}
           store={store}
         />
       )}
-      <TickLayerX width={adjustedWidthRightAxis} height={height} store={store} />
-      {store.layersDisplay.declivities && (
-        <TickLayerYRight width={width} height={mainChartHeight} store={store} />
-      )}
+      <TickLayerX width={width} height={height} store={store} />
       {!isMouseHoveringSettingsPanel && (
         <ReticleLayer
-          width={adjustedWidthRightAxis}
-          internalHeight={mainChartHeight}
+          width={width}
+          internalHeight={height}
           store={store}
           translations={translations}
         />
       )}
       <FrontInteractivityLayer
-        width={WIDTH_OFFSET}
-        height={interactivityLayerHeight}
+        width={width}
+        height={height}
         store={store}
         setStore={setStore}
       />
