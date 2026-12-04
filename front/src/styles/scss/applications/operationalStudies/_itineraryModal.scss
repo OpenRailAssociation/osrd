@@ -638,12 +638,16 @@
 
             .path-step-subform-error-box,
             .path-step-subform-warning-box {
-              width: calc(100% + 16px);
+              --ui-feedback-left-padding: 16px;
+              --ui-feedback-right-padding: 13px;
+              --banner-border-width: 4px;
+              margin-inline: calc(var(--ui-feedback-left-padding) - var(--banner-border-width))
+                calc(var(--ui-feedback-right-padding) - var(--banner-border-width));
               box-sizing: border-box;
               border-radius: 8px;
               // Unlike the mockup, display the white ring as a real border (not an inset shadow) and stop the background at the
               // padding box: otherwise the background shows as a thin line on the rounded corners
-              border: 4px solid white;
+              border: var(--banner-border-width) solid white;
               background-clip: padding-box;
               --subform-box-border-color: var(--color-error-30);
               box-shadow:
