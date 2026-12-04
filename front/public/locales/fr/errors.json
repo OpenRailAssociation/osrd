@@ -139,8 +139,8 @@
       "FetchError": "Erreur de récupération de l'état de chargement de l'infrastructure"
     },
     "layers": {
-      "LayerNotFound": "Couche de données {{layer_name}} non trouvée.",
-      "ViewNotFound": "View {{view_name}} non trouvé."
+      "layer_not_found": "Couche de données {{layer_name}} non trouvée.",
+      "view_not_found": "View {{view_name}} non trouvé."
     },
     "level_crossing": {
       "Database": "Erreur interne (base de données)",

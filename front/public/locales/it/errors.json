@@ -131,8 +131,8 @@
       "FetchError": "Errore durante il recupero dello status di caricamento dell'infrastruttura"
     },
     "layers": {
-      "LayerNotFound": "Livello {{layer_name}} non trovato.",
-      "ViewNotFound": "Vista {{view_name}} non trovata."
+      "ViewNotFound": "Vista {{view_name}} non trovata.",
+      "layer_not_found": "Livello {{layer_name}} non trovato."
     },
     "level_crossing": {
       "Database": "Errore interno (database)",
