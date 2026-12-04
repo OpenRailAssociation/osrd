@@ -4488,9 +4488,9 @@ class RequestedStep(BaseModel):
     """
     New consist to use from this step onward. Not included for the first step.
     """
-    duration: Annotated[StrictInt, Field(title="Duration")]
+    duration: Annotated[StrictInt | None, Field(title="Stop Duration")] = None
     """
-    Duration in ms
+    Requested stop duration in ms, if any
     """
     location: Location
     timing_data: TimingData | None = None
@@ -4506,9 +4506,19 @@ class SimulatedStep(BaseModel):
     """
     The offset in mm from the beginning of the simulation at which the step is reached.
     """
+    stop_duration: Annotated[
+        StrictInt | None, Field(title="Simulated Stop Duration")
+    ] = None
+    """
+    Simulated stop duration in ms, if any
+    """
     op_id: Annotated[StrictStr, Field(title="Operational Point Identifier")]
     """
     The identifier of the operational point reached at this step
+    """
+    local_track: Annotated[StrictStr, Field(title="Local Track Name")]
+    """
+    The name of the occupied track local to the current operational point
     """
     matching_requested_step_index: Annotated[
         StrictInt | None, Field(title="Matching Requested Step Index")
