@@ -496,7 +496,13 @@
       "trainName": "Nom du train",
       "uic": "UIC",
       "uicCode": "Code UIC",
-      "unknownTrack": "Voie inconnue à {{names}}"
+      "unknownTrack": "Voie inconnue à {{names}}",
+      "waypointStatus": {
+        "recognizedOperationalPoint": "Point remarquable reconnu dans l'infrastructure",
+        "recognizedTrackOffset": "Point libre reconnu dans l'infrastructure",
+        "unrecognizedOperationalPoint": "Point remarquable non reconnu dans l'infrastructure",
+        "unrecognizedTrackOffset": "Point libre non reconnu dans l'infrastructure"
+      }
     },
     "launchPathFinding": "Lancer la recherche d'itinéraire",
     "missingPathSteps": "Au moins un point de passage n'a pas été trouvé dans l'infrastructure",
