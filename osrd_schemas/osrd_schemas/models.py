@@ -1351,57 +1351,6 @@ class EditoastPathfindingViewErrorsStartingTrackLocationNotFound(BaseModel):
     )
 
 
-class EditoastProjectErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None, Field(title="EditoastProjectErrorDatabaseContext")
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:project:Database"] = "editoast:project:Database"
-
-
-class EditoastProjectErrorImageErrorContext(BaseModel):
-    error: StrictStr
-
-
-class EditoastProjectErrorImageError(BaseModel):
-    context: Annotated[
-        EditoastProjectErrorImageErrorContext | None,
-        Field(title="EditoastProjectErrorImageErrorContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:project:ImageError"] = "editoast:project:ImageError"
-
-
-class EditoastProjectErrorImageNotFoundContext(BaseModel):
-    document_key: StrictInt
-
-
-class EditoastProjectErrorImageNotFound(BaseModel):
-    context: Annotated[
-        EditoastProjectErrorImageNotFoundContext | None,
-        Field(title="EditoastProjectErrorImageNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:project:ImageNotFound"] = "editoast:project:ImageNotFound"
-
-
-class EditoastProjectErrorNotFoundContext(BaseModel):
-    project_id: StrictInt
-
-
-class EditoastProjectErrorNotFound(BaseModel):
-    context: Annotated[
-        EditoastProjectErrorNotFoundContext | None,
-        Field(title="EditoastProjectErrorNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:project:NotFound"] = "editoast:project:NotFound"
-
-
 class EditoastRailJsonErrorUnsupportedVersionContext(BaseModel):
     actual: StrictStr
     expected: StrictStr
@@ -1535,57 +1484,6 @@ class EditoastRollingStockErrorNameAlreadyUsed(BaseModel):
     type: Literal["editoast:rollingstocks:NameAlreadyUsed"] = (
         "editoast:rollingstocks:NameAlreadyUsed"
     )
-
-
-class EditoastScenarioErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None, Field(title="EditoastScenarioErrorDatabaseContext")
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:scenario:Database"] = "editoast:scenario:Database"
-
-
-class EditoastScenarioErrorInfraNotFoundContext(BaseModel):
-    infra_id: StrictInt
-
-
-class EditoastScenarioErrorInfraNotFound(BaseModel):
-    context: Annotated[
-        EditoastScenarioErrorInfraNotFoundContext | None,
-        Field(title="EditoastScenarioErrorInfraNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:scenario:InfraNotFound"] = "editoast:scenario:InfraNotFound"
-
-
-class EditoastScenarioErrorNotFoundContext(BaseModel):
-    scenario_id: StrictInt
-
-
-class EditoastScenarioErrorNotFound(BaseModel):
-    context: Annotated[
-        EditoastScenarioErrorNotFoundContext | None,
-        Field(title="EditoastScenarioErrorNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:scenario:NotFound"] = "editoast:scenario:NotFound"
-
-
-class EditoastScenarioErrorStudyNotFoundContext(BaseModel):
-    study_id: StrictInt
-
-
-class EditoastScenarioErrorStudyNotFound(BaseModel):
-    context: Annotated[
-        EditoastScenarioErrorStudyNotFoundContext | None,
-        Field(title="EditoastScenarioErrorStudyNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:scenario:StudyNotFound"] = "editoast:scenario:StudyNotFound"
 
 
 class EditoastSearchApiErrorObjectTypeContext(BaseModel):
@@ -1760,43 +1658,6 @@ class EditoastStdcmErrorTrainSimulationFail(BaseModel):
     type: Literal["editoast:stdcm:TrainSimulationFail"] = (
         "editoast:stdcm:TrainSimulationFail"
     )
-
-
-class EditoastStudyErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None, Field(title="EditoastStudyErrorDatabaseContext")
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:study:Database"] = "editoast:study:Database"
-
-
-class EditoastStudyErrorNotFoundContext(BaseModel):
-    study_id: StrictInt
-
-
-class EditoastStudyErrorNotFound(BaseModel):
-    context: Annotated[
-        EditoastStudyErrorNotFoundContext | None,
-        Field(title="EditoastStudyErrorNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:study:NotFound"] = "editoast:study:NotFound"
-
-
-class EditoastStudyErrorProjectNotFoundContext(BaseModel):
-    project_id: StrictInt
-
-
-class EditoastStudyErrorProjectNotFound(BaseModel):
-    context: Annotated[
-        EditoastStudyErrorProjectNotFoundContext | None,
-        Field(title="EditoastStudyErrorProjectNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:study:ProjectNotFound"] = "editoast:study:ProjectNotFound"
 
 
 class EditoastTimetableErrorBatchNotFoundContext(BaseModel):
@@ -4333,6 +4194,61 @@ class EditoastOpenfga(BaseModel):
     type: Literal["editoast:openfga"] = "editoast:openfga"
 
 
+class EditoastProjectImageNotFoundContext(BaseModel):
+    document_key: StrictInt
+
+
+class EditoastProjectImageNotFound(BaseModel):
+    """
+    Image document '{document_key}' not found
+    """
+
+    context: Annotated[
+        EditoastProjectImageNotFoundContext,
+        Field(title="EditoastProjectImageNotFoundContext"),
+    ]
+    message: StrictStr
+    status: Literal[404] = 404
+    type: Literal["editoast:project:image_not_found"] = (
+        "editoast:project:image_not_found"
+    )
+
+
+class EditoastProjectInvalidImageContext(BaseModel):
+    error: StrictStr
+
+
+class EditoastProjectInvalidImage(BaseModel):
+    """
+    The provided image is not valid: {error}
+    """
+
+    context: Annotated[
+        EditoastProjectInvalidImageContext,
+        Field(title="EditoastProjectInvalidImageContext"),
+    ]
+    message: StrictStr
+    status: Literal[400] = 400
+    type: Literal["editoast:project:invalid_image"] = "editoast:project:invalid_image"
+
+
+class EditoastProjectNotFoundContext(BaseModel):
+    project_id: StrictInt
+
+
+class EditoastProjectNotFound(BaseModel):
+    """
+    Project '{project_id}', could not be found
+    """
+
+    context: Annotated[
+        EditoastProjectNotFoundContext, Field(title="EditoastProjectNotFoundContext")
+    ]
+    message: StrictStr
+    status: Literal[404] = 404
+    type: Literal["editoast:project:not_found"] = "editoast:project:not_found"
+
+
 class EditoastRoundTripsDuplicateTrainIds(BaseModel):
     """
     The payload contains duplicate train IDs which is not allowed
@@ -4346,6 +4262,23 @@ class EditoastRoundTripsDuplicateTrainIds(BaseModel):
     type: Literal["editoast:round_trips:duplicate_train_ids"] = (
         "editoast:round_trips:duplicate_train_ids"
     )
+
+
+class EditoastScenarioNotFoundContext(BaseModel):
+    scenario_id: StrictInt
+
+
+class EditoastScenarioNotFound(BaseModel):
+    """
+    Scenario '{scenario_id}', could not be found
+    """
+
+    context: Annotated[
+        EditoastScenarioNotFoundContext, Field(title="EditoastScenarioNotFoundContext")
+    ]
+    message: StrictStr
+    status: Literal[404] = 404
+    type: Literal["editoast:scenario:not_found"] = "editoast:scenario:not_found"
 
 
 class EditoastStdcmDebugJsonParseContext(BaseModel):
@@ -4496,6 +4429,23 @@ class EditoastStdcmSearchEnvNotFound(BaseModel):
     type: Literal["editoast:stdcm_search_env:not_found"] = (
         "editoast:stdcm_search_env:not_found"
     )
+
+
+class EditoastStudyNotFoundContext(BaseModel):
+    study_id: StrictInt
+
+
+class EditoastStudyNotFound(BaseModel):
+    """
+    Study '{study_id}', could not be found
+    """
+
+    context: Annotated[
+        EditoastStudyNotFoundContext, Field(title="EditoastStudyNotFoundContext")
+    ]
+    message: StrictStr
+    status: Literal[404] = 404
+    type: Literal["editoast:study:not_found"] = "editoast:study:not_found"
 
 
 class EditoastSubCategoriesCodeAlreadyUsedContext(BaseModel):
@@ -5488,10 +5438,6 @@ class EditoastError(
         | EditoastPathfindingViewErrorsEndingTrackLocationNotFound
         | EditoastPathfindingViewErrorsInvalidNumberOfPaths
         | EditoastPathfindingViewErrorsStartingTrackLocationNotFound
-        | EditoastProjectErrorDatabase
-        | EditoastProjectErrorImageError
-        | EditoastProjectErrorImageNotFound
-        | EditoastProjectErrorNotFound
         | EditoastRailJsonErrorUnsupportedVersion
         | EditoastRollingStockErrorBasePowerClassEmpty
         | EditoastRollingStockErrorCannotCreateCompoundImage
@@ -5502,10 +5448,6 @@ class EditoastError(
         | EditoastRollingStockErrorKeyNotFound
         | EditoastRollingStockErrorLiveryMultipartError
         | EditoastRollingStockErrorNameAlreadyUsed
-        | EditoastScenarioErrorDatabase
-        | EditoastScenarioErrorInfraNotFound
-        | EditoastScenarioErrorNotFound
-        | EditoastScenarioErrorStudyNotFound
         | EditoastSearchApiErrorObjectType
         | EditoastSearchApiErrorSearchEngineError
         | EditoastStdcmErrorBatchRollingStockNotFound
@@ -5518,9 +5460,6 @@ class EditoastError(
         | EditoastStdcmErrorTimetableNotFound
         | EditoastStdcmErrorTowedRollingStockNotFound
         | EditoastStdcmErrorTrainSimulationFail
-        | EditoastStudyErrorDatabase
-        | EditoastStudyErrorNotFound
-        | EditoastStudyErrorProjectNotFound
         | EditoastTimetableErrorBatchNotFound
         | EditoastTimetableErrorDatabase
         | EditoastTimetableErrorInfraNotFound
@@ -5616,10 +5555,6 @@ class EditoastError(
         | EditoastPathfindingViewErrorsEndingTrackLocationNotFound
         | EditoastPathfindingViewErrorsInvalidNumberOfPaths
         | EditoastPathfindingViewErrorsStartingTrackLocationNotFound
-        | EditoastProjectErrorDatabase
-        | EditoastProjectErrorImageError
-        | EditoastProjectErrorImageNotFound
-        | EditoastProjectErrorNotFound
         | EditoastRailJsonErrorUnsupportedVersion
         | EditoastRollingStockErrorBasePowerClassEmpty
         | EditoastRollingStockErrorCannotCreateCompoundImage
@@ -5630,10 +5565,6 @@ class EditoastError(
         | EditoastRollingStockErrorKeyNotFound
         | EditoastRollingStockErrorLiveryMultipartError
         | EditoastRollingStockErrorNameAlreadyUsed
-        | EditoastScenarioErrorDatabase
-        | EditoastScenarioErrorInfraNotFound
-        | EditoastScenarioErrorNotFound
-        | EditoastScenarioErrorStudyNotFound
         | EditoastSearchApiErrorObjectType
         | EditoastSearchApiErrorSearchEngineError
         | EditoastStdcmErrorBatchRollingStockNotFound
@@ -5646,9 +5577,6 @@ class EditoastError(
         | EditoastStdcmErrorTimetableNotFound
         | EditoastStdcmErrorTowedRollingStockNotFound
         | EditoastStdcmErrorTrainSimulationFail
-        | EditoastStudyErrorDatabase
-        | EditoastStudyErrorNotFound
-        | EditoastStudyErrorProjectNotFound
         | EditoastTimetableErrorBatchNotFound
         | EditoastTimetableErrorDatabase
         | EditoastTimetableErrorInfraNotFound

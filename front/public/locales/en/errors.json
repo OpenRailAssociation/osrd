@@ -183,10 +183,9 @@
       "Username": "Invalid username"
     },
     "project": {
-      "Database": "Internal error",
-      "ImageError": "The provided image is not valid",
-      "ImageNotFound": "Image document '{{document_key}}' not found",
-      "NotFound": "Project '{{project_id}}', could not be found"
+      "image_not_found": "Image document '{{document_key}}' not found",
+      "invalid_image": "The provided image is not valid",
+      "not_found": "Project '{{project_id}}', could not be found"
     },
     "railjson": {
       "UnsupportedVersion": "Unsupported railjson version"
@@ -206,10 +205,7 @@
       "duplicate_train_ids": "The payload contains duplicate train IDs which is not allowed"
     },
     "scenario": {
-      "Database": "Internal error (database)",
-      "InfraNotFound": "Infrastructure '{{infra_id}}' not found",
-      "NotFound": "Scenario not found",
-      "StudyNotFound": "Study '{{study_id}}' not found"
+      "not_found": "Scenario not found"
     },
     "search": {
       "ArgMissing": "Expected argument of type {{expected}} at position {{arg_pos}} is missing",
@@ -273,10 +269,7 @@
       "not_found": "Stdcm search environment '{{env_id}}' could not be found"
     },
     "study": {
-      "Database": "Internal error (database)",
-      "NotFound": "Study '{{study_id}}' could not be found",
-      "ProjectNotFound": "Project '{{project_id}}' not found",
-      "StartDateAfterEndDate": "The study start date must be before the end date"
+      "not_found": "Study '{{study_id}}' could not be found"
     },
     "sub_categories": {
       "code_already_used": "The code of the sub-category '{{code}}' is already used",
