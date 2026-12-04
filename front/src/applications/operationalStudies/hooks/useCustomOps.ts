@@ -37,18 +37,30 @@ export const useCustomOps = ({ scenarioId, pathSteps, pathStepsMetadataByKey }: 
     setCustomOps((prev) => [...prev.filter((op) => op.id !== customOp.id), customOp]);
   };
 
+  // custom ops are only relevant while a path step of the form uses them
+  const [prevPathSteps, setPrevPathSteps] = useState(pathSteps);
+  if (pathSteps !== prevPathSteps) {
+    setPrevPathSteps(pathSteps);
+    const usedIds = new Set(
+      pathSteps.flatMap(({ location }) => {
+        if (location?.type !== 'operational_point_part_reference') return [];
+        const opRef = location.operational_point;
+        if (opRef.type !== 'domestic') return [];
+        return [buildOperationalPointSuggestionId(opRef.country_code, opRef.main_code)];
+      })
+    );
+    setCustomOps((prev) =>
+      prev.every((op) => usedIds.has(op.id)) ? prev : prev.filter((op) => usedIds.has(op.id))
+    );
+    setCreatedCustomOpIds((prev) => {
+      const next = new Set([...prev].filter((id) => usedIds.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+  }
+
   const addCreatedCustomOp = (customOp: OperationalPointSuggestion) => {
     upsertCustomOp(customOp);
     setCreatedCustomOpIds((prev) => new Set(prev).add(customOp.id));
-  };
-
-  const removeCreatedCustomOp = (id: string) => {
-    setCustomOps((prev) => prev.filter((op) => op.id !== id));
-    setCreatedCustomOpIds((prev) => {
-      const next = new Set(prev);
-      next.delete(id);
-      return next;
-    });
   };
 
   const isCreatedCustomOp = (op: Pick<OperationalPointSuggestion, 'id'>) =>
@@ -166,7 +178,6 @@ export const useCustomOps = ({ scenarioId, pathSteps, pathStepsMetadataByKey }: 
     customOpSuggestions,
     upsertCustomOp,
     addCreatedCustomOp,
-    removeCreatedCustomOp,
     isCreatedCustomOp,
     isCreatedCustomOpLocation,
     setUnknownOpName,

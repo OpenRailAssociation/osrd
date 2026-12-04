@@ -65,10 +65,7 @@ import { Duration, type StartTime } from 'utils/duration';
 import useModalFocusTrap from 'utils/hooks/useModalFocusTrap';
 import { msToKmh } from 'utils/physics';
 
-import {
-  buildCustomOpSuggestion,
-  buildOperationalPointSuggestionId,
-} from '../helpers/buildOpSuggestion';
+import { buildCustomOpSuggestion } from '../helpers/buildOpSuggestion';
 import {
   createEmptyPathStep,
   ensureTrailingEmptyStep,
@@ -345,7 +342,6 @@ const ItineraryModal = ({
     customOpSuggestions,
     upsertCustomOp,
     addCreatedCustomOp,
-    removeCreatedCustomOp,
     isCreatedCustomOp,
     isCreatedCustomOpLocation,
     setUnknownOpName,
@@ -457,8 +453,6 @@ const ItineraryModal = ({
           return { ...step, location: { ...loc, operational_point: opRef } };
         })
       );
-      const previousId = buildOperationalPointSuggestionId(country_code, main_code);
-      if (previousId !== customOp.id) removeCreatedCustomOp(previousId);
     }
     // an existing op that is not a created custom op is already persisted
     if (!existingOp || isCreatedCustomOp(existingOp)) addCreatedCustomOp(customOp);
