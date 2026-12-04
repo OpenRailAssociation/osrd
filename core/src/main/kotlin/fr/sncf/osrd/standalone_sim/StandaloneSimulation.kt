@@ -164,6 +164,7 @@ fun runStandaloneSimulation(
             infra,
             rollingStocks,
             schedule,
+            false,
             context,
         )
 

@@ -27,7 +27,6 @@ import fr.sncf.osrd.envelope_sim_infra.computeMRSP
 import fr.sncf.osrd.path.interfaces.hasDuplicateTracks
 import fr.sncf.osrd.pathfinding.Pathfinding
 import fr.sncf.osrd.railjson.schema.common.graph.EdgeDirection
-import fr.sncf.osrd.railjson.schema.schedule.RJSTrainStop
 import fr.sncf.osrd.reporting.exceptions.ErrorType
 import fr.sncf.osrd.reporting.exceptions.OSRDError
 import fr.sncf.osrd.signaling.etcs_level2.ETCS_LEVEL2
@@ -356,15 +355,7 @@ class STDCMEndpoint(
             temporarySpeedLimitManager: TemporarySpeedLimitManager?,
             comfort: Comfort,
         ): SimulationSuccess {
-            val scheduleItems = parseSimulationScheduleItems(path.stopResults).toMutableList()
-            // Add a short stop at the end to avoid signal propagation
-            scheduleItems.add(
-                SimulationScheduleItem(
-                    path.trainPath.getLength(),
-                    null,
-                    StopDetails(0.1.seconds, RJSTrainStop.RJSReceptionSignal.STOP, false),
-                ),
-            )
+            val scheduleItems = parseSimulationScheduleItems(path.stepResults).toMutableList()
             val reportTrain =
                 runScheduleMetadataExtractor(
                     path.envelope,
@@ -372,6 +363,7 @@ class STDCMEndpoint(
                     infra,
                     path.rollingStocks as DistanceRangeMap<PhysicsRollingStock>,
                     scheduleItems,
+                    true,
                 )
 
             // Lighter description of the same simulation result
@@ -684,10 +676,11 @@ fun parseMarginValue(margin: MarginValue): AllowanceValue? {
 }
 
 private fun parseSimulationScheduleItems(
-    trainStops: List<TrainStop>,
+    trainSteps: List<TrainStop>,
 ): List<SimulationScheduleItem> {
+    val trainInputSteps = trainSteps.filter { stop -> stop.stepTypes.any { it.isInput } }
     return dedupScheduleItems(
-        trainStops.map {
+        trainInputSteps.map {
             val duration = if (it.duration > 0.0) it.duration.seconds else null
             val stopDetails =
                 if (duration != null) StopDetails(duration, it.receptionSignal, false) else null
