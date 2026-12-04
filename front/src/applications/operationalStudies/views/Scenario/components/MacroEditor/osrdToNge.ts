@@ -129,14 +129,17 @@ type PositionedNodeIndexed = { nodeData: NodeIndexed; x: number; y: number };
 
 const avoidNodesOverlaps = (
   nodes: PositionedNodeIndexed[],
+  // Nodes that are not moved, but that the other nodes must not overlap
+  persistedNodes: PositionedNodeIndexed[],
   // How close is too close?
   minDistance: number,
   // How much to push nodes away from each other?
   pushFactor: number
 ): PositionedNodeIndexed[] => {
-  // Compute the center of the nodes.
-  const xs = nodes.map((m) => m.x);
-  const ys = nodes.map((m) => m.y);
+  // Compute the center of all the nodes, persisted nodes included.
+  const allNodes = [...persistedNodes, ...nodes];
+  const xs = allNodes.map((m) => m.x);
+  const ys = allNodes.map((m) => m.y);
   const minX = Math.min(...xs);
   const maxX = Math.max(...xs);
   const minY = Math.min(...ys);
@@ -151,6 +154,8 @@ const avoidNodesOverlaps = (
     return dA - dB;
   });
 
+  // Persisted nodes are already placed. The other nodes are added once they are placed.
+  const placedNodes = [...persistedNodes];
   const result: PositionedNodeIndexed[] = [];
   for (const node of nodes) {
     const { nodeData, x: positionX, y: positionY } = node;
@@ -163,26 +168,30 @@ const avoidNodesOverlaps = (
     const normalizedCenterToNewY = centerToNewNorm ? centerToNewY / centerToNewNorm : 0;
 
     // Check for overlaps with already placed nodes.
-    // TODO: ideally, we should also consider fixed nodes
     // TODO: that order is somewhat flawed, we should use a
     // more efficient data structure to repeatedly check for close neighbors
-    for (const placedNode of result) {
-      const { x: placedX, y: placedY } = placedNode;
-      const d = distance([newX, newY], [placedX, placedY]);
-
+    // A node at the center can't be moved, as there is no direction to move it to,
+    // so the loop below would never end.
+    if (centerToNewNorm) {
       // If the distance is too small, move the node away.
       // TODO: ideally this would compute actual overlaps, depending on the node size,
       // not just distances
-      if (d < minDistance) {
+      while (
+        placedNodes.some(
+          (placedNode) => distance([newX, newY], [placedNode.x, placedNode.y]) < minDistance
+        )
+      ) {
         newX += minDistance * pushFactor * normalizedCenterToNewX;
         newY += minDistance * pushFactor * normalizedCenterToNewY;
       }
     }
-    result.push({
+    const newNode = {
       nodeData,
       x: Math.round(newX),
       y: Math.round(newY),
-    });
+    };
+    placedNodes.push(newNode);
+    result.push(newNode);
   }
   return result;
 };
@@ -233,9 +242,18 @@ const applyLayout = (state: MacroEditorState, trainSchedules: TrainScheduleRespo
     }
   }
 
+  // Persisted nodes are not moved. They can come from another timetable of the scenario,
+  // so we look at all the nodes of the scenario, not only the ones of the timetable.
+  const persistedNodes: PositionedNodeIndexed[] = [];
+  for (const n of state.nodes) {
+    if (n?.dbId) {
+      persistedNodes.push({ nodeData: n, x: n.position_x, y: n.position_y });
+    }
+  }
+
   // Avoid overlaps.
   // TODO: fine-tune the parameters
-  const nicerNodes = avoidNodesOverlaps(nodes, 200, 2);
+  const nicerNodes = avoidNodesOverlaps(nodes, persistedNodes, 200, 2);
 
   // Update positions.
   for (const n of nicerNodes) {
