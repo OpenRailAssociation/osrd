@@ -194,10 +194,9 @@
       "Username": "Identifiant invalide"
     },
     "project": {
-      "Database": "Erreur interne",
-      "ImageError": "L'image fournie est invalide",
-      "ImageNotFound": "Image '{{document_key}}' non trouvée",
-      "NotFound": "Projet '{{project_id}}' non trouvé"
+      "image_not_found": "Image '{{document_key}}' non trouvée",
+      "invalid_image": "L'image fournie est invalide",
+      "not_found": "Projet '{{project_id}}' non trouvé"
     },
     "railjson": {
       "UnsupportedVersion": "Version de railjson non supportée"
@@ -217,10 +216,7 @@
       "duplicate_train_ids": "Les informations transmises contiennent des identifiants de train en double, ce qui n'est pas autorisé"
     },
     "scenario": {
-      "Database": "Erreur interne (base de données)",
-      "InfraNotFound": "Infrastructure '{{infra_id}}' non trouvée",
-      "NotFound": "Scénario non trouvé",
-      "StudyNotFound": "Étude '{{study_id}}' non trouvée"
+      "not_found": "Scénario non trouvé"
     },
     "search": {
       "ArgMissing": "Argument de type {{expected}} manquant à la position {{arg_pos}}",
@@ -284,10 +280,7 @@
       "not_found": "Environnement de recherche stdcm '{{env_id}}' non trouvé"
     },
     "study": {
-      "Database": "Erreur interne (base de données)",
-      "NotFound": "Etude '{{study_id}}' non trouvée",
-      "ProjectNotFound": "Projet '{{project_id}}' non trouvé",
-      "StartDateAfterEndDate": "La date de début de l'étude doit commencer avant sa date de fin"
+      "not_found": "Etude '{{study_id}}' non trouvée"
     },
     "sub_categories": {
       "code_already_used": "Le code de la sous-catégorie '{{code}}' est déjà utilisé",
