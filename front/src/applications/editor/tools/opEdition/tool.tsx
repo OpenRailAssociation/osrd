@@ -109,19 +109,21 @@ const OpEditionTool: Tool<OpEditionState> = {
           protectedAction,
         }) {
           protectedAction?.(() => {
-            openModal(
-              <ConfirmModal
-                title={t('Editor.tools.op-edition.actions.delete-op')}
-                onConfirm={async () => {
-                  await dispatch(save(infraID, { delete: [state.initialEntity] }));
-                  setState(getOpEditionState());
-                  closeModal();
-                  forceRender();
-                }}
-              >
-                <p>{t('Editor.tools.op-edition.actions.confirm-delete-op')}</p>
-              </ConfirmModal>
-            );
+            openModal({
+              content: (
+                <ConfirmModal
+                  title={t('Editor.tools.op-edition.actions.delete-op')}
+                  onConfirm={async () => {
+                    await dispatch(save(infraID, { delete: [state.initialEntity] }));
+                    setState(getOpEditionState());
+                    closeModal();
+                    forceRender();
+                  }}
+                >
+                  <p>{t('Editor.tools.op-edition.actions.confirm-delete-op')}</p>
+                </ConfirmModal>
+              ),
+            });
           });
         },
       },

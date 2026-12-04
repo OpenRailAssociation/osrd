@@ -186,31 +186,35 @@ const RollingStockEditorForm = ({ rollingStockData, setPageMode }: RollingStockP
       validRollingStockForm,
       effortCurves!
     );
-    openModal(
-      <RollingStockEditorFormModal
-        onSubmit={() => (isAdding ? addNewRollingstock(payload) : updateRollingStock(payload))}
-        mainText={
-          isAdding
-            ? t('rollingStock.confirmAddRollingStock')
-            : t('rollingStock.confirmUpdateRollingStock')
-        }
-        buttonText={t('common.yes')}
-      />
-    );
+    openModal({
+      content: (
+        <RollingStockEditorFormModal
+          onSubmit={() => (isAdding ? addNewRollingstock(payload) : updateRollingStock(payload))}
+          mainText={
+            isAdding
+              ? t('rollingStock.confirmAddRollingStock')
+              : t('rollingStock.confirmUpdateRollingStock')
+          }
+          buttonText={t('common.yes')}
+        />
+      ),
+    });
   };
 
   const cancel = () => {
-    openModal(
-      <RollingStockEditorFormModal
-        mainText={t('rollingStock.cancelUpdateRollingStock')}
-        buttonText={t('common.yes')}
-        onSubmit={() =>
-          setPageMode(
-            isAdding ? { type: 'idle' } : { type: 'view', rollingStockId: rollingStockData.id }
-          )
-        }
-      />
-    );
+    openModal({
+      content: (
+        <RollingStockEditorFormModal
+          mainText={t('rollingStock.cancelUpdateRollingStock')}
+          buttonText={t('common.yes')}
+          onSubmit={() =>
+            setPageMode(
+              isAdding ? { type: 'idle' } : { type: 'view', rollingStockId: rollingStockData.id }
+            )
+          }
+        />
+      ),
+    });
   };
 
   useEffect(() => {

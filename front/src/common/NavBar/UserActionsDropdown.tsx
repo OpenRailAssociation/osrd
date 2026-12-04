@@ -31,9 +31,10 @@ const UserActionsDropdown = ({
   const { openModal } = useModal();
   const { t, i18n } = useTranslation();
 
-  const openUserSettingsModal = () => openModal(<UserSettings />);
-  const openChangeLanguageModal = () => openModal(<ChangeLanguageModal />, 'sm');
-  const openHelpModalSNCF = () => openModal(<HelpModalSNCF />, 'lg');
+  const openUserSettingsModal = () =>
+    openModal({ content: <UserSettings />, innerClassName: 'visible-overflow-y' });
+  const openChangeLanguageModal = () => openModal({ content: <ChangeLanguageModal />, size: 'sm' });
+  const openHelpModalSNCF = () => openModal({ content: <HelpModalSNCF />, size: 'lg' });
 
   const dropdownItems = [
     {
