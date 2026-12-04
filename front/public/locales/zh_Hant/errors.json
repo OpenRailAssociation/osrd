@@ -361,12 +361,6 @@
       "Database": "內部錯誤（資料庫）",
       "NameAlreadyUsed": "已存在名稱為「{{name}}」的施工排程群組",
       "WorkScheduleGroupNotFound": "找不到編號為「{{id}}」的施工排程群組"
-    },
-    "worker_load": {
-      "Database": "內部錯誤（資料庫）",
-      "FetchStatusError": "內部錯誤（osrdyne）",
-      "InfraNotFound": "找不到基礎設施「{{infra_id}}」",
-      "TimetableNotFound": "找不到時刻表「{{timetable_id}}」"
     }
   },
   "pageNotFound": "您所尋找的頁面不存在。"

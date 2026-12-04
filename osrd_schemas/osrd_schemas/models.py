@@ -2535,59 +2535,6 @@ class EditoastWorkScheduleErrorWorkScheduleGroupNotFound(BaseModel):
     )
 
 
-class EditoastWorkerLoadErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None, Field(title="EditoastWorkerLoadErrorDatabaseContext")
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:worker_load:Database"] = "editoast:worker_load:Database"
-
-
-class EditoastWorkerLoadErrorFetchStatusError(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(title="EditoastWorkerLoadErrorFetchStatusErrorContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:worker_load:FetchStatusError"] = (
-        "editoast:worker_load:FetchStatusError"
-    )
-
-
-class EditoastWorkerLoadErrorInfraNotFoundContext(BaseModel):
-    infra_id: StrictInt
-
-
-class EditoastWorkerLoadErrorInfraNotFound(BaseModel):
-    context: Annotated[
-        EditoastWorkerLoadErrorInfraNotFoundContext | None,
-        Field(title="EditoastWorkerLoadErrorInfraNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:worker_load:InfraNotFound"] = (
-        "editoast:worker_load:InfraNotFound"
-    )
-
-
-class EditoastWorkerLoadErrorTimetableNotFoundContext(BaseModel):
-    timetable_id: StrictInt
-
-
-class EditoastWorkerLoadErrorTimetableNotFound(BaseModel):
-    context: Annotated[
-        EditoastWorkerLoadErrorTimetableNotFoundContext | None,
-        Field(title="EditoastWorkerLoadErrorTimetableNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:worker_load:TimetableNotFound"] = (
-        "editoast:worker_load:TimetableNotFound"
-    )
-
-
 class EffortCurve(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -4973,10 +4920,6 @@ class EditoastError(
         | EditoastWorkScheduleErrorDatabase
         | EditoastWorkScheduleErrorNameAlreadyUsed
         | EditoastWorkScheduleErrorWorkScheduleGroupNotFound
-        | EditoastWorkerLoadErrorDatabase
-        | EditoastWorkerLoadErrorFetchStatusError
-        | EditoastWorkerLoadErrorInfraNotFound
-        | EditoastWorkerLoadErrorTimetableNotFound
     ]
 ):
     root: Annotated[
@@ -5126,11 +5069,7 @@ class EditoastError(
         | EditoastUnexpectedJoinError
         | EditoastWorkScheduleErrorDatabase
         | EditoastWorkScheduleErrorNameAlreadyUsed
-        | EditoastWorkScheduleErrorWorkScheduleGroupNotFound
-        | EditoastWorkerLoadErrorDatabase
-        | EditoastWorkerLoadErrorFetchStatusError
-        | EditoastWorkerLoadErrorInfraNotFound
-        | EditoastWorkerLoadErrorTimetableNotFound,
+        | EditoastWorkScheduleErrorWorkScheduleGroupNotFound,
         Field(discriminator="type"),
     ]
     """
