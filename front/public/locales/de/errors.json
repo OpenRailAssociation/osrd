@@ -184,10 +184,9 @@
       "Username": "Ungültiger Benutzername"
     },
     "project": {
-      "Database": "Interner Fehler",
-      "ImageError": "Das bereitgestellte Bild ist ungültig",
-      "ImageNotFound": "Bild '{{document_key}}' nicht gefunden",
-      "NotFound": "Projekt '{{project_id}}' nicht gefunden"
+      "image_not_found": "Bild '{{document_key}}' nicht gefunden",
+      "invalid_image": "Das bereitgestellte Bild ist ungültig",
+      "not_found": "Projekt '{{project_id}}' nicht gefunden"
     },
     "railjson": {
       "UnsupportedVersion": "Nicht unterstützte RailJSON-Version"
@@ -207,10 +206,7 @@
       "duplicate_train_ids": "Die übermittelten Daten enthalten doppelte Zug-IDs, was nicht erlaubt ist"
     },
     "scenario": {
-      "Database": "Interner Fehler (Datenbank)",
-      "InfraNotFound": "Infrastruktur '{{infra_id}}' nicht gefunden",
-      "NotFound": "Szenario nicht gefunden",
-      "StudyNotFound": "Studie '{{study_id}}' nicht gefunden"
+      "not_found": "Szenario nicht gefunden"
     },
     "search": {
       "ArgMissing": "Erwartetes Argument vom Typ {{expected}} an Position {{arg_pos}} fehlt",
@@ -252,10 +248,7 @@
       "not_found": "STDCM-Suchumgebung '{{env_id}}' nicht gefunden"
     },
     "study": {
-      "Database": "Interner Fehler (Datenbank)",
-      "NotFound": "Studie '{{study_id}}' nicht gefunden",
-      "ProjectNotFound": "Projekt '{{project_id}}' nicht gefunden",
-      "StartDateAfterEndDate": "Das Startdatum der Studie muss vor dem Enddatum liegen"
+      "not_found": "Studie '{{study_id}}' nicht gefunden"
     },
     "sub_categories": {
       "code_already_used": "Der Code der Unterkategorie '{{code}}' wird bereits verwendet",

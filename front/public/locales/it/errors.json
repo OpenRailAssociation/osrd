@@ -183,10 +183,9 @@
       "Username": "Username invalido"
     },
     "project": {
-      "Database": "Errore interno",
-      "ImageError": "L'immagine fornita è invalida",
-      "ImageNotFound": "L'immagine '{{document_key}}' non è stata trovata",
-      "NotFound": "Il progetto '{{project_id}}' non è stato trovato"
+      "image_not_found": "L'immagine '{{document_key}}' non è stata trovata",
+      "invalid_image": "L'immagine fornita è invalida",
+      "not_found": "Il progetto '{{project_id}}' non è stato trovato"
     },
     "railjson": {
       "UnsupportedVersion": "Versione railjson non supportata"
@@ -206,11 +205,7 @@
       "duplicate_train_ids": "Il payload contiene ID di treni duplicati, che non è autorizzato"
     },
     "scenario": {
-      "Database": "Errore interno (database)",
-      "InfraNotFound": "Infrastruttura '{{infra_id}}' non trovata",
-      "NotFound": "Scenario non trovato",
-      "StudyNotFound": "Studio '{{study_id}}' non trovato",
-      "TimetableNotFound": "Tabella oraria '{{timetable_id}}' non trovata"
+      "not_found": "Scenario non trovato"
     },
     "search": {
       "ArgMissing": "Argomento di tipo {{expected}} alla posizione {{arg_pos}} mancante"

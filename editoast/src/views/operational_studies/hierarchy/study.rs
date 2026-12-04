@@ -10,7 +10,8 @@ use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use database::DbConnection;
 use database::DbConnectionPool;
-use editoast_derive::EditoastError;
+use derive_more::From;
+use editoast_derive::ViewError;
 use serde::Deserialize;
 use serde::Serialize;
 use serde_with::rust::double_option;
@@ -20,23 +21,112 @@ use utoipa::IntoParams;
 use utoipa::ToSchema;
 
 use super::OperationalStudiesOrderingParam;
-use super::project::ProjectError;
 use crate::AppState;
 use crate::authentication;
-use crate::error::InternalError;
-use crate::error::Result;
-use crate::views::AuthorizationError;
+use crate::views::AuthorizerError;
+use crate::views::DatabaseError;
+use crate::views::operational_studies::hierarchy::project::ProjectError;
+use crate::views::operational_studies::hierarchy::project::ProjectNotFound;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
 use models::CivilDate;
 use models::Timestamp;
 use models::prelude::*;
-use models::project::Error as ProjectModelError;
 use models::project::Project;
-use models::study::Error as StudyModelError;
 use models::study::Study;
 use models::tags::Tags;
+
+#[derive(Debug, Error, ViewError)]
+#[error("Study '{study_id}', could not be found")]
+#[view_error(status = NOT_FOUND, context, path = study::not_found)]
+pub(in crate::views) struct StudyNotFound {
+    pub study_id: i64,
+}
+
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum StudyError {
+    #[error(transparent)]
+    NotFound(
+        #[from]
+        #[view_error]
+        StudyNotFound,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
+impl From<models::study::Error> for StudyError {
+    fn from(e: models::study::Error) -> Self {
+        match e {
+            models::study::Error::NotFound { study_id } => {
+                StudyError::from(StudyNotFound { study_id })
+            }
+            models::study::Error::Database(db_err) => Self::from(db_err),
+        }
+    }
+}
+
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum DeleteStudyError {
+    #[error(transparent)]
+    #[from(models::project::Error)]
+    Project(#[view_error] ProjectError),
+    #[error(transparent)]
+    NotFound(
+        #[from]
+        #[view_error]
+        StudyNotFound,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum GetStudyError {
+    #[error(transparent)]
+    NotFound(
+        #[from]
+        #[view_error]
+        StudyNotFound,
+    ),
+    #[error(transparent)]
+    ProjectNotFound(
+        #[from]
+        #[view_error]
+        ProjectNotFound,
+    ),
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum ListStudyError {
+    #[error(transparent)]
+    ProjectNotFound(
+        #[from]
+        #[view_error]
+        ProjectNotFound,
+    ),
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
 
 fn validate_study_dates(
     start: Option<CivilDate>,
@@ -54,41 +144,6 @@ fn validate_study_dates(
         return Err("The study start date must be before the actual end date");
     }
     Ok(())
-}
-
-#[derive(Debug, Error, EditoastError, derive_more::From)]
-#[editoast_error(base_id = "study")]
-pub enum StudyError {
-    #[error("Study '{study_id}', could not be found")]
-    #[editoast_error(status = 404)]
-    NotFound { study_id: i64 },
-    #[error("Project '{project_id}' could not be found")]
-    #[editoast_error(status = 404)]
-    ProjectNotFound { project_id: i64 },
-    #[error(transparent)]
-    #[editoast_error(status = 500)]
-    #[from(models::Error, database::DatabaseError)]
-    Database(models::Error),
-}
-
-impl From<StudyModelError> for StudyError {
-    fn from(e: StudyModelError) -> Self {
-        match e {
-            StudyModelError::NotFound { study_id } => StudyError::NotFound { study_id },
-            StudyModelError::Database(db_err) => StudyError::Database(db_err),
-        }
-    }
-}
-
-impl From<ProjectModelError> for StudyError {
-    fn from(e: ProjectModelError) -> Self {
-        match e {
-            ProjectModelError::NotFound { project_id } => {
-                StudyError::ProjectNotFound { project_id }
-            }
-            ProjectModelError::Database(db_err) => StudyError::Database(db_err),
-        }
-    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
@@ -175,22 +230,22 @@ impl StudyCreateForm {
     request_body = StudyCreateForm,
     responses(
         (status = 201, body = StudyWithScenarioCount, description = "The created study"),
+        ProjectError
     )
 )]
 pub(in crate::views) async fn create(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Json(data): Json<StudyCreateForm>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, ProjectError> {
     let study = Project::transactional_content_update(
         db_pool.get().await?,
         data.project_id,
         async move |mut conn, _project| {
             let study = data.into_study_changeset().create(&mut conn).await?;
-            Ok::<_, InternalError>(study)
+            Ok::<_, models::Error>(study)
         },
     )
-    .await
-    .map_err(StudyError::from)??;
+    .await??;
 
     // Return study with list of scenarios
     let study_response = StudyWithScenarioCount {
@@ -214,28 +269,31 @@ pub(in crate::views) struct StudyIdParam {
     params(StudyIdParam),
     responses(
         (status = 204, description = "The study was deleted successfully"),
+        DeleteStudyError
     )
 )]
 pub(in crate::views) async fn delete(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(StudyIdParam { study_id }): Path<StudyIdParam>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, DeleteStudyError> {
     let conn = db_pool.get().await?;
 
     conn.transaction(async move |conn| {
-        let study =
-            Study::retrieve_or_fail(conn.clone(), study_id, || StudyError::NotFound { study_id })
-                .await?;
+        let study = Study::retrieve_or_fail(conn.clone(), study_id, || {
+            DeleteStudyError::from(StudyNotFound { study_id })
+        })
+        .await?;
 
         Project::transactional_content_update(conn, study.project_id, async move |mut conn, _| {
-            Study::delete_static_or_fail(&mut conn, study_id, || StudyError::NotFound { study_id })
-                .await?;
-            Ok::<_, StudyError>(())
+            Study::delete_static_or_fail(&mut conn, study_id, || {
+                DeleteStudyError::from(StudyNotFound { study_id })
+            })
+            .await?;
+            Ok::<_, DeleteStudyError>(())
         })
-        .await
-        .map_err(StudyError::from)??;
+        .await??;
 
-        Ok::<_, StudyError>(())
+        Ok::<_, DeleteStudyError>(())
     })
     .await?;
 
@@ -250,6 +308,7 @@ pub(in crate::views) async fn delete(
     params(StudyIdParam),
     responses(
         (status = 200, body = StudyResponse, description = "The requested study"),
+        GetStudyError
     )
 )]
 pub(in crate::views) async fn get(
@@ -258,29 +317,29 @@ pub(in crate::views) async fn get(
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
     Path(StudyIdParam { study_id }): Path<StudyIdParam>,
-) -> Result<Json<StudyResponse>> {
+) -> Result<Json<StudyResponse>, GetStudyError> {
     let (study_scenarios, project) = db_pool
         .get()
         .await?
         .transaction(async move |conn| {
-            let study = Study::retrieve_or_fail(conn.clone(), study_id, || StudyError::NotFound {
-                study_id,
+            let study = Study::retrieve_or_fail(conn.clone(), study_id, || {
+                GetStudyError::from(StudyNotFound { study_id })
             })
             .await?;
             let project = Project::retrieve_or_fail(conn.clone(), study.project_id, || {
-                ProjectError::NotFound {
+                GetStudyError::from(ProjectNotFound {
                     project_id: study.project_id,
-                }
+                })
             })
             .await?;
 
             let study_scenarios = StudyWithScenarioCount::try_fetch(conn, study).await?;
-            Ok::<_, InternalError>((study_scenarios, project))
+            Ok::<_, GetStudyError>((study_scenarios, project))
         })
         .await?;
 
     project_privilege_check(authz::Project(project.id), ProjectPrivilege::HasAccess)
-        .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
+        .run::<AuthorizerError, _>(&authn_state.authorizer(&openfga))
         .await?;
 
     let study_response = StudyResponse::new(study_scenarios, project);
@@ -332,8 +391,8 @@ impl<'de> Deserialize<'de> for StudyPatchForm {
 }
 
 impl StudyPatchForm {
-    pub fn into_study_changeset(self) -> Result<Changeset<Study>> {
-        let study_changeset = Study::changeset()
+    pub fn into_study_changeset(self) -> Changeset<Study> {
+        Study::changeset()
             .flat_name(self.name)
             .flat_description(self.description)
             .flat_business_code(self.business_code)
@@ -344,8 +403,7 @@ impl StudyPatchForm {
             .flat_budget(self.budget)
             .flat_tags(self.tags)
             .flat_state(self.state)
-            .flat_study_type(self.study_type);
-        Ok(study_changeset)
+            .flat_study_type(self.study_type)
     }
 }
 
@@ -361,27 +419,29 @@ impl StudyPatchForm {
     ),
     responses(
         (status = 200, body = StudyWithScenarioCount, description = "The updated study"),
+        StudyError
     )
 )]
 pub(in crate::views) async fn patch(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(StudyIdParam { study_id }): Path<StudyIdParam>,
     Json(data): Json<StudyPatchForm>,
-) -> Result<Json<StudyWithScenarioCount>> {
+) -> Result<Json<StudyWithScenarioCount>, StudyError> {
     let response = Study::transactional_content_update(
         db_pool.get().await?,
         study_id,
         async move |mut conn, _study, _project| {
             let study = data
-                .into_study_changeset()?
-                .update_or_fail(&mut conn, study_id, || StudyError::NotFound { study_id })
+                .into_study_changeset()
+                .update_or_fail(&mut conn, study_id, || {
+                    StudyError::from(StudyNotFound { study_id })
+                })
                 .await?;
             let study_scenarios = StudyWithScenarioCount::try_fetch(conn, study).await?;
-            Ok::<_, InternalError>(study_scenarios)
+            Ok::<_, StudyError>(study_scenarios)
         },
     )
-    .await
-    .map_err(StudyError::from)??;
+    .await??;
 
     Ok(Json(response))
 }
@@ -395,11 +455,11 @@ pub struct StudyWithScenarioCount {
 }
 
 impl StudyWithScenarioCount {
-    pub async fn try_fetch(conn: DbConnection, study: Study) -> Result<Self> {
-        let scenarios_count = study
-            .scenarios_count(conn)
-            .await
-            .map_err(StudyError::from)?;
+    pub(in crate::views) async fn try_fetch(
+        conn: DbConnection,
+        study: Study,
+    ) -> Result<Self, DatabaseError> {
+        let scenarios_count = study.scenarios_count(conn).await?;
         Ok(Self {
             study,
             scenarios_count,
@@ -430,6 +490,7 @@ pub(in crate::views) struct ListStudiesQueryParams {
     params(ListStudiesQueryParams, PaginationQueryParams<1000>, OperationalStudiesOrderingParam),
     responses(
         (status = 200, body = inline(StudyListResponse), description = "The list of studies"),
+        ListStudyError
     )
 )]
 pub(in crate::views) async fn list(
@@ -440,11 +501,11 @@ pub(in crate::views) async fn list(
     Query(ListStudiesQueryParams { project_id }): Query<ListStudiesQueryParams>,
     Query(pagination_params): Query<PaginationQueryParams<1000>>,
     Query(ordering_params): Query<OperationalStudiesOrderingParam>,
-) -> Result<Json<StudyListResponse>> {
+) -> Result<Json<StudyListResponse>, ListStudyError> {
     let ordering = ordering_params.ordering;
     match Project::exists(&mut db_pool.get().await?, project_id).await {
         Ok(true) => (),
-        Ok(false) => return Err(ProjectError::NotFound { project_id }.into()),
+        Ok(false) => return Err(ListStudyError::from(ProjectNotFound { project_id })),
         Err(err) => return Err(err.into()),
     }
 
@@ -453,7 +514,7 @@ pub(in crate::views) async fn list(
         .filter(move || Study::PROJECT_ID.eq(project_id))
         .order_by(move || ordering.as_study_ordering());
     authz::v2::project_privilege_check(authz::Project(project_id), ProjectPrivilege::HasAccess)
-        .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
+        .run::<AuthorizerError, _>(&authn_state.authorizer(&openfga))
         .await?;
 
     let (studies, stats) = {
