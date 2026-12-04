@@ -505,8 +505,6 @@ pub(in crate::views) async fn conflicts(
 
     let mut linkings_spacing_requirements: Vec<Vec<SpacingRequirement>> =
         vec![vec![]; occurrence_ids.len()];
-    let mut linkings_routing_requirements: Vec<Vec<RoutingRequirement>> =
-        vec![vec![]; occurrence_ids.len()];
 
     let linkings =
         get_linkings_from_train_schedules(&mut conn.clone(), timetable_id, occurrence_ids.as_ref())
@@ -534,16 +532,15 @@ pub(in crate::views) async fn conflicts(
         })
         .collect();
 
-    // Populate linkings_spacing_requirements and linkings_routing_requirements
+    // Populate linkings_spacing_requirements
     valid_linkings.iter().for_each(|&&linking| {
-        let (spacing_requirements, routing_requirements) = get_linking_requirements(
+        let spacing_requirements = get_linking_requirements(
             &occurrence_trains,
             &occurrence_simulations,
             linking,
             occurrence_time_window_ms(linking.0),
         );
         linkings_spacing_requirements[linking.0] = spacing_requirements;
-        linkings_routing_requirements[linking.0] = routing_requirements;
     });
 
     let request_items = izip!(
@@ -551,16 +548,9 @@ pub(in crate::views) async fn conflicts(
         occurrence_trains,
         occurrence_simulations,
         linkings_spacing_requirements,
-        linkings_routing_requirements
     )
     .filter_map(
-        |(
-            train_id,
-            train_schedule,
-            simulation,
-            occurrence_linking_spacing_requirements,
-            occurrence_linking_routing_requirements,
-        )| {
+        |(train_id, train_schedule, simulation, occurrence_linking_spacing_requirements)| {
             let super::simulation::Response::Success(simulation) = simulation.as_ref() else {
                 return None;
             };
@@ -576,16 +566,13 @@ pub(in crate::views) async fn conflicts(
             let mut spacing_requirements = simulation.final_output.spacing_requirements.clone();
             // Add linking spacing requirements
             spacing_requirements.extend(occurrence_linking_spacing_requirements);
-            let mut routing_requirements = simulation.final_output.routing_requirements.clone();
-            // Add linking routing requirements
-            routing_requirements.extend(occurrence_linking_routing_requirements);
 
             Some((
                 train_id,
                 super::make_requirements_absolute(
                     train_schedule.start_time(),
                     spacing_requirements,
-                    routing_requirements,
+                    simulation.final_output.routing_requirements.clone(),
                 ),
             ))
         },
@@ -766,22 +753,23 @@ fn is_linking_valid(
 /// In an hourly timetable, occurrences repeat every `time_window_ms`: the target may start before the
 /// source arrives within the same time window, so we use the first repetition of the target starting
 /// after the source's arrival.
+///
+/// Note: We don't take into account routing requirements for linkings requirements.
 fn get_linking_requirements(
     occurrence_trains: &[TrainOccurrence],
     occurrence_simulations: &[Arc<super::simulation::Response>],
     (source_index, target_index): (usize, usize),
     time_window_ms: Option<u64>,
-) -> (Vec<SpacingRequirement>, Vec<RoutingRequirement>) {
+) -> Vec<SpacingRequirement> {
     let super::simulation::Response::Success(source_simulation) =
         occurrence_simulations[source_index].as_ref()
     else {
-        return (vec![], vec![]);
+        return vec![];
     };
     let source_occurrence = &occurrence_trains[source_index];
     let target_occurrence = &occurrence_trains[target_index];
     let final_output = &source_simulation.final_output;
     let spacing_requirements = final_output.spacing_requirements.clone();
-    let routing_requirements = final_output.routing_requirements.clone();
 
     // The origin for the times is the beginning of the source occurrence
     let source_end_time = *final_output
@@ -804,44 +792,13 @@ fn get_linking_requirements(
         .into_iter()
         // The requirement's end time must be close (within 10 ms) to the simulation end time
         .filter(|requirement| source_end_time.abs_diff(requirement.end_time) <= 10);
-    let occurrence_linking_spacing_requirements = final_spacing_requirements
+    final_spacing_requirements
         .map(|mut requirement| {
             requirement.begin_time = source_end_time;
             requirement.end_time = target_start_time;
             requirement
         })
-        .collect();
-
-    let final_routing_requirements: Vec<_> = routing_requirements
-        .into_iter()
-        .map(|mut requirement| {
-            requirement
-                .zones
-                // The zone's end time must be close (within 10 ms) to the simulation end time
-                .retain(|zone| source_end_time.abs_diff(zone.end_time) <= 10);
-            requirement
-        })
-        .filter(|requirement| !requirement.zones.is_empty())
-        .collect();
-    let occurrence_linking_routing_requirements: Vec<_> = final_routing_requirements
-        .into_iter()
-        .map(|mut requirement| {
-            requirement.begin_time = source_end_time;
-            requirement.zones = requirement
-                .zones
-                .into_iter()
-                .map(|mut zone| {
-                    zone.end_time = target_start_time;
-                    zone
-                })
-                .collect();
-            requirement
-        })
-        .collect();
-    (
-        occurrence_linking_spacing_requirements,
-        occurrence_linking_routing_requirements,
-    )
+        .collect()
 }
 
 #[cfg(test)]
@@ -1402,7 +1359,7 @@ mod tests {
             ],
         }];
 
-        let (spacing_requirements, routing_requirements) = get_linking_requirements(
+        let spacing_requirements = get_linking_requirements(
             &[source_occurrence, target_occurrence],
             &[
                 Arc::new(Response::Success(simulation)),
@@ -1415,14 +1372,6 @@ mod tests {
         assert_eq!(
             spacing_requirements,
             vec![spacing("handoff_zone", 4000, expected_end_time)]
-        );
-        assert_eq!(
-            routing_requirements,
-            vec![RoutingRequirement {
-                route: "handoff_route".into(),
-                begin_time: 4000,
-                zones: vec![routing_zone("handoff_zone", expected_end_time)],
-            }]
         );
     }
 }
