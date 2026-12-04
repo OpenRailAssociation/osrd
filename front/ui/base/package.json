@@ -9,7 +9,7 @@
   "devDependencies": {
     "@tsdown/css": "^0.23.7",
     "@types/lodash": "^4.17.27",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.7.0",
     "eslint-plugin-import": "^2.29.1",
