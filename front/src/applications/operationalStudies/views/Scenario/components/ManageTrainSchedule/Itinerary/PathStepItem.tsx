@@ -33,8 +33,17 @@ import {
   ListElementComponent,
   type OperationalPointSuggestion,
 } from './ComboBoxCustomList/ListElementComponent';
-import PathStepSubForm from './PathStepSubForm';
-import { computePathStepCoordinates, formatOpLabel, isOpRefMetadata } from './utils';
+import PathStepSubForm, {
+  type FindExistingOp,
+  type OnCustomOpCreation,
+  type OnSubFormHasErrors,
+} from './PathStepSubForm';
+import {
+  computePathStepCoordinates,
+  formatOpLabel,
+  getUnrecognizedOpLabel,
+  isOpRefMetadata,
+} from './utils';
 
 type SegmentedControlOption = { value: string; label: string; icon: React.ReactNode };
 
@@ -82,6 +91,13 @@ type PathStepProps = {
   customTracks: { trackId: string; trackName: string }[];
   onAddCustomTrack: (track: { trackId: string; trackName: string }) => void;
   onTrackNameChange: (trackName: string) => void;
+  onAddCustomOp: () => void;
+  onCustomOpCreation: OnCustomOpCreation;
+  findExistingOp: FindExistingOp;
+  onSubFormHasErrors: OnSubFormHasErrors;
+  customOpName: string | undefined;
+  isCustomOpStep: boolean;
+  onSubFormNameChange: (name: string) => void;
   onOpFocus: () => void;
   onOpBlur: () => void;
   inputValue: string | undefined;
@@ -118,6 +134,13 @@ const PathStepItem = ({
   customTracks,
   onAddCustomTrack,
   onTrackNameChange,
+  onAddCustomOp,
+  onCustomOpCreation,
+  findExistingOp,
+  onSubFormHasErrors,
+  customOpName,
+  isCustomOpStep,
+  onSubFormNameChange,
   onOpFocus,
   onOpBlur,
   inputValue,
@@ -149,6 +172,12 @@ const PathStepItem = ({
   const unrecognizedWaypointsActivated = useSelector(getFeatureFlag('unrecognizedWaypoints'));
 
   const [trackNameQuery, setTrackNameQuery] = useState('');
+  const [localSubFormName, setSubFormName] = useState('');
+  // The name of a custom op is shared by all the steps using it
+  const subFormName = customOpName ?? localSubFormName;
+
+  const [hasTypedOpName, setHasTypedOpName] = useState(false);
+  const canAddCustomOp = unrecognizedWaypointsActivated && hasTypedOpName;
 
   const blurActiveElement = () => {
     requestAnimationFrame(() => {
@@ -312,12 +341,17 @@ const PathStepItem = ({
 
   const isOpValid = pathStepMetadata?.validity === 'valid';
 
+  let subFormToggleLabel = t('expandSubForm');
+  if (!pathStep.location) subFormToggleLabel = t('subFormToggleDisabled');
+  else if (isSubFormExpanded) subFormToggleLabel = t('collapseSubForm');
+
   const comboBoxValue = useMemo(() => {
-    if (isTrackOffset) return trackOffsetLabel;
-    // Don't show invalid points in the combobox - they'll be shown in the error message instead
-    if (shouldShowInvalidMessage) {
+    if (isTrackOffset) return (unrecognizedWaypointsActivated && subFormName) || trackOffsetLabel;
+    if (shouldShowInvalidMessage && !unrecognizedWaypointsActivated) {
       return '';
     }
+    if (shouldShowInvalidMessage && pathStep.location?.type === 'operational_point_part_reference')
+      return getUnrecognizedOpLabel(pathStep.location.operational_point, subFormName);
 
     if (inputValue !== undefined) return inputValue;
 
@@ -326,7 +360,16 @@ const PathStepItem = ({
     }
 
     return undefined;
-  }, [inputValue, pathStepMetadata, isTrackOffset, trackOffsetLabel, shouldShowInvalidMessage]);
+  }, [
+    inputValue,
+    pathStepMetadata,
+    isTrackOffset,
+    trackOffsetLabel,
+    shouldShowInvalidMessage,
+    unrecognizedWaypointsActivated,
+    pathStep.location,
+    subFormName,
+  ]);
 
   const maxVisibleSuggestions = 8;
   const visibleSuggestions = opSuggestions.slice(0, maxVisibleSuggestions);
@@ -358,6 +401,8 @@ const PathStepItem = ({
         firstSuggestion.secondaryCodeList.find((sc) => sc.isBestSuggestion)?.code ??
         firstSuggestion.secondaryCodeList[0]?.code;
 
+      setSubFormName(firstSuggestion.name);
+      setHasTypedOpName(false);
       onSelectOpSuggestion(firstSuggestion, defaultSecondaryCode);
       resetOpSuggestions();
       blurActiveElement();
@@ -453,14 +498,22 @@ const PathStepItem = ({
               <button
                 type="button"
                 className="path-step-subform-toggle"
-                disabled={!pathStep.location}
+                // aria-disabled instead of disabled: a disabled button swallows mouse events, so the
+                // sub form outside click (which displays the form errors) would never be triggered
+                aria-disabled={!pathStep.location}
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (!pathStep.location) return;
                   onSubFormToggled();
                 }}
-                title={isSubFormExpanded ? t('collapseSubForm') : t('expandSubForm')}
+                title={subFormToggleLabel}
                 aria-expanded={isSubFormExpanded}
-                aria-label={isSubFormExpanded ? t('collapseSubForm') : t('expandSubForm')}
+                aria-label={subFormToggleLabel}
+                aria-describedby={
+                  !pathStep.location && isSubFormExpanded
+                    ? `path-step-subform-errors-${pathStep.key}`
+                    : undefined
+                }
                 data-testid="path-step-subform-toggle"
               >
                 {isSubFormExpanded ? <TriangleDown size="lg" /> : <TriangleRight size="lg" />}
@@ -515,6 +568,8 @@ const PathStepItem = ({
                     return;
                   }
 
+                  setSubFormName(op.name);
+                  setHasTypedOpName(false);
                   onSelectOpSuggestion(op);
                   resetOpSuggestions();
                   blurActiveElement();
@@ -535,6 +590,8 @@ const PathStepItem = ({
                       isActive={isActive}
                       isSelected={isSelected}
                       onSelect={(op, secondaryCode) => {
+                        setSubFormName(op.name);
+                        setHasTypedOpName(false);
                         onSelectOpSuggestion(op, secondaryCode);
                         resetOpSuggestions();
                         blurActiveElement();
@@ -564,11 +621,31 @@ const PathStepItem = ({
                       )
                     : undefined
                 }
+                allowCustomValue={canAddCustomOp}
+                addCustomValueLabel={t('addCustomOp')}
+                onAddCustomValue={
+                  canAddCustomOp
+                    ? (value) => {
+                        setSubFormName(value);
+                        onAddCustomOp();
+                      }
+                    : undefined
+                }
                 small
                 narrow
-                onFocusCapture={onOpFocus}
+                onFocusCapture={() => {
+                  setHasTypedOpName(false);
+                  onOpFocus();
+                }}
                 onBlurCapture={onOpBlur}
-                onChange={onOpInputChange}
+                onChange={(value) => {
+                  setHasTypedOpName(value !== '');
+                  if (value === '') {
+                    setSubFormName('');
+                    onOpClear();
+                  }
+                  onOpInputChange(value);
+                }}
               />
             </div>
             {isTrackOffset ? (
@@ -662,7 +739,7 @@ const PathStepItem = ({
             />
           </button>
         </div>
-        {shouldShowInvalidMessage && (
+        {shouldShowInvalidMessage && !unrecognizedWaypointsActivated && (
           <div className="invalid-step-message" data-testid="invalid-step-message">
             {getInvalidMessage()}
           </div>
@@ -674,6 +751,18 @@ const PathStepItem = ({
         pathStepMetadata={pathStepMetadata}
         isSubFormExpanded={isSubFormExpanded}
         isOpValid={isOpValid}
+        isCustomOpStep={isCustomOpStep}
+        name={subFormName}
+        onNameChange={(name) => {
+          setSubFormName(name);
+          onSubFormNameChange(name);
+        }}
+        onCustomOpCreation={(name, opRef, existingOp) => {
+          setSubFormName(name);
+          onCustomOpCreation(name, opRef, existingOp);
+        }}
+        findExistingOp={findExistingOp}
+        onSubFormHasErrors={onSubFormHasErrors}
       />
     </div>
   );

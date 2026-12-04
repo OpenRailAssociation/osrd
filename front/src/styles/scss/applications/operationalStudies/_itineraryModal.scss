@@ -546,8 +546,9 @@
               color: var(--black25);
             }
 
-            .path-step-subform-toggle[disabled] {
+            .path-step-subform-toggle[aria-disabled='true'] {
               color: var(--black10);
+              cursor: default;
             }
 
             .map-interactions {
@@ -612,6 +613,7 @@
             label {
               // TODO bootstrap: We have to override here because of bootstrap. This should be removed when removing the library.
               margin-bottom: 0;
+              display: block !important; // to allow ellipsis to work correctly
             }
 
             // TODO : These 2 next overrides should be removed when prop `narrow` is changed to work with `required`.
@@ -634,9 +636,64 @@
               grid-template-columns: 1fr 2fr;
             }
 
-            .path-step-subform-domestic-fields {
+            .path-step-subform-error-box,
+            .path-step-subform-warning-box {
+              --ui-feedback-left-padding: 16px;
+              --ui-feedback-right-padding: 13px;
+              --banner-border-width: 4px;
+              margin-inline: calc(var(--ui-feedback-left-padding) - var(--banner-border-width))
+                calc(var(--ui-feedback-right-padding) - var(--banner-border-width));
+              box-sizing: border-box;
+              border-radius: 8px;
+              // Unlike the mockup, display the white ring as a real border (not an inset shadow) and stop the background at the
+              // padding box: otherwise the background shows as a thin line on the rounded corners
+              border: var(--banner-border-width) solid white;
+              background-clip: padding-box;
+              --subform-box-border-color: var(--color-error-30);
+              box-shadow:
+                // thin colored outline just inside the white border
+                0 0 0 1px inset var(--subform-box-border-color),
+                // drop shadow
+                0 2px 4px 0 rgba(0, 0, 0, 0.22),
+                0 4px 7px -3px rgba(255, 171, 88, 0.17),
+                0 1px 0 0 inset rgba(255, 255, 255, 1);
+              background-color: var(--color-error-5);
+              color: var(--color-error-60);
               display: flex;
-              justify-content: space-between;
+              flex-direction: column;
+              padding: 12px 26px;
+              margin-bottom: 30px;
+
+              .path-step-subform-error-message {
+                &:last-child {
+                  margin: 0;
+                }
+                white-space: pre-line;
+
+                &::first-line {
+                  font-weight: 600;
+                }
+              }
+            }
+
+            .path-step-subform-warning-box {
+              --subform-box-border-color: var(--warning30);
+              background-color: var(--warning5);
+              color: var(--warning60);
+            }
+
+            .path-step-subform-domestic-fields {
+              display: grid;
+              grid-template-columns: repeat(3, 1fr);
+
+              .path-step-subform-error-box,
+              .path-step-subform-warning-box {
+                grid-column: 1 / -1;
+              }
+
+              .has-error .input {
+                border: 0.094rem solid var(--color-error-30);
+              }
             }
           }
         }
