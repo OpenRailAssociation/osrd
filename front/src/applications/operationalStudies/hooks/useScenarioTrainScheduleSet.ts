@@ -189,9 +189,9 @@ export default function useScenarioTrainScheduleSet(
   const localCopyTrainScheduleSet = useCallback(
     async (trainScheduleSet: TrainScheduleSet) => {
       // create a copy of the published train schedule set as unpublished
-      const { id: _id, type, ...tssWithoutId } = trainScheduleSet;
+      const { id: _id, ...tssWithoutId } = trainScheduleSet;
       const newTss = await createTrainScheduleSetMutation({
-        trainScheduleSetForm: { ...tssWithoutId, type, published: false },
+        trainScheduleSetForm: { ...tssWithoutId, published: false },
       }).unwrap();
 
       // link the new tss to the timetable and unlink the old published one
