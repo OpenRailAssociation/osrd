@@ -64,7 +64,6 @@ const DomesticFields = ({
   const [subFormSecondaryCode, setSubFormSecondaryCode] = useState<string>(defaultSecondaryCode);
   const [countryCodeError, setCountryCodeError] = useState<string>();
   const [mainCodeError, setMainCodeError] = useState<string>();
-  const [isExistingMainCode, setIsExistingMainCode] = useState(false);
 
   // this is to check if the user has changed the codes of the current step, if not, we don't want to show an error message (when the step is re used in the itinerary)
   const isStepCurrentOp =
@@ -83,7 +82,6 @@ const DomesticFields = ({
       setSubFormSecondaryCode(defaultSecondaryCode);
       setCountryCodeError(undefined);
       setMainCodeError(undefined);
-      setIsExistingMainCode(false);
     }
   }
 
@@ -114,8 +112,6 @@ const DomesticFields = ({
     setMainCodeError(missingMainCodeErr ?? existingOpErr);
     onSubFormHasErrors(hasMissingCode || existingOpSameSecondaryCode);
     if (hasMissingCode || existingOpSameSecondaryCode) return;
-
-    setIsExistingMainCode(!!existingOp && existingOp.name !== name);
 
     onCustomOpCreation(
       existingOp?.name || name,
@@ -183,11 +179,6 @@ const DomesticFields = ({
             <p className="path-step-subform-error-message">{countryCodeError}</p>
           )}
           {mainCodeError && <p className="path-step-subform-error-message">{mainCodeError}</p>}
-        </div>
-      )}
-      {isExistingMainCode && (
-        <div className="path-step-subform-warning-box" data-testid="path-step-subform-warning-box">
-          <p className="path-step-subform-error-message">{t('existingMainCode')}</p>
         </div>
       )}
     </div>
