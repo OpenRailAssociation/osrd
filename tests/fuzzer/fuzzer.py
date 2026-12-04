@@ -256,6 +256,19 @@ def _make_error(
     )
 
 
+def get_stdcm_completed_data(r: Response) -> dict | None:
+    """
+    Parse the streamed stdcm response, returns the data of the "completed" event (None if missing)
+    """
+    for line in r.iter_lines():
+        if not line:
+            continue
+        event = json.loads(line)
+        if event.get("event") == "completed":
+            return event["data"]
+    return None
+
+
 def _run_test(
     infra: _InfraGraph,
     editoast_url: str,
@@ -366,10 +379,6 @@ def _test_stdcm(
         json=stdcm_payload,
     )
     if r.status_code // 100 != 2:
-        content = r.content.decode("utf-8")
-        if r.status_code // 100 == 4 and "No path could be found" in content:
-            print("ignore: no path found")
-            return
         _make_error(
             _ErrorType.STDCM,
             r,
@@ -377,7 +386,17 @@ def _test_stdcm(
             stdcm_payload=stdcm_payload,
             prelude=prelude,
         )
-    print("test PASSED")
+    data = get_stdcm_completed_data(r)
+    if data is None or data["status"] == "internal_error":
+        _make_error(
+            _ErrorType.STDCM,
+            r,
+            scenario.infra,
+            stdcm_payload=stdcm_payload,
+            prelude=prelude,
+            error=data or "stream ended without a 'completed' event",
+        )
+    print(f"test PASSED: {data['status']}")
 
 
 def _make_stdcm_payload(
