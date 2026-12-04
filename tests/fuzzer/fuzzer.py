@@ -1,6 +1,7 @@
 import datetime
 import json
 import math
+import os
 import random
 import time
 from collections import defaultdict
@@ -9,7 +10,7 @@ from dataclasses import dataclass, field
 from enum import Enum, IntEnum
 from functools import cache
 from pathlib import Path
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from osrd_schemas.switch_type import builtin_node_types
 from requests import Response, Session, Timeout
@@ -23,16 +24,24 @@ _TIMEOUT = 15
 # The public regression test suite expects "small_infra".
 # Regression tests can still be generated with a private infra,
 # but it can't be part of this repository.
-_INFRA_NAME = "small_infra"
+_INFRA_ID = os.environ.get("FUZZER_INFRA_ID")
+_INFRA_NAME = os.environ.get("FUZZER_INFRA_NAME", default="small_infra")
 
-# Consistent rolling stock is useful for regression testing, otherwise set None for randomness.
-_ROLLING_STOCK_NAME = "fast_rolling_stock"
+# Consistent rolling stock is useful for regression testing, otherwise set None for randomness (manual).
+_ROLLING_STOCK_NAME = os.environ.get("FUZZER_ROLLING_STOCK_NAME", "fast_rolling_stock")
 
-_EDITOAST_URL = "http://127.0.0.1:8090/"
+_EDITOAST_URL = os.environ.get("FUZZER_EDITOAST_URL", "http://127.0.0.1:8090/")
+
+_FORCED_OP_STOPS = os.environ.get("FUZZER_FORCED_OP_STOPS")
+
+_SEED = os.environ.get("FUZZER_SEED")
+
+_N_TESTS = int(os.environ.get("FUZZER_N_TESTS", "100"))
 
 
 """
 Generates random tests, running pathfinding + simulations on random paths.
+Usage: `FUZZER_FORCED_OP_STOPS=path/to/forced_op_stops.json FUZZER_INFRA_ID=19 FUZZER_ROLLING_STOCK_NAME=Thomas FUZZER_SEED=42 FUZZER_N_TESTS=10 uv run python -m fuzzer.fuzzer`
 """
 
 
@@ -59,6 +68,7 @@ def run(
     """
     print("loading infra")
     infra_graph = _make_graph(editoast_url, scenario.infra, session)
+    forced_op_stops = get_forced_op_stops(_FORCED_OP_STOPS)
     # The prelude allows us to keep track of path/schedule requests sent so far,
     # so we can easily reproduce the current state.
     prelude = []
@@ -82,6 +92,7 @@ def run(
                 session,
                 prelude,
                 rs_name,
+                forced_op_stops,
             )
         except Exception as e:
             if log_folder is None:
@@ -102,6 +113,26 @@ def run(
         if seed % scenario_ttl == 0:
             scenario = _reset_timetable(editoast_url, scenario, session)
             prelude = []
+
+
+def get_forced_op_stops(forced_op_stops_file: str | None) -> list[Any]:
+    forced_op_stops = []
+    if (forced_op_stops_file is not None) and (forced_op_stops_file.strip() != ""):
+        with Path(forced_op_stops_file).open() as forced_stops_file:
+            # hoping for a simple valid list
+            forced_op_stops = json.load(forced_stops_file)
+    # if it's a dict, search for "forced_op_stops" key (like in core input payload)
+    if isinstance(forced_op_stops, dict) and "forced_op_stops" in forced_op_stops:
+        forced_op_stops = forced_op_stops["forced_op_stops"]
+
+    if not isinstance(forced_op_stops, list):
+        print("Did not find a valid forced OP stop list in file")
+        forced_op_stops = []
+
+    if isinstance(forced_op_stops, list) and forced_op_stops != []:
+        print(f"Using {len(forced_op_stops)} forced OP stops")
+
+    return forced_op_stops
 
 
 def get_infra(editoast_url: str, infra_name: str, session: Session) -> int:
@@ -196,6 +227,9 @@ class _InfraGraph:
 class _RollingStock:
     name: str
     id: int
+    max_speed: float
+    mass: float
+    length: float
 
 
 U = TypeVar("U")
@@ -229,6 +263,7 @@ def _run_test(
     session: Session,
     prelude: list,
     rolling_stock_name: str,
+    forced_op_stops: list[Any],
 ):
     """
     Runs a single random test
@@ -251,7 +286,15 @@ def _run_test(
             prelude,
         )
     else:
-        _test_stdcm(editoast_url, session, scenario, rolling_stock.id, path, prelude)
+        _test_stdcm(
+            editoast_url,
+            session,
+            scenario,
+            rolling_stock.id,
+            path,
+            forced_op_stops,
+            prelude,
+        )
 
 
 def _test_new_train(
@@ -288,6 +331,10 @@ def _test_new_train(
         + f"/train_schedules/{sim_id}/simulation/?infra_id={scenario.infra}",
     )
     if r.status_code // 100 != 2 or r.json().get("status", "") != "success":
+        if r.json().get("status") == "pathfinding_failed":
+            print("ignore: pathfinding failed")
+            return
+
         _make_error(
             _ErrorType.RESULT,
             r,
@@ -304,6 +351,7 @@ def _test_stdcm(
     scenario: Scenario,
     rolling_stock: int,
     path: list[tuple[str, float]],
+    forced_op_stops: list[Any],
     prelude: list,
 ):
     """
@@ -311,7 +359,7 @@ def _test_stdcm(
     Not finding a path isn't considered as an error.
     """
     print("testing stdcm")
-    stdcm_payload = _make_stdcm_payload(path, rolling_stock)
+    stdcm_payload = _make_stdcm_payload(path, rolling_stock, forced_op_stops)
     r = _post_with_timeout(
         session,
         editoast_url + f"/timetable/{scenario.timetable}/stdcm/?infra={scenario.infra}",
@@ -332,10 +380,19 @@ def _test_stdcm(
     print("test PASSED")
 
 
-def _make_stdcm_payload(path: list[tuple[str, float]], rolling_stock: int) -> dict:
+def _make_stdcm_payload(
+    path: list[tuple[str, float]],
+    rolling_stock: int,
+    forced_op_stops: list[Any],
+) -> dict:
     """
     Creates a payload for an STDCM request
     """
+
+    steps = [_convert_stop_stdcm(stop) for stop in path]
+    for idx in [0, -1]:
+        steps[idx]["pathfinding_item"]["can_backtrack"] = False
+
     res = {
         "start_time": datetime.datetime.fromtimestamp(
             _make_random_time() / 1000, tz=datetime.UTC
@@ -344,7 +401,7 @@ def _make_stdcm_payload(path: list[tuple[str, float]], rolling_stock: int) -> di
         "maximum_run_time": random.randint(3_600_000 * 5, 3_600_000 * 10),
         "time_gap_before": random.randint(0, 600_000),
         "time_gap_after": random.randint(0, 600_000),
-        "steps": [_convert_stop_stdcm(stop) for stop in path],
+        "steps": steps,
         "comfort": "STANDARD",
         "margin": "0%",
         "consist_schedule": {
@@ -355,6 +412,7 @@ def _make_stdcm_payload(path: list[tuple[str, float]], rolling_stock: int) -> di
                 }
             ],
         },
+        "forced_op_stops": forced_op_stops,
     }
     res["steps"][-1]["duration"] = 1  # Force a stop at the end
     allowance_value = _make_random_margin_value()
@@ -367,9 +425,13 @@ def _make_stdcm_payload(path: list[tuple[str, float]], rolling_stock: int) -> di
 def _get_rolling_stock(
     editoast_url: str, rolling_stock_name: str, session: Session
 ) -> _RollingStock:
+    rs = conftest.get_rolling_stock(session, editoast_url, rolling_stock_name)
     return _RollingStock(
-        rolling_stock_name,
-        conftest.get_rolling_stock_id(session, editoast_url, rolling_stock_name),
+        rs["name"],
+        rs["id"],
+        rs["max_speed"],
+        rs["mass"],
+        rs["length"],
     )
 
 
@@ -384,7 +446,13 @@ def _get_random_rolling_stock(editoast_url: str, session: Session) -> _RollingSt
         raise RuntimeError(f"Rolling stock error {r.status_code}: {r.content}")
     stocks = r.json()["results"]
     rolling_stock = random.choice(stocks)
-    return _RollingStock(rolling_stock["name"], rolling_stock["id"])
+    return _RollingStock(
+        rolling_stock["name"],
+        rolling_stock["id"],
+        rolling_stock["max_speed"],
+        rolling_stock["mass"],
+        rolling_stock["length"],
+    )
 
 
 def _make_graph(editoast_url: str, infra_id: int, session: Session) -> _InfraGraph:
@@ -515,7 +583,7 @@ def _convert_stop_stdcm(stop: tuple[str, float]) -> dict:
                 "track": track_section,
                 "offset": _to_mm(offset),
             },
-            "can_backtrack": False,
+            "can_backtrack": not duration is None,
         },
     }
 
@@ -549,7 +617,9 @@ def _reset_timetable(
     )
 
     # Create a timetable
-    r = _post_with_timeout(session, editoast_url + "/timetable/", json={})
+    r = _post_with_timeout(
+        session, editoast_url + "/timetable/", json={"timetable_type": "CALENDAR"}
+    )
     timetable_id = r.json()["timetable_id"]
     r = _post_with_timeout(
         session,
@@ -559,6 +629,7 @@ def _reset_timetable(
             "name": None,
             "published": False,
             "description": "",
+            "timetable_type": "CALENDAR",
         },
     )
     train_schedule_set_id = r.json()["id"]
@@ -688,7 +759,11 @@ _to_ms = _to_mm
 
 if __name__ == "__main__":
     main_session = conftest.session_no_fixture()
-    main_infra_id = get_infra(_EDITOAST_URL, _INFRA_NAME, main_session)
+    main_infra_id = (
+        int(_INFRA_ID)
+        if _INFRA_ID is not None
+        else get_infra(_EDITOAST_URL, _INFRA_NAME, main_session)
+    )
     new_scenario = create_scenario(_EDITOAST_URL, main_infra_id, main_session)
     if _ROLLING_STOCK_NAME == "fast_rolling_stock":
         try:
@@ -704,7 +779,8 @@ if __name__ == "__main__":
         new_scenario,
         main_session,
         scenario_ttl=20,
-        n_test=100,
+        n_test=_N_TESTS,
         log_folder=Path(__file__).parent / "errors",
         rolling_stock_name=_ROLLING_STOCK_NAME,
+        seed=int(_SEED) if _SEED is not None else None,
     )

@@ -1,9 +1,11 @@
 import datetime
 import json
+import os
 import random
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from requests import Session
 
@@ -11,18 +13,23 @@ import conftest
 from fuzzer.fuzzer import (
     _get_random_rolling_stock,
     _random_set_element,
+    _RollingStock,
     _to_ms,
+    get_forced_op_stops,
     get_infra,
 )
 from tests.scenario import Scenario
 
 _TIMEOUT = 300
 
-_EDITOAST_URL = "http://127.0.0.1:8090/"
-_INFRA_NAME = "France"
-_INFRA_ID = None
-_TIMETABLE_ID = 0
-_TRAIN_SCHEDULE_SET_ID = 0
+_EDITOAST_URL = os.environ.get("FUZZER_EDITOAST_URL", "http://127.0.0.1:8090/")
+_INFRA_NAME = os.environ.get("FUZZER_INFRA_NAME", default="France")
+_INFRA_ID = os.environ.get("FUZZER_INFRA_ID")
+_TIMETABLE_ID = int(os.environ.get("FUZZER_TIMETABLE_ID", "0"))
+_TRAIN_SCHEDULE_SET_ID = int(os.environ.get("FUZZER_TRAIN_SCHEDULE_SET_ID", "0"))
+_FORCED_OP_STOPS = os.environ.get("FUZZER_FORCED_OP_STOPS")
+_SEED = os.environ.get("FUZZER_SEED")
+_N_TESTS = int(os.environ.get("FUZZER_N_TESTS", "10000"))
 
 """
 Generates random stdcm requests on a single infra + fixed timetable.
@@ -34,7 +41,7 @@ testing. May not always be up-to-date.
 
 Note: on an imported infra and timetables, tests take a while.
 
-Usage: `uv run python -m fuzzer.fuzzer_stdcm_single_timetable`
+Usage: `FUZZER_FORCED_OP_STOPS=path/to/forced_op_stops.json FUZZER_INFRA_ID=19 FUZZER_TIMETABLE_ID=802 FUZZER_SEED=42 FUZZER_N_TESTS=10 uv run python -m fuzzer.fuzzer_stdcm_single_timetable`
 """
 
 
@@ -73,13 +80,20 @@ def run(
     timetable_range = _build_timetable_range(editoast_url, scenario, session)
     seed = seed or random.randint(0, 2**32)
     op_list = list(_make_op_list(editoast_url, scenario.infra, session))
+    forced_op_stops = get_forced_op_stops(_FORCED_OP_STOPS)
     for i in range(n_test):
         seed += 1
         print("seed:", seed)
         random.seed(seed)
         try:
             _test_stdcm(
-                editoast_url, op_list, scenario, timetable_range, session, towed_rs
+                editoast_url,
+                op_list,
+                scenario,
+                timetable_range,
+                session,
+                towed_rs,
+                forced_op_stops,
             )
         except STDCMException as e:
             if log_folder is None:
@@ -166,6 +180,7 @@ def _test_stdcm(
     timetable_range: TimetableTimeRange,
     session: Session,
     towed_rs: list[int],
+    forced_op_stops: list[Any],
 ):
     """
     Run a single test instance
@@ -174,7 +189,7 @@ def _test_stdcm(
     try:
         rolling_stock = _get_random_rolling_stock(editoast_url, session)
         stdcm_payload = _make_stdcm_payload(
-            op_list, rolling_stock.id, timetable_range, towed_rs
+            op_list, rolling_stock, timetable_range, towed_rs, forced_op_stops
         )
         r = session.post(
             editoast_url
@@ -203,9 +218,10 @@ def _test_stdcm(
 
 def _make_stdcm_payload(
     op_list: list[str],
-    rolling_stock: int,
+    rolling_stock: _RollingStock,
     timetable_range: TimetableTimeRange,
     towed_rs: list[int],
+    forced_op_stops: list[Any],
 ) -> dict:
     """
     Generate a random stdcm payload
@@ -218,13 +234,23 @@ def _make_stdcm_payload(
             "boundaries": [],
             "values": [
                 {
-                    "rolling_stock_id": rolling_stock,
-                    "total_length": random.randint(400, 750),  # 400 to 750m
-                    "total_mass": random.randint(500_000, 2_500_000),  # 500 to 2500t
-                    "max_speed": random.randint(22, 38),  # 80 to 140 km/h
+                    "rolling_stock_id": rolling_stock.id,
+                    "total_length": max(
+                        rolling_stock.length,
+                        random.randint(400, 750),  # 400 to 750m
+                    ),
+                    "total_mass": max(
+                        rolling_stock.mass,
+                        random.randint(500_000, 2_500_000),  # 500 to 2500t
+                    ),
+                    "max_speed": min(
+                        rolling_stock.max_speed,
+                        random.randint(22, 38),  # 80 to 140 km/h
+                    ),
                 }
             ],
         },
+        "forced_op_stops": forced_op_stops,
     }
     if towed_rs and random.randint(0, 5) > 0:
         res["towed_rolling_stock_id"] = random.choice(towed_rs)
@@ -256,6 +282,7 @@ def _make_steps(op_list: list[str], timetable_range: TimetableTimeRange) -> list
     for i in range(1, n_steps - 1):
         if random.randint(0, 1) == 0:
             steps[i]["duration"] = random.randint(1, 30 * 60 * 1000)
+            steps[i]["can_backtrack"] = True
     index_set_time = random.randint(-1, 0)  # first or last
     steps[index_set_time]["timing_data"] = {
         "arrival_time": timetable_range.make_random_time(),
@@ -280,12 +307,17 @@ def _get_towed_rolling_stock_ids(session: Session, editoast_url: str) -> list[in
 
 if __name__ == "__main__":
     session = conftest.session_no_fixture()
-    infra_id = _INFRA_ID or get_infra(_EDITOAST_URL, _INFRA_NAME, session)
+    infra_id = (
+        int(_INFRA_ID)
+        if _INFRA_ID is not None
+        else get_infra(_EDITOAST_URL, _INFRA_NAME, session)
+    )
     run(
         _EDITOAST_URL,
         towed_rs=None,
         scenario=Scenario(-1, -1, -1, infra_id, _TIMETABLE_ID, _TRAIN_SCHEDULE_SET_ID),
         session=session,
-        n_test=10_000,
+        n_test=_N_TESTS,
         log_folder=Path(__file__).parent / "errors",
+        seed=int(_SEED) if _SEED is not None else None,
     )

@@ -2,6 +2,7 @@ import json
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import pytest
 from requests import Session
@@ -154,9 +155,9 @@ def etcs_scenario(
     )
 
 
-def get_rolling_stock_id(
+def get_rolling_stock(
     session: Session, editoast_url: str, rolling_stock_name: str
-) -> int:
+) -> dict[str, Any]:
     """
     Returns the ID corresponding to the rolling stock name, if available.
     """
@@ -172,7 +173,7 @@ def get_rolling_stock_id(
         rjson = r.json()
         for rolling_stock in rjson["results"]:
             if rolling_stock["name"] == rolling_stock_name:
-                return rolling_stock["id"]
+                return rolling_stock
         page = rjson.get("next")
     raise ValueError(f"Unable to find rolling stock {rolling_stock_name}")
 
@@ -218,7 +219,7 @@ def create_rolling_stock(
         rjson = response.json()
         if response.status_code // 100 == 4 and "NameAlreadyUsed" in rjson["type"]:
             return [
-                get_rolling_stock_id(session, EDITOAST_URL, rjson["context"]["name"])
+                get_rolling_stock(session, EDITOAST_URL, rjson["context"]["name"])["id"]
             ]
         assert "id" in rjson, f"Failed to create rolling stock: {rjson}"
         return [rjson["id"]]
