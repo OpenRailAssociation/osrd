@@ -1,11 +1,14 @@
 use std::collections::BTreeMap;
+use std::collections::btree_map::Entry;
 
+use heck::ToPascalCase as _;
 use itertools::Either;
 use itertools::Itertools as _;
 use tracing::debug;
 use utoipa::OpenApi;
 use utoipa::openapi::HttpMethod;
 use utoipa::openapi::PathItem;
+use utoipa::openapi::Ref;
 use utoipa::openapi::RefOr;
 use utoipa::openapi::Schema;
 use utoipa::openapi::path::Operation;
@@ -233,10 +236,7 @@ impl OpenApiRoot {
         openapi: &mut utoipa::openapi::OpenApi,
         routes_schemas: Vec<(String, RefOr<Schema>)>,
     ) {
-        if openapi.components.is_none() {
-            openapi.components = Some(Default::default());
-        }
-        let schemas = &mut openapi.components.as_mut().unwrap().schemas;
+        let schemas = &mut openapi.components.get_or_insert_default().schemas;
         // Insert automatically collected schemas from routes
         for (name, schema) in routes_schemas {
             schemas.entry(name).or_insert(schema);
@@ -259,10 +259,92 @@ impl OpenApiRoot {
         Self::insert_schemas(&mut openapi, routes_schemas);
         Self::add_errors_in_schema(&mut openapi);
         Self::remove_operation_id(&mut openapi);
+        factor_view_error_schemas(&mut openapi);
         set_patch_operation_titles(&mut openapi);
         set_search_query_titles(&mut openapi);
         check_variant_titles(&openapi);
         openapi
+    }
+}
+
+fn factor_view_error_schemas(openapi: &mut utoipa::openapi::OpenApi) {
+    let schemas = &mut openapi.components.get_or_insert_default().schemas;
+    for path_item in openapi.paths.paths.values_mut() {
+        for operation in path_item_operations_mut(path_item) {
+            for response in operation.responses.responses.values_mut() {
+                let RefOr::T(response) = response else {
+                    continue;
+                };
+                let Some(schema) = response
+                    .content
+                    .get_mut("application/json")
+                    .and_then(|content| content.schema.as_mut())
+                else {
+                    continue;
+                };
+                factor_view_error_schema(schema, schemas);
+            }
+        }
+    }
+}
+
+fn factor_view_error_schema(
+    schema: &mut RefOr<Schema>,
+    schemas: &mut BTreeMap<String, RefOr<Schema>>,
+) {
+    let object = match schema {
+        RefOr::T(Schema::Object(object)) => object,
+        RefOr::T(Schema::OneOf(one_of)) => {
+            for item in &mut one_of.items {
+                factor_view_error_schema(item, schemas);
+            }
+            return;
+        }
+        _ => return,
+    };
+    let Some(label) = editoast_error_label(object) else {
+        return;
+    };
+    let schema_name = label.replace(":", ".");
+    let pascal = label.replace(":", " ").to_pascal_case();
+    title_editoast_error_context(object, format!("{pascal}Context"));
+    object.title = Some(pascal);
+    let reference = Ref::from_schema_name(&schema_name).into();
+    let error_schema = std::mem::replace(schema, reference);
+    match schemas.entry(schema_name) {
+        Entry::Vacant(entry) => {
+            entry.insert(error_schema);
+        }
+        Entry::Occupied(entry) => assert!(
+            entry.get() == &error_schema,
+            "openapi: conflicting view error schema '{}'",
+            entry.key(),
+        ),
+    }
+}
+
+fn editoast_error_label(object: &utoipa::openapi::Object) -> Option<&String> {
+    if object.schema_type != SchemaType::Type(Type::Object) || object.properties.len() != 4 {
+        return None;
+    }
+    if !object.properties.contains_key("status")
+        || !object.properties.contains_key("message")
+        || !object.properties.contains_key("context")
+    {
+        return None;
+    };
+    let Some(RefOr::T(Schema::Object(r#type))) = object.properties.get("type") else {
+        return None;
+    };
+    let [serde_json::Value::String(label)] = r#type.enum_values.as_deref()? else {
+        return None;
+    };
+    Some(label)
+}
+
+fn title_editoast_error_context(object: &mut utoipa::openapi::Object, title: String) {
+    if let Some(RefOr::T(Schema::Object(context))) = object.properties.get_mut("context") {
+        context.title = Some(title);
     }
 }
 
