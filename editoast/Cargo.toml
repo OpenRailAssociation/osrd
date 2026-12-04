@@ -117,6 +117,7 @@ flate2 = "1.1.9"
 futures = "0.3.32"
 futures-util = "0.3.30"
 geos = { version = "11.1.1", features = ["json"] }
+heck = "0.5.0"
 hostname = "0.4.2"
 http = "1.4"
 indexmap = "2.13"
@@ -231,6 +232,7 @@ flate2.workspace = true
 futures.workspace = true
 futures-util.workspace = true
 geos.workspace = true
+heck.workspace = true
 image = { version = "0.25.9", default-features = false, features = [
   "bmp",
   "gif",

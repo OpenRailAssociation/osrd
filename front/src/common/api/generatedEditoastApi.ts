@@ -3385,6 +3385,14 @@ export type PostWorkerLoadApiArg = {
     timetable_id?: number | null;
   };
 };
+export type EditoastFileNotFound = {
+  context: {
+    file: string;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:file_not_found";
+};
 export type StandardGrant = "RESTRICTED_READER" | "READER" | "WRITER" | "OWNER";
 export type ResourceType = "infra" | "rolling_stock" | "project";
 export type GrantBody = {
@@ -3399,6 +3407,32 @@ export type RevokeBody = {
   subject_id: number;
 };
 export type Role = "Admin" | "Stdcm" | "OperationalStudies";
+export type EditoastDatabaseInternal = {
+  context: object;
+  message: string;
+  status: 500;
+  type: "editoast:database:internal";
+};
+export type EditoastAuthorizationOpenFga = {
+  context: object;
+  message: string;
+  status: 500;
+  type: "editoast:authorization:open_fga";
+};
+export type EditoastDatabaseUnavailable = {
+  context: object;
+  message: string;
+  status: 503;
+  type: "editoast:database:unavailable";
+};
+export type EditoastGroupNotFound = {
+  context: {
+    group_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:group:not_found";
+};
 export type StandardPrivilege =
   | "can_restricted_read"
   | "can_share_restricted_read"
@@ -3410,6 +3444,38 @@ export type StandardPrivilege =
   | "can_share_ownership"
   | "can_revoke"
   | "has_access";
+export type EditoastCreateUserIdentityAlreadyExists = {
+  context: object;
+  message: string;
+  status: 409;
+  type: "editoast:create_user:identity_already_exists";
+};
+export type EditoastCreateUserNoIdentityProvided = {
+  context: object;
+  message: string;
+  status: 422;
+  type: "editoast:create_user:no_identity_provided";
+};
+export type EditoastUserNotFound = {
+  context: {
+    user_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:user:not_found";
+};
+export type EditoastUpdateUserIdentityAlreadyExists = {
+  context: object;
+  message: string;
+  status: 409;
+  type: "editoast:update_user:identity_already_exists";
+};
+export type EditoastUpdateUserNoIdentityProvided = {
+  context: object;
+  message: string;
+  status: 422;
+  type: "editoast:update_user:no_identity_provided";
+};
 export type SubjectType = "User" | "Group";
 export type PaginationStats = {
   /** The total number of items */
@@ -3432,8 +3498,24 @@ export type CatalogEntry = {
 export type CatalogEntryForm = {
   name?: string | null;
 };
+export type EditoastCatalogEntryNotFound = {
+  context: {
+    catalog_entry_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:catalog_entry:not_found";
+};
 export type NewDocumentResponse = {
   document_key: number;
+};
+export type EditoastDocumentNotFound = {
+  context: {
+    document_key: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:document:not_found";
 };
 export type LightElectricalProfileSet = {
   id: number;
@@ -3460,6 +3542,14 @@ export type ElectricalProfileSet = {
   data: ElectricalProfileSetData;
   id: number;
   name: string;
+};
+export type EditoastElectricalProfilesNotFound = {
+  context: {
+    electrical_profile_set_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:electrical_profiles:not_found";
 };
 export type Infra = {
   created: string;
@@ -4142,6 +4232,26 @@ export type PathProperties = {
     values: string[];
   };
 };
+export type EditoastAuthorizerForbidden = {
+  context: object;
+  message: string;
+  status: 403;
+  type: "editoast:authorizer:forbidden";
+};
+export type EditoastInfraNotFound = {
+  context: {
+    infra_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:infra:not_found";
+};
+export type EditoastCore = {
+  context: object;
+  message: string;
+  status: 500;
+  type: "editoast:core";
+};
 export type CoreTrackRange = {
   /** The beginning of the range in mm. */
   begin: number;
@@ -4334,6 +4444,36 @@ export type RoutePath = {
     switch_id: string;
   }[];
   track_ranges: DirectionalTrackRange[];
+};
+export type EditoastLayersLayerNotFound = {
+  context: {
+    expected_names: string[];
+    layer_name: string;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:layers:layer_not_found";
+};
+export type EditoastLayersViewNotFound = {
+  context: {
+    expected_names: string[];
+    view_name: string;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:layers:view_not_found";
+};
+export type EditoastValkeyInternal = {
+  context: object;
+  message: string;
+  status: 500;
+  type: "editoast:valkey:internal";
+};
+export type EditoastValkeyPool = {
+  context: object;
+  message: string;
+  status: 500;
+  type: "editoast:valkey:pool";
 };
 export type PositiveDuration = string;
 export type LightModeEffortCurves = {
@@ -4726,6 +4866,12 @@ export type ScenarioReference = {
   study_id: number;
   study_name: string;
 };
+export type EditoastRoundTripsDuplicateTrainIds = {
+  context: object;
+  message: string;
+  status: 400;
+  type: "editoast:round_trips:duplicate_train_ids";
+};
 export type RoundTrips = {
   /** List of one-way trains */
   one_ways?: number[];
@@ -4811,6 +4957,14 @@ export type ScenarioEventMessage =
       };
     }
   | "FatalError";
+export type EditoastMatchMacroNodesScenarioNotFound = {
+  context: {
+    scenario_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:match_macro_nodes:scenario_not_found";
+};
 export type SearchResultItemTrack = {
   infra_id: number;
   line_code: number;
@@ -5032,6 +5186,34 @@ export type SearchJourneyEnvironmentResponse = {
   infra_id: number;
   timetable_ids: number[];
 };
+export type EditoastTimetableSimilarTrainsRollingStockNotFound = {
+  context: {
+    rolling_stock_name: string;
+  };
+  message: string;
+  status: 400;
+  type: "editoast:timetable:similar_trains:rolling_stock_not_found";
+};
+export type EditoastTimetableSimilarTrainsSpeedLimitNotFound = {
+  context: {
+    speed_limit_tag: string;
+  };
+  message: string;
+  status: 400;
+  type: "editoast:timetable:similar_trains:speed_limit_not_found";
+};
+export type EditoastTimetableSimilarTrainsInvalidTrain = {
+  context: object;
+  message: string;
+  status: 400;
+  type: "editoast:timetable:similar_trains:invalid_train";
+};
+export type EditoastTimetableSimilarTrainsEmptyTrainsTraffic = {
+  context: object;
+  message: string;
+  status: 404;
+  type: "editoast:timetable:similar_trains:empty_trains_traffic";
+};
 export type SimilarTrainWaypoint = {
   id: string;
   stop: boolean;
@@ -5227,6 +5409,30 @@ export type SimDebugData = {
   train_times: number[];
   zone_locations: SimDebugZoneLocation[];
 };
+export type EditoastStdcmDebugS3 = {
+  context: {
+    message: string;
+    path: string;
+  };
+  message: string;
+  status: 500;
+  type: "editoast:stdcm_debug:s3";
+};
+export type EditoastStdcmDebugJsonParse = {
+  context: {
+    message: string;
+    path: string;
+  };
+  message: string;
+  status: 500;
+  type: "editoast:stdcm_debug:json_parse";
+};
+export type EditoastStdcmDebugS3NotConfigured = {
+  context: object;
+  message: string;
+  status: 503;
+  type: "editoast:stdcm_debug:s3_not_configured";
+};
 export type SpeedLimits = {
   default_speed_limit_tag?: string | null;
   speed_limit_tags: {
@@ -5316,6 +5522,14 @@ export type StdcmSearchEnvironmentCreateForm = {
   timetable_id: number;
   work_schedule_group_id?: number | null;
 };
+export type EditoastStdcmSearchEnvNotFound = {
+  context: {
+    env_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:stdcm_search_env:not_found";
+};
 export type StdcmRequest = {
   created_by: number;
   id: number;
@@ -5328,9 +5542,41 @@ export type ListStdcmRequestResponse = {
   };
   requests: StdcmRequest[];
 };
+export type EditoastStdcmRequestNotUser = {
+  context: object;
+  message: string;
+  status: 401;
+  type: "editoast:stdcm_request:not_user";
+};
+export type EditoastStdcmRequestForbidden = {
+  context: object;
+  message: string;
+  status: 403;
+  type: "editoast:stdcm_request:forbidden";
+};
+export type EditoastStdcmRequestMalformedParameters = {
+  context: object;
+  message: string;
+  status: 422;
+  type: "editoast:stdcm_request:malformed_parameters";
+};
+export type EditoastStdcmRequestPostNotUser = {
+  context: object;
+  message: string;
+  status: 401;
+  type: "editoast:stdcm_request_post:not_user";
+};
 export type StdcmRequestForm = {
   rmi_id: string;
   trace_id?: string | null;
+};
+export type EditoastStdcmRequestDeleteNotFound = {
+  context: {
+    id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:stdcm_request_delete:not_found";
 };
 export type StudyWithScenarios = Study & {
   scenarios_count: number;
@@ -5377,6 +5623,30 @@ export type SubCategory = {
 };
 export type SubCategoryPage = PaginationStats & {
   results: SubCategory[];
+};
+export type EditoastSubCategoriesCodeAlreadyUsed = {
+  context: {
+    code: string;
+  };
+  message: string;
+  status: 400;
+  type: "editoast:sub_categories:code_already_used";
+};
+export type EditoastSubCategoriesNotFound = {
+  context: {
+    code: string;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:sub_categories:not_found";
+};
+export type EditoastTemporarySpeedLimitNameAlreadyUsed = {
+  context: {
+    name: string;
+  };
+  message: string;
+  status: 400;
+  type: "editoast:temporary_speed_limit:name_already_used";
 };
 export type Timetable = {
   catalog_entry_id?: number | null;
@@ -5484,6 +5754,14 @@ export type CoreTrainRequirementsById = {
   train_id: string;
   /** ID that can be used to find the train in tools other than OSRD. Used in debug traces. */
   train_name: string;
+};
+export type EditoastTimetableNotFound = {
+  context: {
+    timetable_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:timetable:not_found";
 };
 export type StdcmProgressionEvent = {
   best_travel_time: number;
@@ -5643,6 +5921,41 @@ export type TrainScheduleException = {
   timetable_id: number;
   train_schedule_id: number;
 };
+export type EditoastTrainScheduleExceptionOccurrenceIndexAlreadyUsed = {
+  context: {
+    occurrence_index: string;
+  };
+  message: string;
+  status: 400;
+  type: "editoast:train_schedule_exception:occurrence_index_already_used";
+};
+export type EditoastTrainScheduleExceptionInvalidOccurrenceIndex = {
+  context: {
+    interval: string;
+    occurrence_index: number;
+    time_window: string;
+    train_schedule_id: number;
+  };
+  message: string;
+  status: 400;
+  type: "editoast:train_schedule_exception:invalid_occurrence_index";
+};
+export type EditoastTrainScheduleExceptionNotPacedTrain = {
+  context: {
+    train_schedule_id: number;
+  };
+  message: string;
+  status: 400;
+  type: "editoast:train_schedule_exception:not_paced_train";
+};
+export type EditoastTrainScheduleExceptionTrainScheduleNotFound = {
+  context: {
+    train_schedule_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:train_schedule_exception:train_schedule_not_found";
+};
 export type LinkingOccurrenceId =
   | {
       train_schedule_id: number;
@@ -5661,6 +5974,48 @@ export type LinkingOccurrenceId =
       train_schedule_instance_index?: number | null;
       type: "added_exception";
     };
+export type EditoastTrainScheduleLinkingTrainSchedulesNotFound = {
+  context: {
+    ids: number[];
+  };
+  message: string;
+  status: 404;
+  type: "editoast:train_schedule_linking:train_schedules_not_found";
+};
+export type EditoastTrainScheduleLinkingSourceAlreadyUsed = {
+  context: {
+    occurrence: string;
+  };
+  message: string;
+  status: 409;
+  type: "editoast:train_schedule_linking:source_already_used";
+};
+export type EditoastTrainScheduleLinkingTargetAlreadyUsed = {
+  context: {
+    occurrence: string;
+  };
+  message: string;
+  status: 409;
+  type: "editoast:train_schedule_linking:target_already_used";
+};
+export type EditoastTrainScheduleLinkingRequestIncompatibleWithTimetableType = {
+  context: {
+    timetable_id: number;
+    timetable_type: "CALENDAR" | "HOURLY";
+  };
+  message: string;
+  status: 409;
+  type: "editoast:train_schedule_linking:request_incompatible_with_timetable_type";
+};
+export type EditoastTrainScheduleLinkingDifferentPacedTrainTimeWindows = {
+  context: {
+    source_train_schedule_id: number;
+    target_train_schedule_id: number;
+  };
+  message: string;
+  status: 409;
+  type: "editoast:train_schedule_linking:different_paced_train_time_windows";
+};
 export type LinkingCreateForm = {
   source: LinkingOccurrenceId;
   target: LinkingOccurrenceId;
@@ -5762,9 +6117,39 @@ export type TowedRollingStockForm = {
   /** Acceleration in m·s⁻² */
   startup_acceleration: number;
 };
+export type EditoastTowedRollingStocksIdNotFound = {
+  context: {
+    towed_rolling_stock_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:towed_rolling_stocks:id_not_found";
+};
+export type EditoastTowedRollingStocksIsLocked = {
+  context: {
+    towed_rolling_stock_id: number;
+  };
+  message: string;
+  status: 409;
+  type: "editoast:towed_rolling_stocks:is_locked";
+};
 export type TowedRollingStockLockedForm = {
   /** New locked value */
   locked: boolean;
+};
+export type EditoastTrainScheduleExceptionNotFound = {
+  context: {
+    exception_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:train_schedule_exception:not_found";
+};
+export type EditoastTrainScheduleExceptionBatchNotFound = {
+  context: object;
+  message: string;
+  status: 404;
+  type: "editoast:train_schedule_exception:batch_not_found";
 };
 export type TrainScheduleSet = {
   catalog_entry_id?: number | null;
@@ -5785,11 +6170,27 @@ export type TrainScheduleSetForm = {
   published: boolean;
   type: TimetableType;
 };
+export type EditoastTrainScheduleSetNotFound = {
+  context: {
+    train_schedule_set_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:train_schedule_set:not_found";
+};
 export type TrainScheduleSetUpdateForm = {
   catalog_entry_id?: number | null;
   description: string;
   name?: string | null;
   published: boolean;
+};
+export type EditoastTrainScheduleLinkingNotFoundInBatch = {
+  context: {
+    count: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:train_schedule_linking:not_found_in_batch";
 };
 export type CoreSignalUpdate = {
   /** The labels of the new aspect */

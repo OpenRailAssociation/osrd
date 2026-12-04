@@ -1510,6 +1510,7 @@ dependencies = [
  "futures 0.3.34",
  "futures-util",
  "geos",
+ "heck",
  "image",
  "inventory",
  "itertools 0.15.0",
