@@ -564,8 +564,9 @@
               color: var(--black25);
             }
 
-            .path-step-subform-toggle[disabled] {
+            .path-step-subform-toggle[aria-disabled='true'] {
               color: var(--black10);
+              cursor: default;
             }
 
             .map-interactions {
@@ -670,7 +671,9 @@
               margin-bottom: 30px;
 
               .path-step-subform-error-message {
-                margin: 0;
+                &:last-child {
+                  margin: 0;
+                }
                 white-space: pre-line;
 
                 &::first-line {

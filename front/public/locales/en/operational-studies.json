@@ -495,6 +495,7 @@
         "editService": "Edit service",
         "editSingleTrain": "Edit single train"
       },
+      "subFormToggleDisabled": "Unavailable: fill in the operational point details first",
       "track": "Track",
       "trackId": "Track ID",
       "trainName": "Train name",
