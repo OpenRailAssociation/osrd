@@ -5098,7 +5098,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.authorizer.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -5111,14 +5113,20 @@ paths:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.openfga'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
     post:
       tags:
       - projects
@@ -5136,6 +5144,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProjectWithStudies'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.project.invalid_image'
         '401':
           description: ''
           content:
@@ -5153,21 +5167,32 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.project.image_not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /projects/{project_id}:
     get:
       tags:
@@ -5199,27 +5224,37 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.authorizer.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.project.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.openfga'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
     delete:
       tags:
       - projects
@@ -5252,7 +5287,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.project.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
@@ -5260,13 +5297,17 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
     patch:
       tags:
       - projects
@@ -5293,6 +5334,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProjectWithStudies'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.project.invalid_image'
         '401':
           description: ''
           content:
@@ -5310,21 +5357,36 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.project.not_found'
+                  - $ref: '#/components/schemas/editoast.project.not_found'
+                  - $ref: '#/components/schemas/editoast.project.image_not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /rolling_stock:
     post:
       tags:
@@ -5968,23 +6030,37 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.authorizer.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
-          description: Project or study doesn't exist
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.study.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.openfga'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
     post:
       tags:
       - scenarios
@@ -6013,27 +6089,42 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.authorizer.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.infra.not_found'
+                  - $ref: '#/components/schemas/editoast.study.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.openfga'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /scenarios/{scenario_id}:
     get:
       tags:
@@ -6064,27 +6155,40 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.authorizer.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.project.not_found'
+                  - $ref: '#/components/schemas/editoast.scenario.not_found'
+                  - $ref: '#/components/schemas/editoast.study.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.openfga'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
     delete:
       tags:
       - scenarios
@@ -6116,21 +6220,33 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.study.not_found'
+                  - $ref: '#/components/schemas/editoast.scenario.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
     patch:
       tags:
       - scenarios
@@ -6166,27 +6282,43 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.authorizer.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.infra.not_found'
+                  - $ref: '#/components/schemas/editoast.scenario.not_found'
+                  - $ref: '#/components/schemas/editoast.scenario.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.openfga'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /scenarios/{scenario_id}/events:
     get:
       tags:
@@ -7245,27 +7377,37 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.authorizer.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.project.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.openfga'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
     post:
       tags:
       - studies
@@ -7300,7 +7442,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.project.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
@@ -7308,13 +7452,17 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /studies/{study_id}:
     get:
       tags:
@@ -7345,27 +7493,39 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.authorizer.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.study.not_found'
+                  - $ref: '#/components/schemas/editoast.project.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.openfga'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
     delete:
       tags:
       - studies
@@ -7397,21 +7557,33 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.project.not_found'
+                  - $ref: '#/components/schemas/editoast.study.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
     patch:
       tags:
       - studies
@@ -7454,7 +7626,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.study.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
@@ -7462,13 +7636,17 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /sub_category:
     get:
       tags:
@@ -13501,10 +13679,6 @@ components:
       - $ref: '#/components/schemas/EditoastPathfindingViewErrorsEndingTrackLocationNotFound'
       - $ref: '#/components/schemas/EditoastPathfindingViewErrorsInvalidNumberOfPaths'
       - $ref: '#/components/schemas/EditoastPathfindingViewErrorsStartingTrackLocationNotFound'
-      - $ref: '#/components/schemas/EditoastProjectErrorDatabase'
-      - $ref: '#/components/schemas/EditoastProjectErrorImageError'
-      - $ref: '#/components/schemas/EditoastProjectErrorImageNotFound'
-      - $ref: '#/components/schemas/EditoastProjectErrorNotFound'
       - $ref: '#/components/schemas/EditoastRailJsonErrorUnsupportedVersion'
       - $ref: '#/components/schemas/EditoastRollingStockErrorBasePowerClassEmpty'
       - $ref: '#/components/schemas/EditoastRollingStockErrorCannotCreateCompoundImage'
@@ -13515,10 +13689,6 @@ components:
       - $ref: '#/components/schemas/EditoastRollingStockErrorKeyNotFound'
       - $ref: '#/components/schemas/EditoastRollingStockErrorLiveryMultipartError'
       - $ref: '#/components/schemas/EditoastRollingStockErrorNameAlreadyUsed'
-      - $ref: '#/components/schemas/EditoastScenarioErrorDatabase'
-      - $ref: '#/components/schemas/EditoastScenarioErrorInfraNotFound'
-      - $ref: '#/components/schemas/EditoastScenarioErrorNotFound'
-      - $ref: '#/components/schemas/EditoastScenarioErrorStudyNotFound'
       - $ref: '#/components/schemas/EditoastSearchApiErrorObjectType'
       - $ref: '#/components/schemas/EditoastSearchApiErrorSearchEngineError'
       - $ref: '#/components/schemas/EditoastStdcmErrorBatchRollingStockNotFound'
@@ -13531,9 +13701,6 @@ components:
       - $ref: '#/components/schemas/EditoastStdcmErrorTimetableNotFound'
       - $ref: '#/components/schemas/EditoastStdcmErrorTowedRollingStockNotFound'
       - $ref: '#/components/schemas/EditoastStdcmErrorTrainSimulationFail'
-      - $ref: '#/components/schemas/EditoastStudyErrorDatabase'
-      - $ref: '#/components/schemas/EditoastStudyErrorNotFound'
-      - $ref: '#/components/schemas/EditoastStudyErrorProjectNotFound'
       - $ref: '#/components/schemas/EditoastTimetableErrorBatchNotFound'
       - $ref: '#/components/schemas/EditoastTimetableErrorDatabase'
       - $ref: '#/components/schemas/EditoastTimetableErrorInfraNotFound'
@@ -14275,101 +14442,6 @@ components:
           type: string
           enum:
           - editoast:infra:pathfinding:StartingTrackLocationNotFound
-    EditoastProjectErrorDatabase:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastProjectErrorDatabaseContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 500
-        type:
-          type: string
-          enum:
-          - editoast:project:Database
-    EditoastProjectErrorImageError:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastProjectErrorImageErrorContext
-          required:
-          - error
-          properties:
-            error:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:project:ImageError
-    EditoastProjectErrorImageNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastProjectErrorImageNotFoundContext
-          required:
-          - document_key
-          properties:
-            document_key:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:project:ImageNotFound
-    EditoastProjectErrorNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastProjectErrorNotFoundContext
-          required:
-          - project_id
-          properties:
-            project_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:project:NotFound
     EditoastRailJsonErrorUnsupportedVersion:
       type: object
       required:
@@ -14601,101 +14673,6 @@ components:
           type: string
           enum:
           - editoast:rollingstocks:NameAlreadyUsed
-    EditoastScenarioErrorDatabase:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastScenarioErrorDatabaseContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 500
-        type:
-          type: string
-          enum:
-          - editoast:scenario:Database
-    EditoastScenarioErrorInfraNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastScenarioErrorInfraNotFoundContext
-          required:
-          - infra_id
-          properties:
-            infra_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:scenario:InfraNotFound
-    EditoastScenarioErrorNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastScenarioErrorNotFoundContext
-          required:
-          - scenario_id
-          properties:
-            scenario_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:scenario:NotFound
-    EditoastScenarioErrorStudyNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastScenarioErrorStudyNotFoundContext
-          required:
-          - study_id
-          properties:
-            study_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:scenario:StudyNotFound
     EditoastSearchApiErrorObjectType:
       type: object
       required:
@@ -14990,76 +14967,6 @@ components:
           type: string
           enum:
           - editoast:stdcm:TrainSimulationFail
-    EditoastStudyErrorDatabase:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastStudyErrorDatabaseContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 500
-        type:
-          type: string
-          enum:
-          - editoast:study:Database
-    EditoastStudyErrorNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastStudyErrorNotFoundContext
-          required:
-          - study_id
-          properties:
-            study_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:study:NotFound
-    EditoastStudyErrorProjectNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastStudyErrorProjectNotFoundContext
-          required:
-          - project_id
-          properties:
-            project_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:study:ProjectNotFound
     EditoastTimetableErrorBatchNotFound:
       type: object
       required:
@@ -23056,6 +22963,95 @@ components:
           type: string
           enum:
           - editoast:openfga
+    editoast.project.image_not_found:
+      type: object
+      title: EditoastProjectImageNotFound
+      description: Image document '{document_key}' not found
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastProjectImageNotFoundContext
+          required:
+          - document_key
+          properties:
+            document_key:
+              type: integer
+              format: int64
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 404
+        type:
+          type: string
+          enum:
+          - editoast:project:image_not_found
+    editoast.project.invalid_image:
+      type: object
+      title: EditoastProjectInvalidImage
+      description: 'The provided image is not valid: {error}'
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastProjectInvalidImageContext
+          required:
+          - error
+          properties:
+            error:
+              type: string
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 400
+        type:
+          type: string
+          enum:
+          - editoast:project:invalid_image
+    editoast.project.not_found:
+      type: object
+      title: EditoastProjectNotFound
+      description: Project '{project_id}', could not be found
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastProjectNotFoundContext
+          required:
+          - project_id
+          properties:
+            project_id:
+              type: integer
+              format: int64
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 404
+        type:
+          type: string
+          enum:
+          - editoast:project:not_found
     editoast.round_trips.duplicate_train_ids:
       type: object
       title: EditoastRoundTripsDuplicateTrainIds
@@ -23080,6 +23076,36 @@ components:
           type: string
           enum:
           - editoast:round_trips:duplicate_train_ids
+    editoast.scenario.not_found:
+      type: object
+      title: EditoastScenarioNotFound
+      description: Scenario '{scenario_id}', could not be found
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastScenarioNotFoundContext
+          required:
+          - scenario_id
+          properties:
+            scenario_id:
+              type: integer
+              format: int64
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 404
+        type:
+          type: string
+          enum:
+          - editoast:scenario:not_found
     editoast.stdcm_debug.json_parse:
       type: object
       title: EditoastStdcmDebugJsonParse
@@ -23324,6 +23350,36 @@ components:
           type: string
           enum:
           - editoast:stdcm_search_env:not_found
+    editoast.study.not_found:
+      type: object
+      title: EditoastStudyNotFound
+      description: Study '{study_id}', could not be found
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastStudyNotFoundContext
+          required:
+          - study_id
+          properties:
+            study_id:
+              type: integer
+              format: int64
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 404
+        type:
+          type: string
+          enum:
+          - editoast:study:not_found
     editoast.sub_categories.code_already_used:
       type: object
       title: EditoastSubCategoriesCodeAlreadyUsed

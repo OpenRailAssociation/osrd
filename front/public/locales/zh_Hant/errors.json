@@ -176,10 +176,9 @@
       "Username": "無效的使用者名稱"
     },
     "project": {
-      "Database": "內部錯誤",
-      "ImageError": "提供的圖片無效",
-      "ImageNotFound": "找不到圖片文件「{{document_key}}」",
-      "NotFound": "找不到專案「{{project_id}}」"
+      "image_not_found": "找不到圖片文件「{{document_key}}」",
+      "invalid_image": "提供的圖片無效",
+      "not_found": "找不到專案「{{project_id}}」"
     },
     "railjson": {
       "UnsupportedVersion": "不支援的 railjson 版本"
@@ -201,10 +200,7 @@
       "TimetableNotFound": "找不到時刻表「{{timetable_id}}」"
     },
     "scenario": {
-      "Database": "內部錯誤（資料庫）",
-      "InfraNotFound": "找不到基礎設施「{{infra_id}}」",
-      "NotFound": "找不到情境",
-      "StudyNotFound": "找不到研究「{{study_id}}」"
+      "not_found": "找不到情境"
     },
     "search": {
       "ArgMissing": "位置 {{arg_pos}} 缺少預期的 {{expected}} 類型引數",
@@ -271,10 +267,7 @@
       "not_found": "找不到 stdcm 搜尋環境「{{env_id}}」"
     },
     "study": {
-      "Database": "內部錯誤（資料庫）",
-      "NotFound": "找不到研究「{{study_id}}」",
-      "ProjectNotFound": "找不到專案「{{project_id}}」",
-      "StartDateAfterEndDate": "研究開始日期必須早於結束日期"
+      "not_found": "找不到研究「{{study_id}}」"
     },
     "sub_categories": {
       "code_already_used": "子類別代碼「{{code}}」已被使用",

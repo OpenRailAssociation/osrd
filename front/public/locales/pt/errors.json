@@ -165,10 +165,9 @@
       "Username": "Identificador inválido"
     },
     "project": {
-      "Database": "Erro interno",
-      "ImageError": "A imagem fornecida é inválida",
-      "ImageNotFound": "Imagem '{{document_key}}' não encontrada",
-      "NotFound": "Projeto '{{project_id}}' não encontrado"
+      "image_not_found": "Imagem '{{document_key}}' não encontrada",
+      "invalid_image": "A imagem fornecida é inválida",
+      "not_found": "Projeto '{{project_id}}' não encontrado"
     },
     "railjson": {
       "UnsupportedVersion": "Versão do railjson não suportada"
@@ -187,10 +186,7 @@
       "duplicate_train_ids": "As informações transmitidas contêm identificadores de comboio duplicados, o que não é permitido"
     },
     "scenario": {
-      "Database": "Erro interno (base de dados)",
-      "InfraNotFound": "Infraestrutura '{{infra_id}}' não encontrada",
-      "NotFound": "Cenário não encontrado",
-      "StudyNotFound": "Estudo '{{study_id}}' não encontrado"
+      "not_found": "Cenário não encontrado"
     },
     "search": {
       "ArgMissing": "Argumento do tipo {{expected}} em falta na posição {{arg_pos}}",

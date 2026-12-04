@@ -12,7 +12,8 @@ use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use database::DbConnection;
 use database::DbConnectionPool;
-use editoast_derive::EditoastError;
+use derive_more::From;
+use editoast_derive::ViewError;
 use models::prelude::*;
 use serde::Deserialize;
 use serde::Serialize;
@@ -24,15 +25,14 @@ use utoipa::IntoParams;
 use utoipa::ToSchema;
 
 use super::OperationalStudiesOrderingParam;
-use super::project::ProjectError;
 use super::study::StudyError;
 use crate::AppState;
 use crate::authentication;
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-use crate::error::InternalError;
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-use crate::error::Result;
-use crate::views::AuthorizationError;
+use crate::views::AuthorizerError;
+use crate::views::DatabaseError;
+use crate::views::infra::InfraNotFound;
+use crate::views::operational_studies::hierarchy::project::ProjectNotFound;
+use crate::views::operational_studies::hierarchy::study::StudyNotFound;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
@@ -79,45 +79,33 @@ impl ScenarioCreateForm {
     }
 }
 
-#[derive(Debug, Error, EditoastError, derive_more::From)]
-#[editoast_error(base_id = "scenario")]
-pub enum ScenarioError {
-    #[error("Study '{study_id}', could not be found")]
-    #[editoast_error(status = 404)]
-    StudyNotFound { study_id: i64 },
+#[derive(Debug, Error, ViewError)]
+#[error("Scenario '{scenario_id}', could not be found")]
+#[view_error(status = NOT_FOUND, context, path = scenario::not_found)]
+pub(in crate::views) struct ScenarioNotFound {
+    scenario_id: i64,
+}
 
-    #[error("Scenario '{scenario_id}', could not be found")]
-    #[editoast_error(status = 404)]
-    NotFound { scenario_id: i64 },
-
-    #[error("Infra '{infra_id}', could not be found")]
-    #[editoast_error(status = 404)]
-    InfraNotFound { infra_id: i64 },
-
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum ScenarioError {
     #[error(transparent)]
-    #[editoast_error(status = 500)]
-    #[from(models::Error, database::DatabaseError)]
-    Database(models::Error),
+    NotFound(
+        #[from]
+        #[view_error]
+        ScenarioNotFound,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
 impl From<models::scenario::Error> for ScenarioError {
     fn from(e: models::scenario::Error) -> Self {
         match e {
             models::scenario::Error::NotFound { scenario_id } => {
-                ScenarioError::NotFound { scenario_id }
+                ScenarioError::from(ScenarioNotFound { scenario_id })
             }
-            models::scenario::Error::Database(e) => ScenarioError::Database(e),
-        }
-    }
-}
-
-impl From<models::study::Error> for ScenarioError {
-    fn from(e: models::study::Error) -> Self {
-        match e {
-            models::study::Error::NotFound { study_id } => {
-                ScenarioError::StudyNotFound { study_id }
-            }
-            models::study::Error::Database(e) => ScenarioError::Database(e),
+            models::scenario::Error::Database(e) => ScenarioError::from(e),
         }
     }
 }
@@ -132,10 +120,10 @@ pub struct ScenarioWithDetails {
 }
 
 impl ScenarioWithDetails {
-    pub async fn from_scenario(
+    pub(in crate::views) async fn from_scenario(
         scenario: Scenario,
         conn: &mut DbConnection,
-    ) -> std::result::Result<Self, ScenarioError> {
+    ) -> Result<Self, DatabaseError> {
         let timetable_summaries = TimetableSummary::from_scenario(&scenario, conn).await?;
 
         Ok(Self {
@@ -175,6 +163,28 @@ impl ScenarioResponse {
     }
 }
 
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum CreateScenarioError {
+    #[error(transparent)]
+    InfraNotFound(
+        #[from]
+        #[view_error]
+        InfraNotFound,
+    ),
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
+    #[from(models::study::Error)]
+    Study(#[view_error] StudyError),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
 /// Create a scenario
 #[editoast_derive::route(Role::OperationalStudies)]
 #[utoipa::path(
@@ -183,16 +193,16 @@ impl ScenarioResponse {
     request_body = ScenarioCreateForm,
     responses(
         (status = 201, body = ScenarioWithDetails, description = "The created scenario"),
+        CreateScenarioError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn create(
     State(AppState {
         db_pool, openfga, ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
     Json(data): Json<ScenarioCreateForm>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, CreateScenarioError> {
     let infra_id = data.infra_id;
     let study_id = data.study_id;
     let timetable_ids = data.timetable_ids.clone();
@@ -204,11 +214,11 @@ pub(in crate::views) async fn create(
         study_id,
         async move |mut conn, study, project| {
             project_privilege_check(authz::Project(project.id), ProjectPrivilege::HasAccess)
-                .run::<AuthorizationError, _>(&authorizer)
+                .run::<AuthorizerError, _>(&authorizer)
                 .await?;
 
-            Infra::exists_or_fail(&mut conn, infra_id, || ScenarioError::InfraNotFound {
-                infra_id,
+            Infra::exists_or_fail(&mut conn, infra_id, || {
+                CreateScenarioError::from(InfraNotFound { infra_id })
             })
             .await?;
 
@@ -222,14 +232,28 @@ pub(in crate::views) async fn create(
             }
 
             let details = ScenarioWithDetails::from_scenario(scenario, &mut conn).await?;
-            #[expect(deprecated, reason = "ViewError migration is ongoing")]
-            Ok::<_, InternalError>(details)
+            Ok::<_, CreateScenarioError>(details)
         },
     )
-    .await
-    .map_err(ScenarioError::from)??;
+    .await??;
 
     Ok((StatusCode::CREATED, Json(details)))
+}
+
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum DeleteScenarioError {
+    #[error(transparent)]
+    #[from(models::study::Error)]
+    Study(#[view_error] StudyError),
+    #[error(transparent)]
+    NotFound(
+        #[from]
+        #[view_error]
+        ScenarioNotFound,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
 /// Delete a scenario
@@ -240,18 +264,18 @@ pub(in crate::views) async fn create(
     params(ScenarioIdParam),
     responses(
         (status = 204, description = "The scenario was deleted successfully"),
+        DeleteScenarioError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delete(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(ScenarioIdParam { scenario_id }): Path<ScenarioIdParam>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, DeleteScenarioError> {
     let conn = db_pool.get().await?;
 
     conn.transaction(async move |conn| {
         let scenario = Scenario::retrieve_or_fail(conn.clone(), scenario_id, || {
-            ScenarioError::NotFound { scenario_id }
+            DeleteScenarioError::from(ScenarioNotFound { scenario_id })
         })
         .await?;
 
@@ -260,13 +284,12 @@ pub(in crate::views) async fn delete(
             scenario.study_id,
             async move |mut conn, _study, _project| {
                 scenario.delete(&mut conn).await?;
-                Ok::<_, ScenarioError>(())
+                Ok::<_, DeleteScenarioError>(())
             },
         )
-        .await
-        .map_err(ScenarioError::from)??;
+        .await??;
 
-        Ok::<_, ScenarioError>(())
+        Ok::<_, DeleteScenarioError>(())
     })
     .await?;
 
@@ -297,6 +320,34 @@ impl ScenarioPatchForm {
     }
 }
 
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum PatchScenarioError {
+    #[error(transparent)]
+    InfraNotFound(
+        #[from]
+        #[view_error]
+        InfraNotFound,
+    ),
+    #[error(transparent)]
+    NotFound(
+        #[from]
+        #[view_error]
+        ScenarioNotFound,
+    ),
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
+    #[from(models::scenario::Error)]
+    Models(#[view_error] ScenarioError),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
 /// Update a scenario
 #[editoast_derive::route(Role::OperationalStudies)]
 #[utoipa::path(
@@ -306,9 +357,9 @@ impl ScenarioPatchForm {
     request_body = ScenarioPatchForm,
     responses(
         (status = 200, body = ScenarioWithDetails, description = "The scenario was updated successfully"),
+        PatchScenarioError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn patch(
     State(AppState {
         db_pool, openfga, ..
@@ -316,19 +367,19 @@ pub(in crate::views) async fn patch(
     Extension(authn_state): Extension<authentication::State>,
     Path(ScenarioIdParam { scenario_id }): Path<ScenarioIdParam>,
     Json(form): Json<ScenarioPatchForm>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, PatchScenarioError> {
     let authorizer = authn_state.authorizer(&openfga);
     let details = Scenario::transactional_content_update(
         db_pool.get().await?,
         scenario_id,
         async move |mut conn, _scenario, _study, project| {
             project_privilege_check(authz::Project(project.id), ProjectPrivilege::HasAccess)
-                .run::<AuthorizationError, _>(&authorizer)
+                .run::<AuthorizerError, _>(&authorizer)
                 .await?;
 
             if let Some(infra_id) = form.infra_id {
-                Infra::exists_or_fail(&mut conn, infra_id, || ScenarioError::InfraNotFound {
-                    infra_id,
+                Infra::exists_or_fail(&mut conn, infra_id, || {
+                    PatchScenarioError::from(InfraNotFound { infra_id })
                 })
                 .await?;
             }
@@ -343,7 +394,7 @@ pub(in crate::views) async fn patch(
                     conn.write().await.deref_mut(),
                 )
                 .await
-                .map_err(|err| ScenarioError::Database(err.into()))?;
+                .map_err(database::DatabaseError::from)?;
 
                 let scenario_timetable_cs = timetable_ids.iter().map(|timetable_id| {
                     ScenarioTimetable::changeset()
@@ -356,20 +407,49 @@ pub(in crate::views) async fn patch(
 
             let scenario_cs = form.into_changeset();
             let scenario = scenario_cs
-                .update_or_fail(&mut conn, scenario_id, || ScenarioError::NotFound {
-                    scenario_id,
+                .update_or_fail(&mut conn, scenario_id, || {
+                    PatchScenarioError::from(ScenarioNotFound { scenario_id })
                 })
                 .await?;
 
             let details = ScenarioWithDetails::from_scenario(scenario, &mut conn).await?;
-            #[expect(deprecated, reason = "ViewError migration is ongoing")]
-            Ok::<_, InternalError>(details)
+            Ok::<_, PatchScenarioError>(details)
         },
     )
-    .await
-    .map_err(ScenarioError::from)??;
+    .await??;
 
     Ok(Json(details))
+}
+
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum GetScenarioError {
+    #[error(transparent)]
+    ProjectNotFound(
+        #[from]
+        #[view_error]
+        ProjectNotFound,
+    ),
+    #[error(transparent)]
+    ScenarioNotFound(
+        #[from]
+        #[view_error]
+        ScenarioNotFound,
+    ),
+    #[error(transparent)]
+    StudyNotFound(
+        #[from]
+        #[view_error]
+        StudyNotFound,
+    ),
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
 /// Return a specific scenario
@@ -380,38 +460,38 @@ pub(in crate::views) async fn patch(
     params(ScenarioIdParam),
     responses(
         (status = 200, body = ScenarioResponse, description = "The requested scenario"),
+        GetScenarioError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get(
     State(AppState {
         db_pool, openfga, ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
     Path(ScenarioIdParam { scenario_id }): Path<ScenarioIdParam>,
-) -> Result<Json<ScenarioResponse>> {
+) -> Result<Json<ScenarioResponse>, GetScenarioError> {
     let (details, project, study) = db_pool
         .get()
         .await?
         .transaction(async move |mut conn| {
             let scenario = Scenario::retrieve_or_fail(conn.clone(), scenario_id, || {
-                ScenarioError::NotFound { scenario_id }
+                GetScenarioError::from(ScenarioNotFound { scenario_id })
             })
             .await?;
-            let study =
-                Study::retrieve_or_fail(conn.clone(), scenario.study_id, || StudyError::NotFound {
+            let study = Study::retrieve_or_fail(conn.clone(), scenario.study_id, || {
+                GetScenarioError::from(StudyNotFound {
                     study_id: scenario.study_id,
                 })
-                .await?;
+            })
+            .await?;
             let project = Project::retrieve_or_fail(conn.clone(), study.project_id, || {
-                ProjectError::NotFound {
+                GetScenarioError::from(ProjectNotFound {
                     project_id: study.project_id,
-                }
+                })
             })
             .await?;
 
-            #[expect(deprecated, reason = "ViewError migration is ongoing")]
-            Ok::<_, InternalError>((
+            Ok::<_, GetScenarioError>((
                 ScenarioWithDetails::from_scenario(scenario, &mut conn).await?,
                 project,
                 study,
@@ -420,7 +500,7 @@ pub(in crate::views) async fn get(
         .await?;
 
     project_privilege_check(authz::Project(project.id), ProjectPrivilege::HasAccess)
-        .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
+        .run::<AuthorizerError, _>(&authn_state.authorizer(&openfga))
         .await?;
 
     Ok(Json(ScenarioResponse::new(details, project, study)))
@@ -441,6 +521,25 @@ pub(in crate::views) struct ListScenariosQueryParams {
     study_id: i64,
 }
 
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum ListScenarioError {
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
+    StudyNotFound(
+        #[from]
+        #[view_error]
+        StudyNotFound,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
 /// Return a list of scenarios
 #[editoast_derive::route(Role::OperationalStudies)]
 #[utoipa::path(
@@ -449,10 +548,9 @@ pub(in crate::views) struct ListScenariosQueryParams {
     params(ListScenariosQueryParams, PaginationQueryParams<1000>, OperationalStudiesOrderingParam),
     responses(
         (status = 200, description = "A paginated list of scenarios", body = inline(ListScenariosResponse)),
-        (status = 404, description = "Project or study doesn't exist")
+        ListScenarioError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list(
     State(AppState {
         db_pool, openfga, ..
@@ -461,7 +559,7 @@ pub(in crate::views) async fn list(
     Query(ListScenariosQueryParams { study_id }): Query<ListScenariosQueryParams>,
     Query(pagination_params): Query<PaginationQueryParams<1000>>,
     Query(OperationalStudiesOrderingParam { ordering }): Query<OperationalStudiesOrderingParam>,
-) -> Result<Json<ListScenariosResponse>> {
+) -> Result<Json<ListScenariosResponse>, ListScenarioError> {
     let conn = &mut db_pool.get().await?;
 
     let settings = pagination_params
@@ -469,13 +567,14 @@ pub(in crate::views) async fn list(
         .order_by(move || ordering.as_scenario_ordering())
         .filter(move || Scenario::STUDY_ID.eq(study_id));
 
-    let project_id =
-        Study::retrieve_or_fail(conn.clone(), study_id, || StudyError::NotFound { study_id })
-            .await?
-            .project_id;
+    let project_id = Study::retrieve_or_fail(conn.clone(), study_id, || {
+        ListScenarioError::from(StudyNotFound { study_id })
+    })
+    .await?
+    .project_id;
 
     authz::v2::project_privilege_check(authz::Project(project_id), ProjectPrivilege::HasAccess)
-        .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
+        .run::<AuthorizerError, _>(&authn_state.authorizer(&openfga))
         .await?;
 
     let (scenarios, stats) = Scenario::list_paginated(conn, settings).await?;
@@ -484,10 +583,7 @@ pub(in crate::views) async fn list(
         .into_iter()
         .zip(std::iter::repeat(&db_pool).map(|p| p.get()))
         .map(|(scenario, conn)| async {
-            #[expect(deprecated, reason = "ViewError migration is ongoing")]
-            ScenarioWithDetails::from_scenario(scenario, &mut conn.await?)
-                .await
-                .map_err(InternalError::from)
+            ScenarioWithDetails::from_scenario(scenario, &mut conn.await?).await
         });
     let results = futures::future::try_join_all(futures).await?;
 

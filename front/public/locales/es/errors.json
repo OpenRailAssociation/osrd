@@ -84,10 +84,9 @@
       "Username": "Nombre de usuario no válido"
     },
     "project": {
-      "Database": "Error interno",
-      "ImageError": "La imagen provista no es válida",
-      "ImageNotFound": "No se encontró la imagen de documento «{{document_key}}»",
-      "NotFound": "No se pudo encontrar el proyecto «{{project_id}}»"
+      "image_not_found": "No se encontró la imagen de documento «{{document_key}}»",
+      "invalid_image": "La imagen provista no es válida",
+      "not_found": "No se pudo encontrar el proyecto «{{project_id}}»"
     },
     "railjson": {
       "UnsupportedVersion": "Versión de railjson no admitida"
@@ -107,8 +106,7 @@
       "Database": "Error interno (base de datos)"
     },
     "study": {
-      "Database": "Error interno (base de datos)",
-      "NotFound": "No se pudo encontrar el estudio «{{study_id}}»"
+      "not_found": "No se pudo encontrar el estudio «{{study_id}}»"
     },
     "temporary_speed_limit": {
       "name_already_used": "Ya existe un grupo de límites de velocidad temporales con el nombre «{{name}}»"

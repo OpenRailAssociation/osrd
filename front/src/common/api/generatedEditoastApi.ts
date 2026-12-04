@@ -4634,6 +4634,22 @@ export type Project = {
 export type ProjectWithStudies = Project & {
   studies_count: number;
 };
+export type EditoastProjectInvalidImage = {
+  context: {
+    error: string;
+  };
+  message: string;
+  status: 400;
+  type: "editoast:project:invalid_image";
+};
+export type EditoastProjectImageNotFound = {
+  context: {
+    document_key: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:project:image_not_found";
+};
 export type ProjectCreateForm = {
   budget?: number | null;
   description?: string | null;
@@ -4643,6 +4659,14 @@ export type ProjectCreateForm = {
   name: string;
   objectives?: string | null;
   tags?: Tags;
+};
+export type EditoastProjectNotFound = {
+  context: {
+    project_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:project:not_found";
 };
 export type ProjectPatchForm = {
   budget?: number | null;
@@ -4862,6 +4886,14 @@ export type ScenarioWithDetails = Scenario & {
   timetable_summaries: TimetableSummary[];
   train_schedules_count: number;
 };
+export type EditoastStudyNotFound = {
+  context: {
+    study_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:study:not_found";
+};
 export type ScenarioCreateForm = {
   description?: string;
   electrical_profile_set_id?: number | null;
@@ -4894,6 +4926,14 @@ export type ScenarioResponse = Scenario & {
   study: Study;
   timetable_summaries: TimetableSummary[];
   train_schedules_count: number;
+};
+export type EditoastScenarioNotFound = {
+  context: {
+    scenario_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:scenario:not_found";
 };
 export type ScenarioPatchForm = {
   description?: string | null;

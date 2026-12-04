@@ -1,11 +1,9 @@
 use super::OperationalStudiesOrderingParam;
 use crate::AppState;
 use crate::authentication;
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-use crate::error::InternalError;
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-use crate::error::Result;
-use crate::views::AuthorizationError;
+use crate::views::AuthorizerError;
+use crate::views::DatabaseError;
+use crate::views::OpenFgaError;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
@@ -22,7 +20,8 @@ use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use database::DbConnection;
 use database::DbConnectionPool;
-use editoast_derive::EditoastError;
+use derive_more::From;
+use editoast_derive::ViewError;
 use jiff::Timestamp;
 use models::Document;
 use models::prelude::*;
@@ -36,34 +35,49 @@ use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-#[derive(Debug, Error, EditoastError, derive_more::From)]
-#[editoast_error(base_id = "project")]
-pub enum ProjectError {
-    /// Couldn't found the project with the given id
-    #[error("Project '{project_id}', could not be found")]
-    #[editoast_error(status = 404)]
-    NotFound { project_id: i64 },
-    // Couldn't found the project with the given id
-    #[error("Image document '{document_key}' not found")]
-    ImageNotFound { document_key: i64 },
-    // Couldn't found the project with the given id
-    #[error("The provided image is not valid: {error}")]
-    ImageError { error: String },
+#[derive(Debug, Error, ViewError)]
+#[error("Project '{project_id}', could not be found")]
+#[view_error(status = NOT_FOUND, context, path = project::not_found)]
+pub(in crate::views) struct ProjectNotFound {
+    pub project_id: i64,
+}
+
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum ProjectError {
     #[error(transparent)]
-    #[from(models::Error, database::DatabaseError)]
-    #[editoast_error(status = 500)]
-    Database(models::Error),
+    NotFound(
+        #[from]
+        #[view_error]
+        ProjectNotFound,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
 impl From<models::project::Error> for ProjectError {
     fn from(e: models::project::Error) -> Self {
         match e {
             models::project::Error::NotFound { project_id } => {
-                ProjectError::NotFound { project_id }
+                ProjectError::from(ProjectNotFound { project_id })
             }
-            models::project::Error::Database(e) => ProjectError::Database(e),
+            models::project::Error::Database(e) => ProjectError::from(e),
         }
     }
+}
+
+#[derive(Debug, Error, ViewError, From)]
+#[view_error(path = project)]
+pub(in crate::views) enum ImageError {
+    #[error("Image document '{document_key}' not found")]
+    #[view_error(status = NOT_FOUND, context, path = image_not_found)]
+    NotFound { document_key: i64 },
+    #[error("The provided image is not valid: {error}")]
+    #[view_error(status = BAD_REQUEST, context, path = invalid_image)]
+    Invalid { error: String },
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
 /// Creation form for a project
@@ -100,18 +114,16 @@ impl ProjectCreateForm {
     }
 }
 
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-async fn check_image_content(conn: &mut DbConnection, document_key: i64) -> Result<()> {
-    let doc = Document::retrieve_or_fail(conn.clone(), document_key, || {
-        ProjectError::ImageNotFound { document_key }
+async fn check_image_content(conn: &mut DbConnection, document_key: i64) -> Result<(), ImageError> {
+    let doc = Document::retrieve_or_fail(conn.clone(), document_key, || ImageError::NotFound {
+        document_key,
     })
     .await?;
 
     if let Err(e) = image::load_from_memory(&doc.data) {
-        return Err(ProjectError::ImageError {
+        return Err(ImageError::Invalid {
             error: e.to_string(),
-        }
-        .into());
+        });
     }
     Ok(())
 }
@@ -138,6 +150,22 @@ impl ProjectWithStudyCount {
     }
 }
 
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum CreateProjectError {
+    #[error(transparent)]
+    Image(
+        #[from]
+        #[view_error]
+        ImageError,
+    ),
+    #[error(transparent)]
+    #[from(authz::authorizers::Error, fga::client::Error)]
+    OpenFga(#[view_error] OpenFgaError),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
 /// Create a new project
 #[editoast_derive::route(Role::OperationalStudies)]
 #[utoipa::path(
@@ -146,25 +174,22 @@ impl ProjectWithStudyCount {
     request_body = ProjectCreateForm,
     responses(
         (status = 201, body = ProjectWithStudyCount, description = "The created project"),
+        CreateProjectError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn create(
     State(AppState {
         db_pool, openfga, ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
     Json(project_create_form): Json<ProjectCreateForm>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, CreateProjectError> {
     let mut conn = db_pool.get().await?;
     if let Some(image) = project_create_form.image {
         check_image_content(&mut conn, image).await?;
     }
     let project: Changeset<Project> = project_create_form.into_changeset();
-    let project = project
-        .create(&mut conn)
-        .await
-        .map_err(ProjectError::from)?;
+    let project = project.create(&mut conn).await?;
 
     if let Some(user) = authn_state.user() {
         let Ok(()) =
@@ -188,6 +213,19 @@ pub(in crate::views) struct ProjectWithStudyCountList {
     stats: PaginationStats,
 }
 
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum ListProjectError {
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
 /// Returns a paginated list of projects
 #[editoast_derive::route(Role::OperationalStudies)]
 #[utoipa::path(
@@ -196,9 +234,9 @@ pub(in crate::views) struct ProjectWithStudyCountList {
     params(PaginationQueryParams<1000>, OperationalStudiesOrderingParam),
     responses(
         (status = 200, body = inline(ProjectWithStudyCountList), description = "The list of projects"),
+        ListProjectError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list(
     State(AppState {
         db_pool, openfga, ..
@@ -206,7 +244,7 @@ pub(in crate::views) async fn list(
     Extension(authn_state): Extension<authentication::State>,
     Query(pagination_params): Query<PaginationQueryParams<1000>>,
     Query(ordering_params): Query<OperationalStudiesOrderingParam>,
-) -> Result<Json<ProjectWithStudyCountList>> {
+) -> Result<Json<ProjectWithStudyCountList>, ListProjectError> {
     let ordering = ordering_params.ordering;
     let default_settings = pagination_params
         .into_selection_settings()
@@ -215,7 +253,7 @@ pub(in crate::views) async fn list(
         crate::authentication::State::Skip => default_settings,
         crate::authentication::State::Authenticated { user, .. } => {
             let authorized_projects = authz::v2::project_list(*user)
-                .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
+                .run::<AuthorizerError, _>(&authn_state.authorizer(&openfga))
                 .await?;
             match authorized_projects {
                 authz::v2::ResourcesList::All => default_settings,
@@ -238,10 +276,9 @@ pub(in crate::views) async fn list(
         .into_iter()
         .zip(db_pool.iter_conn())
         .map(|(project, conn)| async move {
-            #[expect(deprecated, reason = "ViewError migration is ongoing")]
             ProjectWithStudyCount::try_fetch(conn.await?, project)
                 .await
-                .map_err(InternalError::from)
+                .map_err(ListProjectError::from)
         });
     let results = futures::future::try_join_all(results).await?;
     Ok(Json(ProjectWithStudyCountList { results, stats }))
@@ -255,6 +292,25 @@ pub(in crate::views) struct ProjectIdParam {
     project_id: i64,
 }
 
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum GetProjectError {
+    #[error(transparent)]
+    NotFound(
+        #[from]
+        #[view_error]
+        ProjectNotFound,
+    ),
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
 /// Retrieve a project
 #[editoast_derive::route(Role::OperationalStudies)]
 #[utoipa::path(
@@ -263,24 +319,24 @@ pub(in crate::views) struct ProjectIdParam {
     params(ProjectIdParam),
     responses(
         (status = 200, body = ProjectWithStudyCount, description = "The requested project"),
+        GetProjectError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get(
     State(AppState {
         db_pool, openfga, ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
     Path(project_id): Path<i64>,
-) -> Result<Json<ProjectWithStudyCount>> {
+) -> Result<Json<ProjectWithStudyCount>, GetProjectError> {
     let conn = db_pool.get().await?;
-    let project = Project::retrieve_or_fail(conn.clone(), project_id, || ProjectError::NotFound {
-        project_id,
+    let project = Project::retrieve_or_fail(conn.clone(), project_id, || {
+        GetProjectError::from(ProjectNotFound { project_id })
     })
     .await?;
 
     project_privilege_check(authz::Project(project_id), ProjectPrivilege::HasAccess)
-        .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
+        .run::<AuthorizerError, _>(&authn_state.authorizer(&openfga))
         .await?;
 
     Ok(Json(ProjectWithStudyCount::try_fetch(conn, project).await?))
@@ -294,19 +350,19 @@ pub(in crate::views) async fn get(
     params(ProjectIdParam),
     responses(
         (status = 204, description = "The project was deleted successfully"),
+        ProjectError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delete(
     Path(project_id): Path<i64>,
     State(db_pool): State<Arc<DbConnectionPool>>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, ProjectError> {
     db_pool
         .get()
         .await?
         .transaction(async move |mut conn| {
             let project = Project::retrieve_or_fail(conn.clone(), project_id, || {
-                ProjectError::NotFound { project_id }
+                ProjectError::from(ProjectNotFound { project_id })
             })
             .await?;
             project.delete_and_prune_document(&mut conn).await?;
@@ -354,6 +410,28 @@ impl ProjectPatchForm {
     }
 }
 
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum PatchProjectError {
+    #[error(transparent)]
+    NotFound(
+        #[from]
+        #[view_error]
+        ProjectNotFound,
+    ),
+    #[error(transparent)]
+    #[from(models::project::Error)]
+    Models(#[view_error] ProjectError),
+    #[error(transparent)]
+    Image(
+        #[from]
+        #[view_error]
+        ImageError,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
 /// Update a project
 #[editoast_derive::route(Role::OperationalStudies)]
 #[utoipa::path(
@@ -366,14 +444,14 @@ impl ProjectPatchForm {
     ),
     responses(
         (status = 200, body = ProjectWithStudyCount, description = "The updated project"),
+        PatchProjectError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn patch(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(project_id): Path<i64>,
     Json(mut form): Json<ProjectPatchForm>,
-) -> Result<Json<ProjectWithStudyCount>> {
+) -> Result<Json<ProjectWithStudyCount>, PatchProjectError> {
     let mut conn = db_pool.get().await?;
     let update_image = match form.image {
         // image replacement
@@ -397,8 +475,10 @@ pub(in crate::views) async fn patch(
         project_id,
         async move |mut conn, project| {
             let mut project = project_changeset
-                .update_or_fail(&mut conn, project.id, || ProjectError::NotFound {
-                    project_id: project.id,
+                .update_or_fail(&mut conn, project.id, || {
+                    PatchProjectError::from(ProjectNotFound {
+                        project_id: project.id,
+                    })
                 })
                 .await?;
             if let Some(new_doc_id) = update_image {
@@ -406,11 +486,10 @@ pub(in crate::views) async fn patch(
                     .update_and_prune_document(&mut conn, new_doc_id)
                     .await?;
             }
-            Ok::<_, ProjectError>(project)
+            Ok::<_, PatchProjectError>(project)
         },
     )
-    .await
-    .map_err(ProjectError::from)??;
+    .await??;
 
     Ok(Json(ProjectWithStudyCount::try_fetch(conn, project).await?))
 }
