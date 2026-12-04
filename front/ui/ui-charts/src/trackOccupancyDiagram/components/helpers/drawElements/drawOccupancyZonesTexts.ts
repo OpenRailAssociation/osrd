@@ -7,7 +7,7 @@ import {
 import { GREY_50, GREY_80, GREY_60 } from '../../../../common/helpers/colors';
 import { MINUTES_TEXT_OFFSET, STATION_TEXT_OFFSET } from '../../../lib/consts';
 import type { OccupancyZone } from '../../../lib/types';
-import { drawText } from '../../utils';
+import { drawText, truncateTextToWidth } from '../../utils';
 
 const BREAKPOINTS = {
   medium: 24,
@@ -23,6 +23,7 @@ const Y_TEXT_CENTERING_OFFSET = 1;
 const X_THROUGHTRAIN_OFFSET = 4;
 const Y_MEDIUM_POSITION_OFFSET = 24;
 const ROTATE_VALUE = (-30 * Math.PI) / 180;
+const MAX_TRAIN_NAME_WIDTH = 110;
 
 export const drawOccupancyZonesTexts = ({
   ctx,
@@ -49,8 +50,10 @@ export const drawOccupancyZonesTexts = ({
 
   ctx.font = FONT_MONO_REGULAR;
   const originTextLength = ctx.measureText(zone.originStation || '--').width;
+
   ctx.font = `${labelFontWeight} 12px ${FONT_SANS}`;
-  const nameTextLength = ctx.measureText(zone.trainName).width;
+  const truncatedTrainName = truncateTextToWidth(ctx, zone.trainName, MAX_TRAIN_NAME_WIDTH);
+  const nameTextLength = ctx.measureText(truncatedTrainName).width;
 
   const { xOriginTrainName, yOriginTrainName } = isBelowBreakpoint('medium')
     ? {
@@ -101,7 +104,7 @@ export const drawOccupancyZonesTexts = ({
 
   drawText({
     ctx,
-    text: zone.trainName,
+    text: truncatedTrainName,
     x: xOriginTrainName,
     y: yOriginTrainName,
     color: labelStyle?.color || GREY_50,
