@@ -10,6 +10,11 @@ const config: StorybookConfig = {
 
   staticDirs: ['../public'],
   logLevel: 'debug',
+  typescript: {
+    // Workaround for astonishingly slow documentation generation, see:
+    // https://github.com/OpenRailAssociation/osrd/issues/16851
+    reactDocgen: process.env.NODE_ENV === 'development' ? false : undefined,
+  },
 
   async viteFinal(viteConfig) {
     return mergeConfig(viteConfig, {
