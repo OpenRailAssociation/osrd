@@ -106,6 +106,7 @@ type PathStepProps = {
   findExistingOp: FindExistingOp;
   onSubFormHasErrors: OnSubFormHasErrors;
   customOpName: string | undefined;
+  isCustomOpStep: boolean;
   onSubFormNameChange: (name: string) => void;
   onOpFocus: () => void;
   onOpBlur: () => void;
@@ -148,6 +149,7 @@ const PathStepItem = ({
   findExistingOp,
   onSubFormHasErrors,
   customOpName,
+  isCustomOpStep,
   onSubFormNameChange,
   onOpFocus,
   onOpBlur,
@@ -759,6 +761,7 @@ const PathStepItem = ({
         pathStepMetadata={pathStepMetadata}
         isSubFormExpanded={isSubFormExpanded}
         isOpValid={isOpValid}
+        isCustomOpStep={isCustomOpStep}
         name={subFormName}
         onNameChange={(name) => {
           setSubFormName(name);

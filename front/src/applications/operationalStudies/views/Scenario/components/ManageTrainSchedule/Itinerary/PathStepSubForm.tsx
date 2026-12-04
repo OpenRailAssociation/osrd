@@ -16,6 +16,10 @@ type PathStepSubFormFieldsProps = {
   isOpValid: boolean;
 };
 
+type DomesticFieldsExtraProps = {
+  isCustomOpStep: boolean;
+};
+
 export type OnCustomOpCreation = (
   name: string,
   opRef: DomesticOperationalPointReference,
@@ -38,23 +42,28 @@ type IdOperationalPointReference = Extract<OperationalPointReference, { type: 'i
 const DomesticFields = ({
   pathStep,
   isOpValid,
+  isCustomOpStep,
   operationalPoint,
   name,
   onCustomOpCreation,
   findExistingOp,
   onSubFormHasErrors,
   subFormRef,
-}: PathStepSubFormFieldsProps & {
-  operationalPoint: DomesticOperationalPointReference | undefined;
-  name: string;
-  onCustomOpCreation: OnCustomOpCreation;
-  findExistingOp: FindExistingOp;
-  onSubFormHasErrors: OnSubFormHasErrors;
-  subFormRef: RefObject<HTMLDivElement | null>;
-}) => {
+}: PathStepSubFormFieldsProps &
+  DomesticFieldsExtraProps & {
+    operationalPoint: DomesticOperationalPointReference | undefined;
+    name: string;
+    onCustomOpCreation: OnCustomOpCreation;
+    findExistingOp: FindExistingOp;
+    onSubFormHasErrors: OnSubFormHasErrors;
+    subFormRef: RefObject<HTMLDivElement | null>;
+  }) => {
   const { t } = useTranslation('operational-studies', {
     keyPrefix: 'manageTrainSchedule.itineraryModal',
   });
+
+  // the path step has no location while the user is creating a custom op
+  const isFieldEditable = !pathStep.location || isCustomOpStep;
 
   const defaultCountryCode = operationalPoint?.country_code ?? '';
   const defaultMainCode = operationalPoint?.main_code ?? '';
@@ -132,7 +141,7 @@ const DomesticFields = ({
       <Input
         id={`path-step-subform-country-code-${pathStep.key}`}
         label={t('countryCode')}
-        readOnly={isOpValid}
+        readOnly={!isFieldEditable}
         small
         required
         value={isOpValid ? defaultCountryCode : subFormCountryCode}
@@ -148,7 +157,7 @@ const DomesticFields = ({
       <Input
         id={`path-step-subform-main-code-${pathStep.key}`}
         label={t('mainCode')}
-        readOnly={isOpValid}
+        readOnly={!isFieldEditable}
         small
         required
         value={isOpValid ? defaultMainCode : subFormMainCode}
@@ -164,7 +173,7 @@ const DomesticFields = ({
       <Input
         id={`path-step-subform-secondary-code-${pathStep.key}`}
         label={t('secondaryCode')}
-        readOnly={isOpValid}
+        readOnly={!isFieldEditable}
         small
         value={isOpValid ? defaultSecondaryCode : subFormSecondaryCode}
         onChange={(e) => setSubFormSecondaryCode(e.target.value)}
@@ -204,7 +213,7 @@ const UicFields = ({
       <Input
         id={`path-step-subform-uic-code-${pathStep.key}`}
         label={t('uicCode')}
-        readOnly={isOpValid}
+        readOnly
         small
         value={isOpValid ? defaultUicCode : subFormUicCode}
         onChange={(e) => setSubFormUicCode(e.target.value)}
@@ -212,7 +221,7 @@ const UicFields = ({
       <Input
         id={`path-step-subform-secondary-code-${pathStep.key}`}
         label={t('secondaryCode')}
-        readOnly={isOpValid}
+        readOnly
         small
         value={isOpValid ? defaultSecondaryCode : subFormSecondaryCode}
         onChange={(e) => setSubFormSecondaryCode(e.target.value)}
@@ -238,7 +247,7 @@ const OpIdFields = ({
       <Input
         id={`path-step-subform-op-id-code-${pathStep.key}`}
         label={t('opIdCode')}
-        readOnly={isOpValid}
+        readOnly
         small
         value={isOpValid ? defaultOpIdCode : subFormOpIdCode}
         onChange={(e) => setSubFormOpIdCode(e.target.value)}
@@ -266,7 +275,7 @@ const TrackOffsetFields = ({
       <Input
         id={`path-step-subform-offset-${pathStep.key}`}
         label={t('offset')}
-        readOnly={isOpValid}
+        readOnly
         small
         value={isOpValid ? defaultOffset : subFormOffset}
         onChange={(e) => setSubFormOffset(e.target.value)}
@@ -274,7 +283,7 @@ const TrackOffsetFields = ({
       <Input
         id={`path-step-subform-track-id-${pathStep.key}`}
         label={t('trackId')}
-        readOnly={isOpValid}
+        readOnly
         small
         value={isOpValid ? defaultTrack : subFormTrackId}
         onChange={(e) => setSubFormTrackId(e.target.value)}
@@ -288,6 +297,7 @@ type PathStepSubFormProps = {
   pathStepMetadata: PathStepMetadata | undefined;
   isSubFormExpanded: boolean;
   isOpValid: boolean;
+  isCustomOpStep: boolean;
   name: string;
   onNameChange: (name: string) => void;
   onCustomOpCreation: OnCustomOpCreation;
@@ -300,6 +310,7 @@ const PathStepSubForm = ({
   pathStepMetadata,
   isSubFormExpanded,
   isOpValid,
+  isCustomOpStep,
   name,
   onNameChange,
   onCustomOpCreation,
@@ -329,6 +340,7 @@ const PathStepSubForm = ({
       <DomesticFields
         pathStep={pathStep}
         isOpValid={isOpValid}
+        isCustomOpStep={isCustomOpStep}
         operationalPoint={op}
         name={subFormName}
         onCustomOpCreation={onCustomOpCreation}

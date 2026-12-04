@@ -30,9 +30,37 @@ export const useCustomOps = ({ scenarioId, pathSteps, pathStepsMetadataByKey }: 
     osrdEditoastApi.endpoints.postScenariosByScenarioIdMatchMacroNodes.useLazyQuery();
 
   const [customOps, setCustomOps] = useState<OperationalPointSuggestion[]>([]);
+  // ids of the custom ops created from the path step subform, not persisted yet
+  const [createdCustomOpIds, setCreatedCustomOpIds] = useState<Set<string>>(new Set());
 
   const upsertCustomOp = (customOp: OperationalPointSuggestion) => {
     setCustomOps((prev) => [...prev.filter((op) => op.id !== customOp.id), customOp]);
+  };
+
+  const addCreatedCustomOp = (customOp: OperationalPointSuggestion) => {
+    upsertCustomOp(customOp);
+    setCreatedCustomOpIds((prev) => new Set(prev).add(customOp.id));
+  };
+
+  const removeCreatedCustomOp = (id: string) => {
+    setCustomOps((prev) => prev.filter((op) => op.id !== id));
+    setCreatedCustomOpIds((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  };
+
+  const isCreatedCustomOp = (op: Pick<OperationalPointSuggestion, 'id'>) =>
+    createdCustomOpIds.has(op.id);
+
+  const isCreatedCustomOpLocation = (location: PathStep['location']) => {
+    if (location?.type !== 'operational_point_part_reference') return false;
+    const opRef = location.operational_point;
+    if (opRef.type !== 'domestic') return false;
+    return createdCustomOpIds.has(
+      buildOperationalPointSuggestionId(opRef.country_code, opRef.main_code)
+    );
   };
 
   const getCustomOpName = (location: PathStep['location']) => {
@@ -137,6 +165,10 @@ export const useCustomOps = ({ scenarioId, pathSteps, pathStepsMetadataByKey }: 
   return {
     customOpSuggestions,
     upsertCustomOp,
+    addCreatedCustomOp,
+    removeCreatedCustomOp,
+    isCreatedCustomOp,
+    isCreatedCustomOpLocation,
     setUnknownOpName,
     getCustomOpName,
     findExistingOp,
