@@ -65,7 +65,10 @@ import { Duration, type StartTime } from 'utils/duration';
 import useModalFocusTrap from 'utils/hooks/useModalFocusTrap';
 import { msToKmh } from 'utils/physics';
 
-import { buildCustomOpSuggestion } from '../helpers/buildOpSuggestion';
+import {
+  buildCustomOpSuggestion,
+  buildOperationalPointSuggestionId,
+} from '../helpers/buildOpSuggestion';
 import {
   createEmptyPathStep,
   ensureTrailingEmptyStep,
@@ -338,12 +341,21 @@ const ItineraryModal = ({
     pendingStepKeyRef
   );
 
-  const { customOpSuggestions, upsertCustomOp, setUnknownOpName, getCustomOpName, findExistingOp } =
-    useCustomOps({
-      scenarioId: scenario.id,
-      pathSteps,
-      pathStepsMetadataByKey,
-    });
+  const {
+    customOpSuggestions,
+    upsertCustomOp,
+    addCreatedCustomOp,
+    removeCreatedCustomOp,
+    isCreatedCustomOp,
+    isCreatedCustomOpLocation,
+    setUnknownOpName,
+    getCustomOpName,
+    findExistingOp,
+  } = useCustomOps({
+    scenarioId: scenario.id,
+    pathSteps,
+    pathStepsMetadataByKey,
+  });
 
   const {
     activeStepKey,
@@ -424,7 +436,30 @@ const ItineraryModal = ({
     existingOp: OperationalPointSuggestion | null
   ) => {
     const customOp = buildCustomOpSuggestion(name, opRef, existingOp);
-    upsertCustomOp(customOp);
+    const previousLocation = pathSteps.find((step) => step.key === stepKey)?.location;
+    const previousOpRef =
+      previousLocation?.type === 'operational_point_part_reference'
+        ? previousLocation.operational_point
+        : undefined;
+    if (previousOpRef?.type === 'domestic' && isCreatedCustomOpLocation(previousLocation ?? null)) {
+      // the edited step shares a created custom op with other steps: keep them in sync
+      const { country_code, main_code } = previousOpRef;
+      setPathSteps((prev) =>
+        prev.map((step) => {
+          const loc = step.location;
+          if (loc?.type !== 'operational_point_part_reference') return step;
+          const ref = loc.operational_point;
+          if (ref.type !== 'domestic') return step;
+          if (ref.country_code !== country_code || ref.main_code !== main_code) return step;
+          return { ...step, location: { ...loc, operational_point: opRef } };
+        })
+      );
+      const previousId = buildOperationalPointSuggestionId(country_code, main_code);
+      if (previousId !== customOp.id) removeCreatedCustomOp(previousId);
+    }
+    // an existing op that is not a created custom op is already persisted
+    if (!existingOp || isCreatedCustomOp(existingOp)) addCreatedCustomOp(customOp);
+    else upsertCustomOp(customOp);
     applyOperationalPointToStep(stepKey, customOp, opRef.secondary_code ?? null);
   };
 
@@ -1070,6 +1105,7 @@ const ItineraryModal = ({
                     }
                     findExistingOp={findExistingOp}
                     customOpName={getCustomOpName(pathStep.location)}
+                    isCustomOpStep={isCreatedCustomOpLocation(pathStep.location)}
                     onSubFormNameChange={(name) => setUnknownOpName(pathStep.key, name)}
                     onSubFormHasErrors={(hasErrors) => {
                       setSubFormHasErrorsByStepKey((prev) => ({
