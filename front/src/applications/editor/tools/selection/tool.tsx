@@ -160,19 +160,23 @@ const SelectionTool: Tool<SelectionState> = {
           protectedAction,
         }) {
           protectedAction?.(() => {
-            openModal(
-              <ConfirmModal
-                title={t('Editor.tools.select-items.actions.delete-selection')}
-                onConfirm={async () => {
-                  await dispatch(save(infraID, { delete: state.selection }));
-                  setState({ ...state, selection: [] });
-                  closeModal();
-                  forceRender();
-                }}
-              >
-                <p>{t('Editor.tools.select-items.actions.confirm-delete-selection').toString()}</p>
-              </ConfirmModal>
-            );
+            openModal({
+              content: (
+                <ConfirmModal
+                  title={t('Editor.tools.select-items.actions.delete-selection')}
+                  onConfirm={async () => {
+                    await dispatch(save(infraID, { delete: state.selection }));
+                    setState({ ...state, selection: [] });
+                    closeModal();
+                    forceRender();
+                  }}
+                >
+                  <p>
+                    {t('Editor.tools.select-items.actions.confirm-delete-selection').toString()}
+                  </p>
+                </ConfirmModal>
+              ),
+            });
           });
         },
       },

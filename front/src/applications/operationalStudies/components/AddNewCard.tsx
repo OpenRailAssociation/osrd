@@ -32,7 +32,7 @@ const AddNewCard = ({ testId, className, modalComponent, item, onOpenModal }: Ad
       onClick={() => {
         if (!newProjectStudyScenarioAllowed) return;
         if (modalComponent) {
-          openModal(modalComponent, 'xl', 'no-close-modal');
+          openModal({ content: modalComponent, size: 'xl', className: 'no-close-modal' });
         } else {
           onOpenModal?.();
         }

@@ -24,7 +24,7 @@ const InfraErrorCorrector = ({
       className="btn btn-sm py-1 px-2 shadow d-flex align-items-center justify-content-center"
       onClick={() =>
         protectedAction(() => {
-          openModal(<InfraErrorCorrectorModal />);
+          openModal({ content: <InfraErrorCorrectorModal /> });
         })
       }
       disabled={total === 0}

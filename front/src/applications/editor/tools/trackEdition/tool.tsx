@@ -202,22 +202,24 @@ const TrackEditionTool: Tool<TrackEditionState> = {
           protectedAction,
         }) {
           protectedAction?.(() => {
-            openModal(
-              <ConfirmModal
-                title={t('Editor.tools.track-edition.actions.delete-line')}
-                onConfirm={async () => {
-                  await dispatch(
-                    // We have to put state.initialTrack in array because delete initially works with selection which can get multiple elements
-                    save(infraID, { delete: [state.initialTrack] })
-                  );
-                  setState(getInitialState());
-                  closeModal();
-                  forceRender();
-                }}
-              >
-                <p>{t('Editor.tools.track-edition.actions.confirm-delete-line').toString()}</p>
-              </ConfirmModal>
-            );
+            openModal({
+              content: (
+                <ConfirmModal
+                  title={t('Editor.tools.track-edition.actions.delete-line')}
+                  onConfirm={async () => {
+                    await dispatch(
+                      // We have to put state.initialTrack in array because delete initially works with selection which can get multiple elements
+                      save(infraID, { delete: [state.initialTrack] })
+                    );
+                    setState(getInitialState());
+                    closeModal();
+                    forceRender();
+                  }}
+                >
+                  <p>{t('Editor.tools.track-edition.actions.confirm-delete-line').toString()}</p>
+                </ConfirmModal>
+              ),
+            });
           });
         },
       },

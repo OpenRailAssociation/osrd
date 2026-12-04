@@ -147,7 +147,10 @@ const IntervalEditorComponent = (
     setSelectedData(selected !== null && data[selected] ? data[selected] : null);
   }, [selected, data]);
 
-  const openHelpModal = useCallback(() => openModal(<HelpModal />, 'lg'), [openModal]);
+  const openHelpModal = useCallback(
+    () => openModal({ content: <HelpModal />, size: 'lg' }),
+    [openModal]
+  );
 
   return (
     <div className="linear-metadata">
