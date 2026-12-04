@@ -657,17 +657,25 @@
             .path-step-subform-error-box,
             .path-step-subform-warning-box {
               width: calc(100% + 16px);
+              box-sizing: border-box;
               border-radius: 8px;
+              // Unlike the mockup, display the white ring as a real border (not an inset shadow) and stop the background at the
+              // padding box: otherwise the background shows as a thin line on the rounded corners
+              border: 4px solid white;
+              background-clip: padding-box;
+              --subform-box-border-color: var(--color-error-30);
               box-shadow:
-                0 3px 5px -2px var(--black10),
-                0 16px 30px -5px rgba(0, 0, 0, 0.16),
-                0 6px 21px -5px rgba(24, 68, 239, 0.26),
-                0 0 0 4px rgba(255, 255, 255, 1) inset;
+                // thin colored outline just inside the white border
+                0 0 0 1px inset var(--subform-box-border-color),
+                // drop shadow
+                0 2px 4px 0 rgba(0, 0, 0, 0.22),
+                0 4px 7px -3px rgba(255, 171, 88, 0.17),
+                0 1px 0 0 inset rgba(255, 255, 255, 1);
               background-color: var(--color-error-5);
               color: var(--color-error-60);
               display: flex;
               flex-direction: column;
-              padding: 16px 30px;
+              padding: 12px 26px;
               margin-bottom: 30px;
 
               .path-step-subform-error-message {
@@ -683,6 +691,7 @@
             }
 
             .path-step-subform-warning-box {
+              --subform-box-border-color: var(--warning30);
               background-color: var(--warning5);
               color: var(--warning60);
             }
