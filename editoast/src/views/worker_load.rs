@@ -9,7 +9,8 @@ use core_client::Headers;
 use core_client::mq_client::MqClientError;
 use core_client::worker_load::WorkerLoadRequest;
 use core_client::worker_load::WorkerLoadResponse;
-use editoast_derive::EditoastError;
+use derive_more::From;
+use editoast_derive::ViewError;
 use models::prelude::*;
 use serde::Deserialize;
 use serde::Serialize;
@@ -18,8 +19,11 @@ use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::authentication;
-use crate::error::Result;
-use crate::views::AuthorizationError;
+use crate::views::AuthorizerError;
+use crate::views::CoreError;
+use crate::views::DatabaseError;
+use crate::views::infra::InfraNotFound;
+use crate::views::timetable::TimetableNotFound;
 use models::Infra;
 use models::timetable::Timetable;
 
@@ -41,26 +45,34 @@ pub enum WorkerStatus {
     Error,
 }
 
-#[derive(Debug, Error, EditoastError)]
-#[editoast_error(base_id = "worker_load")]
+#[derive(Debug, Error, ViewError, From)]
 pub enum WorkerLoadError {
     /// Couldn't find the infra with the given id
-    #[error("Infra '{infra_id}', could not be found")]
-    #[editoast_error(status = 404)]
-    InfraNotFound { infra_id: i64 },
-
+    #[error(transparent)]
+    InfraNotFound(
+        #[from]
+        #[view_error]
+        InfraNotFound,
+    ),
     /// Couldn't find the timetable with the given id
-    #[error("Timetable '{timetable_id}', could not be found")]
-    #[editoast_error(status = 404)]
-    TimetableNotFound { timetable_id: i64 },
-
     #[error(transparent)]
-    #[editoast_error(status = 500)]
-    Database(#[from] models::Error),
-
+    TimetableNotFound(
+        #[from]
+        #[view_error]
+        TimetableNotFound,
+    ),
     #[error(transparent)]
-    #[editoast_error(status = 500)]
-    FetchStatusError(#[from] CoreClientError),
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+    #[error(transparent)]
+    #[from(core_client::Error)]
+    FetchStatusError(#[view_error] CoreError),
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
 }
 
 /// Ensure a worker for the given infra (and stdcm timetable) is ready
@@ -72,8 +84,7 @@ pub enum WorkerLoadError {
     request_body = inline(WorkerLoadForm),
     responses(
         (status = 200, description = "The worker status", body = WorkerStatus),
-        (status = 404, description = "The infra was not found"),
-        (status = 404, description = "The timetable was not found"),
+        WorkerLoadError
     )
 )]
 pub(in crate::views) async fn worker_load(
@@ -86,9 +97,9 @@ pub(in crate::views) async fn worker_load(
         infra_id,
         timetable_id,
     }): Json<WorkerLoadForm>,
-) -> Result<Json<WorkerStatus>> {
+) -> Result<Json<WorkerStatus>, WorkerLoadError> {
     let infra = Infra::retrieve_or_fail(db_pool.get().await?, infra_id, || {
-        WorkerLoadError::InfraNotFound { infra_id }
+        WorkerLoadError::from(InfraNotFound { infra_id })
     })
     .await?;
 
@@ -96,13 +107,13 @@ pub(in crate::views) async fn worker_load(
         authz::Infra(infra_id),
         authz::InfraPrivilege::CanRestrictedRead,
     )
-    .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
+    .run::<AuthorizerError, _>(&authn_state.authorizer(&openfga))
     .await?;
 
     // Check timetable exists
     if let Some(timetable_id) = timetable_id {
         Timetable::exists_or_fail(&mut db_pool.get().await?, timetable_id, || {
-            WorkerLoadError::TimetableNotFound { timetable_id }
+            WorkerLoadError::from(TimetableNotFound { timetable_id })
         })
         .await?;
     }
