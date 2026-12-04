@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from requests import Session
 
-from fuzzer.fuzzer import create_scenario, get_infra
+from fuzzer.fuzzer import create_scenario, get_infra, get_stdcm_completed_data
 
 from .scenario import Scenario
 from .services import EDITOAST_URL
@@ -56,6 +56,9 @@ def _stdcm_with_payload(
     r = session.post(url, json=payload)
     if r.status_code // 100 != 2:
         raise RuntimeError(f"stdcm error {r.status_code}: {r.content}")
+    data = get_stdcm_completed_data(r)
+    if data is None or data["status"] == "internal_error":
+        raise RuntimeError(f"stdcm error: {data}")
 
 
 def _update_stdcm_payload(payload, rolling_stock_id: int):

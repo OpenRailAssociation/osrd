@@ -11,12 +11,14 @@ from requests import Session
 
 import conftest
 from fuzzer.fuzzer import (
+    EXPECTED_VALID_STDCM_RESULTS,
     _get_random_rolling_stock,
     _random_set_element,
     _RollingStock,
     _to_ms,
     get_forced_op_stops,
     get_infra,
+    get_stdcm_completed_data,
 )
 from tests.scenario import Scenario
 
@@ -215,7 +217,14 @@ def _test_stdcm(
                 status_code=r.status_code,
                 trace_id=trace_id,
             )
-        print(f"test PASSED: {r.status_code}, {r.content.decode('utf-8')[:128]}")
+        data = get_stdcm_completed_data(r)
+        if data is None or data["status"] not in EXPECTED_VALID_STDCM_RESULTS:
+            raise STDCMException(
+                error=data or "stream ended without a 'completed' event",
+                status_code=r.status_code,
+                trace_id=trace_id,
+            )
+        print(f"test PASSED: {data['status']}")
     except STDCMException as e:
         e.payload = stdcm_payload
         raise
