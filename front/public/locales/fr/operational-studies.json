@@ -495,6 +495,7 @@
         "editService": "Modifier la mission",
         "editSingleTrain": "Modifier le train unique"
       },
+      "subFormToggleDisabled": "Indisponible : renseignez d'abord les détails du point remarquable",
       "track": "Voie",
       "trackId": "ID de la voie",
       "trainName": "Nom du train",

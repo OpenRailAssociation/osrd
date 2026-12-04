@@ -339,6 +339,10 @@ const PathStepItem = ({
 
   const isOpValid = pathStepMetadata?.validity === 'valid';
 
+  let subFormToggleLabel = t('expandSubForm');
+  if (!pathStep.location) subFormToggleLabel = t('subFormToggleDisabled');
+  else if (isSubFormExpanded) subFormToggleLabel = t('collapseSubForm');
+
   const comboBoxValue = useMemo(() => {
     if (isTrackOffset) return (unrecognizedWaypointsActivated && subFormName) || trackOffsetLabel;
     if (shouldShowInvalidMessage && !unrecognizedWaypointsActivated) {
@@ -492,14 +496,22 @@ const PathStepItem = ({
               <button
                 type="button"
                 className="path-step-subform-toggle"
-                disabled={!pathStep.location}
+                // aria-disabled instead of disabled: a disabled button swallows mouse events, so the
+                // sub form outside click (which displays the form errors) would never be triggered
+                aria-disabled={!pathStep.location}
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (!pathStep.location) return;
                   onSubFormToggled();
                 }}
-                title={isSubFormExpanded ? t('collapseSubForm') : t('expandSubForm')}
+                title={subFormToggleLabel}
                 aria-expanded={isSubFormExpanded}
-                aria-label={isSubFormExpanded ? t('collapseSubForm') : t('expandSubForm')}
+                aria-label={subFormToggleLabel}
+                aria-describedby={
+                  !pathStep.location && isSubFormExpanded
+                    ? `path-step-subform-errors-${pathStep.key}`
+                    : undefined
+                }
                 data-testid="path-step-subform-toggle"
               >
                 {isSubFormExpanded ? <TriangleDown size="lg" /> : <TriangleRight size="lg" />}

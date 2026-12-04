@@ -68,6 +68,8 @@ const DomesticFields = ({
 
   // this is to check if the user has changed the codes of the current step, if not, we don't want to show an error message (when the step is re used in the itinerary)
   const isStepCurrentOp =
+    !!defaultCountryCode &&
+    !!defaultMainCode &&
     subFormCountryCode === defaultCountryCode &&
     subFormMainCode === defaultMainCode &&
     subFormSecondaryCode === defaultSecondaryCode;
@@ -172,7 +174,11 @@ const DomesticFields = ({
         onChange={(e) => setSubFormSecondaryCode(e.target.value)}
       />
       {(countryCodeError || mainCodeError) && (
-        <div className="path-step-subform-error-box" data-testid="path-step-subform-error-box">
+        <div
+          id={`path-step-subform-errors-${pathStep.key}`}
+          className="path-step-subform-error-box"
+          data-testid="path-step-subform-error-box"
+        >
           {countryCodeError && (
             <p className="path-step-subform-error-message">{countryCodeError}</p>
           )}
