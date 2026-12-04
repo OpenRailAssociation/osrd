@@ -165,6 +165,11 @@ describe('generatPathAndSchedule', () => {
 
   const expectedSchedule = [
     {
+      arrival: null,
+      at: '7-0',
+      stop_for: 'PT0S',
+    },
+    {
       at: '8-1',
       arrival: new Duration({ minutes: 2 }).toISOString(),
       stop_for: Duration.zero.toISOString(),
@@ -270,6 +275,11 @@ describe('generatPathAndSchedule', () => {
       start_time: new Date(2026, 0, 15, 3, 59).getTime(),
       path: overridePath,
       schedule: [
+        {
+          arrival: null,
+          at: 'OverrideA',
+          stop_for: 'PT0S',
+        },
         {
           at: 'OverrideB',
           arrival: new Duration({ minutes: 2 }).toISOString(),

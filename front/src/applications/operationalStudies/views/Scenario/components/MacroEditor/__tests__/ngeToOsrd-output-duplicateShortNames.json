@@ -89,6 +89,11 @@
       "start_time": 1750856400000,
       "schedule": [
         {
+          "arrival": null,
+          "at": "7-0",
+          "stop_for": "PT0S"
+        },
+        {
           "at": "8-1",
           "arrival": "PT1M",
           "stop_for": "PT2M",
