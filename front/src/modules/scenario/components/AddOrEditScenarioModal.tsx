@@ -261,16 +261,18 @@ const AddOrEditScenarioModal = ({
   }, [closeModal, studyId, scenario, projectId, t, navigate, dispatch, deleteScenario]);
 
   const openDeleteItemsModal = useCallback(() => {
-    openModal(
-      <DeleteItemsModal
-        translationKey={t('scenario.confirm-delete', { count: 1 })}
-        handleDeleteItems={async () => {
-          await removeScenario();
-          onCancel?.();
-        }}
-      />,
-      'sm'
-    );
+    openModal({
+      content: (
+        <DeleteItemsModal
+          translationKey={t('scenario.confirm-delete', { count: 1 })}
+          handleDeleteItems={async () => {
+            await removeScenario();
+            onCancel?.();
+          }}
+        />
+      ),
+      size: 'sm',
+    });
   }, [onCancel, openModal, removeScenario, t]);
 
   useEffect(() => {

@@ -256,13 +256,15 @@ export default function AddOrEditProjectModal({
 
   const openDeleteItemsModal = useCallback(
     () =>
-      openModal(
-        <DeleteItemsModal
-          handleDeleteItems={removeProject}
-          translationKey={t('project.confirm-delete', { count: 1 })}
-        />,
-        'sm'
-      ),
+      openModal({
+        content: (
+          <DeleteItemsModal
+            handleDeleteItems={removeProject}
+            translationKey={t('project.confirm-delete', { count: 1 })}
+          />
+        ),
+        size: 'sm',
+      }),
     [openModal, removeProject, t]
   );
 

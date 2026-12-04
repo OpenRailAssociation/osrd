@@ -189,28 +189,30 @@ function getRangeEditionTool<T extends EditorRange>({
             protectedAction,
           }) {
             protectedAction?.(() => {
-              openModal(
-                <ConfirmModal
-                  title={t(
-                    `Editor.tools.${objectTypeEdition}-edition.actions.delete-${objectTypeAction}`
-                  )}
-                  onConfirm={async () => {
-                    await dispatch(
-                      // We have to put state.initialEntity in array because delete initially works with selection which can get multiple elements
-                      save(infraID, { delete: [state.initialEntity] })
-                    );
-                    setState(getInitialState());
-                    closeModal();
-                    forceRender();
-                  }}
-                >
-                  <p>
-                    {t(
-                      `Editor.tools.${objectTypeEdition}-edition.actions.confirm-delete-${objectTypeAction}`
-                    ).toString()}
-                  </p>
-                </ConfirmModal>
-              );
+              openModal({
+                content: (
+                  <ConfirmModal
+                    title={t(
+                      `Editor.tools.${objectTypeEdition}-edition.actions.delete-${objectTypeAction}`
+                    )}
+                    onConfirm={async () => {
+                      await dispatch(
+                        // We have to put state.initialEntity in array because delete initially works with selection which can get multiple elements
+                        save(infraID, { delete: [state.initialEntity] })
+                      );
+                      setState(getInitialState());
+                      closeModal();
+                      forceRender();
+                    }}
+                  >
+                    <p>
+                      {t(
+                        `Editor.tools.${objectTypeEdition}-edition.actions.confirm-delete-${objectTypeAction}`
+                      ).toString()}
+                    </p>
+                  </ConfirmModal>
+                ),
+              });
             });
           },
         },

@@ -23,12 +23,15 @@ export type ModalContextType = {
   className?: string;
   innerClassName?: string;
   content: ReactNode | React.JSX.Element | null;
-  openModal: (
-    content: ReactNode | React.JSX.Element | null,
-    size?: string,
-    className?: string,
-    innerClassName?: string
-  ) => void;
+  /** Open a modal of size `size`  with content `content`.
+   * If `className` is 'no-close-modal', prevent outside clicks from closing it.
+   * If `innerClassName` is 'visible-overflow-y', allow overflow out of the modal. */
+  openModal: (openModalProps: {
+    content: ReactNode | React.JSX.Element | null;
+    size?: 'sm' | 'md' | 'lg' | 'xl' | 'hd' | 'hdp' | 'fhd';
+    className?: string;
+    innerClassName?: string;
+  }) => void;
   closeModal: () => void;
 };
 
@@ -87,7 +90,7 @@ export const ModalProvider = ({ children }: PropsWithChildren) => {
   const [modalContext, setModalContext] = useState<ModalContextType>(initialModalContext);
 
   const openModal: ModalContextType['openModal'] = useCallback(
-    (content, size, className, innerClassName) => {
+    ({ content, size, className, innerClassName }) => {
       document.body.classList.add('modal-open');
       setModalContext((prev) => ({
         ...prev,

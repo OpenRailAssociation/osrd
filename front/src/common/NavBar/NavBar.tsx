@@ -50,7 +50,7 @@ const NavBar = ({ appName }: NavBarProps) => {
   );
 
   const openUserSettingsModal = () =>
-    openModal(<UserSettings />, undefined, undefined, 'visible-overflow-y');
+    openModal({ content: <UserSettings />, innerClassName: 'visible-overflow-y' });
 
   return (
     <div className={cx('nav-bar', { impersonated: impersonatedUser })}>

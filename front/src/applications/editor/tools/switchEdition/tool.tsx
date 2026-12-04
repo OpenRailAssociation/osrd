@@ -115,23 +115,25 @@ const SwitchEditionTool: Tool<SwitchEditionState> = {
           protectedAction,
         }) {
           protectedAction?.(() => {
-            openModal(
-              <ConfirmModal
-                title={t(`Editor.tools.switch-edition.actions.delete-switch`)}
-                onConfirm={async () => {
-                  await dispatch(
-                    // We have to put state.initialEntity in array because delete initially works with selection which can get multiple elements
-                    // The cast is required because of the Partial<SwitchEntity> returned by getNewSwitch which doesnt fit with EditorEntity
-                    save(infraID, { delete: [state.initialEntity as SwitchEntity] })
-                  );
-                  setState(getInitialState({ switchTypes }));
-                  closeModal();
-                  forceRender();
-                }}
-              >
-                <p>{t('Editor.tools.switch-edition.actions.confirm-delete-switch').toString()}</p>
-              </ConfirmModal>
-            );
+            openModal({
+              content: (
+                <ConfirmModal
+                  title={t(`Editor.tools.switch-edition.actions.delete-switch`)}
+                  onConfirm={async () => {
+                    await dispatch(
+                      // We have to put state.initialEntity in array because delete initially works with selection which can get multiple elements
+                      // The cast is required because of the Partial<SwitchEntity> returned by getNewSwitch which doesnt fit with EditorEntity
+                      save(infraID, { delete: [state.initialEntity as SwitchEntity] })
+                    );
+                    setState(getInitialState({ switchTypes }));
+                    closeModal();
+                    forceRender();
+                  }}
+                >
+                  <p>{t('Editor.tools.switch-edition.actions.confirm-delete-switch').toString()}</p>
+                </ConfirmModal>
+              ),
+            });
           });
         },
       },

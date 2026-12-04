@@ -245,15 +245,19 @@ const CurveParamSelectors = ({
     value: string | null | Comfort
   ) => {
     if (value === null) return;
-    openModal(
-      <RollingStockEditorFormModal
-        mainText={t(`rollingStock.delete.${title}`)}
-        onSubmit={() =>
-          title === 'tractionMode' ? removeTractionMode(value) : removeAnotherRsParam(title, value)
-        }
-        buttonText={t('common.confirm')}
-      />
-    );
+    openModal({
+      content: (
+        <RollingStockEditorFormModal
+          mainText={t(`rollingStock.delete.${title}`)}
+          onSubmit={() =>
+            title === 'tractionMode'
+              ? removeTractionMode(value)
+              : removeAnotherRsParam(title, value)
+          }
+          buttonText={t('common.confirm')}
+        />
+      ),
+    });
   };
 
   const isWarningNb = Object.values(extraColumnData.data).reduce(
@@ -267,14 +271,16 @@ const CurveParamSelectors = ({
   }, [powerRestrictionCodes]);
 
   const openPowerRestrictionGridModal = useCallback(() => {
-    openModal(
-      <PowerRestrictionGridModal
-        powerRestrictionsList={powerRestrictionList}
-        updatePowerRestrictions={updatePowerRestrictionsList}
-        currentPowerRestrictions={[...rollingstockParams.powerRestrictions]}
-      />,
-      'lg'
-    );
+    openModal({
+      content: (
+        <PowerRestrictionGridModal
+          powerRestrictionsList={powerRestrictionList}
+          updatePowerRestrictions={updatePowerRestrictionsList}
+          currentPowerRestrictions={[...rollingstockParams.powerRestrictions]}
+        />
+      ),
+      size: 'lg',
+    });
   }, [
     powerRestrictionList,
     rollingstockParams.powerRestrictions,
