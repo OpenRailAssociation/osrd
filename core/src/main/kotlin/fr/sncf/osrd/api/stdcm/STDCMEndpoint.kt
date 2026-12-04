@@ -293,11 +293,15 @@ class STDCMEndpoint(
                         .map {
                             infra.rawInfra.getOperationalPointPartOpId(it.value)
                         }
-                        .last()
-                val arrivalTime =
-                    request.startTime.plus(Duration.ofSeconds(path.earliestReachableTime.toLong()))
-                lastReachedOperationalPoint =
-                    LastReachedOperationalPoint(id, path.geoPoint, arrivalTime)
+                        .lastOrNull()
+                if (id != null) {
+                    val arrivalTime =
+                        request.startTime.plus(
+                            Duration.ofSeconds(path.earliestReachableTime.toLong()),
+                        )
+                    lastReachedOperationalPoint =
+                        LastReachedOperationalPoint(id, path.geoPoint, arrivalTime)
+                }
             }
             // STDCM found a valid solution, but it found unavoidable conflicts in the
             // post-processing. Return the corresponding blocking work schedules.
