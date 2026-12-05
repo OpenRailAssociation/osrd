@@ -7,6 +7,7 @@ import {
   WaypointComponent,
   isBrokenLinkingPickingElement,
   isLinkingPickingElement,
+  isOccupancyPickingElement,
   type PickingElement,
   type SplitPoint,
   type OccupancyZone,
@@ -14,6 +15,7 @@ import {
 import { keyBy, sortBy } from 'lodash';
 
 import type { CategoryColors } from 'applications/operationalStudies/types';
+import linkingIcon from 'assets/pictures/linking.svg';
 import trashIcon from 'assets/pictures/trash-white.svg';
 import { Spinner } from 'common/Loaders';
 import getPathStyleV2 from 'modules/simulationResult/helpers/getPathStyleV2';
@@ -29,6 +31,7 @@ import buildWaypointLinkings, { type ExistingLinking } from './helpers/linkings'
 import {
   type MovableOccupancyZone,
   type DeployedWaypoint,
+  parseOccupancyZonePathId,
   repeatOccupancyZonesInRange,
 } from './helpers/zones';
 
@@ -91,6 +94,10 @@ export function buildSplitPoints({
   const hoveredLinkingId =
     hovered && isLinkingPickingElement(hovered) ? hovered.linkingId : undefined;
   const hoveredBadge = hovered && isBrokenLinkingPickingElement(hovered) ? hovered : undefined;
+  const hoveredZone =
+    hovered && isOccupancyPickingElement(hovered)
+      ? parseOccupancyZonePathId(hovered.pathId)
+      : undefined;
 
   const countZonesByTrainScheduleId = (zones: MovableOccupancyZone[] = []) => {
     const counts = new Map<TrainId, Map<string, number>>();
@@ -200,12 +207,24 @@ export function buildSplitPoints({
           },
         ];
       });
-      // A linking takes the colors of the train departing after it:
-      const coloredLinkings = waypointLinkings.flatMap(({ targetTrainId, ...linking }) => {
-        const path = pathsById[targetTrainId];
-        if (!path) return [];
-        return [{ ...linking, colors: path.colors, hover: linking.id === hoveredLinkingId }];
-      });
+      // A linking takes the colors of the train departing after it, and tells whether one of the
+      // two occupancies it links is hovered:
+      const coloredLinkings = waypointLinkings.flatMap(
+        ({ sourceTrainId, targetTrainId, ...linking }) => {
+          const path = pathsById[targetTrainId];
+          if (!path) return [];
+          return [
+            {
+              ...linking,
+              colors: path.colors,
+              hover: linking.id === hoveredLinkingId,
+              hoveredByOccupancy:
+                hoveredZone?.waypointId === waypointId &&
+                (hoveredZone.trainId === sourceTrainId || hoveredZone.trainId === targetTrainId),
+            },
+          ];
+        }
+      );
 
       const waypoint = {
         id: waypointId,
@@ -238,6 +257,7 @@ export function buildSplitPoints({
             draggingOccupancyZones={occupancyZones.filter(isDraggingOccupancyZone)}
             linkings={coloredLinkings}
             brokenLinkings={namedBrokenLinkings}
+            linkingIconUrl={linkingIcon}
             deleteIconUrl={trashIcon}
             onClose={() => onCloseOccupancyLayer?.(waypointId)}
             onDragOver={onTrackDragOver}
