@@ -49,7 +49,9 @@
       "UnknownResource": "Unknown resource",
       "UnknownResourceType": "Unknown resource type",
       "UnknownSubject": "Unknown subject",
-      "UnknownUser": "Unknown user '{{id}}'"
+      "UnknownUser": "Unknown user '{{id}}'",
+      "identity_already_exists": "User identity '{{identity}}' already exists",
+      "no_identity_provided": "User must have at least one identity"
     },
     "authz_legacy": {
       "Openfga": "Internal error",
@@ -69,8 +71,7 @@
       "ObjectNotFound": "{{obj_type}} {{obj_id}} could not be found everywhere in the infrastructure cache"
     },
     "catalog_entry": {
-      "Database": "Internal error (database)",
-      "NotFound": "Catalog entry '{{catalog_entry_id}}' could not be found"
+      "not_found": "Catalog entry '{{catalog_entry_id}}' could not be found"
     },
     "core": {
       "pathfinding": {
@@ -84,6 +85,10 @@
       "MqClientError": "Core: MQ client error",
       "UnparsableErrorOutput": "Core returned an error in an unknown format"
     },
+    "create_user": {
+      "identity_already_exists": "One of the provided identities is already associated with another user.",
+      "no_identity_provided": "User must have at least one identity"
+    },
     "database": {
       "internal": "Internal error (database)"
     },
@@ -96,14 +101,12 @@
     "electrical_profiles": {
       "not_found": "Electrical Profile Set '{{electrical_profile_set_id}}', could not be found"
     },
-    "fonts": {
-      "file_not_found": "File for the requested font not found"
-    },
+    "file_not_found": "File '{{file}}' not found",
     "geometry": {
       "UnexpectedGeometry": "Expected geometry {{expected}} but got {{actual}}"
     },
-    "icons": {
-      "FileNotFound": "File not found"
+    "group": {
+      "not_found": "Group {{group_id}} does not exist."
     },
     "infra": {
       "Database": "Internal error",
@@ -118,9 +121,9 @@
       "lines": {
         "LineNotFound": "No line with code {{line_code}} found"
       },
+      "not_found": "Infrastructure '{{infra_id}}' could not be found",
       "objects": {
-        "DuplicateIdsProvided": "Duplicate object ids provided",
-        "ObjectIdNotFound": "Object '{{object_id}}' not found"
+        "DuplicateIdsProvided": "Duplicate object ids provided"
       },
       "pathfinding": {
         "EndingTrackLocationNotFound": "Ending track location was not found",
@@ -156,6 +159,9 @@
       "NotFound": "Note '{{note_id}}' not found.",
       "ScenarioNotFound": "Scenario '{{scenario_id}}' not found",
       "WrongScenario": "Note '{note_id}' does not belong to scenario '{scenario_id}'"
+    },
+    "match_macro_nodes": {
+      "scenario_not_found": "Scenario '{{scenario_id}}' not found"
     },
     "model": {
       "ModelError": "Internal error (database query)"
@@ -207,9 +213,7 @@
       "NameAlreadyUsed": "Name '{{name}}' already used"
     },
     "round_trips": {
-      "Database": "Internal error (database)",
-      "DuplicateTrainIds": "The payload contains duplicate train IDs which is not allowed",
-      "TimetableNotFound": "Timetable '{{timetable_id}}' not found"
+      "duplicate_train_ids": "The payload contains duplicate train IDs which is not allowed"
     },
     "scenario": {
       "Database": "Internal error (database)",
@@ -247,10 +251,6 @@
       "RollingStockNotFound": "Rolling Stock '{{rolling_stock_id}}' could not be found",
       "WrongCoreResponseFormat": "Received wrong response format from core"
     },
-    "sprites": {
-      "FileNotFound": "File not found",
-      "UnknownSignalingSystem": "Unknown signaling system"
-    },
     "stdcm": {
       "BatchRollingStockNotFound": "'{{ids}}' rolling stock(s) could not be found",
       "Database": "Internal error (database)",
@@ -264,27 +264,23 @@
       "TrainSimulationFail": "Train simulation failed"
     },
     "stdcm_debug": {
-      "JsonParseError": "Error parsing json file",
-      "S3Error": "Error getting s3 data",
-      "S3NotConfigured": "Editoast isn't configured to access s3"
+      "json_parse": "Error parsing json file",
+      "s3": "Error getting s3 data",
+      "s3_not_configured": "Editoast isn't configured to access s3"
     },
     "stdcm_request": {
-      "Database": "Internal error (database)",
-      "Forbidden": "Access denied",
-      "MalformedParameters": "Invalid pagination cursor in query parameters",
-      "NotUser": "by=group and by=user query parameters require an authenticated user"
+      "forbidden": "Access denied",
+      "malformed_parameters": "Invalid pagination cursor in query parameters",
+      "not_user": "by=group and by=user query parameters require an authenticated user"
     },
     "stdcm_request_delete": {
-      "Database": "Internal error (database)",
-      "NotFound": "Stdcm request '{{id}}' not found"
+      "not_found": "Stdcm request '{{id}}' not found"
     },
     "stdcm_request_post": {
-      "Database": "Internal error (database)",
-      "NotUser": "Creating a request requires an authenticated user"
+      "not_user": "Creating a request requires an authenticated user"
     },
     "stdcm_search_env": {
-      "Database": "Internal error (database)",
-      "NotFound": "Stdcm search environment '{{env_id}}' could not be found"
+      "not_found": "Stdcm search environment '{{env_id}}' could not be found"
     },
     "study": {
       "Database": "Internal error (database)",
@@ -293,25 +289,31 @@
       "StartDateAfterEndDate": "The study start date must be before the end date"
     },
     "sub_categories": {
-      "CodeAlreadyUsed": "The code of the sub-category '{{code}}' is already used",
-      "Database": "Internal error (database)",
-      "NotFound": "Sub-category '{{code}}' could not be found"
+      "code_already_used": "The code of the sub-category '{{code}}' is already used",
+      "not_found": "Sub-category '{{code}}' could not be found"
     },
     "temporary_speed_limit": {
-      "Database": "Internal error (database)",
-      "NameAlreadyUsed": "A group of temporary speed limits with '{{name}}' already exists"
+      "name_already_used": "A group of temporary speed limits with '{{name}}' already exists"
     },
     "timetable": {
+      "BatchNotFound": "Timetables '{{timetable_ids}}' could not be found",
       "BatchTrainScheduleSetNotFound": "'{{count}}' train schedule set(s) not found",
       "Database": "Internal error (database)",
       "InfraNotFound": "Infrastructure '{{infra_id}}' does not exist",
       "InfraNotLoaded": "Infrastructure '{{infra_id}}' is not loaded",
+      "InvalidInners": "Timetables '{{inner_ids}}' cannot be included in timetable '{{outer_id}}': a timetable can only include train schedule sets of the same type",
+      "InvalidOuter": "Timetable '{{timetable_id}}' is a train schedule set: it cannot include other timetables",
+      "InvalidPaceInHourlyTimetable": "Train schedules at indices '{{indices}}' cannot be added to hourly timetable '{{timetable_id}}': they must be paced, with a start time within [0, interval) and an interval within (0, time window]",
       "InvalidPeriod": "Hourly timetable period should be under 24h",
+      "InvalidType": "A timetable must be a train schedule set to have a catalog entry",
+      "MissingCatalogEntry": "A timetable must have a catalog entry to be published",
+      "MissingName": "A timetable must have a name to have a catalog entry",
       "NotFound": "Timetable '{{timetable_id}}' could not be found",
       "ParseError": "Failed to parse train_id: '{{train_id}}'",
       "Timeout": "Request timed out",
       "TrainScheduleNotFound": "Train schedule '{{id}}' could not be found",
       "TrainScheduleSetsNotFound": "'{{ids}}' train schedule sets not found",
+      "not_found": "Timetable '{{timetable_id}}' could not be found",
       "similar_trains": {
         "Database": "Internal error (database)",
         "EmptyTrainsTraffic": "Trains traffic data are empty",
@@ -348,17 +350,15 @@
       "TrainScheduleNotFound": "Train schedule '{{train_schedule_id}}' could not be found"
     },
     "train_schedule_linking": {
-      "BatchNotFound": "{{count}} linking(s) could not be found",
-      "Database": "Internal error (database)",
-      "RequestIncompatibleWithTimetableType": "Timetable {{timetable_id}} has type {{timetable_type}}, so it can't have occurrences with train_schedule_instance_index",
-      "SourceAlreadyUsed": "Occurrence {{occurrence}} is already used as a source.",
-      "TargetAlreadyUsed": "Occurrence {{occurrence}} is already used as a target.",
-      "TimetableNotFound": "Timetable '{{timetable_id}}' could not be found"
+      "different_paced_train_time_windows": "Train schedules '{{source_train_schedule_id}}' and '{{target_train_schedule_id}}' have different time windows, they can't be linked in an hourly timetable",
+      "not_found_in_batch": "{{count}} linking(s) could not be found",
+      "request_incompatible_with_timetable_type": "Timetable {{timetable_id}} has type {{timetable_type}}, so it can't have occurrences with train_schedule_instance_index.",
+      "source_already_used": "Occurrence {{occurrence}} is already used as a source.",
+      "target_already_used": "Occurrence {{occurrence}} is already used as a target.",
+      "train_schedules_not_found": "Some train schedules could not be found."
     },
     "train_schedule_set": {
-      "CatalogEntryNotFound": "Catalog entry '{{catalog_entry_id}}' could not be found",
-      "Database": "Internal error (database)",
-      "NotFound": "Train schedule set '{{train_schedule_set_id}}' could not be found"
+      "not_found": "Train schedule set '{{train_schedule_set_id}}' could not be found"
     },
     "url": {
       "InvalidUrl": "Invalid url '{{url}}'"

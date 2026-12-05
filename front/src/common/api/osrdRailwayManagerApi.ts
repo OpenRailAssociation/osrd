@@ -1,11 +1,18 @@
 import { baseRailwayManagerApi as api } from './baseGeneratedApis';
-export const addTagTypes = ['timetable', 'lmr'] as const;
+export const addTagTypes = ['lmr', 'timetable'] as const;
 const injectedRtkApi = api
   .enhanceEndpoints({
     addTagTypes,
   })
   .injectEndpoints({
     endpoints: (build) => ({
+      getStatisticalCategories: build.query<
+        GetStatisticalCategoriesApiResponse,
+        GetStatisticalCategoriesApiArg
+      >({
+        query: () => ({ url: `/statistical_categories` }),
+        providesTags: ['lmr'],
+      }),
       postTransformTimetable: build.mutation<
         PostTransformTimetableApiResponse,
         PostTransformTimetableApiArg
@@ -17,6 +24,9 @@ const injectedRtkApi = api
           headers: {
             'content-encoding': queryArg['content-encoding'],
           },
+          params: {
+            infra_id: queryArg.infraId,
+          },
         }),
         invalidatesTags: ['timetable'],
       }),
@@ -25,13 +35,6 @@ const injectedRtkApi = api
         GetSendLastMinuteRequestAuthorizedApiArg
       >({
         query: () => ({ url: `/send_last_minute_request/authorized` }),
-        providesTags: ['lmr'],
-      }),
-      getSendLastMinuteRequestFolderUrl: build.query<
-        GetSendLastMinuteRequestFolderUrlApiResponse,
-        GetSendLastMinuteRequestFolderUrlApiArg
-      >({
-        query: () => ({ url: `/send_last_minute_request/folder_url` }),
         providesTags: ['lmr'],
       }),
       postSendLastMinuteRequest: build.mutation<
@@ -60,11 +63,16 @@ const injectedRtkApi = api
     overrideExisting: false,
   });
 export { injectedRtkApi as osrdRailwayManagerApi };
+export type GetStatisticalCategoriesApiResponse =
+  /** status 200 The list of statistical category codes */ StatisticalCategoriesResponse;
+export type GetStatisticalCategoriesApiArg = void;
 export type PostTransformTimetableApiResponse =
   /** status 200 Timetable successfully transformed */ TransformTimetableResponse;
 export type PostTransformTimetableApiArg = {
   /** Compression method used for the request body */
   'content-encoding'?: 'gzip' | 'zip';
+  /** The id of the infrastructure used by the timetable in which to import the file */
+  infraId?: number;
   /** Arbitrary file to transform into a standard OSRD timetable json file */
   body: Blob;
 };
@@ -73,12 +81,6 @@ export type GetSendLastMinuteRequestAuthorizedApiResponse = /** status 200 Autho
   authorized: boolean;
 };
 export type GetSendLastMinuteRequestAuthorizedApiArg = void;
-export type GetSendLastMinuteRequestFolderUrlApiResponse =
-  /** status 200 The URL where the logged in user can find the requests they sent */ {
-    /** The url of the folder */
-    url: string;
-  };
-export type GetSendLastMinuteRequestFolderUrlApiArg = void;
 export type PostSendLastMinuteRequestApiResponse =
   /** status 200 User successfully identified, the last-minute request has been formatted and transferred. */ SendLastMinuteRequestResponse;
 export type PostSendLastMinuteRequestApiArg = {
@@ -92,6 +94,13 @@ export type PostSendLastMinuteRequestStatusesApiResponse = /** status 200 undefi
 };
 export type PostSendLastMinuteRequestStatusesApiArg = {
   body: string[];
+};
+export type StatisticalCategory = {
+  code: string;
+  label: string;
+};
+export type StatisticalCategoriesResponse = {
+  results: StatisticalCategory[];
 };
 export type ComponentsSchemasTransformTimetableResponsePropertiesPacedTrainsItemsAllOf0PropertiesSpeedLimitTagOneOf1 =
   string;

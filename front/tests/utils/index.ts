@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { logger } from '../logging-fixture';
 import { getWorkerStatus } from './api-utils';
+import { escapeRegExp } from './data-normalizer';
 
 /**
  * Fill the input field identified by ID or TestID with the specified value and verifies it.
@@ -54,6 +55,25 @@ export const generateUniqueName = (baseName: string): string => {
   const uuidSegment = uuidv4().slice(0, 6);
   return `${baseName}-${uuidSegment}`;
 };
+
+export type ExpectedListing = { listed: string[]; notListed: string[] };
+
+// The item text is its name, optionally followed by ` - <details>`
+export const filterItemsByName = (items: Locator, name: string): Locator =>
+  items.filter({ hasText: new RegExp(`^${escapeRegExp(name)}( - .*)?$`) });
+
+// Pass at least one listed item, so that the list is loaded before checking the missing ones
+export async function expectListedItems(
+  itemByName: (name: string) => Locator,
+  { listed, notListed }: ExpectedListing
+) {
+  for (const name of listed) {
+    await expect(itemByName(name)).toBeVisible();
+  }
+  for (const name of notListed) {
+    await expect(itemByName(name)).toHaveCount(0);
+  }
+}
 
 /**
  * Extract the first sequence of digits found in a string and returns it as a number.
@@ -208,4 +228,26 @@ export async function toggleByState(
     : (t: Locator) => expect(t).toBeVisible();
 
   await Promise.all(list.map(assertFn));
+}
+
+/**
+ * Waits for an API response matching the exact pathname and HTTP method.
+ * Call it before triggering the action so that the response cannot be missed.
+ */
+export function waitForApiResponse(page: Page, pathname: string, method: string) {
+  return page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === pathname && response.request().method() === method
+  );
+}
+
+/** Runs a train edit and waits for its recomputation, to avoid a stale timetable (#13066). */
+export async function runAndWaitForTrainRecomputation(page: Page, action: () => Promise<void>) {
+  // Registered before the action so that no response can be missed
+  const responses = Promise.all([
+    page.waitForResponse((response) => response.url().includes('/simulation_summary')),
+    page.waitForResponse((response) => response.url().includes('/occupancy_blocks')),
+  ]);
+  await action();
+  await responses;
 }

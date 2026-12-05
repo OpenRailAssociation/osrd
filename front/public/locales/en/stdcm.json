@@ -31,6 +31,7 @@
     "length": "Length",
     "loadingGauge": "Loading gauge",
     "maxSpeed": "Max speed",
+    "noTowedRollingStock": "None",
     "tonnage": "Tonnage",
     "towedRollingStock": "Towed rolling stock",
     "tractionEngine": "Traction engine"
@@ -51,7 +52,6 @@
     "viaRollingStockMissing": "At least one traction engine missing for consist change"
   },
   "header": {
-    "errorRequestsFolder": "Unable to open the requests folder",
     "requests": "Requests"
   },
   "infrastructure": "Infra",
@@ -123,6 +123,7 @@
   },
   "requestsSentModal": {
     "applicationDate": "Application date",
+    "asSoonAsPossible": "as soon as possible",
     "asap": "a.s.a.p.",
     "calendar": {
       "lastDay": "[Yes. -] HH:mm",
@@ -132,10 +133,15 @@
       "sameDay": "[Tod. -] HH:mm",
       "sameElse": "ddd MM/DD"
     },
+    "dest": "dest.",
     "destination": "Destination",
+    "folder": "VDS",
+    "loading": "retriveing data from GESICO, you can start a request in the meantime",
+    "myRequests": "My requests",
     "noRequests": "No request could be fetched.",
     "origin": "Origin",
     "requestNumber": "Request N°",
+    "respectDestinationSchedule": "respect the destination schedule",
     "status": "Status",
     "statuses": {
       "ACCEPTED": "Allocated",
@@ -145,7 +151,8 @@
       "REFUSED": "Non allocated"
     },
     "title": "GESICO requests",
-    "updateDate": "Updated"
+    "updateDate": "Updated",
+    "updatedAt": "updated at"
   },
   "scenario": "Scenario",
   "scenarioExplorer": {
@@ -210,6 +217,7 @@
         "other": "Other paths",
         "pathType": "Path type",
         "pdf": "PDF",
+        "placeholderInfoStatisticalCategory": "You will find the description of the selected statistical category",
         "posteriorTrain": "Next train",
         "referenceEngine": "reference engine",
         "requestedRoute": "REQUESTED ROUTE",
@@ -221,7 +229,6 @@
           "backtrack": "a backtrack",
           "consistChange": "a consist change",
           "driverSwitch": "a driver switch",
-          "overtake": "an overtake",
           "passageTime": "passage time",
           "serviceStop": "a service stop"
         },
@@ -324,6 +331,7 @@
     },
     "date": "Date",
     "destination": "Destination",
+    "generalStopInfo": "This operational point is part of a general stop station. The simulation will stop for 1min.",
     "linkedTrain": {
       "anterior": "Anterior train",
       "error": "Linked trains error",
@@ -338,6 +346,7 @@
       "backtrack": "backtrack",
       "consistChange": "consist change",
       "driverSwitch": "driver switch",
+      "generalStop": "general stop",
       "overtake": "overtake",
       "passageTime": "passage time",
       "serviceStop": "service stop"

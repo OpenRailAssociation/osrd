@@ -28,6 +28,7 @@ import type { OccurrenceId, TrainScheduleId, Train } from 'reducers/osrdconf/typ
 import { useAppDispatch } from 'store';
 import { replaceElementAtIndex } from 'utils/array';
 import { Duration, type StartTime, startTimeToMs, subtractStartTime } from 'utils/duration';
+import { kmToMm } from 'utils/physics';
 import {
   extractEditoastIdFromTrainScheduleId,
   extractTrainScheduleIdFromOccurrenceId,
@@ -64,6 +65,7 @@ import type {
   UpdateCellStatus,
   BatchTimesUpdate,
   ReferenceBaseArrivalUpdate,
+  ReferencePositionUpdate,
 } from '../types';
 
 /** The train fields an edit can change. */
@@ -143,7 +145,7 @@ const useUpdateTimesStopsTable = (
   trainSchedulesWithDetails: TrainScheduleWithDetails[]
 ) => {
   const dispatch = useAppDispatch();
-  const { timetableId, scenario } = useScenarioContext();
+  const { timetableId, timetableType } = useScenarioContext();
   const { upsertTrainSchedules } = useTimetableContext();
   const [updateTrainSchedule] = osrdEditoastApi.endpoints.putTrainSchedulesById.useMutation();
 
@@ -207,7 +209,6 @@ const useUpdateTimesStopsTable = (
     [selectedTrain, allRows]
   );
 
-  const timetableType = scenario.timetable_summaries[0].type;
   const computeTimesUpdate = useCallback(
     (originalUpdate: ArrivalUpdate | DepartureUpdate | StopDurationUpdate): ComputedUpdate => {
       // The origin arrival is the start time: an entered value out of the interval is replaced by
@@ -219,7 +220,6 @@ const useUpdateTimesStopsTable = (
         if (wrappedOriginArrival) update = { ...update, value: wrappedOriginArrival };
       }
 
-      // TODO: adapt once the front handles multiple timetable per scenario
       const propagatedResult =
         update.field === 'stopDuration'
           ? propagateStopDuration(update, selectedTrain, timetableType)
@@ -403,6 +403,29 @@ const useUpdateTimesStopsTable = (
     [selectedTrain, allRows, timetableType]
   );
 
+  const computeReferencePositionUpdate = useCallback(
+    (update: ReferencePositionUpdate): ComputedUpdate => {
+      const { pathStepKey, updatedPath } = upsertPathStep(update.row, selectedTrain.path, allRows);
+
+      const currentSchedule = selectedTrain?.schedule ?? [];
+      const referencePosition = update.value !== null ? kmToMm(update.value) : null;
+
+      const updatedSchedule = upsertScheduleItem(currentSchedule, updatedPath, {
+        at: pathStepKey,
+        reference_position: referencePosition,
+      });
+
+      return {
+        patch: {
+          path: updatedPath,
+          schedule: updatedSchedule,
+        },
+        edits: [{ rowId: update.row.id, field: 'referencePosition', value: update.value }],
+      };
+    },
+    [selectedTrain, allRows]
+  );
+
   /** Compute the updated train fields for a cell update, and the edits to display meanwhile. */
   const computeTrainUpdate = useCallback(
     (update: CellUpdate): ComputedUpdate => {
@@ -411,6 +434,7 @@ const useUpdateTimesStopsTable = (
       if (update.field === 'requestedTheoreticalMargin') return computeMarginUpdate(update);
       if (update.field === 'receptionSignal') return computeReceptionSignalUpdate(update);
       if (update.field === 'referenceBaseArrival') return computeReferenceBaseArrival(update);
+      if (update.field === 'referencePosition') return computeReferencePositionUpdate(update);
       return computeTimesUpdate(update);
     },
     [
@@ -420,6 +444,7 @@ const useUpdateTimesStopsTable = (
       computeReceptionSignalUpdate,
       computeTimesUpdate,
       computeReferenceBaseArrival,
+      computeReferencePositionUpdate,
     ]
   );
 
@@ -490,7 +515,7 @@ const useUpdateTimesStopsTable = (
       return persistTrain({
         ...originalPacedTrain,
         id: trainScheduleId,
-        train_schedule_set_id: originalPacedTrainWithDetails.train_schedule_set_id,
+        timetable_id: originalPacedTrainWithDetails.timetable_id,
         paced: { ...originalPacedTrain.paced, exceptions: updatedExceptions },
       });
     },

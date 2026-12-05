@@ -5,8 +5,26 @@ info:
   license:
     name: LGPL
     url: https://www.gnu.org/licenses/lgpl-3.0.html
-  version: 0.1.0
+  version: 0.2.0
 paths:
+  /statistical_categories:
+    get:
+      tags:
+        - lmr
+      summary: Returns all statistical category codes available for the group to which the user belongs.
+      responses:
+        "200":
+          description: The list of statistical category codes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatisticalCategoriesResponse"
+        "401":
+          description: User is not authenticated.
+        "403":
+          description: User is not authorized to send last minute requests.
+        "404":
+          description: No statistical category codes found for the user.
   /transform_timetable:
     post:
       tags:
@@ -25,6 +43,11 @@ paths:
             enum:
               - gzip
               - zip
+        - name: infra_id
+          in: query
+          schema:
+            type: integer
+          description: The id of the infrastructure used by the timetable in which to import the file
       requestBody:
         description: Arbitrary file to transform into a standard OSRD timetable json file
         required: true
@@ -64,24 +87,6 @@ paths:
                     description: Whether the user is authenticated and authorized to send last-minute requests
                 required:
                   - authorized
-  /send_last_minute_request/folder_url:
-    get:
-      tags:
-        - lmr
-      summary: Returns the url of a folder containing the user's requests
-      responses:
-        '200':
-          description: The URL where the logged in user can find the requests they sent
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  url:
-                    type: string
-                    description: The url of the folder
-                required:
-                  - url
   /send_last_minute_request:
     post:
       tags:
@@ -136,6 +141,30 @@ paths:
                 description: Mapping from request id to status, url and metadata
 components:
   schemas:
+    StatisticalCategory:
+      title: StatisticalCategory
+      type: object
+      properties:
+        code:
+          title: Code
+          type: string
+        label:
+          title: Label
+          type: string
+      required:
+        - code
+        - label
+    StatisticalCategoriesResponse:
+      title: StatisticalCategoriesResponse
+      type: object
+      properties:
+        results:
+          title: Results
+          type: array
+          items:
+            $ref: "#/components/schemas/StatisticalCategory"
+      required:
+        - results
     OperationalPointReference:
       $ref: "../editoast/openapi.yaml#/components/schemas/OperationalPointReference"
     TransformTimetableResponse:

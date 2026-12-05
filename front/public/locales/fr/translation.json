@@ -709,8 +709,6 @@
     "adminDashboard": "Panneau administrateur",
     "disconnect": "Déconnexion",
     "featureFlags": {
-      "hourlyTimetables": "Activer les trames 2h",
-      "linkings": "Activer les enchaînements",
       "multipleTimetables": "Activer les grilles horaires multiples par scénario",
       "unrecognizedWaypoints": "Activer les points de passage non reconnus dans la modale itinéraire"
     },
@@ -878,10 +876,11 @@
   },
   "timeStopTable": {
     "calculatedArrivalTime": "arrivée calculée",
-    "calculatedBaseArrival": "marche tendue calculée",
+    "calculatedBaseArrival": "marche de base calculée",
     "calculatedDepartureTime": "départ calculé",
+    "calculatedPosition": "distance calculée",
     "clearRequestedArrivalTime": "Effacer l'arrivée demandée",
-    "clearRequestedBaseArrival": "Effacer la marche tendue demandée",
+    "clearRequestedBaseArrival": "Effacer la marche de base demandée",
     "clearRequestedDepartureTime": "Effacer le départ demandé",
     "clearStopDuration": "Effacer le temps d'arrêt",
     "columnHeader": {
@@ -928,10 +927,17 @@
     "receptionOnClosedSignal": "signal fermé",
     "receptionOnClosedSignalFull": "réception sur signal fermé",
     "requestedArrival": "arrivée demandée",
-    "requestedBaseArrival": "marche tendue demandée",
+    "requestedBaseArrival": "marche de base demandée",
     "requestedDeparture": "départ demandé",
+    "requestedPosition": "distance demandée",
     "requestedTheoreticalMargin": "marge théorique demandée",
     "shortSlipDistance": "faible glissement",
+    "statusMessage": {
+      "marginNotMet": "Marge non respectée",
+      "scheduleNotMet": "Horaire demandé non respecté",
+      "timeConstraintMet": "Contrainte horaire respectée",
+      "unknown": "Point de passage non reconnu"
+    },
     "stopTime": "temps d'arrêt",
     "timeFromPreviousOp": "temps depuis le point précédent",
     "totalTravelTime": "temps total du trajet",

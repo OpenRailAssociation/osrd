@@ -117,8 +117,7 @@ async fn run() -> anyhow::Result<()> {
 
     let pg_config = client.postgres_config;
     let db_pool =
-        DbConnectionPool::try_initialize(pg_config.database_url.clone(), pg_config.pool_size)
-            .await?;
+        DbConnectionPool::try_initialize(pg_config.database_url.clone(), pg_config.pool_size)?;
 
     let valkey_config = client.valkey_config;
 
@@ -136,6 +135,10 @@ async fn run() -> anyhow::Result<()> {
         .or_else(|| buildid::build_id().map(to_hex_string));
 
     match client.command {
+        #[cfg(debug_assertions)]
+        Commands::CleanTestEnv => {
+            client::clean_test_env::clean_test_env(&db_pool, openfga_config).await
+        }
         Commands::Runserver(args) => {
             runserver(*args, pg_config, valkey_config, openfga_config, app_version).await
         }

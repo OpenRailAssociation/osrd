@@ -3,7 +3,7 @@
 ##############
 # Cargo chef #
 ##############
-FROM lukemathwalker/cargo-chef:0.1.78-rust-1.99.1-alpine3.24 AS chef
+FROM lukemathwalker/cargo-chef:0.1.78-rust-1.100.0-alpine3.24 AS chef
 WORKDIR /gateway
 ENV CARGO_HOME=/cargo_gateway
 ENV PATH="/cargo_editoast/bin:$PATH"
@@ -47,7 +47,7 @@ COPY . .
 #######################
 # Running env : build #
 #######################
-FROM alpine:3.24.3 AS running_env
+FROM alpine:3.24.4 AS running_env
 RUN apk add --no-cache curl ca-certificates bind-tools jq
 WORKDIR /srv
 COPY --from=run_builder /cargo_gateway/bin/osrd_gateway /usr/local/bin/osrd_gateway

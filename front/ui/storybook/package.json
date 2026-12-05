@@ -3,15 +3,14 @@
   "type": "module",
   "private": true,
   "devDependencies": {
-    "@chromatic-com/storybook": "^5.4.0",
-    "@storybook/addon-docs": "^10.6.1",
-    "@storybook/addon-links": "^10.6.1",
-    "@storybook/addon-onboarding": "^10.6.1",
-    "@storybook/react-vite": "^10.6.1",
-    "storybook": "^10.2.10",
+    "@storybook/addon-docs": "^10.6.8",
+    "@storybook/addon-links": "^10.6.8",
+    "@storybook/addon-onboarding": "^10.6.8",
+    "@storybook/react-vite": "^10.6.8",
+    "storybook": "^10.6.2",
     "storybook-addon-run-script": "^0.1.4",
-    "vite": "^8.3.5",
-    "vite-plugin-checker": "^0.14.5"
+    "vite": "^8.3.8",
+    "vite-plugin-checker": "^1.0.0"
   },
   "scripts": {
     "clean": "rimraf storybook-static",
@@ -29,9 +28,9 @@
     "classnames": "^2.5.1",
     "file-saver": "^2.0.5",
     "lodash": "^4.18.1",
-    "maplibre-gl": "^6.14.0",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
+    "maplibre-gl": "^6.19.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-map-gl": "^8.1.3"
   }
 }

@@ -1,15 +1,34 @@
 import { Link } from 'react-router-dom';
 
+import useAuth from 'utils/hooks/useAuth';
+
+import { UserListTable } from './UserListTable';
+
+import './styles/admin-dashboard.css';
+
+function Header() {
+  const { username } = useAuth();
+  return (
+    <header className="admin-dashboard-header">
+      <Link to="/" className="osrd-brand-name">
+        OSRD
+      </Link>
+      <div className="header-tools">
+        <p className="header-username">{username}</p>
+      </div>
+    </header>
+  );
+}
+
 export default function AdminDashboard() {
   return (
-    <main>
-      Admin dashboard in progress, come back later! :)
-      <br />
-      <Link to="/">
-        <a role="button" href="/">
-          Back to main page
-        </a>
-      </Link>
-    </main>
+    <div className="admin-dashboard">
+      <Header />
+      <main className="admin-dashboard-page">
+        <div className="admin-user-list">
+          <UserListTable />
+        </div>
+      </main>
+    </div>
   );
 }

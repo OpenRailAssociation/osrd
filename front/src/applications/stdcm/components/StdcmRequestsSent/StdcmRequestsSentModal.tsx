@@ -1,11 +1,15 @@
-import { Dialog } from '@osrd-project/ui-core';
-import { X } from '@osrd-project/ui-icons';
+import { useRef } from 'react';
+
+import { Dialog, useOutsideClick } from '@osrd-project/ui-core';
+import { LinkExternal, Sync, X } from '@osrd-project/ui-icons';
+import cx from 'classnames';
+import 'dayjs/locale/fr';
 import dayjs from 'dayjs';
 import calendar from 'dayjs/plugin/calendar';
-import 'dayjs/locale/fr';
 import { useTranslation } from 'react-i18next';
 
-import { useDateTimeLocale } from 'utils/date';
+import useStdcmRequestsSent from 'applications/stdcm/hooks/useStdcmRequestsSent';
+import useModalFocusTrap from 'utils/hooks/useModalFocusTrap';
 
 dayjs.extend(calendar);
 
@@ -13,61 +17,10 @@ type StdcmRequestsSentModalProps = {
   onClose: () => void;
 };
 
-type mockedOP = {
-  name: string;
-  start_time: string | null;
-  main_code: string;
-};
-
-type mockedRequestsHistory = {
-  id: string;
-  status: 'CREATED' | 'PROCESSING' | 'ACCEPTED' | 'REFUSED' | 'CANCELLED';
-  begin_op: mockedOP;
-  end_op: mockedOP;
-  updated_at: string;
-  created_at: string;
-  application_date: string;
-};
-
-const requestsHistory: mockedRequestsHistory[] = [
-  {
-    id: 'AA00BB',
-    status: 'CREATED',
-    begin_op: { name: 'Woippy', start_time: '2026-10-01T09:00:00Z', main_code: 'DT' },
-    end_op: { name: 'Ébange', start_time: null, main_code: 'FM' },
-    created_at: '2026-09-28T08:15:00Z',
-    updated_at: '2026-10-14T08:15:00Z',
-    application_date: '2026-09-15T07:15:00Z',
-  },
-  {
-    id: 'LK65CV',
-    status: 'PROCESSING',
-    begin_op: { name: 'Somain', start_time: '2026-11-05T10:03:00Z', main_code: 'TR' },
-    end_op: { name: 'Bobigny', start_time: null, main_code: 'GA' },
-    created_at: '2026-09-29T10:30:00Z',
-    updated_at: '2026-09-29T11:00:00Z',
-    application_date: '2026-09-13T10:15:00Z',
-  },
-  {
-    id: 'OP47NB',
-    status: 'ACCEPTED',
-    begin_op: {
-      name: 'Villeneuve-Saint-Georges',
-      start_time: '2026-12-30T11:26:00Z',
-      main_code: 'TS',
-    },
-    end_op: { name: 'St-Jory', start_time: '2026-12-30T13:26:00Z', main_code: 'RT' },
-    created_at: '2026-09-30T09:00:00Z',
-    updated_at: '2026-10-01T14:45:00Z',
-    application_date: '2026-11-14T13:13:00Z',
-  },
-];
-
 const StdcmRequestsSentModal = ({ onClose }: StdcmRequestsSentModalProps) => {
   'use memo';
 
   const { t, i18n } = useTranslation(['stdcm', 'translation']);
-  const dateTimeLocale = useDateTimeLocale();
 
   const calendarDays = {
     sameDay: t('requestsSentModal.calendar.sameDay'),
@@ -78,30 +31,33 @@ const StdcmRequestsSentModal = ({ onClose }: StdcmRequestsSentModalProps) => {
     sameElse: t('requestsSentModal.calendar.sameElse'),
   };
 
+  const { requestsSentData, isFetching, refetchData, lastRefresh } = useStdcmRequestsSent();
+
+  const modalRef = useRef<HTMLDialogElement>(null);
+  useModalFocusTrap(modalRef, onClose);
+  useOutsideClick(modalRef, onClose);
+
   const requestsSentRows = () =>
-    requestsHistory.map((request, index) => {
+    requestsSentData.map((request, index) => {
       const updateDate = dayjs(request.updated_at)
         .locale(i18n.language)
         .calendar(null, calendarDays);
 
-      const beginStartTime = new Date(request.begin_op.start_time!).toLocaleString(dateTimeLocale, {
-        timeStyle: 'short',
-      });
+      const beginTime: string = request.begin_time
+        ? request.begin_time.slice(0, 5)
+        : t('requestsSentModal.dest');
 
-      const endStartTime: string | Date =
-        request.end_op.start_time !== null
-          ? new Date(request.end_op.start_time).toLocaleString(dateTimeLocale, {
-              timeStyle: 'short',
-            })
-          : t('requestsSentModal.asap');
+      const endTime: string = request.end_time
+        ? request.end_time.slice(0, 5)
+        : t('requestsSentModal.asap');
 
-      const applicationDate = dayjs(request.application_date)
+      const applicationDate = dayjs(request.train_start)
         .locale(i18n.language)
         .calendar(null, calendarDays);
 
       return (
         <tr key={`request-${index}`}>
-          <td className={`stdcm-requests-color-${request.status}`} />
+          <td className={`stdcm-requests-color-${request.status} stdcm-status-color`} />
           <td className="stdcm-requests-id">{request.id}</td>
           <td className={`stdcm-requests-status stdcm-requests-text-color-${request.status}`}>
             {t(`requestsSentModal.statuses.${request.status}`)}
@@ -110,19 +66,31 @@ const StdcmRequestsSentModal = ({ onClose }: StdcmRequestsSentModalProps) => {
           <td>
             <div className="stdcm-requests-start-time-wrapper">
               <div className="stdcm-requests-start-time-left">
-                <span className="stdcm-requests-start-time">{beginStartTime}</span>
-                <span className="stdcm-requests-op-name">{request.begin_op.name}</span>
+                <span
+                  className="stdcm-requests-start-time"
+                  title={
+                    request.begin_time ? '' : t('requestsSentModal.respectDestinationSchedule')
+                  }
+                >
+                  {beginTime}
+                </span>
+                <span className="stdcm-requests-op-name">{request.matchedBeginOp?.name}</span>
               </div>
-              <div className="stdcm-requests-main-code">{request.begin_op.main_code}</div>
+              <div className="stdcm-requests-main-code">{request.matchedBeginOp?.main_code}</div>
             </div>
           </td>
           <td>
             <div className="stdcm-requests-start-time-wrapper">
               <div className="stdcm-requests-start-time-left">
-                <span className="stdcm-requests-start-time">{endStartTime}</span>
-                <span className="stdcm-requests-op-name">{request.end_op.name}</span>
+                <span
+                  className="stdcm-requests-start-time"
+                  title={request.end_time ? '' : t('requestsSentModal.asSoonAsPossible')}
+                >
+                  {endTime}
+                </span>
+                <span className="stdcm-requests-op-name">{request.matchedEndOp?.name}</span>
               </div>
-              <div className="stdcm-requests-main-code">{request.end_op.main_code}</div>
+              <div className="stdcm-requests-main-code">{request.matchedEndOp?.main_code}</div>
             </div>
           </td>
           <td className="stdcm-requests-application-date">{applicationDate}</td>
@@ -132,14 +100,43 @@ const StdcmRequestsSentModal = ({ onClose }: StdcmRequestsSentModalProps) => {
 
   return (
     <Dialog
-      headerClassname="flex justify-between items-center"
+      ref={modalRef}
+      headerClassname="stdcm-requests-sent-modal-header"
       bodyClassname="stdcm-requests-sent-modal-body"
       header={
         <>
-          <h5>{t('requestsSentModal.title')}</h5>
-          <button type="button" onClick={onClose}>
-            <X size="lg" />
-          </button>
+          <div className="stdcm-requests-sent-modal-header-section">
+            <h5>{t('requestsSentModal.title')}</h5>
+            {requestsSentData.length !== 0 && (
+              <a
+                className="stdcm-requests-sent-folder-button"
+                href={requestsSentData[0].created_request_url}
+                target="_blank"
+                rel="noopener,noreferrer"
+              >
+                <LinkExternal /> {t('requestsSentModal.folder')}
+              </a>
+            )}
+          </div>
+          <div className="stdcm-requests-sent-modal-header-section">
+            <div className="stdcm-requests-sent-modal-refresh-wrapper">
+              <div className="stdcm-requests-sent-modal-updated-at">
+                {t('requestsSentModal.updatedAt')} {dayjs(lastRefresh).format('HH:mm')}
+              </div>
+              <button
+                className={cx('stdcm-requests-sent-sync-button', { spinning: isFetching })}
+                type="button"
+                onClick={refetchData}
+                disabled={isFetching}
+              >
+                <Sync />
+              </button>
+            </div>
+            <div className="stdcm-requests-my-requests">{t('requestsSentModal.myRequests')}</div>
+            <button type="button" onClick={onClose}>
+              <X size="lg" />
+            </button>
+          </div>
         </>
       }
       footer={null}
@@ -149,20 +146,30 @@ const StdcmRequestsSentModal = ({ onClose }: StdcmRequestsSentModalProps) => {
         <table>
           <thead>
             <tr>
-              <th aria-label="status-color" />
-              <th>{t('requestsSentModal.requestNumber')}</th>
-              <th>{t('requestsSentModal.status')}</th>
-              <th>{t('requestsSentModal.updateDate')}</th>
+              <th className="stdcm-status-color" aria-label="status-color" />
+              <th className="stdcm-requests-id">{t('requestsSentModal.requestNumber')}</th>
+              <th className="stdcm-requests-status">{t('requestsSentModal.status')}</th>
+              <th className="stdcm-requests-update-date">{t('requestsSentModal.updateDate')}</th>
               <th>{t('requestsSentModal.origin')}</th>
               <th>{t('requestsSentModal.destination')}</th>
-              <th>{t('requestsSentModal.applicationDate')}</th>
+              <th className="stdcm-requests-application-date">
+                {t('requestsSentModal.applicationDate')}
+              </th>
             </tr>
           </thead>
-          <tbody>{requestsSentRows()}</tbody>
+          <tbody>{isFetching ? null : requestsSentRows()}</tbody>
         </table>
       </div>
-      {requestsHistory.length === 0 && (
+      {!isFetching && requestsSentData.length === 0 && (
         <div className="stdcm-requests-sent-no-requests">{t('requestsSentModal.noRequests')}</div>
+      )}
+      {isFetching && (
+        <div className="stdcm-requests-sent-loading">
+          <div className="stdcm-requests-sent-loader" />
+          <div className="stdcm-requests-sent-loading-message">
+            {t('requestsSentModal.loading')}
+          </div>
+        </div>
       )}
     </Dialog>
   );

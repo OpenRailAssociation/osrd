@@ -214,9 +214,10 @@ const ItineraryModalMap = ({
           body: [objectId],
         }).unwrap();
 
-        if (!result.length) return;
+        const opObject = result[objectId];
+        if (!opObject) return;
 
-        const op = result[0].railjson as OperationalPoint;
+        const op = opObject.railjson as OperationalPoint;
         const clickedTrackName = feature.properties?.local_track_name ?? null;
 
         setPendingOpClick({
@@ -233,7 +234,7 @@ const ItineraryModalMap = ({
     [infraID, getInfraObjectEntity, dispatch]
   );
 
-  const onFeatureClick = (e: MapLayerMouseEvent) => {
+  const onFeatureClick = async (e: MapLayerMouseEvent) => {
     const result = getMapMouseEventNearestFeature(e, {
       layersId: [
         'tracks-geo/main',
@@ -246,7 +247,7 @@ const ItineraryModalMap = ({
     if (isMapSelectionMode) {
       if (result?.feature.properties?.id) {
         if (result.feature.sourceLayer === 'operational_points') {
-          handleOpClick(result.feature, result.nearest);
+          await handleOpClick(result.feature, result.nearest);
         } else {
           onMapSelectionClick?.({
             feature: result.feature,

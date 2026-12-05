@@ -39,6 +39,10 @@ export function snakeToCamel(str: string) {
   return str.replace(/[^a-zA-Z0-9]+(.)/g, (_, chr: string) => chr.toUpperCase());
 }
 
+export function camelToScreamingSnake(str: string) {
+  return str.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase();
+}
+
 export function getTranslationKey(translationList: string | undefined, item: string): string {
   return `${translationList ? `${translationList}.` : ''}${item}`;
 }
@@ -58,16 +62,6 @@ export function parseNumber(str: string) {
  */
 export function convertInputStringToNumber(str: string) {
   return parseNumber(str) || 0;
-}
-
-/**
- * Given an UIC number, check if it begins with 87,
- * if true return the UIC without the 87,
- * if false return the full UIC
- * @param uic full UIC and CI code (8 digits)
- */
-export function formatUicToCi(uic: number) {
-  return uic.toString().replace(/^87/, '');
 }
 
 /**

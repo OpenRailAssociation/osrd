@@ -3,8 +3,8 @@ import { compact } from 'lodash';
 
 import type { PathPropertiesFormatted } from 'applications/operationalStudies/types';
 import type {
-  CorePathfindingResultSuccess,
-  RollingStock,
+  CorePathfindingResult,
+  LightRollingStock,
   TrainSchedule,
   TrainScheduleResponse,
 } from 'common/api/osrdEditoastApi';
@@ -18,7 +18,7 @@ import { mmToKm, mToMm } from 'utils/physics';
 export const formatPowerRestrictionRanges = (
   powerRestrictions: NonNullable<TrainSchedule['power_restrictions']>,
   path: TrainSchedule['path'],
-  stepsPathPositions: CorePathfindingResultSuccess['path_item_positions']
+  stepsPathPositions: CorePathfindingResult['path_item_positions']
 ): LayerData<Omit<PowerRestrictionValues, 'handled'>>[] =>
   compact(
     powerRestrictions.map((powerRestriction) => {
@@ -42,7 +42,7 @@ export const formatPowerRestrictionRanges = (
 export const convertPowerRestrictionsAndCheckCompatibility = (
   powerRestrictionRanges: LayerData<Omit<PowerRestrictionValues, 'handled'>>[],
   voltageRanges: RangedValue[],
-  rollingStockEffortCurves: RollingStock['effort_curves']['modes']
+  rollingStockEffortCurves: LightRollingStock['effort_curves']['modes']
 ): LayerData<PowerRestrictionValues>[] => {
   const powerRestrictionsByMode = getRollingStockPowerRestrictionsByMode(rollingStockEffortCurves);
 
@@ -80,8 +80,8 @@ const formatPowerRestrictionRangesWithHandled = ({
   pathProperties,
 }: {
   selectedTrainSchedule: Pick<TrainScheduleResponse, 'path' | 'power_restrictions'>;
-  selectedTrainRollingStock?: RollingStock;
-  pathfindingResult: CorePathfindingResultSuccess;
+  selectedTrainRollingStock?: LightRollingStock;
+  pathfindingResult: CorePathfindingResult;
   pathProperties: PathPropertiesFormatted;
 }) => {
   if (powerRestrictions && selectedTrainRollingStock) {

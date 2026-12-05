@@ -2,6 +2,7 @@ import { expect } from '@playwright/test';
 
 import type {
   Infra,
+  LightRollingStock,
   TrainSchedule,
   PostInfraRailjsonApiResponse,
   Project,
@@ -10,6 +11,7 @@ import type {
   Study,
 } from 'common/api/osrdEditoastApi';
 
+import { E2E_USERS, type E2EUser } from '../assets/constants/permission-const';
 import {
   dualModeRollingStockName,
   electricRollingStockName,
@@ -24,16 +26,20 @@ import {
   trainScheduleStudyName,
 } from '../assets/constants/project-const';
 import { PROJECT_DATA } from '../assets/operation-studies/project-const';
+import { SCENARIO_URLS } from '../assets/operation-studies/scenario-const';
 import { STUDY_DATA } from '../assets/operation-studies/study-const';
 import {
   getApiRequest,
   getInfra,
+  listApiRequest,
   retrieveLatestStdcmEnvironment,
   postApiRequest,
   createStdcmEnvironment,
 } from './api-utils';
 import { createDateInSpecialTimeZone } from './date-utils';
 import { readJsonFile } from './file-utils';
+import { addGrants } from './permission-utils';
+import { setTowedRollingStock } from './rolling-stock-utils';
 import createScenario from './scenario';
 import sendTrains from './send-trains';
 
@@ -148,6 +154,22 @@ export async function createStudy(projectId: number, studyName = globalStudyName
   return study;
 }
 
+export async function createScenarioOwnedBy(
+  user: E2EUser,
+  projectName: string
+): Promise<{ project: Project; scenarioUrl: string; infraId: number }> {
+  const infra = await getInfra();
+  const project = await createProject(projectName);
+  const study = await createStudy(project.id);
+  const { scenario } = await createScenario(undefined, project.id, study.id, infra.id);
+  await addGrants('project', project.id, [{ subject: user, grant: 'OWNER' }]);
+  return {
+    project,
+    scenarioUrl: SCENARIO_URLS.scenario(project.id, study.id, scenario.id),
+    infraId: infra.id,
+  };
+}
+
 /**
  * Main function to create all necessary test data including infrastructure, rolling stocks,
  * project, study, and scenario.
@@ -161,8 +183,8 @@ export async function createDataForTests(): Promise<void> {
     if (!mediumInfra) mediumInfra = await createInfrastructure();
     process.env.TEST_INFRA_ID = String(mediumInfra.id);
 
-    // Step 2: Create rolling stocks
-    await createRollingStocks();
+    // Step 2: Create rolling stocks and the towed rolling stock
+    await Promise.all([createRollingStocks(), setTowedRollingStock()]);
 
     // Step 3: Create a project
     const project = await createProject();
@@ -179,14 +201,13 @@ export async function createDataForTests(): Promise<void> {
       projectWithTrainSchedules.id,
       trainScheduleStudyName
     );
-    const { scenario, trainScheduleSet } = await createScenario(
+    const { trainScheduleSet, timetableResult } = await createScenario(
       trainScheduleScenarioName,
       projectWithTrainSchedules.id,
       studyWithTrainSchedules.id,
       mediumInfra.id
     );
-    // TODO: adapt once the front handles multiple timetable per scenario
-    const timetableId = scenario.timetable_summaries[0].id;
+    const timetableId = timetableResult.timetable_id;
     await sendTrains(trainScheduleSet.id, trains, timetableId);
 
     // Step 7: Configure STDCM search environment for the tests
@@ -223,6 +244,24 @@ export async function createDataForTests(): Promise<void> {
     expect(await retrieveLatestStdcmEnvironment()).toMatchObject({
       infra_id: mediumInfra.id,
     });
+
+    // Step 8: Grant the infrastructure and the rolling stocks to the STDCM only and to the
+    // operational studies only e2e users
+    const allRollingStockIds = (
+      await listApiRequest<LightRollingStock>('/api/light_rolling_stock')
+    ).map(({ id }) => id);
+    await Promise.all([
+      addGrants('infra', mediumInfra.id, [
+        { subject: E2E_USERS.stdcmOnly, grant: 'RESTRICTED_READER' },
+        { subject: E2E_USERS.projectOutsider, grant: 'READER' },
+        { subject: E2E_USERS.limited, grant: 'RESTRICTED_READER' },
+        { subject: E2E_USERS.stranger, grant: 'RESTRICTED_READER' },
+      ]),
+      addGrants('rolling_stock', allRollingStockIds, [
+        { subject: E2E_USERS.stdcmOnly, grant: 'READER' },
+        { subject: E2E_USERS.projectOutsider, grant: 'READER' },
+      ]),
+    ]);
   } catch (error) {
     throw new Error('Error during test data setup', { cause: error });
   }

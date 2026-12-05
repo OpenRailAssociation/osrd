@@ -9,8 +9,8 @@ import type {
   PathPropertiesFormatted,
 } from 'applications/operationalStudies/types';
 import type {
-  CorePathfindingResultSuccess,
-  RollingStockWithLiveries,
+  CorePathfindingResult,
+  LightRollingStockWithLiveries,
   SimulationResponseSuccess,
 } from 'common/api/osrdEditoastApi';
 import SimulationReportSheet from 'modules/SimulationReportSheet';
@@ -20,11 +20,11 @@ import exportTrainCSV from './exportTrainCSV';
 import useFormattedOperationalPoints from './useFormattedOperationalPoints';
 
 const exportTrainPDF = async (
-  path: CorePathfindingResultSuccess,
+  path: CorePathfindingResult,
   scenarioData: { name: string; infraName: string },
   train: Train,
   simulation: SimulationResponseSuccess,
-  rollingStock: RollingStockWithLiveries,
+  rollingStock: LightRollingStockWithLiveries,
   operationalPoints: OperationalPointWithTimeAndSpeed[],
   t: TFunction<'stdcm'>,
   mapCanvas?: string
@@ -63,12 +63,12 @@ const exportTrainPDF = async (
 };
 
 type SimulationResultsExportProps = {
-  path: CorePathfindingResultSuccess;
+  path: CorePathfindingResult;
   scenarioData: { name: string; infraName: string };
   train: Train;
   simulation: SimulationResponseSuccess;
   pathProperties: PathPropertiesFormatted;
-  rollingStock: RollingStockWithLiveries;
+  rollingStock: LightRollingStockWithLiveries;
   mapCanvas?: string;
 };
 

@@ -31,7 +31,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
-import useScenario from 'applications/operationalStudies/hooks/useScenario';
+import { useScenarioContext } from 'applications/operationalStudies/hooks/useScenarioContext';
 import upward from 'assets/pictures/workSchedules/ScheduledMaintenanceUp.svg';
 import { type PostWorkSchedulesProjectPathApiResponse } from 'common/api/osrdEditoastApi';
 import { useSubCategoryContext } from 'common/SubCategoryContext';
@@ -61,7 +61,7 @@ import {
 } from 'reducers/simulationResults/selectors';
 import type { SelectionSource } from 'reducers/simulationResults/types';
 import { useAppDispatch } from 'store';
-import { Duration, subtractDurationFromDate } from 'utils/duration';
+import { Duration, startTimeToMs, type StartTime } from 'utils/duration';
 import { usePrevious } from 'utils/hooks/state';
 import {
   extractEditoastIdFromTrainScheduleId,
@@ -130,8 +130,8 @@ type SpaceTimeChartWrapperBaseProps = {
     panelSelectionMode,
   }: {
     draggedTrainId: TrainId;
-    initialDepartureTime: Date;
-    newDepartureTime: Date;
+    initialDepartureTime: StartTime;
+    newDepartureTime: StartTime;
     stopPanning: boolean;
     panelSelectionMode: PanelSelectionMode;
   }) => Promise<void>;
@@ -243,9 +243,7 @@ const SpaceTimeChartWrapper = ({
   const dispatch = useAppDispatch();
   const hoveredTrainId = useSelector(getHoveredTrainId);
   const isSimulationEnabled = useSelector(getIsSimulationEnabled);
-  const { scenario: { timetable_summaries } = {} } = useScenario();
-  // TODO: adapt once the front handles multiple timetable per scenario
-  const timetableType = timetable_summaries !== undefined ? timetable_summaries[0].type : undefined;
+  const { timetableType } = useScenarioContext();
   const selection = useSelector(getSelectedTrain);
   const { id: selectedTrainId, by: selectedTrainBy } = selection ?? {};
 
@@ -371,6 +369,7 @@ const SpaceTimeChartWrapper = ({
       position: waypoint.position,
       name: waypoint.name,
       secondaryCode: waypoint.secondary_code,
+      secondaryName: waypoint.secondary_name,
       weight: waypoint.weight ?? 0,
     }));
   }, [waypointsPanelData, operationalPoints]);
@@ -538,10 +537,7 @@ const SpaceTimeChartWrapper = ({
     if (trainUsedForProjection) {
       // Center the view on the newly projected train (+5mn).
       setTimeOrigin(
-        +subtractDurationFromDate(
-          trainUsedForProjection.departureTime,
-          new Duration({ minutes: 5 })
-        )
+        startTimeToMs(trainUsedForProjection.departureTime) - new Duration({ minutes: 5 }).ms
       );
       // Only reset the pan when the projected train actually changed, not when this effect
       // re-runs because trainScheduleProjections.length changed for another reason (e.g.
@@ -553,7 +549,7 @@ const SpaceTimeChartWrapper = ({
       const minTime = Math.min(
         ...trainScheduleProjections
           .filter((train) => train.spaceTimeCurves.length > 0)
-          .map((p) => +p.departureTime)
+          .map((p) => startTimeToMs(p.departureTime))
       );
 
       if (Number.isFinite(minTime)) {

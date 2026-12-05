@@ -42,9 +42,12 @@ export type ScenarioForm = ScenarioPatchForm & {
   timetable_type?: TimetableType;
 };
 
+export type ScenarioField = 'name' | 'description' | 'tags';
+
 type AddOrEditScenarioModalProps = {
   editionMode?: boolean;
   scenario?: ScenarioWithDetails;
+  fieldToFocus?: ScenarioField;
   onCancel?: () => void;
 };
 
@@ -66,6 +69,7 @@ const emptyScenario: ScenarioForm = {
 const AddOrEditScenarioModal = ({
   editionMode = false,
   scenario,
+  fieldToFocus = 'name',
   onCancel,
 }: AddOrEditScenarioModalProps) => {
   const { t } = useTranslation(['operational-studies', 'translation']);
@@ -73,7 +77,7 @@ const AddOrEditScenarioModal = ({
   const { closeModal, openModal } = useContext(ModalContext);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const hourlyTimetableActivated = useSelector(getFeatureFlag('hourlyTimetables'));
+  const multipleTimetablesEnabled = useSelector(getFeatureFlag('multipleTimetables'));
 
   const { data: infrasList } = osrdEditoastApi.endpoints.getInfra.useQuery({ pageSize: 1000 });
   const infras = infrasList?.results ?? [];
@@ -155,23 +159,28 @@ const AddOrEditScenarioModal = ({
       setDisplayErrors(true);
     } else if (projectId && studyId && currentScenario.infra_id && currentScenario.name) {
       try {
-        const timetable_type = currentScenario.timetable_type || 'CALENDAR';
-        // Creating a scenario requires to: create a sandbox, a timetable, link both and finally create the scenario
-        const sandbox = await postTrainScheduleSets({
-          trainScheduleSetForm: {
-            name: null, // sandbox never has a name
-            description: '',
-            published: false,
-            timetable_type,
-          },
-        }).unwrap();
-        const timetable = await postTimetable({
-          timetableForm: { timetable_type },
-        }).unwrap();
-        await linkTrainScheduleSetToTimetable({
-          id: timetable.timetable_id,
-          body: { train_schedule_set_ids: [sandbox.id] },
-        }).unwrap();
+        // With multiple timetables, the scenario is created without timetable:
+        let timetableIds: number[] = [];
+        if (!multipleTimetablesEnabled) {
+          const timetable_type = currentScenario.timetable_type || 'CALENDAR';
+          // Creating a scenario requires to: create a sandbox, a timetable, link both and finally create the scenario
+          const sandbox = await postTrainScheduleSets({
+            trainScheduleSetForm: {
+              name: null, // sandbox never has a name
+              description: '',
+              published: false,
+              timetable_type,
+            },
+          }).unwrap();
+          const timetable = await postTimetable({
+            timetableForm: { timetable_type },
+          }).unwrap();
+          await linkTrainScheduleSetToTimetable({
+            id: timetable.timetable_id,
+            body: { train_schedule_set_ids: [sandbox.id] },
+          }).unwrap();
+          timetableIds = [timetable.timetable_id];
+        }
         const newScenario = await postScenario({
           scenarioCreateForm: {
             description: currentScenario.description || '',
@@ -179,11 +188,11 @@ const AddOrEditScenarioModal = ({
             name: currentScenario.name,
             study_id: studyId,
             tags: currentScenario.tags || [],
-            timetable_ids: [timetable.timetable_id],
+            timetable_ids: timetableIds,
             electrical_profile_set_id: currentScenario.electrical_profile_set_id,
           },
         }).unwrap();
-        navigate(
+        void navigate(
           `/operational-studies/projects/${projectId}/studies/${studyId}/scenarios/${newScenario.id}`
         );
       } catch (error) {
@@ -226,9 +235,8 @@ const AddOrEditScenarioModal = ({
       return deleteScenario({ scenarioId: scenario.id })
         .unwrap()
         .then(() => {
-          // TODO: adapt once the front handles multiple timetable per scenario
-          cleanScenarioLocalStorage(scenario.timetable_summaries[0].id);
-          navigate(`/operational-studies/projects/${projectId}/studies/${studyId}`);
+          cleanScenarioLocalStorage(scenario);
+          void navigate(`/operational-studies/projects/${projectId}/studies/${studyId}`);
           closeModal();
           dispatch(
             setSuccess({
@@ -256,8 +264,9 @@ const AddOrEditScenarioModal = ({
     openModal(
       <DeleteItemsModal
         translationKey={t('scenario.confirm-delete', { count: 1 })}
-        handleDeleteItems={() => {
-          removeScenario().then(onCancel);
+        handleDeleteItems={async () => {
+          await removeScenario();
+          onCancel?.();
         }}
       />,
       'sm'
@@ -272,12 +281,12 @@ const AddOrEditScenarioModal = ({
     }
   }, [scenario]);
 
-  const handleOnSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+  const handleOnSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (editionMode) {
       updateScenario();
     } else {
-      createScenario();
+      await createScenario();
     }
   };
 
@@ -346,7 +355,7 @@ const AddOrEditScenarioModal = ({
             name="scenarioInputName"
             label={t('main.scenarioName')}
             /* eslint-disable-next-line jsx-a11y/no-autofocus */
-            autoFocus
+            autoFocus={fieldToFocus === 'name'}
             value={currentScenario.name || ''}
             onChange={(e) => handleScenarioInputChange('name', e.target.value)}
             statusWithMessage={
@@ -363,6 +372,8 @@ const AddOrEditScenarioModal = ({
             id="scenarioDescription"
             data-testid="scenarioDescription-input"
             label={t('main.scenarioDescription')}
+            /* eslint-disable-next-line jsx-a11y/no-autofocus */
+            autoFocus={fieldToFocus === 'description'}
             value={currentScenario.description || ''}
             onChange={(e) => handleScenarioInputChange('description', e.target.value)}
             placeholder={t('main.scenarioDescriptionPlaceholder')}
@@ -382,10 +393,12 @@ const AddOrEditScenarioModal = ({
             tokens={currentScenario.tags || []}
             onChange={(newTags) => handleScenarioInputChange('tags', newTags)}
             dataTestId="scenarioTags"
+            /* eslint-disable-next-line jsx-a11y/no-autofocus */
+            autoFocus={fieldToFocus === 'tags'}
           />
         </div>
 
-        {hourlyTimetableActivated && !editionMode ? (
+        {!multipleTimetablesEnabled && !editionMode ? (
           <div className="scenario-add-or-edit-modal-system-hour-section">
             <RadioGroup
               value={currentScenario.timetable_type}
@@ -408,49 +421,51 @@ const AddOrEditScenarioModal = ({
           </div>
         ) : undefined}
 
-        <div className="scenario-add-or-edit-modal-infra-section">
-          <ComboBox
-            id="scenario-add-or-edit-modal-infra-select"
-            label={t('main.scenarioInfrastructureLabel')}
-            autoComplete="off"
-            value={infraValue || undefined}
-            suggestions={infraSuggestions}
-            getSuggestionLabel={(s) => getInfraLabel(s)}
-            onSelectSuggestion={(s) => {
-              handleScenarioInputChange('infra_id', s ? s.id : undefined);
-            }}
-            resetSuggestions={resetInfraSuggestions}
-            onChange={onInfraQueryChange}
-            data-testid="infra-combobox-input"
-            testIdPrefix="infra-combobox"
-            statusWithMessage={
-              displayErrors && invalidFields.infra_id
-                ? {
-                    message: t('main.scenarioInfraInvalid'),
-                    status: 'error',
-                  }
-                : undefined
-            }
-          />
-
-          {!editionMode && electricalProfilOptions.length > 1 && (
-            <Select
-              id="electricalProfileSet"
-              dataTestId="electrical-profile-select"
-              label={t('main.electricalProfileSet')}
-              value={selectedValue}
-              options={electricalProfilOptions.map((e) => ({
-                id: `${e.key}`,
-                label: e.value,
-              }))}
-              getOptionValue={(ep) => ep.id}
-              getOptionLabel={(ep) => ep.label}
-              onChange={(e) => {
-                handleScenarioInputChange('electrical_profile_set_id', e?.id ? +e.id : undefined);
+        {(!editionMode || !multipleTimetablesEnabled) && (
+          <div className="scenario-add-or-edit-modal-infra-section">
+            <ComboBox
+              id="scenario-add-or-edit-modal-infra-select"
+              label={t('main.scenarioInfrastructureLabel')}
+              autoComplete="off"
+              value={infraValue || undefined}
+              suggestions={infraSuggestions}
+              getSuggestionLabel={(s) => getInfraLabel(s)}
+              onSelectSuggestion={(s) => {
+                handleScenarioInputChange('infra_id', s ? s.id : undefined);
               }}
+              resetSuggestions={resetInfraSuggestions}
+              onChange={onInfraQueryChange}
+              data-testid="infra-combobox-input"
+              testIdPrefix="infra-combobox"
+              statusWithMessage={
+                displayErrors && invalidFields.infra_id
+                  ? {
+                      message: t('main.scenarioInfraInvalid'),
+                      status: 'error',
+                    }
+                  : undefined
+              }
             />
-          )}
-        </div>
+
+            {!editionMode && electricalProfilOptions.length > 1 && (
+              <Select
+                id="electricalProfileSet"
+                dataTestId="electrical-profile-select"
+                label={t('main.electricalProfileSet')}
+                value={selectedValue}
+                options={electricalProfilOptions.map((e) => ({
+                  id: `${e.key}`,
+                  label: e.value,
+                }))}
+                getOptionValue={(ep) => ep.id}
+                getOptionLabel={(ep) => ep.label}
+                onChange={(e) => {
+                  handleScenarioInputChange('electrical_profile_set_id', e?.id ? +e.id : undefined);
+                }}
+              />
+            )}
+          </div>
+        )}
       </form>
     </Dialog>
   );

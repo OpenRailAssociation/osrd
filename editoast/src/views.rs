@@ -1,11 +1,10 @@
 mod authz;
 mod catalog_entry;
-mod documents;
 pub mod electrical_profiles;
 mod error;
-pub mod fonts;
+mod feature_flags;
+mod files;
 pub mod health;
-pub mod icons;
 pub mod infra;
 mod layers;
 mod level_crossing_occupancy;
@@ -20,7 +19,7 @@ pub mod search;
 pub mod search_journey_environment;
 mod search_journeys;
 mod server;
-pub mod sprites;
+mod signaling_systems;
 pub mod stdcm_debug;
 pub mod stdcm_request;
 pub mod stdcm_search_environment;
@@ -33,6 +32,7 @@ pub mod work_schedules;
 mod worker_load;
 
 use editoast_derive::ViewError;
+use feature_flags::FeatureFlag;
 pub use server::*;
 
 #[cfg(test)]
@@ -45,7 +45,6 @@ use axum::extract::FromRequestParts;
 use axum::http::StatusCode;
 use axum::http::header;
 use axum::http::request::Parts;
-use core_client::CoreClient;
 use editoast_derive::EditoastError;
 use thiserror::Error;
 
@@ -101,15 +100,25 @@ fn service_router() -> server::router::DocumentedRouter {
                             .route("/grants", post!(authz::user_grants))
                             .route("/privileges", post!(authz::user_privileges))
                     })
-                    .nests("/user", |path| {
-                        path.route("/info", post!(authz::users_info))
+                    .nests("/users", |path| {
+                        path.route("/", post!(authz::create_user))
+                            .route("/", get!(authz::list_users))
+                            .route("/info", post!(authz::users_info))
+                            .route("/{user_id}", delete!(authz::delete_user))
+                            .route("/{user_id}", patch!(authz::update_user))
                     })
-                    .route("/groups", get!(authz::list_groups))
+                    .nests("/groups", |path| {
+                        path.route("/", get!(authz::list_groups))
+                            .route("/", put!(authz::create_group))
+                            .nests("/{group_id}", |path| {
+                                path.route("/", delete!(authz::delete_group))
+                            })
+                    })
             })
             //
             // infra & map
             //
-            .route("/fonts/{font}/{glyph}", get!(fonts::fonts))
+            .route("/assets/{*file_path}", get!(files::assets::get))
             .nests("/layers", |path| {
                 path.route(
                     "/layer/{layer_slug}/mvt/{view_slug}",
@@ -120,11 +129,7 @@ fn service_router() -> server::router::DocumentedRouter {
                     get!(layers::cache_and_get_mvt_tile),
                 )
             })
-            .nests("/sprites", |path| {
-                path.route("/signaling_systems", get!(sprites::signaling_systems))
-                    .route("/{signaling_system}/{file_name}", get!(sprites::sprites))
-            })
-            .route("/icons/{signaling_system}/{file_name}", get!(icons::icons))
+            .route("/sprites/signaling_systems", get!(signaling_systems::get))
             .route("/search", post!(search::search))
             .route(
                 "/stdcm/debug_data/{trace_id}",
@@ -192,15 +197,19 @@ fn service_router() -> server::router::DocumentedRouter {
             //
             .nests("/timetable", |path| {
                 path.route("/", post!(timetable::post))
+                    .route("/", get!(timetable::list))
                     .nests("/{id}", |path| {
-                        path.route("/", delete!(timetable::delete))
+                        path.route("/", get!(timetable::get_by_id))
+                            .route("/", delete!(timetable::delete))
+                            .route("/", patch!(timetable::patch))
+                            .route("/inners", put!(timetable::set_inner_timetables))
                             .route(
                                 "/train_schedule_sets",
                                 get!(timetable::get_train_schedule_sets_from_timetable),
                             )
                             .route(
                                 "/train_schedule_sets",
-                                post!(timetable::set_links_train_schedule_sets_to_timetable),
+                                post!(timetable::set_included_train_schedule_sets),
                             )
                             .route(
                                 "/train_schedule_exception",
@@ -213,6 +222,7 @@ fn service_router() -> server::router::DocumentedRouter {
                             .nests("/train_schedules", |path| {
                                 path
                                     .route("/", get!(timetable::get_train_schedules))
+                                    .route("/", post!(timetable::create_train_schedules))
                                     .route("/{train_schedule_id}", get!(timetable::get_train_schedule_by_id))
                             })
                             .nests("/path_steps", |path| {
@@ -332,10 +342,10 @@ fn service_router() -> server::router::DocumentedRouter {
             // operational studies
             //
             .nests("/documents", |path| {
-                path.route("/", post!(documents::post))
+                path.route("/", post!(files::documents::post))
                     .nests("/{document_key}", |path| {
-                        path.route("/", get!(documents::get))
-                            .route("/", delete!(documents::delete))
+                        path.route("/", get!(files::documents::get))
+                            .route("/", delete!(files::documents::delete))
                     })
             })
             .nests("/projects", |path| {
@@ -363,6 +373,11 @@ fn service_router() -> server::router::DocumentedRouter {
                         path.route("/", get!(operational_studies::hierarchy::scenario::get))
                             .route("/", delete!(operational_studies::hierarchy::scenario::delete))
                             .route("/", patch!(operational_studies::hierarchy::scenario::patch))
+                            .route(
+                                "/match_macro_nodes",
+                                post!(operational_studies::macro_view::macro_nodes::match_macro_nodes),
+                            )
+                            .route("/events", get!(operational_studies::hierarchy::scenario::events::events))
                     })
             })
             .nests("/macro_nodes", |path| {
@@ -527,15 +542,21 @@ where
     }
 }
 
-#[derive(Debug, thiserror::Error, ViewError)]
+#[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
 enum DatabaseError {
     #[error("database error: {0}")]
+    #[from(database::DatabaseError, models::Error)]
     #[view_error(status = INTERNAL_SERVER_ERROR)]
-    Internal(#[from] models::Error),
+    Internal(models::Error),
     #[error("database unavailable: {0}")]
     #[view_error(status = SERVICE_UNAVAILABLE)]
     Unavailable(#[from] database::DatabasePoolError),
 }
+
+#[derive(Debug, thiserror::Error, ViewError)]
+#[error("Core error: {0}")]
+#[view_error(status = INTERNAL_SERVER_ERROR)]
+struct CoreError(#[from] core_client::Error);
 
 #[derive(Debug, thiserror::Error, ViewError)]
 #[error("openfga error: {0}")]
@@ -556,6 +577,17 @@ impl From<std::convert::Infallible> for OpenFgaError {
     fn from(_: std::convert::Infallible) -> Self {
         unreachable!()
     }
+}
+
+#[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
+enum AuthorizerError {
+    #[error(transparent)]
+    #[from(::authz::authorizers::Error, fga::client::Error)]
+    OpenFgaError(#[view_error] OpenFgaError),
+    #[error("Forbidden (403) — user has insufficient privileges")]
+    #[view_error(status = FORBIDDEN)]
+    #[from(::authz::v2::Check)]
+    Forbidden,
 }
 
 #[cfg(test)]

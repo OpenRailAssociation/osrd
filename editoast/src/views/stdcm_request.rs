@@ -7,8 +7,8 @@ use axum::extract::Json;
 use axum::extract::Path;
 use axum::extract::Query;
 use axum::extract::State;
+use axum::http::StatusCode;
 use axum::response::IntoResponse;
-use editoast_derive::EditoastError;
 use editoast_derive::ViewError;
 use models::StdcmRequest;
 use models::prelude::Changeset;
@@ -16,15 +16,17 @@ use models::prelude::Create as _;
 use models::prelude::DeleteStatic as _;
 use models::stdcm_request::PaginatedList;
 use models::stdcm_request::SelectionSettings;
-use reqwest::StatusCode;
+use object_store::ObjectStoreExt as _;
+use object_store::aws::AmazonS3;
+use object_store::path::Path as ObjectStorePath;
 use serde::Deserialize;
 use serde::Serialize;
 use thiserror::Error;
+use tracing::Instrument as _;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
 use crate::AppState;
-use crate::error::Result;
 use crate::views::DatabaseError;
 use crate::views::OpenFgaError;
 
@@ -174,16 +176,15 @@ pub(in crate::views) async fn list(
     Ok(Json(requests))
 }
 
-#[derive(Debug, Error, EditoastError, derive_more::From)]
-#[editoast_error(base_id = "stdcm_request_post")]
-pub enum StdcmRequestPostError {
+#[derive(Debug, Error, ViewError, derive_more::From)]
+pub(in crate::views) enum StdcmRequestPostError {
     #[error("Creating a request requires an authenticated user")]
-    #[editoast_error(status = 401)]
+    #[view_error(status = UNAUTHORIZED)]
     NotUser,
 
     #[error(transparent)]
-    #[editoast_error(status = 500)]
-    Database(models::Error),
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
 #[derive(Deserialize, ToSchema, Debug)]
@@ -191,6 +192,26 @@ pub enum StdcmRequestPostError {
 pub struct StdcmRequestForm {
     rmi_id: String,
     trace_id: Option<String>,
+}
+
+/// JSON structure saved into the s3 to match RMI ID with our trace ID.
+/// Saved in the directory with the rest of the files for this stdcm request.
+#[derive(Debug, Serialize)]
+struct RmiMetadata {
+    rmi_id: String,
+    stdcm_trace_id: String,
+}
+
+impl RmiMetadata {
+    async fn save(&self, s3: &AmazonS3) {
+        let path = ObjectStorePath::from("stdcm/requests/")
+            .join(self.stdcm_trace_id.as_str())
+            .join("rmi_metadata.json");
+        let payload = serde_json::to_vec(self).expect("failed to serialize rmi metadata");
+        if let Err(error) = s3.put(&path, payload.into()).await {
+            tracing::error!(?error, %path, stdcm_trace_id = %self.stdcm_trace_id, "failed to write rmi metadata");
+        }
+    }
 }
 
 /// Create an stdcm request
@@ -201,16 +222,28 @@ pub struct StdcmRequestForm {
     request_body = StdcmRequestForm,
     responses(
         (status = 201, body = StdcmRequest, description = "Stdcm request"),
+        StdcmRequestPostError,
     ),
 )]
 pub(in crate::views) async fn post(
-    State(AppState { db_pool, .. }): State<AppState>,
+    State(AppState {
+        db_pool, s3_client, ..
+    }): State<AppState>,
     Extension(authn_state): Extension<crate::authentication::State>,
     Json(stdcm_request_create_form): Json<StdcmRequestForm>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, StdcmRequestPostError> {
     match authn_state.user() {
-        None => Err(StdcmRequestPostError::NotUser.into()),
+        None => Err(StdcmRequestPostError::NotUser),
         Some(user) => {
+            if let (Some(s3), Some(stdcm_trace_id)) =
+                (s3_client, &stdcm_request_create_form.trace_id)
+            {
+                let metadata = RmiMetadata {
+                    rmi_id: stdcm_request_create_form.rmi_id.clone(),
+                    stdcm_trace_id: stdcm_trace_id.clone(),
+                };
+                tokio::spawn(async move { metadata.save(&s3).await }.in_current_span());
+            }
             let stdcm_request = Changeset::<StdcmRequest>::default()
                 .rmi_id(stdcm_request_create_form.rmi_id)
                 .trace_id(stdcm_request_create_form.trace_id)
@@ -222,16 +255,14 @@ pub(in crate::views) async fn post(
     }
 }
 
-#[derive(Debug, Error, EditoastError, derive_more::From)]
-#[editoast_error(base_id = "stdcm_request_delete")]
-pub enum StdcmRequestDeleteError {
-    #[error("Not found")]
-    #[editoast_error(status = 404)]
+#[derive(Debug, Error, ViewError, derive_more::From)]
+pub(in crate::views) enum StdcmRequestDeleteError {
+    #[error("Stdcm request {id} not found")]
+    #[view_error(status = NOT_FOUND, context)]
     NotFound { id: i64 },
-
     #[error(transparent)]
-    #[editoast_error(status = 500)]
-    Database(models::Error),
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
 #[derive(IntoParams, Deserialize)]
@@ -247,12 +278,13 @@ pub(in crate::views) struct StdcmRequestIdParam {
     params(StdcmRequestIdParam),
     responses(
         (status = 204, description = "The stdcm request was deleted successfully"),
+        StdcmRequestDeleteError
     )
 )]
 pub(in crate::views) async fn delete(
     State(AppState { db_pool, .. }): State<AppState>,
     Path(StdcmRequestIdParam { id }): Path<StdcmRequestIdParam>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, StdcmRequestDeleteError> {
     StdcmRequest::delete_static_or_fail(&mut db_pool.get().await?, id, || {
         StdcmRequestDeleteError::NotFound { id }
     })
@@ -271,10 +303,10 @@ pub mod tests {
     use crate::views::test_app::TestRequestExt as _;
     use crate::views::test_app::test_app;
     use authz::Role;
+    use axum::http::StatusCode;
     use database::DbConnection;
     use models::prelude::Changeset;
     use models::prelude::Create as _;
-    use reqwest::StatusCode;
 
     async fn request_fixture(conn: &mut DbConnection, rmi_id: &str, user_id: i64) -> StdcmRequest {
         Changeset::<StdcmRequest>::default()
@@ -664,7 +696,7 @@ pub mod tests {
             .assert_status_ok()
             .json::<ListStdcmRequestResponse>()
             .requests;
-        assert!(requests_in_db.is_empty());
+        assert_eq!(requests_in_db, []);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -689,7 +721,7 @@ pub mod tests {
             .assert_status_ok()
             .json::<ListStdcmRequestResponse>()
             .requests;
-        assert!(requests_in_db.is_empty());
+        assert_eq!(requests_in_db, []);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]

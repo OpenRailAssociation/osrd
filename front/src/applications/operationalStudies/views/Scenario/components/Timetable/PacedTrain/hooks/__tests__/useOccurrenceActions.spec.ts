@@ -91,13 +91,13 @@ describe('useOccurrenceActions', () => {
     expect(store.getState().simulation.trainIdUsedForProjection).toBe(occurrence1.id);
   });
 
-  it('should edit paced train', () => {
+  it('should edit paced train', async () => {
     const { result } = renderHookWithStore(
       () => useOccurrenceActions(buildOccurrenceActionsArgs()),
       { wrapper: timetableContextWrapper }
     );
 
-    result.current.editOccurrence({
+    await result.current.editOccurrence({
       ...occurrence1,
       ...{
         trainName: 'New Cool Train',
@@ -124,13 +124,13 @@ describe('useOccurrenceActions', () => {
     );
   });
 
-  it('should edit paced train with exceptions', () => {
+  it('should edit paced train with exceptions', async () => {
     const { result } = renderHookWithStore(
       () => useOccurrenceActions(buildOccurrenceActionsArgs({ ...pacedTrainWithExceptions })),
       { wrapper: timetableContextWrapper }
     );
 
-    result.current.editOccurrence({
+    await result.current.editOccurrence({
       ...occurrence1,
       ...{
         trainName: 'New Cool Train',
@@ -192,7 +192,7 @@ describe('useOccurrenceActions', () => {
       {
         ...formattedPacedTrain,
         id: pacedTrainSchedule.id,
-        train_schedule_set_id: pacedTrainSchedule.train_schedule_set_id,
+        timetable_id: pacedTrainSchedule.timetable_id,
         paced: {
           ...formattedPacedTrain.paced,
           exceptions: [
@@ -251,7 +251,7 @@ describe('useOccurrenceActions', () => {
       {
         ...formattedPacedTrain,
         id: pacedTrainWithExceptions.id,
-        train_schedule_set_id: pacedTrainWithExceptions.train_schedule_set_id,
+        timetable_id: pacedTrainWithExceptions.timetable_id,
         paced: {
           ...formattedPacedTrain.paced,
           exceptions: [
@@ -312,7 +312,7 @@ describe('useOccurrenceActions', () => {
       {
         ...formattedPacedTrain,
         id: pacedTrainSchedule.id,
-        train_schedule_set_id: pacedTrainSchedule.train_schedule_set_id,
+        timetable_id: pacedTrainSchedule.timetable_id,
         paced: {
           ...formattedPacedTrain.paced,
           exceptions: [
@@ -411,7 +411,7 @@ describe('useOccurrenceActions', () => {
       {
         ...formattedPacedTrain,
         id: pacedTrainWithExceptions.id,
-        train_schedule_set_id: pacedTrainWithExceptions.train_schedule_set_id,
+        timetable_id: pacedTrainWithExceptions.timetable_id,
         paced: {
           ...formattedPacedTrain.paced,
           exceptions: [],
@@ -458,7 +458,7 @@ describe('useOccurrenceActions', () => {
       {
         ...formattedPacedTrain,
         id: pacedTrainWithAddedException.id,
-        train_schedule_set_id: pacedTrainWithAddedException.train_schedule_set_id,
+        timetable_id: pacedTrainWithAddedException.timetable_id,
         paced: {
           ...formattedPacedTrain.paced,
           exceptions: [
@@ -515,7 +515,7 @@ describe('useOccurrenceActions', () => {
       {
         ...formattedPacedTrain,
         id: pacedTrainWithAddedException.id,
-        train_schedule_set_id: pacedTrainWithAddedException.train_schedule_set_id,
+        timetable_id: pacedTrainWithAddedException.timetable_id,
         paced: {
           ...formattedPacedTrain.paced,
           exceptions: [],

@@ -1,21 +1,27 @@
 import type {
   NetzgrafikDto,
-  Operation,
   TrainrunSectionDto,
   NodeDto,
   TimeLockDto,
   TrainrunDto,
+  TrainrunCreateOperation,
+  TrainrunDeleteOperation,
+  TrainrunUpdateOperation,
 } from '@osrd-project/netzgrafik-frontend';
-import { compact, uniq } from 'lodash';
+import { compact, omit, uniq } from 'lodash';
 
 import {
   type TrainSchedule,
   type PathItemLocation,
   type TimetableType,
   type TrainScheduleResponse,
+  type PathItem,
 } from 'common/api/osrdEditoastApi';
 import { parseStartTime } from 'modules/trainSchedule/helpers/formatTrainScheduleWithDetails';
-import { computeDefaultHourlyPacedTrainTimeWindow } from 'modules/trainSchedule/helpers/hourlyTimetable';
+import {
+  computeDefaultHourlyPacedTrainTimeWindow,
+  type TimetableTarget,
+} from 'modules/trainSchedule/helpers/hourlyTimetable';
 import { getDefaultPacedTrainTimeWindow } from 'modules/trainSchedule/helpers/pacedTrain';
 import {
   createTrainSchedules,
@@ -251,7 +257,8 @@ const calculateStartTime = (
 const generateSchedule = (
   trainrunSections: TrainrunSectionDto[],
   nodes: NodeDto[],
-  trainrunDirection: TRAINRUN_DIRECTIONS
+  trainrunDirection: TRAINRUN_DIRECTIONS,
+  path: PathItem[]
 ): TrainSchedule['schedule'] => {
   const isForward = trainrunDirection === TRAINRUN_DIRECTIONS.FORWARD;
   return trainrunSections.flatMap((section, index) => {
@@ -288,7 +295,7 @@ const generateSchedule = (
         // This need to be done here so it doesn't make an exception pop because the
         // destination is not configured the same way in macro.
         return {
-          at: `${toNodeId}-${index + 1}`,
+          at: path[index + 1].key,
           stop_for: Duration.zero.toISOString(),
           // Default information
           reception_signal: 'OPEN',
@@ -304,7 +311,7 @@ const generateSchedule = (
     if (isStopTransit) stop_for = departure ? departure.sub(arrival) : Duration.zero;
 
     return {
-      at: `${toNodeId}-${index + 1}`,
+      at: path[index + 1].key,
       arrival: arrival.toISOString(),
       stop_for: stop_for?.toISOString() ?? null,
       // Default information
@@ -352,7 +359,8 @@ export const generatePathAndSchedule = (
   baseStartTime: StartTime,
   trainrunDirection: TRAINRUN_DIRECTIONS = TRAINRUN_DIRECTIONS.FORWARD,
   paced: TrainSchedule['paced'],
-  state?: MacroEditorState
+  state?: MacroEditorState,
+  pathOverride?: PathItem[]
 ): Pick<TrainSchedule, 'start_time' | 'path' | 'schedule'> => {
   let sections = trainrunSections;
   if (trainrunDirection === TRAINRUN_DIRECTIONS.BACKWARD) {
@@ -360,8 +368,8 @@ export const generatePathAndSchedule = (
   }
 
   const startTime = calculateStartTime(sections, baseStartTime, trainrunDirection, paced);
-  const path = generatePath(sections, nodes, trainrunDirection, state);
-  const schedule = generateSchedule(sections, nodes, trainrunDirection);
+  const path = pathOverride ?? generatePath(sections, nodes, trainrunDirection, state);
+  const schedule = generateSchedule(sections, nodes, trainrunDirection, path);
   return { start_time: startTimeToMs(startTime), path, schedule };
 };
 
@@ -397,10 +405,13 @@ const populateSecondaryCodesInPath = async (
  * Default duration (`time_window`) of a service created from NGE: a full day in a calendar
  * timetable, and the least common multiple (LCM) of the timetable duration and the service interval in an hourly one.
  */
-const getDefaultTrainrunTimeWindow = (state: MacroEditorState, interval: Duration): Duration =>
-  state.timetableType === 'HOURLY'
-    ? computeDefaultHourlyPacedTrainTimeWindow(state.hourlyTimetableDuration, interval)
-    : getDefaultPacedTrainTimeWindow(state.timetableType);
+export const getDefaultTrainrunTimeWindow = (
+  { timetableType, hourlyTimetableDuration }: TimetableTarget,
+  interval: Duration
+): Duration =>
+  timetableType === 'HOURLY'
+    ? computeDefaultHourlyPacedTrainTimeWindow(hourlyTimetableDuration, interval)
+    : getDefaultPacedTrainTimeWindow(timetableType);
 
 export const createPacedAttributesFromTrainrun = (
   trainrun: TrainrunDto,
@@ -428,12 +439,27 @@ export const createPacedAttributesFromTrainrun = (
 const handleCreateTrainSchedule = async (
   netzgrafikDto: NetzgrafikDto,
   trainrun: TrainrunDto,
+  duplicatedTrainrunId: number | undefined,
   trainScheduleSetId: number,
   infraId: number,
   state: MacroEditorState,
   dispatch: AppDispatch,
   addUpsertedTrainSchedules: (trainSchedules: TrainScheduleResponse[]) => void
 ) => {
+  const duplicatedTimetableItemIds = duplicatedTrainrunId
+    ? state.trainScheduleIdByNgeId.get(duplicatedTrainrunId)
+    : undefined;
+  const duplicatedForwardTimetableItem: Partial<TrainScheduleResponse> =
+    duplicatedTimetableItemIds?.[0]
+      ? await fetchTrainSchedule(duplicatedTimetableItemIds[0], state.timetableId, dispatch)
+      : {};
+  const duplicatedReturnTimetableItem: Partial<TrainScheduleResponse> =
+    duplicatedTimetableItemIds?.[1]
+      ? await fetchTrainSchedule(duplicatedTimetableItemIds[1], state.timetableId, dispatch)
+      : {};
+  const duplicatedForwardBase = omit(duplicatedForwardTimetableItem, ['id', 'train_name']);
+  const duplicatedReturnBase = omit(duplicatedReturnTimetableItem, ['id', 'train_name']);
+
   const trainrunSections = getContinuousTrainrunSectionsByTrainrunId(netzgrafikDto, trainrun.id);
   const labels = getTrainrunLabels(netzgrafikDto, trainrun);
 
@@ -449,7 +475,8 @@ const handleCreateTrainSchedule = async (
     baseStartTime,
     TRAINRUN_DIRECTIONS.FORWARD,
     paced,
-    state
+    state,
+    duplicatedForwardBase.path
   );
 
   const returnPathAndSchedule = generatePathAndSchedule(
@@ -458,7 +485,8 @@ const handleCreateTrainSchedule = async (
     baseStartTime,
     TRAINRUN_DIRECTIONS.BACKWARD,
     paced,
-    state
+    state,
+    duplicatedReturnBase.path
   );
 
   await populateSecondaryCodesInPath(
@@ -477,6 +505,7 @@ const handleCreateTrainSchedule = async (
     train_name: trainrun.name,
     labels,
     category,
+    ...duplicatedForwardBase,
     ...pathAndSchedule,
   };
 
@@ -484,7 +513,11 @@ const handleCreateTrainSchedule = async (
     trainrun.direction === 'round_trip'
       ? {
           ...forwardTrip,
+          ...duplicatedReturnBase,
           ...returnPathAndSchedule,
+          ...(duplicatedReturnTimetableItem.train_name && {
+            train_name: duplicatedReturnTimetableItem.train_name + ' COPY',
+          }),
         }
       : undefined;
 
@@ -511,7 +544,7 @@ const handleCreateTrainSchedule = async (
     newTrainSchedules.at(1)?.id ?? null,
   ];
   state.trainScheduleIdByNgeId.set(trainrun.id, newTrainIds);
-  storeRoundTrip(dispatch, newTrainIds[0], newTrainIds[1] ?? undefined);
+  await storeRoundTrip(dispatch, newTrainIds[0], newTrainIds[1] ?? undefined);
 };
 
 const deleteTrainScheduleById = async (
@@ -550,6 +583,8 @@ const handleDeleteTrainSchedule = async (
 export const handleUpdateTrainSchedule = async ({
   netzgrafikDto,
   trainrun,
+  tags,
+  oneWayDirection,
   trainScheduleSetId,
   infraId,
   state,
@@ -559,6 +594,8 @@ export const handleUpdateTrainSchedule = async ({
 }: {
   netzgrafikDto: NetzgrafikDto;
   trainrun: TrainrunDto;
+  tags: TrainrunUpdateOperation['tags'];
+  oneWayDirection?: 'forward' | 'backward';
   infraId: number;
   trainScheduleSetId: number;
   state: MacroEditorState;
@@ -566,10 +603,18 @@ export const handleUpdateTrainSchedule = async ({
   addUpsertedTrainSchedules: (trainSchedules: TrainScheduleResponse[]) => void;
   addDeletedTrainScheduleIds: (trainScheduleIds: number[]) => void;
 }) => {
+  const updatedTags = new Set(tags);
   const trainScheduleIds = state.trainScheduleIdByNgeId.get(trainrun.id);
-  if (!trainScheduleIds) return;
+  if (!trainScheduleIds) throw new Error(`Train schedule ids missing for nge id ${trainrun.id}`);
+  let oldForwardId = trainScheduleIds[0];
+  if (oneWayDirection === 'backward') {
+    // Case 1: Switching from round trip to the return trip (now forward)
+    if (trainScheduleIds[1]) oldForwardId = trainScheduleIds[1];
+    // Case 2: Inverting the direction of a one way train (we sadly don't store the old return)
+    else updatedTags.add('nodes').add('times');
+  }
   const oldForwardTrainSchedule = await fetchTrainSchedule(
-    trainScheduleIds[0],
+    oldForwardId,
     state.timetableId,
     dispatch
   );
@@ -579,15 +624,16 @@ export const handleUpdateTrainSchedule = async ({
   const paced = createPacedAttributesFromTrainrun(trainrun, netzgrafikDto, (interval) =>
     getDefaultTrainrunTimeWindow(state, interval)
   );
-  const forwardPathAndSchedule = generatePathAndSchedule(
+  const { path: forwardPath, ...forwardSchedule } = generatePathAndSchedule(
     trainrunSections,
     netzgrafikDto.nodes,
     baseStartTime,
     TRAINRUN_DIRECTIONS.FORWARD,
     paced,
-    state
+    state,
+    updatedTags.has('nodes') ? undefined : oldForwardTrainSchedule.path
   );
-  await populateSecondaryCodesInPath(forwardPathAndSchedule.path, infraId, dispatch);
+  await populateSecondaryCodesInPath(forwardPath, infraId, dispatch);
 
   const { id: _id, ...trainScheduleBase } = oldForwardTrainSchedule;
 
@@ -598,14 +644,18 @@ export const handleUpdateTrainSchedule = async ({
 
   const newForwardTrainBase: Omit<TrainScheduleResponse, 'id'> = {
     ...trainScheduleBase,
-    train_name: trainrun.name,
-    labels,
-    // Reset margins and power restrictions because they contain references to path items
-    margins: { boundaries: [], values: ['0%'] },
-    power_restrictions: undefined,
-    paced,
-    category,
-    ...forwardPathAndSchedule,
+    ...(updatedTags.has('name') && { train_name: trainrun.name }),
+    ...(updatedTags.has('labelIds') && { labels }),
+    // Reset margins and power restrictions if the path changed because they contain references to path items
+    ...(updatedTags.has('nodes') && {
+      path: forwardPath,
+      margins: { boundaries: [], values: ['0%'] },
+      power_restrictions: undefined,
+      ...forwardSchedule,
+    }),
+    ...(updatedTags.has('times') && { ...forwardSchedule }),
+    ...(updatedTags.has('frequencyId') && { paced }),
+    ...(updatedTags.has('categoryId') && { category }),
   };
 
   if (paced && oldForwardTrainSchedule.paced) {
@@ -627,26 +677,15 @@ export const handleUpdateTrainSchedule = async ({
 
   if (trainrun.direction === 'one_way') {
     if (trainScheduleIds[1]) {
-      // NGE always selects the forward trip by default when going from round trip to one way trip,
-      // thus the trip that needs to be deleted is always the return trip
       await storeRoundTrip(dispatch, newForwardTrainSchedule.id);
-      await deleteTrainScheduleById(trainScheduleIds[1], dispatch, addDeletedTrainScheduleIds);
+      const returnIdToDelete =
+        oneWayDirection !== 'backward' ? trainScheduleIds[1] : trainScheduleIds[0];
+      await deleteTrainScheduleById(returnIdToDelete, dispatch, addDeletedTrainScheduleIds);
     }
 
     state.trainScheduleIdByNgeId.set(trainrun.id, [newForwardTrainSchedule.id, null]);
     return;
   }
-
-  const returnPathAndSchedule = generatePathAndSchedule(
-    trainrunSections,
-    netzgrafikDto.nodes,
-    baseStartTime,
-    TRAINRUN_DIRECTIONS.BACKWARD,
-    paced,
-    state
-  );
-
-  await populateSecondaryCodesInPath(returnPathAndSchedule.path, infraId, dispatch);
 
   let newReturnTrainSchedule: TrainScheduleResponse;
   const returnPaced: TrainSchedule['paced'] = paced ? { ...paced, exceptions: [] } : null;
@@ -659,16 +698,35 @@ export const handleUpdateTrainSchedule = async ({
       dispatch
     );
     const { id: _return_id, ...oldReturnTrainBase } = oldReturnTrainSchedule;
+
+    const { path: returnPath, ...returnSchedule } = generatePathAndSchedule(
+      trainrunSections,
+      netzgrafikDto.nodes,
+      baseStartTime,
+      TRAINRUN_DIRECTIONS.BACKWARD,
+      paced,
+      state,
+      updatedTags.has('nodes') ? undefined : oldReturnTrainSchedule.path
+    );
+    await populateSecondaryCodesInPath(returnPath, infraId, dispatch);
+
     const newReturnTrainBase: Omit<TrainScheduleResponse, 'id'> = {
       ...oldReturnTrainBase,
-      train_name: trainrun.name,
-      labels,
-      // Reset margins and power restrictions because they contain references to path items
-      margins: { boundaries: [], values: ['0%'] },
-      power_restrictions: undefined,
-      paced: returnPaced,
-      category,
-      ...returnPathAndSchedule,
+      ...(updatedTags.has('name') && { train_name: trainrun.name }),
+      ...(updatedTags.has('labelIds') && { labels }),
+      // Reset margins and power restrictions if the path changed because they contain references to path items
+      ...(updatedTags.has('nodes') && {
+        path: returnPath,
+        margins: { boundaries: [], values: ['0%'] },
+        power_restrictions: undefined,
+        ...returnSchedule,
+      }),
+      ...(updatedTags.has('times') && {
+        schedule: returnSchedule.schedule,
+        start_time: returnSchedule.start_time,
+      }),
+      ...(updatedTags.has('frequencyId') && { paced: returnPaced }),
+      ...(updatedTags.has('categoryId') && { category }),
     };
 
     if (returnPaced && oldReturnTrainSchedule.paced) {
@@ -690,15 +748,23 @@ export const handleUpdateTrainSchedule = async ({
   } else {
     // otherwise create return
 
-    // Remove train_schedule_set_id before creating train schedule as we don't want to pass it in the payload
-    const {
-      train_schedule_set_id: _trainScheduleSetId,
-      ...trainScheduleWithoutTrainScheduleSetId
-    } = newForwardTrainBase;
+    const { path: returnPath, ...returnSchedule } = generatePathAndSchedule(
+      trainrunSections,
+      netzgrafikDto.nodes,
+      baseStartTime,
+      TRAINRUN_DIRECTIONS.BACKWARD,
+      paced,
+      state
+    );
+    await populateSecondaryCodesInPath(returnPath, infraId, dispatch);
+
+    // Remove timetable_id before creating train schedule as we don't want to pass it in the payload
+    const { timetable_id: _timetableId, ...trainScheduleWithoutTimetableId } = newForwardTrainBase;
 
     const returnTrainSchedule: TrainSchedule = {
-      ...trainScheduleWithoutTrainScheduleSetId,
-      ...returnPathAndSchedule,
+      ...trainScheduleWithoutTimetableId,
+      ...returnSchedule,
+      path: returnPath,
       paced: returnPaced,
     };
 
@@ -719,9 +785,8 @@ export const handleUpdateTrainSchedule = async ({
 };
 
 export const handleTrainrunOperation = async ({
-  type,
   netzgrafikDto,
-  trainrunId,
+  operation,
   trainScheduleSetId,
   infraId,
   state,
@@ -729,9 +794,8 @@ export const handleTrainrunOperation = async ({
   addUpsertedTrainSchedules,
   addDeletedTrainScheduleIds,
 }: {
-  type: Operation['type'];
   netzgrafikDto: NetzgrafikDto;
-  trainrunId: number;
+  operation: TrainrunUpdateOperation | TrainrunCreateOperation | TrainrunDeleteOperation;
   trainScheduleSetId: number;
   infraId: number;
   state: MacroEditorState;
@@ -739,12 +803,13 @@ export const handleTrainrunOperation = async ({
   addUpsertedTrainSchedules: (trainSchedules: TrainScheduleResponse[]) => void;
   addDeletedTrainScheduleIds: (trainScheduleIds: number[]) => void;
 }) => {
-  const trainrun = netzgrafikDto.trainruns.find((tr) => tr.id === trainrunId);
-  switch (type) {
+  const trainrun = operation.trainrun;
+  switch (operation.type) {
     case 'create': {
       await handleCreateTrainSchedule(
         netzgrafikDto,
-        trainrun!,
+        trainrun,
+        operation.duplicatedTrainrunId,
         trainScheduleSetId,
         infraId,
         state,
@@ -756,7 +821,9 @@ export const handleTrainrunOperation = async ({
     case 'update': {
       await handleUpdateTrainSchedule({
         netzgrafikDto,
-        trainrun: trainrun!,
+        trainrun,
+        tags: operation.tags,
+        oneWayDirection: operation.oneWayDirection,
         trainScheduleSetId,
         infraId,
         dispatch,
@@ -767,7 +834,7 @@ export const handleTrainrunOperation = async ({
       break;
     }
     case 'delete': {
-      await handleDeleteTrainSchedule(trainrunId, state, dispatch, addDeletedTrainScheduleIds);
+      await handleDeleteTrainSchedule(trainrun.id, state, dispatch, addDeletedTrainScheduleIds);
       break;
     }
     default:
@@ -811,6 +878,7 @@ export const updateTrainrunsByNode = async ({
     await handleUpdateTrainSchedule({
       netzgrafikDto,
       trainrun,
+      tags: ['nodes'],
       trainScheduleSetId,
       infraId,
       dispatch,

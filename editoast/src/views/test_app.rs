@@ -29,7 +29,7 @@ use common::tracing::Stream;
 use common::tracing::Telemetry;
 use common::tracing::TracingConfig;
 use common::tracing::create_tracing_subscriber;
-use core_client::CoreClient;
+use core_client::SharedCoreClient;
 use core_client::mocking::MockingClient;
 use dashmap::DashMap;
 use database::DbConnectionPool;
@@ -84,10 +84,11 @@ impl SpanExporter for NoopSpanExporter {
 pub(crate) struct TestAppBuilder {
     test_name: String,
     db_pool: Option<DbConnectionPool>,
-    core_client: Option<CoreClient>,
+    core_client: Option<SharedCoreClient>,
     enable_authorization: bool,
     enable_telemetry: bool,
     root_url: Option<Url>,
+    router: Option<Router>,
     trains_traffic: TrainsTrafficPool,
 }
 
@@ -101,6 +102,7 @@ impl TestAppBuilder {
             enable_authorization: true,
             enable_telemetry: true,
             root_url: None,
+            router: None,
             trains_traffic: TrainsTrafficPool::new(),
         }
     }
@@ -110,7 +112,7 @@ impl TestAppBuilder {
         self
     }
 
-    pub fn core_client(mut self, core_client: CoreClient) -> Self {
+    pub fn core_client(mut self, core_client: SharedCoreClient) -> Self {
         self.core_client = Some(core_client);
         self
     }
@@ -122,6 +124,11 @@ impl TestAppBuilder {
 
     pub fn root_url(mut self, root_url: Url) -> Self {
         self.root_url = Some(root_url);
+        self
+    }
+
+    pub fn router(mut self, router: Router) -> Self {
+        self.router = Some(router);
         self
     }
 
@@ -144,7 +151,7 @@ impl TestAppBuilder {
             app_version: None,
             port: 0,
             address: String::default(),
-            health_check_timeout: chrono::Duration::milliseconds(500),
+            health_check_timeout: std::time::Duration::from_millis(500),
             map_layers_max_zoom: 18,
             postgres_config: PostgresConfig {
                 database_url: Url::parse("postgres://osrd:password@localhost:5432/osrd").unwrap(),
@@ -152,7 +159,7 @@ impl TestAppBuilder {
             },
             core_config: CoreConfig {
                 mq_url: Url::parse("amqp://osrd:password@127.0.0.1:5672/%2f").unwrap(),
-                timeout: chrono::Duration::seconds(180),
+                timeout: std::time::Duration::from_secs(180),
                 single_worker: false,
                 num_channels: 8,
                 worker_pool_id: "core".into(),
@@ -209,7 +216,7 @@ impl TestAppBuilder {
         // Build Core client
         let core_client = Arc::new(
             self.core_client
-                .unwrap_or_else(|| CoreClient::Mocked(MockingClient::default())),
+                .unwrap_or_else(|| SharedCoreClient::Mocked(MockingClient::default())),
         );
 
         let store_name =
@@ -256,19 +263,28 @@ impl TestAppBuilder {
         };
 
         // Configure the axum router
-        let router: Router<()> = axum::Router::<AppState>::new()
-            .merge(service_router().router)
-            .route_layer(axum::middleware::from_fn_with_state(
-                app_state.clone(),
-                crate::views::server::middlewares::authentication_validation_middleware,
-            ))
-            .route_layer(axum::middleware::from_fn_with_state(
-                app_state.clone(),
-                crate::views::server::middlewares::authentication_extraction_middleware,
-            ))
-            .layer(OtelAxumLayer::default())
-            .layer(TraceLayer::new_for_http())
-            .with_state(app_state.clone());
+        let router: Router<()> = self.router.unwrap_or(
+            axum::Router::<AppState>::new()
+                .merge(service_router().router)
+                .route_layer(axum::middleware::from_fn_with_state(
+                    app_state.clone(),
+                    crate::views::server::middlewares::authentication_validation_middleware,
+                ))
+                .route_layer(axum::middleware::from_fn_with_state(
+                    app_state.clone(),
+                    crate::views::server::middlewares::authentication_extraction_middleware,
+                ))
+                .route_layer(axum::middleware::from_fn_with_state(
+                    app_state.clone(),
+                    crate::views::server::middlewares::core_client_building_middleware,
+                ))
+                .route_layer(axum::middleware::from_fn(
+                    crate::views::server::middlewares::feature_flags_extraction_middleware,
+                ))
+                .layer(OtelAxumLayer::default())
+                .layer(TraceLayer::new_for_http())
+                .with_state(app_state.clone()),
+        );
 
         // Run server
         let server = TestServer::new(router);
@@ -599,6 +615,11 @@ impl<'a> GroupBuilder<'a> {
         members: impl IntoIterator<Item = &'a authz::identity::User>,
     ) -> Self {
         self.members.extend(members);
+        self
+    }
+
+    pub fn with_roles(mut self, roles: impl IntoIterator<Item = Role>) -> Self {
+        self.roles = roles.into_iter().collect();
         self
     }
 

@@ -15,13 +15,13 @@ use axum::extract::Json;
 use axum::extract::Path;
 use axum::extract::Query;
 use axum::extract::State;
+use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use core_client::AsCoreRequest as _;
 use core_client::CoreClient;
 use core_client::Headers;
 use core_client::pathfinding::PathfindingInputError;
 use core_client::pathfinding::PathfindingInputError::UnauthorizedRollingStock;
-use core_client::pathfinding::PathfindingResultSuccess;
 use core_client::signal_projection::SignalUpdate;
 use core_client::simulation::PhysicsConsist;
 use core_task::Correlated;
@@ -40,7 +40,6 @@ use models::prelude::*;
 use models::round_trips::TrainScheduleRoundTrips;
 use models::train_schedule::BaseTrainOrOccurrenceId;
 use models::train_schedule::train_schedule_schema_from_model;
-use reqwest::StatusCode;
 use schemas::TrainScheduleExceptionChangeGroups;
 use schemas::infra::OperationalPoint;
 use schemas::paced_train::RollingStockChangeGroup;
@@ -93,7 +92,7 @@ use crate::views::timetable::track_occupancy;
 use crate::views::timetable::track_occupancy::PathItemRelativeLocation;
 use authz::authorizers::SystemAuthorizer;
 use models::Infra;
-use models::TrainScheduleSet;
+use models::TrainScheduleSetWithTimetable;
 use models::rolling_stock::RollingStock;
 use models::train_schedule::OccurrenceId;
 use models::train_schedule::TrainScheduleChangeset;
@@ -144,17 +143,17 @@ enum TrainScheduleError {
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub(in crate::views) struct TrainScheduleResponse {
     pub id: i64,
-    pub train_schedule_set_id: i64,
+    pub timetable_id: i64,
     #[serde(flatten)]
     pub train_schedule: TrainSchedule,
 }
 
 impl From<models::TrainSchedule> for TrainScheduleResponse {
-    fn from(value: models::TrainSchedule) -> Self {
+    fn from(train_schedule: models::TrainSchedule) -> Self {
         Self {
-            id: value.id,
-            train_schedule_set_id: value.train_schedule_set_id,
-            train_schedule: train_schedule_schema_from_model(value, vec![]),
+            id: train_schedule.id,
+            timetable_id: train_schedule.timetable_id,
+            train_schedule: train_schedule_schema_from_model(train_schedule, vec![]),
         }
     }
 }
@@ -188,12 +187,15 @@ pub(in crate::views) async fn get_by_id(
         })
         .await?;
 
-    let train_schedule: TrainScheduleResponse = train_schedule.into();
-
-    Ok(Json(train_schedule))
+    Ok(Json(TrainScheduleResponse::from(train_schedule)))
 }
 
 /// Update a paced train
+///
+/// If the pace has changed, delete all the exceptions and linkings associated with the paced train.
+///
+/// The exceptions provided in the request body are ignored: they will not be created if they don't
+/// exist yet and and will not be kept either if the train pace has changed.
 #[editoast_derive::route(authz::Role::OperationalStudies)]
 #[utoipa::path(
     put, path = "",
@@ -221,7 +223,7 @@ pub(in crate::views) async fn update_train_schedule(
                 })
                 .await?;
 
-            if !train_schedule.has_same_pace(train_schedule_base.clone().paced.as_ref()) {
+            if !train_schedule.has_same_pace(train_schedule_base.paced.as_ref()) {
                 let conn = &mut tx.clone();
                 TrainScheduleException::delete_exceptions_for_train_schedule(
                     conn,
@@ -340,11 +342,11 @@ pub(in crate::views) async fn simulation_summary(
     State(AppState {
         db_pool,
         valkey_client,
-        core_client,
         openfga,
         ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
+    Extension(core_client): Extension<CoreClient>,
     Json(SimulationBatchForm {
         infra_id,
         timetable_id,
@@ -432,7 +434,7 @@ pub(in crate::views) async fn simulation_summary(
             let Ok(authorized_rolling_stocks) = system_authorizer
                 .authorize(authz::v2::rolling_stock_list(
                     user,
-                    RollingStockPrivilege::CanRead,
+                    RollingStockPrivilege::CanRestrictedRead,
                 ))
                 .await?
                 .access()
@@ -648,11 +650,11 @@ pub(in crate::views) async fn get_path(
     State(AppState {
         db_pool,
         valkey_client,
-        core_client,
         openfga,
         ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
+    Extension(core_client): Extension<CoreClient>,
     Path(TrainScheduleIdParam {
         id: train_schedule_id,
     }): Path<TrainScheduleIdParam>,
@@ -707,7 +709,7 @@ pub(in crate::views) async fn get_path(
 
     v2::rolling_stock_privilege_check(
         authz::RollingStock(rolling_stock_model.id),
-        RollingStockPrivilege::CanRead,
+        RollingStockPrivilege::CanRestrictedRead,
     )
     .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
     .await?;
@@ -805,12 +807,12 @@ pub struct ElectricalProfileSetIdQueryParam {
 pub(in crate::views) async fn simulation(
     State(AppState {
         valkey_client,
-        core_client,
         db_pool,
         openfga,
         ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
+    Extension(core_client): Extension<CoreClient>,
     Path(TrainScheduleIdParam {
         id: train_schedule_id,
     }): Path<TrainScheduleIdParam>,
@@ -861,12 +863,12 @@ pub(in crate::views) async fn simulation(
     };
     // Check user privilege on infra and rolling stock
     // Done here because we need to retrieve the exception if it exists.
-    v2::infra_privilege_check(authz::Infra(infra_id), InfraPrivilege::CanRead)
+    v2::infra_privilege_check(authz::Infra(infra_id), InfraPrivilege::CanRestrictedRead)
         .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
         .await?;
     match v2::rolling_stock_privilege_check(
         authz::RollingStock(rolling_stock.id),
-        RollingStockPrivilege::CanRead,
+        RollingStockPrivilege::CanRestrictedRead,
     )
     .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
     .await
@@ -960,12 +962,12 @@ pub(in crate::views) async fn etcs_braking_curves(
     State(AppState {
         config,
         valkey_client,
-        core_client,
         db_pool,
         openfga,
         ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
+    Extension(core_client): Extension<CoreClient>,
     Path(TrainScheduleIdParam {
         id: train_schedule_id,
     }): Path<TrainScheduleIdParam>,
@@ -1041,12 +1043,13 @@ pub(in crate::views) async fn etcs_braking_curves(
     .unwrap();
 
     // Extract simulation path
-    let pathfinding_response: PathfindingResultSuccess = match pathfinding_result.as_ref() {
-        PathfindingResult::Success(path) => path.clone(),
-        _ => {
-            return Err(TrainScheduleError::PathfindingFailed { train_schedule_id }.into());
-        }
-    };
+    let pathfinding_response: core_client::pathfinding::PathfindingResult =
+        match pathfinding_result.as_ref() {
+            PathfindingResult::Success(path) => path.clone(),
+            _ => {
+                return Err(TrainScheduleError::PathfindingFailed { train_schedule_id }.into());
+            }
+        };
 
     // Extract mrsp
     let mrsp = match simulation_result.as_ref() {
@@ -1090,7 +1093,7 @@ pub(in crate::views) async fn etcs_braking_curves(
     };
 
     let etcs_braking_curves_response = etcs_braking_curves_request
-        .fetch(core_client.as_ref(), Headers::default())
+        .fetch(&core_client, Headers::default())
         .await?;
 
     Ok(Json(etcs_braking_curves_response))
@@ -1132,12 +1135,12 @@ pub(in crate::views) async fn project_path(
     State(AppState {
         db_pool,
         valkey_client,
-        core_client,
         config,
         openfga,
         ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
+    Extension(core_client): Extension<CoreClient>,
     Json(ProjectPathForm {
         infra_id,
         timetable_id,
@@ -1317,12 +1320,12 @@ pub(in crate::views) async fn project_path_op(
     State(AppState {
         db_pool,
         valkey_client,
-        core_client,
         config,
         openfga,
         ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
+    Extension(core_client): Extension<CoreClient>,
     Json(ProjectPathOperationalPointForm {
         infra_id,
         train_ids,
@@ -1528,7 +1531,7 @@ pub(in crate::views) async fn project_path_op(
 }
 
 /// Occupancy blocks output is described by blocks (signal updates)
-#[derive(Debug, Deserialize, Serialize, ToSchema)]
+#[derive(Debug, Deserialize, Serialize, ToSchema, PartialEq)]
 pub struct OccupancyBlocksTrainScheduleResult {
     /// Train schedule
     #[schema(value_type = Vec<SignalUpdate>)]
@@ -1556,12 +1559,12 @@ pub(in crate::views) async fn occupancy_blocks(
     State(AppState {
         db_pool,
         valkey_client,
-        core_client,
         config,
         openfga,
         ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
+    Extension(core_client): Extension<CoreClient>,
     Json(OccupancyBlockForm {
         infra_id,
         timetable_id,
@@ -1800,7 +1803,7 @@ pub(in crate::views) struct TrackOccupancy {
 }
 
 #[derive(Debug, Serialize, ToSchema)]
-#[cfg_attr(test, derive(Deserialize))]
+#[cfg_attr(test, derive(Deserialize, PartialEq))]
 pub(in crate::views) struct TrackSectionOccupancy {
     /// Local track name. Unset if trains occupy the operational point but the specific track is unknown.
     #[schema(inline)]
@@ -1824,11 +1827,11 @@ pub(in crate::views) async fn track_occupancy(
         config,
         db_pool,
         valkey_client,
-        core_client,
         openfga,
         ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
+    Extension(core_client): Extension<CoreClient>,
     Json(TrackOccupancyForm {
         train_schedule_ids,
         operational_point_reference,
@@ -1928,7 +1931,7 @@ pub(in crate::views) async fn track_occupancy(
     let op_cache =
         OperationalPointCache::load_path_items(db_pool.get().await?, infra_id, &path_items).await?;
 
-    let operational_point = op_cache.get_reference(operational_point_reference.clone());
+    let operational_point = op_cache.get_from_reference(&operational_point_reference);
 
     let occupancies = match operational_point {
         Some(operational_point) => {
@@ -2000,7 +2003,7 @@ pub(in crate::views) async fn track_occupancy(
 struct TrackOccupancySimulationParams<'a> {
     conn: &'a mut DbConnection,
     valkey_client: Arc<cache::Client>,
-    core_client: Arc<CoreClient>,
+    core_client: CoreClient,
     infra: &'a Infra,
     electrical_profile_set_id: Option<i64>,
     app_version: Option<&'a str>,
@@ -2138,7 +2141,7 @@ fn find_track_occupancy_unknown_operational_point(
                             let arrival_time = if is_first_path_item {
                                 0
                             } else {
-                                schedule_item.arrival?.num_milliseconds()
+                                schedule_item.arrival?.as_millis() as i64
                             };
                             let time_begin =
                                 train_schedule.start_time + millisecond::i64::new(arrival_time);
@@ -2193,12 +2196,12 @@ pub(in crate::views) async fn move_train_schedules_to_another_train_schedule_set
         train_schedule_set_id,
     }): Json<MoveTrainSchedulesForm>,
 ) -> Result<impl IntoResponse> {
-    TrainScheduleSet::exists_or_fail(&mut db_pool.get().await?, train_schedule_set_id, || {
-        TrainScheduleError::TrainScheduleSetNotFound {
-            train_schedule_set_id,
-        }
-    })
-    .await?;
+    let train_schedule_set =
+        TrainScheduleSetWithTimetable::retrieve(&mut db_pool.get().await?, train_schedule_set_id)
+            .await?
+            .ok_or(TrainScheduleError::TrainScheduleSetNotFound {
+                train_schedule_set_id,
+            })?;
 
     let train_schedules: Vec<_> = models::TrainSchedule::retrieve_batch_or_fail(
         &mut db_pool.get().await?,
@@ -2213,7 +2216,7 @@ pub(in crate::views) async fn move_train_schedules_to_another_train_schedule_set
     let train_schedule_ids = train_schedules
         .into_iter()
         .filter_map(|train_schedule| {
-            if train_schedule.train_schedule_set_id != train_schedule_set_id {
+            if train_schedule.timetable_id != train_schedule_set.timetable_id {
                 Some(train_schedule.id)
             } else {
                 None
@@ -2245,9 +2248,9 @@ pub(in crate::views) async fn move_train_schedules_to_another_train_schedule_set
 
     TrainScheduleRoundTrips::delete_batch(&mut db_pool.get().await?, to_break).await?;
 
-    // Update the train_schedule_set_id of the paced trains
+    // Move the train schedules to the timetable of the train schedule set
     let _: (Vec<_>, _) = models::TrainSchedule::changeset()
-        .train_schedule_set_id(train_schedule_set_id)
+        .timetable_id(train_schedule_set.timetable_id)
         .update_batch(&mut db_pool.get().await?, train_schedule_ids)
         .await?;
 
@@ -2261,12 +2264,9 @@ mod tests {
     use authz::InfraGrant;
     use authz::RollingStockGrant;
     use axum::http::StatusCode;
-    use chrono::Duration;
-    use chrono::TimeDelta;
     use core_client::mocking::MockingClient;
     use core_client::pathfinding::InvalidPathItem;
     use core_client::pathfinding::PathfindingInputError;
-    use core_client::pathfinding::PathfindingResultSuccess;
     use core_client::pathfinding::TrackRange;
     use core_client::pathfinding::TrainPath;
     use core_client::simulation::CompleteReportTrain;
@@ -2274,6 +2274,8 @@ mod tests {
     use core_client::simulation::ReportTrain;
     use core_client::simulation::SpeedLimitProperties;
     use database::DbConnectionPool;
+    use diesel::data_types::PgInterval;
+    use jiff::SignedDuration;
     use models::TrainScheduleException;
 
     use models::rolling_stock::TrainMainCategory;
@@ -2308,6 +2310,7 @@ mod tests {
     use crate::error::InternalError;
 
     use crate::fixtures::create_fast_rolling_stock;
+    use crate::fixtures::create_hourly_train_schedule_set;
     use crate::fixtures::create_rolling_stock_with_energy_sources;
     use crate::fixtures::create_simple_paced_train;
     use crate::fixtures::create_small_infra;
@@ -2444,7 +2447,7 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut pool.get_ok()).await;
 
-        let simple_train_schedule = simple_paced_train_changeset(train_schedule_set.id);
+        let simple_train_schedule = simple_paced_train_changeset(train_schedule_set.timetable_id);
         let train_schedule = simple_train_schedule
             .create(&mut pool.get_ok())
             .await
@@ -2481,15 +2484,12 @@ mod tests {
 
         let mut updated_train_schedule = simple_paced_train_base();
         updated_train_schedule.paced.as_mut().unwrap().interval =
-            chrono::Duration::minutes(30).try_into().unwrap();
+            jiff::SignedDuration::from_mins(30).try_into().unwrap();
 
-        app.put(&format!(
-            "/train_schedules/{}?timetable_id={}",
-            train_schedule.id, timetable.id
-        ))
-        .json(&json!(&updated_train_schedule))
-        .await
-        .assert_status_no_content();
+        app.put(&format!("/train_schedules/{}", train_schedule.id))
+            .json(&json!(&updated_train_schedule))
+            .await
+            .assert_status_no_content();
 
         let exceptions_after = TrainScheduleException::retrieve_exceptions_by_train_schedules(
             &mut pool.get_ok(),
@@ -2515,9 +2515,9 @@ mod tests {
             create_timetable_with_train_schedule_set(&mut pool.get_ok()).await;
 
         let source_train_schedule =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
         let target_train_schedule =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
 
         TrainScheduleLinkingChangeset::default()
             .timetable_id(timetable.id)
@@ -2531,21 +2531,21 @@ mod tests {
 
         let mut updated_train_schedule = simple_paced_train_base();
         updated_train_schedule.paced.as_mut().unwrap().interval =
-            chrono::Duration::minutes(30).try_into().unwrap();
+            jiff::SignedDuration::from_mins(30).try_into().unwrap();
 
-        app.put(&format!(
-            "/train_schedules/{}?timetable_id={}",
-            source_train_schedule.id, timetable.id
-        ))
-        .json(&json!(&updated_train_schedule))
-        .await
-        .assert_status_no_content();
+        app.put(&format!("/train_schedules/{}", source_train_schedule.id))
+            .json(&json!(&updated_train_schedule))
+            .await
+            .assert_status_no_content();
 
         let linkings = TrainScheduleLinking::list(&mut pool.get_ok(), SelectionSettings::new())
             .await
             .expect("Failed to fetch linkings");
 
-        assert!(linkings.is_empty());
+        assert!(
+            linkings.is_empty(),
+            "Expected linking to be empty, got {linkings:?}"
+        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -2553,27 +2553,21 @@ mod tests {
         let app = test_app!().skip_authz().build();
         let pool = app.db_pool();
 
-        let (timetable, train_schedule_set) =
+        let (_, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
 
         let mut paced_train_base = simple_paced_train_base();
         paced_train_base.paced.as_mut().unwrap().time_window =
-            Duration::minutes(90).try_into().unwrap();
+            SignedDuration::from_mins(90).try_into().unwrap();
         paced_train_base.paced.as_mut().unwrap().interval =
-            Duration::minutes(15).try_into().unwrap();
+            SignedDuration::from_mins(15).try_into().unwrap();
 
-        app.put(
-            format!(
-                "/train_schedules/{}?timetable_id={}",
-                paced_train.id, timetable.id
-            )
-            .as_str(),
-        )
-        .json(&json!(&paced_train_base))
-        .await
-        .assert_status_no_content();
+        app.put(&format!("/train_schedules/{}", paced_train.id))
+            .json(&json!(&paced_train_base))
+            .await
+            .assert_status_no_content();
 
         let updated_paced_train = models::TrainSchedule::retrieve(pool.get_ok(), paced_train.id)
             .await
@@ -2593,7 +2587,7 @@ mod tests {
 
         let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
         let train_schedule =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
 
         let _ = app
             .delete("/train_schedules/")
@@ -2627,7 +2621,7 @@ mod tests {
 
         let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
 
         let response = app
             .get(&format!("/train_schedules/{}", paced_train.id))
@@ -2635,6 +2629,7 @@ mod tests {
             .assert_status_ok()
             .json::<TrainScheduleResponse>();
 
+        assert_eq!(response.timetable_id, train_schedule_set.timetable_id);
         assert_eq!(
             response.train_schedule,
             train_schedule_schema_from_model(paced_train, vec![])
@@ -2665,14 +2660,14 @@ mod tests {
                 ..TrainOccurrence::fake()
             },
             paced: Some(Paced {
-                time_window: Duration::hours(1).try_into().unwrap(),
-                interval: Duration::minutes(15).try_into().unwrap(),
+                time_window: SignedDuration::from_hours(1).try_into().unwrap(),
+                interval: SignedDuration::from_mins(15).try_into().unwrap(),
                 exceptions: vec![],
             }),
         };
         let train_schedule: TrainScheduleChangeset = train_schedule_base.into();
         let train_schedule = train_schedule
-            .train_schedule_set_id(train_schedule_set.id)
+            .timetable_id(train_schedule_set.timetable_id)
             .create(&mut db_pool.get_ok())
             .await
             .expect("Failed to create paced train");
@@ -3279,14 +3274,14 @@ mod tests {
         let train_schedule = TrainSchedule {
             train_occurrence: schemas::TrainOccurrence::fake(),
             paced: Some(Paced {
-                time_window: Duration::hours(1).try_into().unwrap(),
-                interval: Duration::minutes(15).try_into().unwrap(),
+                time_window: SignedDuration::from_hours(1).try_into().unwrap(),
+                interval: SignedDuration::from_mins(15).try_into().unwrap(),
                 exceptions: vec![],
             }),
         };
         let train_schedule: TrainScheduleChangeset = train_schedule.into();
         let train_schedule = train_schedule
-            .train_schedule_set_id(train_schedule_set.id)
+            .timetable_id(train_schedule_set.timetable_id)
             .create(&mut db_pool.get_ok())
             .await
             .expect("Failed to create train schedule");
@@ -3482,14 +3477,14 @@ mod tests {
         let train_schedule = TrainSchedule {
             train_occurrence: schemas::TrainOccurrence::fake(),
             paced: Some(Paced {
-                time_window: Duration::hours(1).try_into().unwrap(),
-                interval: Duration::minutes(15).try_into().unwrap(),
+                time_window: SignedDuration::from_hours(1).try_into().unwrap(),
+                interval: SignedDuration::from_mins(15).try_into().unwrap(),
                 exceptions: vec![],
             }),
         };
         let train_schedule: TrainScheduleChangeset = train_schedule.into();
         let train_schedule = train_schedule
-            .train_schedule_set_id(train_schedule_set.id)
+            .timetable_id(train_schedule_set.timetable_id)
             .create(&mut db_pool.get_ok())
             .await
             .expect("Failed to create train schedule");
@@ -3674,7 +3669,7 @@ mod tests {
         let pool = app.db_pool();
         let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
         let user_no_grant = app.user("user", "User").create().await;
 
         let response: InternalError = app
@@ -3724,7 +3719,7 @@ mod tests {
         let small_infra = create_small_infra(&mut pool.get_ok()).await;
         let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
         let response: InternalError = app
             .get(
                 format!(
@@ -3765,7 +3760,7 @@ mod tests {
 
         let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
         let rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
         let small_infra = create_small_infra(&mut db_pool.get_ok()).await;
@@ -3788,7 +3783,7 @@ mod tests {
 
         assert_eq!(
             response,
-            PathfindingResult::Success(PathfindingResultSuccess {
+            PathfindingResult::Success(core_client::pathfinding::PathfindingResult {
                 path: TrainPath {
                     blocks: vec![],
                     routes: vec![],
@@ -3828,7 +3823,7 @@ mod tests {
         let rolling_stock = create_fast_rolling_stock(&mut db_pool.get_ok(), "R2D2").await;
         let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
         let mut paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
         paced_train.rolling_stock_name = rolling_stock.name;
         let small_infra = create_small_infra(&mut db_pool.get_ok()).await;
 
@@ -3916,7 +3911,7 @@ mod tests {
 
         let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
         let rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
         let small_infra = create_small_infra(&mut db_pool.get_ok()).await;
@@ -3949,7 +3944,7 @@ mod tests {
 
         let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
         let mut paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
         let rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
         paced_train.rolling_stock_name = rolling_stock.name;
@@ -3998,7 +3993,7 @@ mod tests {
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
 
         let train_schedule =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
         let rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), &train_schedule.rolling_stock_name)
                 .await;
@@ -4076,7 +4071,7 @@ mod tests {
         create_fast_rolling_stock(&mut db_pool.get_ok(), "R2D2").await;
 
         let train_schedule =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
 
         let change_train_name_exception = create_train_schedule_exception(
             &mut db_pool.get_ok(),
@@ -4106,7 +4101,7 @@ mod tests {
 
         assert_eq!(
             response,
-            PathfindingResult::Success(PathfindingResultSuccess {
+            PathfindingResult::Success(core_client::pathfinding::PathfindingResult {
                 path: TrainPath {
                     blocks: vec![],
                     routes: vec![],
@@ -4127,11 +4122,11 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train_valid =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
         let rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train_valid.rolling_stock_name)
                 .await;
-        let paced_train_fail = simple_paced_train_changeset(train_schedule_set.id)
+        let paced_train_fail = simple_paced_train_changeset(train_schedule_set.timetable_id)
             .rolling_stock_name("fail".to_string())
             .start_time(millisecond::i64::new(0))
             .create(&mut db_pool.get_ok())
@@ -4191,7 +4186,7 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
         create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
 
         // a user that can read the infra, but not the rolling stock of the train
@@ -4228,8 +4223,16 @@ mod tests {
         let projection = response
             .get(&paced_train.id)
             .expect("the train should be projected");
-        assert!(projection.train_schedule.is_empty());
-        assert!(projection.exceptions.is_empty());
+        assert!(
+            projection.train_schedule.is_empty(),
+            "Expected projection.train_schedule to be empty, got {:?}",
+            projection.train_schedule
+        );
+        assert!(
+            projection.exceptions.is_empty(),
+            "Expected projection.exceptions to be empty, got {:?}",
+            projection.exceptions
+        );
     }
 
     /// Even with a simulation, a train whose rolling stock the user cannot read is projected: like
@@ -4245,7 +4248,7 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
         create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
 
         // a user that can read the infra, but not the rolling stock of the train
@@ -4293,7 +4296,7 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
         create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
 
         // the very same user as above, without any grant on the rolling stock of the train
@@ -4342,13 +4345,13 @@ mod tests {
             create_fast_rolling_stock(&mut db_pool.get_ok(), "readable_rolling_stock").await;
         let unreadable_rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), "unreadable_rolling_stock").await;
-        let readable_train = simple_paced_train_changeset(train_schedule_set.id)
+        let readable_train = simple_paced_train_changeset(train_schedule_set.timetable_id)
             .train_name("readable".into())
             .rolling_stock_name(readable_rolling_stock.name.clone())
             .create(&mut db_pool.get_ok())
             .await
             .expect("failed to create train schedule");
-        let unreadable_train = simple_paced_train_changeset(train_schedule_set.id)
+        let unreadable_train = simple_paced_train_changeset(train_schedule_set.timetable_id)
             .train_name("unreadable".into())
             .rolling_stock_name(unreadable_rolling_stock.name.clone())
             .create(&mut db_pool.get_ok())
@@ -4408,7 +4411,11 @@ mod tests {
         let simulated = project(&authorized_user.info).await;
 
         // The unreadable train isn't simulated: its projection is empty
-        assert!(response[&unreadable_train.id].train_schedule.is_empty());
+        assert!(
+            response[&unreadable_train.id].train_schedule.is_empty(),
+            "Expected unreadable_train's train_schedule to be empty, got {:?}",
+            response[&unreadable_train.id].train_schedule
+        );
         // The readable train is simulated all the same
         assert_eq!(
             serde_json::to_value(&response[&readable_train.id]).unwrap(),
@@ -4416,7 +4423,11 @@ mod tests {
             "the readable train should be simulated"
         );
         // Otherwise the assertion above holds no matter how the projections are assembled
-        assert!(!simulated[&unreadable_train.id].train_schedule.is_empty());
+        assert!(
+            !simulated[&unreadable_train.id].train_schedule.is_empty(),
+            "Expected simulated unreadable_train's train_schedule to be non-empty, got {:?}",
+            simulated[&unreadable_train.id].train_schedule
+        );
     }
 
     /// Trains whose rolling stock the user cannot read don't prevent the other trains of the
@@ -4435,13 +4446,13 @@ mod tests {
             create_fast_rolling_stock(&mut db_pool.get_ok(), "readable_rolling_stock").await;
         let unreadable_rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), "unreadable_rolling_stock").await;
-        let readable_train = simple_paced_train_changeset(train_schedule_set.id)
+        let readable_train = simple_paced_train_changeset(train_schedule_set.timetable_id)
             .train_name("readable".into())
             .rolling_stock_name(readable_rolling_stock.name.clone())
             .create(&mut db_pool.get_ok())
             .await
             .expect("failed to create train schedule");
-        let unreadable_train = simple_paced_train_changeset(train_schedule_set.id)
+        let unreadable_train = simple_paced_train_changeset(train_schedule_set.timetable_id)
             .train_name("unreadable".into())
             .rolling_stock_name(unreadable_rolling_stock.name.clone())
             .create(&mut db_pool.get_ok())
@@ -4614,11 +4625,11 @@ mod tests {
             .await
             .assert_status_ok()
             .json();
-        assert!(response_unauthorized.is_empty());
+        assert_eq!(response_unauthorized, HashMap::new());
     }
 
-    fn pathfinding_result_success() -> PathfindingResultSuccess {
-        PathfindingResultSuccess {
+    fn pathfinding_result_success() -> core_client::pathfinding::PathfindingResult {
+        core_client::pathfinding::PathfindingResult {
             path: TrainPath {
                 blocks: vec![],
                 routes: vec![],
@@ -4667,12 +4678,16 @@ mod tests {
         let user = user_builder.create().await;
         let train_schedule = models::TrainSchedule::default()
             .into_changeset()
-            .train_schedule_set_id(train_schedule_set.id)
+            .timetable_id(train_schedule_set.timetable_id)
             .rolling_stock_name(rolling_stock.name)
             .path(path)
             .schedule(schedule)
-            .interval(TimeDelta::try_minutes(15))
-            .time_window(TimeDelta::try_hours(1))
+            .interval(Some(PgInterval::from_microseconds(
+                SignedDuration::from_mins(15).as_micros() as i64,
+            )))
+            .time_window(Some(PgInterval::from_microseconds(
+                SignedDuration::from_hours(1).as_micros() as i64,
+            )))
             .create(&mut db_pool.get_ok())
             .await
             .expect("Failed to create paced train");
@@ -4732,7 +4747,7 @@ mod tests {
             ],
             vec![ScheduleItem::new_with_stop(
                 "Mid_East_station",
-                Duration::new(0, 0).expect("Failed to parse duration"),
+                SignedDuration::new(0, 0),
             )],
             OperationalPointReference::Id {
                 operational_point: "Mid_West_station".into(),
@@ -4782,7 +4797,7 @@ mod tests {
             ],
             vec![ScheduleItem::new_with_stop(
                 "Mid_East_station",
-                Duration::new(0, 0).expect("Failed to parse duration"),
+                SignedDuration::new(0, 0),
             )],
             OperationalPointReference::Id {
                 operational_point: "Mid_West_station".into(),
@@ -4811,7 +4826,7 @@ mod tests {
             ],
             vec![ScheduleItem::new_with_stop(
                 "Mid_East_station",
-                Duration::new(0, 0).expect("Failed to parse duration"),
+                SignedDuration::new(0, 0),
             )],
             OperationalPointReference::Id {
                 operational_point: "Mid_West_station".into(),
@@ -4840,7 +4855,7 @@ mod tests {
             ],
             vec![ScheduleItem::new_with_stop(
                 "Mid_East_station",
-                Duration::new(0, 0).expect("Failed to parse duration"),
+                SignedDuration::new(0, 0),
             )],
             OperationalPointReference::Id {
                 operational_point: "West_station".into(),
@@ -4850,7 +4865,7 @@ mod tests {
         let track_occupancies: Vec<TrackSectionOccupancy> =
             response.await.assert_status_ok().json();
 
-        assert!(track_occupancies.is_empty());
+        assert_eq!(track_occupancies, []);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -4859,7 +4874,7 @@ mod tests {
         let db_pool = app.db_pool();
         let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
         let train_schedule =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
 
         let train_schedule_set_to_move = create_train_schedule_set(&mut db_pool.get_ok()).await;
 
@@ -4876,9 +4891,58 @@ mod tests {
             .await
             .expect("Failed to retrieve train schedule");
         assert_eq!(
-            train_schedule.unwrap().train_schedule_set_id,
-            train_schedule_set_to_move.id
+            train_schedule.unwrap().timetable_id,
+            train_schedule_set_to_move.timetable_id
         );
+
+        let response = app
+            .get(&format!(
+                "/train_schedules/{}",
+                move_form.train_schedule_ids[0]
+            ))
+            .await
+            .assert_status_ok()
+            .json::<TrainScheduleResponse>();
+        assert_eq!(
+            response.timetable_id,
+            train_schedule_set_to_move.timetable_id
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn move_unique_train_schedule_to_hourly_train_schedule_set() {
+        let app = test_app!().skip_authz().build();
+        let db_pool = app.db_pool();
+        let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
+        let unique_train_schedule = TrainSchedule {
+            train_occurrence: TrainOccurrence::fake(),
+            paced: None,
+        };
+        let train_schedule = TrainScheduleChangeset::from(unique_train_schedule)
+            .timetable_id(train_schedule_set.timetable_id)
+            .create(&mut db_pool.get_ok())
+            .await
+            .expect("Failed to create train schedule");
+        let hourly_train_schedule_set =
+            create_hourly_train_schedule_set(&mut db_pool.get_ok()).await;
+
+        let response: InternalError = app
+            .patch("/train_schedules/move")
+            .json(&MoveTrainSchedulesForm {
+                train_schedule_ids: vec![train_schedule.id],
+                train_schedule_set_id: hourly_train_schedule_set.id,
+            })
+            .await
+            .assert_status_internal_server_error()
+            .json();
+
+        // Only paced train schedules can be in an hourly train schedule set
+        assert_eq!(&response.error_type, "editoast:ModelError");
+        let train_schedule = models::TrainSchedule::retrieve(db_pool.get_ok(), train_schedule.id)
+            .await
+            .expect("Failed to retrieve train schedule")
+            .expect("The train schedule should still exist");
+        assert_eq!(train_schedule.timetable_id, train_schedule_set.timetable_id);
     }
 
     #[rstest]
@@ -4917,19 +4981,12 @@ mod tests {
             vec![
                 ScheduleItem {
                     at: "UNKNOWN_ID".into(),
-                    arrival: Some(PositiveDuration::new(
-                        Duration::new(300, 0).expect("Failed to parse duration"),
-                    )),
-                    stop_for: Some(PositiveDuration::new(
-                        Duration::new(120, 0).expect("Failed to parse duration"),
-                    )),
+                    arrival: Some(PositiveDuration::new(SignedDuration::new(300, 0))),
+                    stop_for: Some(PositiveDuration::new(SignedDuration::new(120, 0))),
                     reception_signal: ReceptionSignal::Open,
                     ..Default::default()
                 },
-                ScheduleItem::new_with_stop(
-                    "Mid_East_station",
-                    Duration::new(0, 0).expect("Failed to parse duration"),
-                ),
+                ScheduleItem::new_with_stop("Mid_East_station", SignedDuration::new(0, 0)),
             ],
             OperationalPointReference::Domestic {
                 country_code: "UNKNOWN_COUNTRY_CODE".into(),
@@ -4974,7 +5031,7 @@ mod tests {
             ],
             vec![ScheduleItem::new_with_stop(
                 "Mid_East_station",
-                Duration::new(0, 0).expect("Failed to parse duration"),
+                SignedDuration::new(0, 0),
             )],
             OperationalPointReference::Id {
                 operational_point: "Mid_West_station".into(),
@@ -4999,14 +5056,8 @@ mod tests {
                 PathItem::new_operational_point("North_station"),
             ],
             vec![
-                ScheduleItem::new_with_stop(
-                    "Mid_East_station",
-                    Duration::new(60, 0).expect("Failed to parse duration"),
-                ),
-                ScheduleItem::new_with_stop(
-                    "North_station",
-                    Duration::new(0, 0).expect("Failed to parse duration"),
-                ),
+                ScheduleItem::new_with_stop("Mid_East_station", SignedDuration::new(60, 0)),
+                ScheduleItem::new_with_stop("North_station", SignedDuration::new(0, 0)),
             ],
             OperationalPointReference::Id {
                 operational_point: "Mid_East_station".into(),
@@ -5016,7 +5067,7 @@ mod tests {
         let track_occupancies: Vec<TrackSectionOccupancy> =
             response.await.assert_status_ok().json();
 
-        assert!(track_occupancies.is_empty());
+        assert_eq!(track_occupancies, []);
     }
 
     #[test]
@@ -5039,8 +5090,8 @@ mod tests {
             path: vec![path_item.clone()],
             schedule: vec![ScheduleItem {
                 at: "item_1".into(),
-                arrival: Some(PositiveDuration::try_from(Duration::seconds(100)).unwrap()),
-                stop_for: Some(PositiveDuration::try_from(Duration::seconds(60)).unwrap()),
+                arrival: Some(PositiveDuration::try_from(SignedDuration::from_secs(100)).unwrap()),
+                stop_for: Some(PositiveDuration::try_from(SignedDuration::from_secs(60)).unwrap()),
                 reception_signal: ReceptionSignal::Open,
                 ..Default::default()
             }],
@@ -5097,7 +5148,7 @@ mod tests {
             &op_ref,
         );
 
-        assert!(result.is_empty());
+        assert_eq!(result, []);
     }
 
     #[test]
@@ -5124,8 +5175,8 @@ mod tests {
             ],
             schedule: vec![ScheduleItem {
                 at: "Mid_West_station".into(),
-                arrival: Some(PositiveDuration::try_from(Duration::seconds(100)).unwrap()),
-                stop_for: Some(PositiveDuration::try_from(Duration::seconds(60)).unwrap()),
+                arrival: Some(PositiveDuration::try_from(SignedDuration::from_secs(100)).unwrap()),
+                stop_for: Some(PositiveDuration::try_from(SignedDuration::from_secs(60)).unwrap()),
                 reception_signal: ReceptionSignal::Open,
                 ..Default::default()
             }],
@@ -5152,7 +5203,7 @@ mod tests {
             ],
             vec![ScheduleItem::new_with_stop(
                 "Mid_East_station",
-                Duration::new(0, 0).expect("Failed to parse duration"),
+                SignedDuration::new(0, 0),
             )],
             OperationalPointReference::Id {
                 operational_point: "Mid_West_station".into(),
@@ -5161,6 +5212,6 @@ mod tests {
         );
         let track_occupancies: Vec<TrackSectionOccupancy> =
             response.await.assert_status_ok().json();
-        assert!(!track_occupancies.is_empty());
+        assert_ne!(track_occupancies, []);
     }
 }

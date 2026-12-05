@@ -24,6 +24,7 @@ use common::geometry::GeoJsonPoint;
 use database::DbConnection;
 use database::DbConnectionPool;
 use editoast_derive::EditoastError;
+use editoast_derive::ViewError;
 use geos::Geom as _;
 use itertools::Itertools as _;
 use models::prelude::*;
@@ -61,6 +62,13 @@ use schemas::infra::OperationalPoint;
 use schemas::infra::OperationalPointPart;
 use schemas::infra::builtin_node_types_list;
 use schemas::train_schedule::OperationalPointReference;
+
+#[derive(Debug, Error, ViewError)]
+#[error("Infra '{infra_id}', could not be found")]
+#[view_error(status = NOT_FOUND, context, path = infra::not_found)]
+pub(in crate::views) struct InfraNotFound {
+    pub infra_id: i64,
+}
 
 #[derive(Debug, Error, EditoastError)]
 #[editoast_error(base_id = "infra")]
@@ -429,16 +437,24 @@ impl InfraPatchForm {
     ),
 )]
 pub(in crate::views) async fn put(
-    State(db_pool): State<Arc<DbConnectionPool>>,
-    Path(infra): Path<i64>,
+    Extension(authn_state): Extension<authentication::State>,
+    State(AppState {
+        db_pool, openfga, ..
+    }): State<AppState>,
+    Path(infra_id): Path<i64>,
     Json(patch): Json<InfraPatchForm>,
 ) -> Result<Json<Infra>> {
     let infra_cs: Changeset<Infra> = patch.into_changeset();
     let infra = infra_cs
-        .update_or_fail(&mut db_pool.get().await?, infra, || {
-            InfraApiError::NotFound { infra_id: infra }
+        .update_or_fail(&mut db_pool.get().await?, infra_id, || {
+            InfraApiError::NotFound { infra_id }
         })
         .await?;
+
+    v2::infra_privilege_check(authz::Infra(infra_id), InfraPrivilege::CanWrite)
+        .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
+        .await?;
+
     Ok(Json(infra))
 }
 
@@ -766,7 +782,9 @@ pub(in crate::views) async fn match_operational_points(
     let operational_points: Vec<Option<&OperationalPoint>> = operational_point_references
         .into_iter()
         // Retrieve related OP based on the input operational point identifier:
-        .map(|operational_point_reference| op_cache.get_reference(operational_point_reference))
+        .map(|operational_point_reference| {
+            op_cache.get_from_reference(&operational_point_reference)
+        })
         .collect_vec();
     let related_operational_points =
         populate_op_geo(&mut conn, infra_id, &operational_points).await?;
@@ -852,7 +870,7 @@ async fn populate_op_geo(
 pub mod tests {
     use authz::Role;
     use axum::http::StatusCode;
-    use core_client::CoreClient;
+    use core_client::SharedCoreClient;
     use core_client::mocking::MockingClient;
     use diesel::sql_query;
     use diesel::sql_types::BigInt;
@@ -1035,7 +1053,7 @@ pub mod tests {
             let pool = DbConnectionPool::for_tests();
             let app = test_app!()
                 .db_pool(pool)
-                .core_client(CoreClient::Mocked(MockingClient::default()))
+                .core_client(SharedCoreClient::Mocked(MockingClient::default()))
                 .build();
             let db_pool = app.db_pool();
             let infra_id = create_empty_infra(&mut db_pool.get_ok()).await.id;

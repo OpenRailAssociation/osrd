@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import i18next from 'i18next';
 import { describe, it, expect } from 'vitest';
 
 import type { PathItem, TrackSection } from 'common/api/osrdEditoastApi';
@@ -10,7 +10,10 @@ import { upsertTrackOffsetPathItemsInWaypoints } from '../helpers/upsertTrackOff
 Mocks the translation t function by stripping the namespace prefixes of the passed translation key and prefixing it with t_
 Example: tMock('main.requestedPoint') => 't_requestedPoint'
 */
-const tMock = ((key: string, _options?: unknown) => `t_${key.split('.').at(-1)}`) as TFunction;
+const tMock = i18next.createInstance(
+  { parseMissingKeyHandler: (key: string) => `t_${key.split('.').at(-1)}` },
+  () => {}
+).t;
 
 const buildTrackSection = (id: string, trackName: string): TrackSection => ({
   id,
@@ -40,10 +43,9 @@ const getOperationalPoints = (inputs: Op[]): PathWaypoint[] =>
     opId: null,
     pathItemKey: null,
     name: op.name,
-    uic: op.uic,
-    country_code: '??',
+    country_code: null,
     is_passenger_station: true,
-    main_code: '',
+    main_code: null,
     part: {
       track: op.track,
       position: op.positionOnTrack,
@@ -135,10 +137,9 @@ describe('upsertMapWaypointsInOperationalPoints', () => {
         waypointId: 'West_station',
         pathItemKey: null,
         name: 'West_station',
-        uic: 2,
-        country_code: '??',
+        country_code: null,
         is_passenger_station: true,
-        main_code: '',
+        main_code: null,
         part: {
           track: 'TA1',
           position: 500,
@@ -159,10 +160,9 @@ describe('upsertMapWaypointsInOperationalPoints', () => {
         waypointId: 'pathitem-2',
         pathItemKey: '2',
         name: 't_requestedPoint',
-        uic: 0,
-        country_code: '??',
+        country_code: null,
         is_passenger_station: false,
-        main_code: '',
+        main_code: null,
         part: {
           track: 'TA6',
           position: 7746000,
@@ -181,10 +181,9 @@ describe('upsertMapWaypointsInOperationalPoints', () => {
         waypointId: 'Mid_West_station',
         pathItemKey: null,
         name: 'Mid_West_station',
-        uic: 3,
-        country_code: '??',
+        country_code: null,
         is_passenger_station: true,
-        main_code: '',
+        main_code: null,
         part: {
           track: 'TC1',
           position: 550,
@@ -205,10 +204,9 @@ describe('upsertMapWaypointsInOperationalPoints', () => {
         waypointId: 'Mid_East_station',
         pathItemKey: null,
         name: 'Mid_East_station',
-        uic: 4,
-        country_code: '??',
+        country_code: null,
         is_passenger_station: true,
-        main_code: '',
+        main_code: null,
         part: {
           track: 'TD0',
           position: 14000,
@@ -281,10 +279,9 @@ describe('upsertMapWaypointsInOperationalPoints', () => {
         waypointId: 'pathitem-1',
         pathItemKey: '1',
         name: 't_requestedOrigin',
-        uic: 0,
-        country_code: '??',
+        country_code: null,
         is_passenger_station: false,
-        main_code: '',
+        main_code: null,
         part: {
           track: 'TA6',
           position: 6481000,
@@ -303,10 +300,9 @@ describe('upsertMapWaypointsInOperationalPoints', () => {
         waypointId: 'Mid_West_station',
         pathItemKey: null,
         name: 'Mid_West_station',
-        uic: 3,
-        country_code: '??',
+        country_code: null,
         is_passenger_station: true,
-        main_code: '',
+        main_code: null,
         part: {
           track: 'TC0',
           position: 550,
@@ -327,10 +323,9 @@ describe('upsertMapWaypointsInOperationalPoints', () => {
         waypointId: 'pathitem-2',
         pathItemKey: '2',
         name: 't_requestedPoint',
-        uic: 0,
-        country_code: '??',
+        country_code: null,
         is_passenger_station: false,
-        main_code: '',
+        main_code: null,
         part: {
           track: 'TC0',
           position: 679000,
@@ -349,10 +344,9 @@ describe('upsertMapWaypointsInOperationalPoints', () => {
         waypointId: 'pathitem-3',
         pathItemKey: '3',
         name: 't_requestedDestination',
-        uic: 0,
-        country_code: '??',
+        country_code: null,
         is_passenger_station: false,
-        main_code: '',
+        main_code: null,
         part: {
           track: 'TC0',
           position: 883000,
@@ -407,10 +401,9 @@ describe('upsertMapWaypointsInOperationalPoints', () => {
         waypointId: 'pathitem-1',
         pathItemKey: '1',
         name: 't_requestedOrigin',
-        uic: 0,
-        country_code: '??',
+        country_code: null,
         is_passenger_station: false,
-        main_code: '',
+        main_code: null,
         part: {
           track: 'TA6',
           position: 6481000,
@@ -429,10 +422,9 @@ describe('upsertMapWaypointsInOperationalPoints', () => {
         waypointId: 'pathitem-2',
         pathItemKey: '2',
         name: 't_requestedDestination',
-        uic: 0,
-        country_code: '??',
+        country_code: null,
         is_passenger_station: false,
-        main_code: '',
+        main_code: null,
         part: {
           track: 'TA6',
           position: 4733000,
@@ -503,10 +495,9 @@ describe('upsertMapWaypointsInOperationalPoints', () => {
         waypointId: 'West_station',
         pathItemKey: null,
         name: 'West_station',
-        uic: 2,
-        country_code: '??',
+        country_code: null,
         is_passenger_station: true,
-        main_code: '',
+        main_code: null,
         part: {
           track: 'TA1',
           position: 500,
@@ -527,10 +518,9 @@ describe('upsertMapWaypointsInOperationalPoints', () => {
         waypointId: 'Mid_West_station',
         pathItemKey: null,
         name: 'Mid_West_station',
-        uic: 3,
-        country_code: '??',
+        country_code: null,
         is_passenger_station: true,
-        main_code: '',
+        main_code: null,
         part: {
           track: 'TC1',
           position: 550,
@@ -551,10 +541,9 @@ describe('upsertMapWaypointsInOperationalPoints', () => {
         waypointId: 'Mid_East_station',
         pathItemKey: null,
         name: 'Mid_East_station',
-        uic: 4,
-        country_code: '??',
+        country_code: null,
         is_passenger_station: true,
-        main_code: '',
+        main_code: null,
         part: {
           track: 'TD0',
           position: 14000,

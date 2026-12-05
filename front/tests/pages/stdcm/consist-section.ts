@@ -1,7 +1,10 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import {
+  type ExpectedListing,
   expectFieldsToHaveValues,
+  expectListedItems,
+  filterItemsByName,
   handleAndVerifyInput,
   selectFirstDropDownItem,
 } from '../../utils';
@@ -17,6 +20,8 @@ class ConsistSection {
   readonly page: Page;
   private readonly tractionEngineField: Locator;
   private readonly tractionEngineAutocompleteList: Locator;
+  private readonly tractionEngineSuggestions: Locator;
+  private readonly tractionEngineSuggestion: (tractionEngineName: string) => Locator;
   private readonly towedRollingStockField: Locator;
   private readonly towedRollingStockAutocompleteList: Locator;
   private readonly tonnageField: Locator;
@@ -28,6 +33,9 @@ class ConsistSection {
     this.page = page;
     this.tractionEngineField = page.getByTestId('tractionEngine-input');
     this.tractionEngineAutocompleteList = page.getByTestId('traction-engine-list');
+    this.tractionEngineSuggestions = page.getByTestId('traction-engine-item');
+    this.tractionEngineSuggestion = (tractionEngineName) =>
+      filterItemsByName(this.tractionEngineSuggestions, tractionEngineName);
     this.towedRollingStockField = page.getByTestId('towedRollingStock-input');
     this.towedRollingStockAutocompleteList = page.getByTestId('towed-rolling-stock-list');
     this.tonnageField = page.getByTestId('tonnage-input');
@@ -84,10 +92,22 @@ class ConsistSection {
     };
   }
 
-  async verifyDefaultConsistFields(params: { defaultSpeedLimitTag: string }): Promise<void> {
+  async searchTractionEngineAndCheckSuggestions(
+    query: string,
+    expected: ExpectedListing
+  ): Promise<void> {
+    await expect(this.tractionEngineField).toBeEditable();
+    await this.tractionEngineField.fill(query);
+    await expectListedItems(this.tractionEngineSuggestion, expected);
+  }
+
+  async verifyDefaultConsistFields(params: {
+    defaultSpeedLimitTag: string;
+    defaultTowedRollingStock: string;
+  }): Promise<void> {
     await expectFieldsToHaveValues([
       [this.tractionEngineField, ''],
-      [this.towedRollingStockField, ''],
+      [this.towedRollingStockField, params.defaultTowedRollingStock],
       [this.tonnageField, ''],
       [this.lengthField, ''],
       [this.maxSpeedField, ''],
@@ -133,10 +153,13 @@ class ConsistSection {
     await this.selectSpeedLimitTag(speedLimitTag);
   }
 
-  async verifyConsistDetails(consistFields: ConsistFields): Promise<void> {
+  async verifyConsistDetails(
+    consistFields: ConsistFields,
+    defaultTowedRollingStock: string
+  ): Promise<void> {
     await expectFieldsToHaveValues([
       [this.tractionEngineField, consistFields.tractionEngine ?? ''],
-      [this.towedRollingStockField, consistFields.towedRollingStock ?? ''],
+      [this.towedRollingStockField, consistFields.towedRollingStock ?? defaultTowedRollingStock],
       [this.tonnageField, consistFields.tonnage ?? ''],
       [this.lengthField, consistFields.length ?? ''],
       [this.maxSpeedField, consistFields.maxSpeed ?? ''],

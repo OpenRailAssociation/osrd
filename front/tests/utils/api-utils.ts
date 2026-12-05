@@ -4,19 +4,15 @@ import { v4 as uuidv4 } from 'uuid';
 import type {
   ElectricalProfileSet,
   GetProjectsApiResponse,
-  LightElectricalProfileSet,
   GetInfraApiResponse,
   ProjectWithStudies,
   StudyWithScenarios,
   ScenarioWithDetails,
-  LightRollingStockWithLiveries,
   Project,
   Infra,
   Study,
   Scenario,
-  LightRollingStock,
   StdcmSearchEnvironment,
-  TowedRollingStock,
   PaginationStats,
   WorkerStatus,
   StdcmSearchEnvironmentCreateForm,
@@ -44,19 +40,35 @@ export const getApiContext = async (): Promise<APIRequestContext> =>
   });
 
 /**
+ * Handle API error responses by checking the status and throwing an error if the request failed.
+ *
+ * @param response - The response object from the API request.
+ * @param errorMessage - Optional. The error message to throw if the request fails.
+ * @throws {Error} - Throws an error if the response status is not OK.
+ */
+export function handleErrorResponse(response: APIResponse, errorMessage = 'API Request Failed') {
+  if (response.ok()) return;
+
+  throw new Error(`${errorMessage}: ${response.status()} ${response.statusText()}`);
+}
+
+/**
  * Send a GET request to the specified API endpoint with optional query parameters.
  *
  * @template T - Type of the response object.
  * @param url - The API endpoint URL.
  * @param params - Optional query parameters to include in the request.
+ * @param errorMessage - Optional. Custom error message thrown if the request failed.
  */
 export const getApiRequest = async <T>(
   url: string,
-  params?: { [key: string]: string | number | boolean }
+  params?: { [key: string]: string | number | boolean },
+  errorMessage = `GET ${url} failed`
 ): Promise<T> => {
   const apiContext = await getApiContext();
   try {
     const response = await apiContext.get(url, { params });
+    handleErrorResponse(response, errorMessage);
     return response.json() as T;
   } finally {
     await apiContext.dispose();
@@ -95,19 +107,6 @@ export const listApiRequest = async <T>(
     await apiContext.dispose();
   }
 };
-
-/**
- * Handle API error responses by checking the status and throwing an error if the request failed.
- *
- * @param response - The response object from the API request.
- * @param errorMessage - Optional. The error message to throw if the request fails.
- * @throws {Error} - Throws an error if the response status is not OK.
- */
-export function handleErrorResponse(response: APIResponse, errorMessage = 'API Request Failed') {
-  if (response.ok()) return;
-
-  throw new Error(`${errorMessage}: ${response.status()} ${response.statusText()}`);
-}
 
 /**
  * Send a POST request to the specified API endpoint with optional data and query parameters.
@@ -229,37 +228,6 @@ export const getScenario = async (studyId: number, scenarioName: string): Promis
 };
 
 /**
- * Retrieve rolling stock data by name.
- *
- * @param rollingStockName - The name of the rolling stock to retrieve.
- * @returns {Promise<RollingStock>} - The matching rolling stock data.
- */
-export const getRollingStock = async (rollingStockName: string): Promise<LightRollingStock> => {
-  const rollingStock: LightRollingStockWithLiveries = await getApiRequest(
-    `api/light_rolling_stock/name/${encodeURIComponent(rollingStockName)}`
-  );
-  return rollingStock;
-};
-
-/**
- * Retrieve electrical profile data by name.
- *
- * @param electricalProfileName - The name of the electrical profile to retrieve.
- * @returns {Promise<ElectricalProfileSet>} - The matching electrical profile data.
- */
-export const getElectricalProfile = async (
-  electricalProfileName: string
-): Promise<LightElectricalProfileSet> => {
-  const electricalProfiles: LightElectricalProfileSet[] = await getApiRequest(
-    `/api/electrical_profile_set`
-  );
-  const electricalProfile = electricalProfiles.find(
-    (e: LightElectricalProfileSet) => e.name === electricalProfileName
-  );
-  return electricalProfile!;
-};
-
-/**
  * Set a new electrical profile.
  */
 export const setElectricalProfile = async (): Promise<ElectricalProfileSet> => {
@@ -329,50 +297,4 @@ export async function deleteStdcmEnvironment(stdcmSearchEnvId: number): Promise<
     `/api/stdcm/search_environment/${stdcmSearchEnvId}`,
     `Failed to delete the STDCM search environment with id ${stdcmSearchEnvId}`
   );
-}
-
-/**
- * Retrieve a towed rolling stock by name.
- *
- * @param towedRollingStockName - The name of the towed rolling stock to retrieve.
- * @returns {Promise<TowedRollingStock >} - The matching towed rolling stock data .
- */
-export const getTowedRollingStockByName = async (
-  towedRollingStockName: string
-): Promise<TowedRollingStock | undefined> => {
-  const towedRollingStocks: TowedRollingStock[] = await listApiRequest('/api/towed_rolling_stock', {
-    page_size: 50,
-  });
-  const towedRollingStock = towedRollingStocks.find(
-    (t: TowedRollingStock) => t.name === towedRollingStockName
-  );
-  return towedRollingStock;
-};
-
-/**
- * Create a towed rolling stock using predefined data from the imported JSON file.
- *
- * @returns {Promise<TowedRollingStock>} - The created towed rolling stock.
- */
-export async function setTowedRollingStock(): Promise<TowedRollingStock> {
-  const towedRollingStockData: { name: string } = readJsonFile(
-    'tests/assets/stdcm/towed-rolling-stock/towed-rolling-stock.json'
-  );
-
-  // Check if the towed rolling stock already exists
-  const existingTowedRollingStock = await getTowedRollingStockByName(towedRollingStockData.name);
-  if (existingTowedRollingStock) {
-    logger.info(`Towed rolling stock with name "${towedRollingStockData.name}" already exists.`);
-    return existingTowedRollingStock;
-  }
-
-  // Create the towed rolling stock
-  const createdTowedRollingStock = await postApiRequest(
-    '/api/towed_rolling_stock',
-    towedRollingStockData,
-    undefined,
-    'Failed to create towed rolling stock'
-  );
-
-  return createdTowedRollingStock as TowedRollingStock;
 }

@@ -171,6 +171,7 @@ export type StdcmTranslations = {
   consist: {
     tractionEngine: string;
     towedRollingStock: string;
+    noTowedRollingStock: string;
     compositionCode: string;
     consistChange: string;
     loadingGauge: string;
@@ -248,6 +249,8 @@ export type StudyFrTranslations = {
 };
 
 export type ManageTrainScheduleTranslations = FlatTranslations & {
+  itineraryModal: FlatTranslations;
+  pathfindingErrors: FlatTranslations;
   pacedTrains: FlatTranslations;
   trainHeader: FlatTranslations & {
     allowances: FlatTranslations;

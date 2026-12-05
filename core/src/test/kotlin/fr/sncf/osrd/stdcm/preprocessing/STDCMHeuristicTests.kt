@@ -1,6 +1,7 @@
 package fr.sncf.osrd.stdcm.preprocessing
 
 import fr.sncf.osrd.api.ConsistSchedule
+import fr.sncf.osrd.api.StepType
 import fr.sncf.osrd.conflicts.SpacingResourceGenerator
 import fr.sncf.osrd.envelope.Envelope.Companion.make
 import fr.sncf.osrd.envelope.EnvelopeTestUtils
@@ -17,6 +18,7 @@ import fr.sncf.osrd.stdcm.infra_exploration.ExplorerStep
 import fr.sncf.osrd.stdcm.infra_exploration.InfraExplorer
 import fr.sncf.osrd.stdcm.infra_exploration.InfraExplorerWithEnvelopeImpl
 import fr.sncf.osrd.stdcm.infra_exploration.initInfraExplorers
+import fr.sncf.osrd.train.TestTrains.VERY_SHORT_FAST_TRAIN
 import fr.sncf.osrd.utils.DummyInfra
 import fr.sncf.osrd.utils.appendOnlyLinkedListOf
 import fr.sncf.osrd.utils.units.Distance
@@ -46,11 +48,36 @@ class STDCMHeuristicTests {
 
         val steps =
             listOf(
-                ExplorerStep(listOf(BlockLocation(blocks[0], Offset(50.meters))), null, false),
-                ExplorerStep(listOf(BlockLocation(blocks[1], Offset(25.meters))), null, false),
-                ExplorerStep(listOf(BlockLocation(blocks[1], Offset(75.meters))), null, true),
-                ExplorerStep(listOf(BlockLocation(blocks[2], Offset(0.meters))), null, true),
-                ExplorerStep(listOf(BlockLocation(blocks[3], Offset(100.meters))), 1.0, true),
+                ExplorerStep(
+                    locations = listOf(BlockLocation(blocks[0], Offset(50.meters))),
+                    duration = null,
+                    stepTypes = setOf(StepType.INPUT_WAYPOINT),
+                    inputStepIndex = 0,
+                ),
+                ExplorerStep(
+                    locations = listOf(BlockLocation(blocks[1], Offset(25.meters))),
+                    duration = null,
+                    stepTypes = setOf(StepType.INPUT_WAYPOINT),
+                    inputStepIndex = 1,
+                ),
+                ExplorerStep(
+                    locations = listOf(BlockLocation(blocks[1], Offset(75.meters))),
+                    duration = 0.0,
+                    stepTypes = setOf(StepType.INPUT_STOP),
+                    inputStepIndex = 2,
+                ),
+                ExplorerStep(
+                    locations = listOf(BlockLocation(blocks[2], Offset(0.meters))),
+                    duration = 0.0,
+                    stepTypes = setOf(StepType.INPUT_STOP),
+                    inputStepIndex = 3,
+                ),
+                ExplorerStep(
+                    locations = listOf(BlockLocation(blocks[3], Offset(100.meters))),
+                    duration = 1.0,
+                    stepTypes = setOf(StepType.INPUT_STOP),
+                    inputStepIndex = 4,
+                ),
             )
 
         val consistSchedule = ConsistSchedule(List(5) { STANDARD_TRAIN }, null)
@@ -130,8 +157,17 @@ class STDCMHeuristicTests {
 
         val steps =
             listOf(
-                ExplorerStep(listOf(BlockLocation(blocks[0], Offset(0.meters))), null, false),
-                ExplorerStep(listOf(BlockLocation(blocks[1], Offset(100.meters))), null, true),
+                ExplorerStep(
+                    locations = listOf(BlockLocation(blocks[0], Offset(0.meters))),
+                    duration = null,
+                    inputStepIndex = 0,
+                ),
+                ExplorerStep(
+                    locations = listOf(BlockLocation(blocks[1], Offset(100.meters))),
+                    duration = 0.0,
+                    inputStepIndex = 1,
+                    stepTypes = setOf(StepType.INPUT_STOP),
+                ),
             )
 
         val consistSchedule = ConsistSchedule(listOf(STANDARD_TRAIN, STANDARD_TRAIN), null)
@@ -200,9 +236,22 @@ class STDCMHeuristicTests {
 
         val steps =
             listOf(
-                ExplorerStep(listOf(BlockLocation(blocks[0], Offset(50.meters))), null, false),
-                ExplorerStep(listOf(BlockLocation(blocks[1], Offset(50.meters))), null, false),
-                ExplorerStep(listOf(BlockLocation(blocks[3], Offset(50.meters))), 1.0, true),
+                ExplorerStep(
+                    locations = listOf(BlockLocation(blocks[0], Offset(50.meters))),
+                    duration = null,
+                    inputStepIndex = 0,
+                ),
+                ExplorerStep(
+                    locations = listOf(BlockLocation(blocks[1], Offset(50.meters))),
+                    duration = null,
+                    inputStepIndex = 1,
+                ),
+                ExplorerStep(
+                    locations = listOf(BlockLocation(blocks[3], Offset(50.meters))),
+                    duration = 1.0,
+                    canBacktrack = true,
+                    inputStepIndex = 2,
+                ),
             )
 
         val consistSchedule = ConsistSchedule(List(3) { STANDARD_TRAIN }, null)
@@ -266,6 +315,104 @@ class STDCMHeuristicTests {
         )
     }
 
+    @Test
+    fun backtrackTest() {
+        /*
+        a ------> b ------> c
+           ^           ^
+           0           1 (backtrack)
+        a2 <----- b2 <----- c2
+               ^
+               2
+         */
+        val infra = DummyInfra()
+        val ab = infra.addBlock("a", "b", allowedSpeed = 1.0)
+        val bc = infra.addBlock("b", "c", allowedSpeed = 1.0)
+        val cb = infra.addBlock("c2", "b2", allowedSpeed = 1.0, oppositeOf = bc)
+        val ba = infra.addBlock("b2", "a2", allowedSpeed = 1.0, oppositeOf = ab)
+
+        val steps =
+            listOf(
+                ExplorerStep(listOf(BlockLocation(ab, Offset(30.meters))), inputStepIndex = 0),
+                ExplorerStep(
+                    locations =
+                        listOf(
+                            BlockLocation(bc, Offset(50.meters)),
+                            BlockLocation(cb, Offset(50.meters)),
+                        ),
+                    duration = 0.0,
+                    stepTypes = setOf(StepType.INPUT_STOP),
+                    canBacktrack = true,
+                    inputStepIndex = 1,
+                ),
+                ExplorerStep(
+                    locations = listOf(BlockLocation(ba, Offset(20.meters))),
+                    duration = 1.0,
+                    canBacktrack = true,
+                    inputStepIndex = 2,
+                ),
+            )
+
+        val consistSchedule = ConsistSchedule(List(3) { VERY_SHORT_FAST_TRAIN }, null)
+        val heuristic =
+            STDCMHeuristicBuilder(
+                    infra,
+                    infra,
+                    steps,
+                    Double.POSITIVE_INFINITY,
+                    maxSpeedEnvBuilder =
+                        CachedBlockMaxSpeedEnvBuilder(infra, infra, consistSchedule, steps, 2.0),
+                    allowance = null,
+                )
+                .build()
+
+        val trainLength = VERY_SHORT_FAST_TRAIN.length.meters
+        var explorers =
+            initInfraExplorers(
+                infra,
+                infra,
+                trainLength,
+                steps.first().locations.first(),
+                steps,
+            )
+        while (true) {
+            // Extend until the end
+            val next = explorers.flatMap { it.cloneAndExtendLookahead() }
+            if (next.isEmpty()) break
+            explorers = next
+        }
+        val explorer = explorers.single()
+        val fullTrainPath = explorer.buildFullPath(infra, infra)
+
+        val expectedTrainPathLength = (70 + 50 + 50 + 20 - trainLength.meters).meters
+        assertEquals(expectedTrainPathLength, fullTrainPath.length.meters)
+
+        val stopDelta = 1
+        val expectedTotalTravelTime = expectedTrainPathLength.meters + 2 * stopDelta
+        assertEquals(expectedTotalTravelTime, heuristic.bestTravelTime)
+
+        // Current block = 0
+        assertEquals(
+            expectedTotalTravelTime - 20.0,
+            getLocationRemainingTime(infra, explorer, 50.meters, heuristic),
+        )
+        explorer.moveForward() // Block = 1
+        assertEquals(
+            expectedTotalTravelTime - 70.0 - 10.0,
+            getLocationRemainingTime(infra, explorer, 10.meters, heuristic),
+        )
+        explorer.moveForward() // Block = 2
+        assertEquals(
+            40.0 + 20.0 + stopDelta,
+            getLocationRemainingTime(infra, explorer, 60.meters, heuristic),
+        )
+        explorer.moveForward() // Block = 3
+        assertEquals(
+            15.0 + stopDelta,
+            getLocationRemainingTime(infra, explorer, 5.meters, heuristic),
+        )
+    }
+
     /**
      * Returns the estimated remaining time at the given location. The instantiated stdcm edge
      * starts at edgeStart, the edgeOffset references this edge.
@@ -301,6 +448,7 @@ class STDCMHeuristicTests {
                 null,
                 Offset(0.meters),
                 null,
+                setOf(StepType.INPUT_WAYPOINT),
                 null,
                 null,
                 0.0,

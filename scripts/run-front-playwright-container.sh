@@ -4,7 +4,7 @@ set -euo pipefail
 
 CONTAINER_NAME="osrd-playwright"
 
-if ! docker ps --format '{{.Names}}' | grep -wq "$CONTAINER_NAME"; then
+if ! docker ps --format '{{.Names}}' | grep -Fx -- "$CONTAINER_NAME" >/dev/null; then
   echo "Error: Container '$CONTAINER_NAME' is not running."
   exit 1
 fi

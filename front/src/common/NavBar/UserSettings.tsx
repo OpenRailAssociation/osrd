@@ -53,7 +53,7 @@ const UserSettings = () => {
   };
 
   useEffect(() => {
-    if (!impersonatedUser) getUserList(inputValue);
+    if (!impersonatedUser) void getUserList(inputValue);
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [inputValue, impersonatedUser]);
 
@@ -63,7 +63,7 @@ const UserSettings = () => {
   const handleSubjectSelection = useCallback(
     (subject: SearchResultItemUser | undefined) => {
       if (subject) {
-        impersonate(subject);
+        void impersonate(subject);
         closeModal();
       }
     },
@@ -126,6 +126,7 @@ const UserSettings = () => {
             <div className="font-weight-medium mb-2 mt-2">{t('nav-bar.impersonation')}</div>
             <ComboBox
               id="impersonation"
+              testIdPrefix="impersonation"
               value={impersonatedUser}
               getSuggestionLabel={(subject) => subject.name}
               onSelectSuggestion={handleSubjectSelection}

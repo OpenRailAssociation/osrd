@@ -19,8 +19,8 @@ use core_client::pathfinding::PathfindingCoreResult;
 use core_client::pathfinding::PathfindingInputError;
 use core_client::pathfinding::PathfindingNotFound;
 use core_client::pathfinding::PathfindingRequest;
-use core_client::pathfinding::PathfindingResultSuccess;
 use database::DbConnection;
+use editoast_derive::EditoastError;
 use educe::Educe;
 use itertools::Itertools as _;
 use ordered_float::OrderedFloat;
@@ -33,6 +33,7 @@ use schemas::train_schedule::PathItemLocation;
 use schemas::train_schedule::TrainScheduleLike;
 use serde::Deserialize;
 use serde::Serialize;
+use thiserror::Error;
 use tracing::debug;
 use tracing::info;
 use unit_system::units;
@@ -42,11 +43,21 @@ use crate::AppState;
 use crate::authentication;
 use crate::error::Result;
 use crate::views::AuthorizationError;
-use crate::views::path::PathfindingError;
 use crate::views::path::operational_point_cache::OperationalPointCache;
 use crate::views::timetable::PhysicsConsistParameters;
 use models::Infra;
 use models::prelude::*;
+
+#[derive(Debug, Error, EditoastError)]
+#[editoast_error(base_id = "pathfinding")]
+pub enum PathfindingError {
+    #[error("Infra '{infra_id}', could not be found")]
+    #[editoast_error(status = 404)]
+    InfraNotFound { infra_id: i64 },
+    #[error(transparent)]
+    #[editoast_error(status = 500)]
+    Database(#[from] models::Error),
+}
 
 /// Path input is described by some rolling stock information
 /// and a list of path waypoints
@@ -181,11 +192,11 @@ impl From<PathfindingInput> for core_task::PathfindingConsist {
     }
 }
 
+#[editoast_derive::title_variants]
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, ToSchema)]
 #[serde(tag = "status", rename_all = "snake_case")]
-#[schema(title_variants)]
 pub enum PathfindingResult {
-    Success(PathfindingResultSuccess),
+    Success(core_client::pathfinding::PathfindingResult),
     Failure(PathfindingFailure),
 }
 
@@ -247,10 +258,10 @@ impl From<PathfindingCoreResult> for PathfindingResult {
     }
 }
 
+#[editoast_derive::title_variants]
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, ToSchema, Educe)]
 #[educe(Default)]
 #[serde(tag = "failed_status", rename_all = "snake_case")]
-#[schema(title_variants)]
 pub enum PathfindingFailure {
     PathfindingInputError(PathfindingInputError),
     #[educe(Default)]
@@ -274,11 +285,11 @@ pub(in crate::views) async fn post(
     State(AppState {
         db_pool,
         valkey_client,
-        core_client,
         openfga,
         ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
+    Extension(core_client): Extension<CoreClient>,
     Path(infra_id): Path<i64>,
     Json(path_input): Json<PathfindingInput>,
 ) -> Result<Json<PathfindingResult>> {
@@ -311,7 +322,7 @@ pub(in crate::views) async fn post(
 async fn pathfinding_blocks_batch(
     conn: DbConnection,
     valkey_conn: &mut cache::Connection,
-    core: Arc<CoreClient>,
+    core: CoreClient,
     infra: &Infra,
     pathfinding_inputs: &[PathfindingInput],
     app_version: Option<&str>,
@@ -401,7 +412,7 @@ async fn pathfinding_blocks_batch(
     );
     let mut futures = vec![];
     for request in &pathfinding_requests {
-        futures.push(Box::pin(request.fetch(core.as_ref(), Headers::default())));
+        futures.push(Box::pin(request.fetch(&core, Headers::default())));
     }
     let computed_paths: Vec<_> = futures::future::join_all(futures)
         .await
@@ -476,7 +487,7 @@ pub struct TrainScheduleWithConsist<T: TrainScheduleLike> {
 pub async fn pathfinding_from_train_batch<T: TrainScheduleLike>(
     conn: DbConnection,
     valkey: &mut cache::Connection,
-    core: Arc<CoreClient>,
+    core: CoreClient,
     infra: &Infra,
     train_schedules_with_consists: &[TrainScheduleWithConsist<T>],
     app_version: Option<&str>,
@@ -522,7 +533,6 @@ pub mod tests {
     use core_client::mocking::MockingClient;
     use core_client::pathfinding::InvalidPathItem;
     use core_client::pathfinding::PathfindingInputError;
-    use core_client::pathfinding::PathfindingResultSuccess;
     use core_client::pathfinding::TrainPath;
     use pretty_assertions::assert_eq;
     use schemas::rolling_stock::LoadingGaugeType;
@@ -558,7 +568,7 @@ pub mod tests {
     }
 
     fn pathfinding_result(length: u64) -> PathfindingResult {
-        PathfindingResult::Success(PathfindingResultSuccess {
+        PathfindingResult::Success(core_client::pathfinding::PathfindingResult {
             path: TrainPath {
                 blocks: vec![],
                 routes: vec![],

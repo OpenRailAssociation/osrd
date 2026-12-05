@@ -11,6 +11,7 @@ use crate::views::timetable::simulation;
 use crate::views::timetable::simulation::SimulationResponseSuccess;
 use crate::views::timetable::simulation::train_simulation_ordered_batch;
 use authz::v2;
+use core_client::CoreClient;
 use models::Infra;
 use models::LevelCrossingModel;
 use models::Timetable;
@@ -20,11 +21,11 @@ use models::train_schedule::OccurrenceId;
 use axum::Extension;
 use axum::extract::Json;
 use axum::extract::State;
-use chrono::Duration;
 use core_client::pathfinding::TrackRange;
 use core_client::simulation::ReportTrain;
 use editoast_derive::EditoastError;
 use itertools::Itertools as _;
+use jiff::SignedDuration;
 use models::TrainScheduleException;
 use models::prelude::*;
 use models::rolling_stock::RollingStock;
@@ -102,11 +103,11 @@ pub(in crate::views) async fn occupancy(
         config,
         db_pool,
         valkey_client,
-        core_client,
         openfga,
         ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
+    Extension(core_client): Extension<CoreClient>,
     Json(LevelCrossingOccupancyForm {
         train_ids,
         level_crossing_ids,
@@ -227,6 +228,7 @@ pub(in crate::views) async fn occupancy(
             |((occurrence_id, train_schedule), (simulation, pathfinding))| {
                 rolling_stock_lengths
                     .get(&train_schedule.rolling_stock_name)
+                    .copied()
                     .zip(Some((
                         occurrence_id,
                         train_schedule,
@@ -248,7 +250,7 @@ pub(in crate::views) async fn occupancy(
                 simulation,
                 pathfinding,
                 train_schedule.start_time,
-                rolling_stock_length,
+                *rolling_stock_length,
             ) {
                 level_crossing_occupancies.push(occupancy);
             }
@@ -264,7 +266,7 @@ fn find_level_crossing_occupancy(
     simulation: &simulation::Response,
     pathfinding: &PathfindingResult,
     start_time: Offset,
-    rolling_stock_length: &u64,
+    rolling_stock_length: u64,
 ) -> Option<LevelCrossingOccupancy> {
     // Check simulation results
     let (report_train, pathfinding_success) = match (simulation, pathfinding) {
@@ -291,10 +293,10 @@ fn find_level_crossing_occupancy(
 
     // Compute the occupancy time window
     let time_window = find_occupancy_time_window(
-        &direction,
+        direction,
         report_train,
         level_crossing,
-        &lc_position,
+        lc_position,
         &matched_track_offset,
         start_time,
         rolling_stock_length,
@@ -323,13 +325,13 @@ fn find_level_crossing_intersection(
 }
 
 fn find_occupancy_time_window(
-    direction: &Direction,
+    direction: Direction,
     report_train: &ReportTrain,
     level_crossing: &LevelCrossing,
-    lc_position: &u64,
+    lc_position: u64,
     matched_track_offset: &TrackOffset,
     start_time: Offset,
-    rolling_stock_length: &u64,
+    rolling_stock_length: u64,
 ) -> Option<TimeWindow> {
     let pedal_position =
         find_pedal_position(direction, lc_position, level_crossing, matched_track_offset)?;
@@ -348,15 +350,15 @@ fn find_occupancy_time_window(
 
     Some(TimeWindow {
         time_begin: start_time + millisecond::i64::new(arrival_time),
-        duration: Duration::milliseconds(leaving_time - arrival_time)
+        duration: SignedDuration::from_millis(leaving_time - arrival_time)
             .try_into()
             .expect("leaving_time should be greater than arrival_time"),
     })
 }
 
 fn find_pedal_position(
-    direction: &Direction,
-    lc_position: &u64,
+    direction: Direction,
+    lc_position: u64,
     level_crossing: &LevelCrossing,
     matched_track_offset: &TrackOffset,
 ) -> Option<u64> {
@@ -386,11 +388,10 @@ mod tests {
     use authz::InfraGrant;
     use authz::Role;
     use authz::RollingStockGrant;
-    use chrono::TimeDelta;
+    use axum::http::StatusCode;
     use core_client::mocking::MockingClient;
-    use core_client::pathfinding::PathfindingResultSuccess;
     use core_client::pathfinding::TrainPath;
-    use reqwest::StatusCode;
+    use diesel::data_types::PgInterval;
     use schemas::infra::LevelCrossingPart;
     use schemas::train_schedule::PathItem;
 
@@ -451,8 +452,8 @@ mod tests {
         assert!(result.is_none());
     }
 
-    fn pathfinding_result_success() -> PathfindingResultSuccess {
-        PathfindingResultSuccess {
+    fn pathfinding_result_success() -> core_client::pathfinding::PathfindingResult {
+        core_client::pathfinding::PathfindingResult {
             path: TrainPath {
                 blocks: vec![],
                 routes: vec![],
@@ -583,7 +584,7 @@ mod tests {
             .await
             .expect("Failed to create level crossing");
 
-        let train = create_train(app, train_schedule_set.id, &rolling_stock.name).await;
+        let train = create_train(app, train_schedule_set.timetable_id, &rolling_stock.name).await;
 
         let form = LevelCrossingOccupancyForm {
             train_ids: vec![train.id],
@@ -599,19 +600,23 @@ mod tests {
     /// over an hour
     async fn create_train(
         app: &TestApp,
-        train_schedule_set_id: i64,
+        timetable_id: i64,
         rolling_stock_name: &str,
     ) -> TrainSchedule {
         TrainSchedule::default()
             .into_changeset()
-            .train_schedule_set_id(train_schedule_set_id)
+            .timetable_id(timetable_id)
             .rolling_stock_name(rolling_stock_name.to_string())
             .path(vec![
                 PathItem::new_operational_point("Mid_West_station"),
                 PathItem::new_operational_point("Mid_East_station"),
             ])
-            .interval(Some(TimeDelta::minutes(15)))
-            .time_window(Some(TimeDelta::hours(1)))
+            .interval(Some(PgInterval::from_microseconds(
+                SignedDuration::from_mins(15).as_micros() as i64,
+            )))
+            .time_window(Some(PgInterval::from_microseconds(
+                SignedDuration::from_hours(1).as_micros() as i64,
+            )))
             .create(&mut app.db_pool().get_ok())
             .await
             .expect("Failed to create train")
@@ -658,7 +663,7 @@ mod tests {
             occupancy.time_window.time_begin,
             train.start_time + millisecond::i64::new(10)
         );
-        assert_eq!(occupancy.time_window.duration.num_milliseconds(), 55);
+        assert_eq!(occupancy.time_window.duration.as_millis(), 55);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -733,7 +738,7 @@ mod tests {
                 .await;
         let unreadable_train = create_train(
             &app,
-            readable_train.train_schedule_set_id,
+            readable_train.timetable_id,
             &unreadable_rolling_stock.name,
         )
         .await;

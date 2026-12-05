@@ -9,6 +9,8 @@ import { updateTrainIdUsedForProjection } from 'reducers/simulationResults';
 import { useAppDispatch } from 'store';
 import { parseNumber } from 'utils/strings';
 
+import useUrlOrStorageParam from './useUrlOrStorageParam';
+
 type SimulationParams = {
   scenarioId: string;
 };
@@ -19,9 +21,15 @@ const useScenario = () => {
 
   const { scenarioId: urlScenarioId } = useParams() as SimulationParams;
 
-  const [sandboxId, setSandboxId] = useState<number>();
+  // The sandbox is stored per timetable, so that we never use the sandbox of another timetable
+  // while the one of the active timetable is loading
+  const [sandboxIdByTimetableId, setSandboxIdByTimetableId] = useState<
+    Partial<Record<number, number>>
+  >({});
 
   const scenarioId = useMemo(() => parseNumber(urlScenarioId), [urlScenarioId]);
+
+  const { getParamFromUrlOrStorage, setParamsInUrlAndStorage } = useUrlOrStorageParam('timetable');
 
   const {
     data: scenario,
@@ -35,11 +43,18 @@ const useScenario = () => {
       : skipToken
   );
 
+  // The active timetable is the one from the URL, or else from the local storage, or else the first one.
+  const savedTimetableId = getParamFromUrlOrStorage('timetable');
+  const currentTimetable =
+    scenario?.timetable_summaries.find(({ id }) => id.toString() === savedTimetableId) ??
+    scenario?.timetable_summaries.at(0);
+  const sandboxId = currentTimetable ? sandboxIdByTimetableId[currentTimetable.id] : undefined;
+
   const { currentData: trainScheduleSets } =
     osrdEditoastApi.endpoints.getTimetableByIdTrainScheduleSets.useQuery(
-      scenario
+      currentTimetable
         ? {
-            id: scenario.timetable_summaries[0].id, // TODO: adapt once the front handles multiple timetable per scenario
+            id: currentTimetable.id,
           }
         : skipToken
     );
@@ -57,6 +72,14 @@ const useScenario = () => {
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [scenario]);
 
+  const currentTimetableId = currentTimetable?.id;
+  useEffect(() => {
+    if (currentTimetableId !== undefined) {
+      void setParamsInUrlAndStorage('timetable', currentTimetableId.toString());
+    }
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  }, [currentTimetableId]);
+
   useEffect(() => {
     if (isScenarioError && errorScenario) throw errorScenario;
   }, [isScenarioError, errorScenario]);
@@ -69,6 +92,9 @@ const useScenario = () => {
 
   // Ensure a sandbox train schedule set exists and is linked to the timetable
   useEffect(() => {
+    const saveSandboxId = (timetableId: number, id: number) =>
+      setSandboxIdByTimetableId((prev) => ({ ...prev, [timetableId]: id }));
+
     const checkAndCreateSandbox = async (timetableId: number, timetableType: TimetableType) => {
       const sandbox = await postTrainScheduleSets({
         trainScheduleSetForm: {
@@ -79,7 +105,7 @@ const useScenario = () => {
         },
       }).unwrap();
 
-      setSandboxId(sandbox.id);
+      saveSandboxId(timetableId, sandbox.id);
 
       await linkTrainscheduleSetToTimetable({
         id: timetableId,
@@ -87,21 +113,20 @@ const useScenario = () => {
       }).unwrap();
     };
 
-    if (!trainScheduleSets || !scenario) return;
+    if (!trainScheduleSets || !currentTimetable) return;
 
     const sandbox = trainScheduleSets.find((tss) => !tss.name);
 
     if (sandbox) {
-      setSandboxId(sandbox.id);
+      saveSandboxId(currentTimetable.id, sandbox.id);
       return;
     }
 
-    // TODO: adapt once the front handles multiple timetable per scenario
-    checkAndCreateSandbox(scenario.timetable_summaries[0].id, scenario.timetable_summaries[0].type);
+    void checkAndCreateSandbox(currentTimetable.id, currentTimetable.type);
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
-  }, [trainScheduleSets, scenario?.timetable_summaries]);
+  }, [trainScheduleSets, currentTimetable?.id, currentTimetable?.type]);
 
-  return { scenario, sandboxId };
+  return { scenario, timetable: currentTimetable, sandboxId };
 };
 
 export default useScenario;

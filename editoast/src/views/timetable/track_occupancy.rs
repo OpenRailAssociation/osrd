@@ -1,4 +1,3 @@
-use core_client::pathfinding::PathfindingResultSuccess;
 use core_client::simulation::ReportTrain;
 use schemas::infra::TrackOffset;
 use schemas::primitives::NonBlankString;
@@ -28,7 +27,7 @@ pub(super) struct TrackOccupancy {
 struct OccupancyContext<'a> {
     op_id: &'a str,
     report_train: Option<&'a ReportTrain>,
-    pathfinding_success: Option<&'a PathfindingResultSuccess>,
+    pathfinding_success: Option<&'a core_client::pathfinding::PathfindingResult>,
     matching_index: Option<usize>,
     schedule_item: Option<&'a ScheduleItem>,
 }
@@ -36,9 +35,9 @@ struct OccupancyContext<'a> {
 /// Position of an operational point on a path, relative to the input path items.
 /// If the OP matches an input path item, it is located using this path item's key,
 /// else, if the path just passes by the OP, it is located using its previous and following path items keys
+#[editoast_derive::title_variants]
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, ToSchema)]
 #[serde(tag = "type", rename_all = "snake_case")]
-#[schema(title_variants)]
 pub(super) enum PathItemRelativeLocation {
     ExactPathItem {
         /// Path item key, when the operational point matches an item in the input path
@@ -147,7 +146,7 @@ fn get_arrival_time(
                 context
                     .schedule_item
                     .and_then(|s| s.arrival.as_ref())
-                    .map(|a| a.num_milliseconds())
+                    .map(|a| a.as_millis() as i64)
             });
     }
     if let (Some(report_train), Some(pathfinding_success)) =
@@ -322,14 +321,14 @@ pub mod tests {
     use crate::error::InternalError;
     use crate::views::path::pathfinding::PathfindingFailure;
     use crate::views::timetable::simulation::SimulationResponseSuccess;
-    use chrono::Duration;
+    use axum::http::StatusCode;
     use core_client::pathfinding::PathfindingNotFound;
     use core_client::pathfinding::TrackRange;
     use core_client::simulation::CompleteReportTrain;
     use core_client::simulation::ReportTrain;
+    use jiff::SignedDuration;
     use models::OperationalPointModel;
     use pretty_assertions::assert_eq;
-    use reqwest::StatusCode;
     use rstest::rstest;
     use schemas::fixtures::ms_since_epoch;
     use schemas::infra::Direction;
@@ -369,7 +368,7 @@ pub mod tests {
         track_section: Identifier,
         path_item_positions: Vec<u64>,
     ) -> PathfindingResult {
-        PathfindingResult::Success(PathfindingResultSuccess {
+        PathfindingResult::Success(core_client::pathfinding::PathfindingResult {
             path: core_client::pathfinding::TrainPath {
                 blocks: vec![],
                 routes: vec![],
@@ -488,7 +487,7 @@ pub mod tests {
                     at: "path_item_2".into(),
                     arrival: None,
                     stop_for: Some(
-                        PositiveDuration::try_from(Duration::milliseconds(300000)).unwrap(),
+                        PositiveDuration::try_from(SignedDuration::from_millis(300000)).unwrap(),
                     ),
                     reception_signal: ReceptionSignal::Open,
                     ..Default::default()
@@ -496,10 +495,10 @@ pub mod tests {
                 ScheduleItem {
                     at: "path_item_3".into(),
                     arrival: Some(
-                        PositiveDuration::try_from(Duration::milliseconds(5000)).unwrap(),
+                        PositiveDuration::try_from(SignedDuration::from_millis(5000)).unwrap(),
                     ),
                     stop_for: Some(
-                        PositiveDuration::try_from(Duration::milliseconds(200000)).unwrap(),
+                        PositiveDuration::try_from(SignedDuration::from_millis(200000)).unwrap(),
                     ),
                     reception_signal: ReceptionSignal::Open,
                     ..Default::default()
@@ -561,7 +560,7 @@ pub mod tests {
             );
             assert_eq!(
                 *duration,
-                PositiveDuration::try_from(Duration::milliseconds(expected_stop_duration_ms))
+                PositiveDuration::try_from(SignedDuration::from_millis(expected_stop_duration_ms))
                     .unwrap()
             );
             let expected_location_path_item = match op_id {
@@ -646,9 +645,9 @@ pub mod tests {
             ],
             schedule: vec![ScheduleItem {
                 at: "op_2".into(),
-                arrival: Some(PositiveDuration::try_from(Duration::minutes(5)).unwrap()),
+                arrival: Some(PositiveDuration::try_from(SignedDuration::from_mins(5)).unwrap()),
                 stop_for: Some(
-                    PositiveDuration::try_from(Duration::seconds(0))
+                    PositiveDuration::try_from(SignedDuration::from_secs(0))
                         .expect("Failed to parse duration"),
                 ),
                 reception_signal: ReceptionSignal::Open,
@@ -755,7 +754,7 @@ pub mod tests {
                     at: "path_item_2".into(),
                     arrival: None,
                     stop_for: Some(
-                        PositiveDuration::try_from(Duration::milliseconds(1000)).unwrap(),
+                        PositiveDuration::try_from(SignedDuration::from_millis(1000)).unwrap(),
                     ),
                     reception_signal: ReceptionSignal::Open,
                     ..Default::default()
@@ -763,7 +762,7 @@ pub mod tests {
                 ScheduleItem {
                     at: "path_item_3".into(),
                     arrival: Some(
-                        PositiveDuration::try_from(Duration::milliseconds(5000)).unwrap(),
+                        PositiveDuration::try_from(SignedDuration::from_millis(5000)).unwrap(),
                     ),
                     stop_for: None,
                     reception_signal: ReceptionSignal::Open,

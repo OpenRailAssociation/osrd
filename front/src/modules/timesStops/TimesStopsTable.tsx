@@ -25,6 +25,7 @@ import { NO_POWER_RESTRICTION } from 'modules/powerRestriction/consts';
 import { useDateTimeLocale } from 'utils/date';
 import { type Duration, type StartTime, startTimeToMs, subtractStartTime } from 'utils/duration';
 
+import DistanceCell, { formatDisplayedDistance } from './DistanceCell';
 import DurationCell, { type DurationCellHandle } from './DurationCell';
 import { getRowsToUpdateFromSimulation } from './helpers/fillTimesFromSimulation';
 import type { PowerRestrictionBlockInfo } from './helpers/powerRestrictionIncompatibility';
@@ -77,6 +78,7 @@ declare module '@tanstack/react-table' {
     onPowerRestrictionChange: (row: TimesStopsRow, value: string | null) => void;
     onApplyTimesFromSimulation: (field: RequestedTimeField, mode: TimeFillMode) => void;
     onReferenceBaseArrivalChange: (row: TimesStopsRow, arrival: StartTime | null) => void;
+    onReferencePositionChange: (row: TimesStopsRow, position: number | null) => void;
   }
 }
 
@@ -164,6 +166,7 @@ type TimesStopsTableProps = {
   rows: TimesStopsRow[];
   startTime: StartTime;
   isValid: boolean;
+  pathFound: boolean;
   isComputedDataPending?: boolean;
   availablePowerRestrictions: string[];
   powerRestrictionWarningCount?: number;
@@ -188,13 +191,14 @@ type TimesStopsTableProps = {
   onPowerRestrictionChange: (row: TimesStopsRow, value: string | null) => void;
   onApplyTimesFromSimulation: (field: RequestedTimeField, mode: TimeFillMode) => void;
   onReferenceBaseArrivalChange: (row: TimesStopsRow, arrival: StartTime | null) => void;
+  onReferencePositionChange: (row: TimesStopsRow, position: number | null) => void;
 };
 
 const tableFeatureSet = tableFeatures({ columnVisibilityFeature });
 export type TimesStopsTableFeatures = typeof tableFeatureSet;
 const columnHelper = createColumnHelper<TimesStopsTableFeatures, TimesStopsRow>();
 const getTimeCellKey = (rowIndex: number, columnId: string) => `${rowIndex}-${columnId}`;
-type TabbableCellColumnId = 'requestedArrival' | 'stopDuration' | 'requestedDeparture';
+type TabbableCellColumnId = 'requestedArrival' | 'stopDuration' | 'requestedDeparture' | 'position';
 type TabbableCellHandle = TimeCellHandle | DurationCellHandle;
 type TimeCellTabEntry = {
   next: string | null;
@@ -215,6 +219,7 @@ const TimesStopsTable = ({
   rows,
   startTime,
   isValid,
+  pathFound,
   isComputedDataPending,
   availablePowerRestrictions,
   powerRestrictionWarningCount = 0,
@@ -227,16 +232,15 @@ const TimesStopsTable = ({
   onPowerRestrictionChange,
   onApplyTimesFromSimulation,
   onReferenceBaseArrivalChange,
+  onReferencePositionChange,
 }: TimesStopsTableProps) => {
   const { t } = useTranslation('translation', { keyPrefix: 'timeStopTable' });
   const dateTimeLocale = useDateTimeLocale();
-  const { scenario } = useScenarioContext();
+  const { timetableType } = useScenarioContext();
   const scheduleNotHonored = rows.some((row) => row.stepStatus === 'scheduleNotHonored');
   const cellHandlesRef = useRef<Map<string, TabbableCellHandle>>(new Map());
   const cellTabOrderRef = useRef<Map<string, TimeCellTabEntry>>(new Map());
-  // TODO: adapt once the front handles multiple timetable per scenario
-  const startTimeCellType: 'time' | 'duration' =
-    scenario.timetable_summaries[0].type === 'CALENDAR' ? 'time' : 'duration';
+  const startTimeCellType: 'time' | 'duration' = timetableType === 'CALENDAR' ? 'time' : 'duration';
 
   const [highlightedRowIds, setHighlightedRowIds] = useState<Set<string>>(new Set());
   const [mouseOverTimeField, setMouseOverTimeField] = useState<RequestedTimeField>();
@@ -318,8 +322,8 @@ const TimesStopsTable = ({
           ? row.requestedTheoreticalMargin
           : null;
       const isSpecifiedMargin =
-        (isFirstRow || row.isTheoreticalMarginBoundary || !row.baseArrival) &&
-        row.requestedTheoreticalMargin;
+        (isFirstRow || row.isTheoreticalMarginBoundary) && !!row.requestedTheoreticalMargin;
+
       return (
         <div data-testid="requested-theoretical-margin">
           <MarginCell
@@ -328,13 +332,12 @@ const TimesStopsTable = ({
             editable={!isLastRow}
             isInherited={!isSpecifiedMargin}
             isFirstRow={isFirstRow}
-            showUnitToggle={isValid && !scheduleNotHonored}
             onCommit={(value) => info.table.options.meta!.onRequestedMarginChange(row, value)}
           />
         </div>
       );
     },
-    [scheduleNotHonored, isValid]
+    []
   );
 
   const returnShortSlipDistanceCell = (
@@ -497,36 +500,52 @@ const TimesStopsTable = ({
     [t, registerTimeCellRef]
   );
 
-  const returnStepStatusCell = (info: CellContext<TimesStopsTableFeatures, TimesStopsRow>) => {
-    if (info.table.options.meta!.isComputedDataPending) {
-      return <span data-testid="step-status">&nbsp;</span>;
-    }
+  const returnStepStatusCell = useCallback(
+    (info: CellContext<TimesStopsTableFeatures, TimesStopsRow>) => {
+      if (info.table.options.meta!.isComputedDataPending) {
+        return <span data-testid="step-status">&nbsp;</span>;
+      }
 
-    const { stepStatus, computedArrival, requestedArrival, pathStepKey } = info.row.original;
-    const isPathStep = Boolean(pathStepKey);
+      const { stepStatus, computedArrival, requestedArrival, pathStepKey } = info.row.original;
+      const isPathStep = Boolean(pathStepKey);
 
-    const isSuccessSchedule =
-      requestedArrival &&
-      computedArrival &&
-      !(stepStatus === 'marginNotHonored') &&
-      !(stepStatus === 'scheduleNotHonored');
+      const isSuccessSchedule =
+        requestedArrival &&
+        computedArrival &&
+        !(stepStatus === 'marginNotHonored') &&
+        !(stepStatus === 'scheduleNotHonored');
 
-    const className = cx({
-      'success-schedule': isPathStep && isSuccessSchedule,
-      'warning-schedule': isPathStep && stepStatus === 'scheduleNotHonored',
-      'warning-margin': isPathStep && stepStatus === 'marginNotHonored',
-      'invalid-path-step': stepStatus === 'invalidPathStep',
-    });
+      const className = cx({
+        'success-schedule': isPathStep && isSuccessSchedule,
+        'warning-schedule': isPathStep && stepStatus === 'scheduleNotHonored',
+        'warning-margin': isPathStep && stepStatus === 'marginNotHonored',
+        'invalid-path-step': stepStatus === 'invalidPathStep',
+      });
 
-    return (
-      <span data-testid="step-status" className={className}>
-        &nbsp;
-      </span>
-    );
-  };
+      let titleText: string;
+      if (isPathStep && isSuccessSchedule) {
+        titleText = t('statusMessage.timeConstraintMet');
+      } else if (isPathStep && stepStatus === 'scheduleNotHonored') {
+        titleText = t('statusMessage.scheduleNotMet');
+      } else if (isPathStep && stepStatus === 'marginNotHonored') {
+        titleText = t('statusMessage.marginNotMet');
+      } else if (stepStatus === 'invalidPathStep') {
+        titleText = t('statusMessage.unknown');
+      } else {
+        titleText = '';
+      }
+
+      return (
+        <span data-testid="step-status" title={titleText} className={className}>
+          &nbsp;
+        </span>
+      );
+    },
+    [t]
+  );
 
   const returnOPCell = (info: CellContext<TimesStopsTableFeatures, TimesStopsRow, string>) => {
-    const { name, secondaryCode, pathStepKey } = info.row.original;
+    const { name, secondaryCode, secondaryName, pathStepKey } = info.row.original;
     return (
       <>
         {pathStepKey && <span className="requested-point-dot" data-testid="op-name-dot" />}
@@ -538,7 +557,11 @@ const TimesStopsTable = ({
           {name}
         </span>
         {secondaryCode && (
-          <span className="secondary-code" data-testid="secondary-code">
+          <span
+            className="secondary-code"
+            data-testid="secondary-code"
+            title={secondaryName ?? undefined}
+          >
             {secondaryCode}
           </span>
         )}
@@ -663,7 +686,15 @@ const TimesStopsTable = ({
       const { allRows } = info.table.options.meta!;
       const isFirstRow = info.row.index === 0;
 
-      if (!isValid && !isFirstRow) {
+      if (isFirstRow) {
+        return (
+          <span data-testid="first-base-arrival">
+            {row.requestedArrival ? formatTime(row.requestedArrival, dateTimeLocale) : ''}
+          </span>
+        );
+      }
+
+      if (!isValid) {
         return (
           <StartTimeCell
             type={startTimeCellType}
@@ -678,14 +709,6 @@ const TimesStopsTable = ({
         );
       }
 
-      if (isFirstRow) {
-        return (
-          <span data-testid="first-base-arrival">
-            {row.requestedArrival ? formatTime(row.requestedArrival, dateTimeLocale) : ''}
-          </span>
-        );
-      }
-
       const value = info.getValue();
       return (
         <span data-testid="computed-base-arrival">
@@ -694,6 +717,45 @@ const TimesStopsTable = ({
       );
     },
     [startTime, registerTimeCellRef, dateTimeLocale, focusCellBelow, t, startTimeCellType, isValid]
+  );
+
+  const returnPositionCell = useCallback(
+    (info: CellContext<TimesStopsTableFeatures, TimesStopsRow, number | null>) => {
+      const isFirstRow = info.row.index === 0;
+      const value = info.getValue();
+
+      if (isFirstRow) {
+        return (
+          <span data-testid="first-position" className="distance-cell">
+            <span className="value">0</span>
+            <span className="unit">km</span>
+          </span>
+        );
+      }
+
+      if (!pathFound && !isFirstRow) {
+        return (
+          <DistanceCell
+            ref={registerTimeCellRef(info.row.index, 'position')}
+            distanceValue={value ?? undefined}
+            onCommit={(v) => {
+              info.table.options.meta!.onReferencePositionChange(info.row.original, v);
+            }}
+            onEnterKeyDown={() => focusCellBelow(info.row.index, 'position')}
+            onTabKeyDown={(direction) =>
+              focusRequestedCellOnTab(info.row.index, 'position', direction)
+            }
+          />
+        );
+      }
+
+      return (
+        <span data-testid="computed-position" title={value !== null ? `${value}km` : '-'}>
+          {value !== null ? formatDisplayedDistance(value) + 'km' : '-'}
+        </span>
+      );
+    },
+    [pathFound, focusCellBelow, focusRequestedCellOnTab, registerTimeCellRef]
   );
 
   const columns = useMemo(
@@ -862,6 +924,16 @@ const TimesStopsTable = ({
             'data-testid': 'reference-base-arrival-cell',
           },
         }),
+        columnHelper.accessor('position', {
+          header: () => t(pathFound ? 'calculatedPosition' : 'requestedPosition'),
+          cell: returnPositionCell,
+          meta: {
+            className: cx('col-reference-position col-with-distance', { computed: pathFound }),
+            tabbable: true,
+            title: t(pathFound ? 'calculatedPosition' : 'requestedPosition'),
+            'data-testid': 'reference-position',
+          },
+        }),
       ]),
     [
       returnDepartureTimeCell,
@@ -873,7 +945,10 @@ const TimesStopsTable = ({
       returnArrivalTimeCell,
       returnRequestTheoreticalMarginCell,
       returnBaseArrivalCell,
+      returnStepStatusCell,
+      returnPositionCell,
       isValid,
+      pathFound,
       t,
     ]
   );
@@ -896,6 +971,7 @@ const TimesStopsTable = ({
       onPowerRestrictionChange,
       onApplyTimesFromSimulation,
       onReferenceBaseArrivalChange,
+      onReferencePositionChange,
     },
   });
 

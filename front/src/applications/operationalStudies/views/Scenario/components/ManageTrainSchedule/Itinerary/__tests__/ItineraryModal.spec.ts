@@ -13,7 +13,7 @@ import {
 const baseTrainScheduleWithSummary: TrainScheduleWithDetails = {
   id: 1,
   name: 'train1',
-  train_schedule_set_id: 1000,
+  timetable_id: 1000,
   constraint_distribution: 'STANDARD',
   rollingStockName: 'rollingStock1',
   rollingStock: { id: 1, name: 'rollingStock1' } as LightRollingStockWithLiveries,
@@ -89,6 +89,8 @@ describe('setupStateWithTrainSchedule', () => {
             arrival: null,
             stopFor: null,
             receptionSignal: 'OPEN',
+            referenceBaseArrival: null,
+            referencePosition: null,
           },
           {
             key: 'id2',
@@ -100,6 +102,8 @@ describe('setupStateWithTrainSchedule', () => {
             arrival: null,
             stopFor: null,
             receptionSignal: 'OPEN',
+            referenceBaseArrival: null,
+            referencePosition: null,
           },
         ],
         startTime: new Date('2021-01-01T00:00:00+00:00'),
@@ -108,6 +112,12 @@ describe('setupStateWithTrainSchedule', () => {
         editingTrainType: 'pacedTrain',
       };
       expect(state).toEqual(expectedState);
+    });
+
+    it('keeps the departure offset of a paced train in an hourly timetable', () => {
+      const startTime = new Duration({ hours: 8, minutes: 37 });
+      const state = setupStateWithTrainSchedule({ ...pacedTrain, startTime }, 'HOURLY');
+      expect(state.startTime).toEqual(startTime);
     });
   });
 });

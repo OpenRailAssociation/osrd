@@ -1,0 +1,25 @@
+{
+  "addUser": "Ajouter",
+  "editGroups": "Modifier les groupes",
+  "roles": {
+    "Admin": "Admin",
+    "OperationalStudies": "Études d'exploitation",
+    "Stdcm": "ST DCM"
+  },
+  "userCreated": "Utilisateur créé",
+  "userCreatedMessage": "{{name}} a été ajouté à la liste des utilisateurs.",
+  "userForm": {
+    "addIdentity": "Ajouter une identité",
+    "addUser": "Ajouter un utilisateur",
+    "cancel": "Annuler",
+    "chooseProvider": "Choisir",
+    "deleteIdentity": "Supprimer l’identité",
+    "groups": "Groupes",
+    "identifier": "Identifiant",
+    "name": "Nom",
+    "provider": "Fournisseur",
+    "rolesLabel": "Rôles"
+  },
+  "users_one": "{{count}} utilisateur",
+  "users_other": "{{count}} utilisateurs"
+}

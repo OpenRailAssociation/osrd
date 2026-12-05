@@ -36,12 +36,12 @@ const GrantsManager = ({
   const [displayGrantSection, setDisplayGrantSection] = useState(false);
 
   const grantLabel = getGrantLabel(userPrivileges);
-  const canRead = userPrivileges.has('can_read') || userPrivileges.has('has_access');
-
+  // for standard privileges the default is `can_restricted_read`, but on project it's `has_access`
+  const canRead = userPrivileges.has('can_restricted_read') || userPrivileges.has('has_access');
   return (
     <div className="grant-manager">
       <div className="grant-manager-header">
-        <span className="user-grant">
+        <span className="user-grant" data-testid="grant-manager-user-grant">
           {t('authorization.yourGrant', {
             grant: t(`authorization.grants.${GRANTS_LABEL[grantLabel]}`),
           })}
@@ -49,6 +49,7 @@ const GrantsManager = ({
         {canRead && (
           <button
             type="button"
+            data-testid="grant-manager-details-button"
             onClick={(e) => {
               e.stopPropagation();
               setDisplayGrantSection(!displayGrantSection);

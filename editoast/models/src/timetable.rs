@@ -13,8 +13,10 @@ use diesel::sql_types::Text;
 use diesel_async::RunQueryDsl;
 use editoast_derive::Model;
 use itertools::Itertools as _;
+use schemas::timetable::InnerTimetable;
 use serde::Deserialize;
 use serde::Serialize;
+use std::collections::HashMap;
 use std::collections::HashSet;
 use std::ops::DerefMut as _;
 use unit_system::quantities::Offset;
@@ -24,13 +26,15 @@ use utoipa::ToSchema;
 use database::DbConnection;
 
 use crate::Scenario;
-use crate::timetable_train_schedule_set::TimetableTrainScheduleSet;
+use crate::TimetableInheritance;
+use crate::timetable_inheritance::TimetableRanges;
 use crate::timetable_type::TimetableType;
 
-#[derive(Debug, Default, Clone, Model)]
+#[derive(Debug, Default, Clone, Model, Queryable, Selectable)]
 #[cfg_attr(test, derive(serde::Deserialize))]
 #[model(table = database::tables::timetable)]
-#[model(gen(ops = crud, list))]
+#[model(gen(ops = crud, batch_ops = r, list))]
+#[diesel(table_name = database::tables::timetable)]
 pub struct Timetable {
     pub id: i64,
     pub timetable_type: TimetableType,
@@ -43,43 +47,113 @@ pub struct Timetable {
     pub published: bool,
 }
 
-impl From<Timetable> for Option<i64> {
+impl Timetable {
+    pub async fn list_inners_timetables_batch(
+        conn: &mut DbConnection,
+        timetable_ids: &[i64],
+    ) -> Result<HashMap<i64, Vec<InnerTimetable>>, database::DatabaseError> {
+        use database::tables::timetable;
+        use database::tables::timetable_inheritance;
+
+        let raw_inners: Vec<(i64, Timetable, Option<TimetableRanges>)> =
+            timetable_inheritance::table
+                .filter(timetable_inheritance::outer_timetable_id.eq_any(timetable_ids))
+                .inner_join(
+                    timetable::table
+                        .on(timetable::id.eq(timetable_inheritance::inner_timetable_id)),
+                )
+                .order_by(timetable_inheritance::id.asc())
+                .select((
+                    timetable_inheritance::outer_timetable_id,
+                    Timetable::as_select(),
+                    timetable_inheritance::ranges,
+                ))
+                .load(conn.write().await.deref_mut())
+                .await?;
+        let inners = raw_inners
+            .into_iter()
+            .map(|(outer_id, timetable, ranges)| {
+                (
+                    outer_id,
+                    InnerTimetable {
+                        timetable: timetable.into(),
+                        ranges: ranges.map(|ranges| ranges.0),
+                    },
+                )
+            })
+            .into_group_map();
+
+        Ok(inners)
+    }
+}
+
+impl From<Timetable> for schemas::timetable::Timetable {
     fn from(timetable: Timetable) -> Self {
-        Some(timetable.id)
+        Self {
+            id: timetable.id,
+            timetable_type: *timetable.timetable_type,
+            train_schedule_set_id: timetable.train_schedule_set_id,
+            is_train_schedule_set: timetable.is_train_schedule_set,
+            catalog_entry_id: timetable.catalog_entry_id,
+            name: timetable.name,
+            description: timetable.description,
+            published: timetable.published,
+        }
     }
 }
 
 impl Timetable {
-    pub async fn train_schedules_count(
-        timetable_id: i64,
+    pub async fn train_schedules_count_batch(
         conn: &mut DbConnection,
-    ) -> Result<i64, database::DatabaseError> {
-        use database::tables::timetable_train_schedule_set;
+        timetable_ids: &[i64],
+    ) -> Result<HashMap<i64, u64>, database::DatabaseError> {
+        use database::tables::timetable_inheritance;
         use database::tables::train_schedule;
+        use diesel::dsl::count_star;
 
-        train_schedule::dsl::train_schedule
-            .filter(
-                train_schedule::dsl::train_schedule_set_id.eq_any(
-                    timetable_train_schedule_set::dsl::timetable_train_schedule_set
-                        .select(timetable_train_schedule_set::dsl::train_schedule_set_id)
-                        .filter(timetable_train_schedule_set::dsl::timetable_id.eq(timetable_id)),
-                ),
+        let own_train_counts = train_schedule::table
+            .filter(train_schedule::timetable_id.eq_any(timetable_ids))
+            .group_by(train_schedule::timetable_id)
+            .select((train_schedule::timetable_id, count_star()))
+            .load(conn.write().await.deref_mut())
+            .await?;
+
+        let inherited_train_counts = timetable_inheritance::table
+            .filter(timetable_inheritance::outer_timetable_id.eq_any(timetable_ids))
+            .inner_join(
+                train_schedule::table
+                    .on(train_schedule::timetable_id.eq(timetable_inheritance::inner_timetable_id)),
             )
-            .count()
-            .get_result(conn.write().await.deref_mut())
-            .await
-            .map_err(Into::into)
+            .group_by(timetable_inheritance::outer_timetable_id)
+            .select((timetable_inheritance::outer_timetable_id, count_star()))
+            .load(conn.write().await.deref_mut())
+            .await?;
+
+        Ok(own_train_counts
+            .into_iter()
+            .chain(inherited_train_counts)
+            .map(|(timetable_id, count): (i64, i64)| (timetable_id, count as u64))
+            .into_grouping_map()
+            .sum())
     }
 
     pub async fn get_train_schedule_set_ids_from_timetable(
         timetable_id: i64,
         conn: &mut DbConnection,
     ) -> Result<Vec<i64>, database::DatabaseError> {
-        use database::tables::timetable_train_schedule_set::dsl;
+        use database::tables::timetable;
+        use database::tables::timetable_inheritance;
 
-        dsl::timetable_train_schedule_set
-            .filter(dsl::timetable_id.eq(timetable_id))
-            .select(dsl::train_schedule_set_id)
+        timetable::table
+            .filter(
+                timetable::id.eq_any(
+                    timetable_inheritance::table
+                        .filter(timetable_inheritance::outer_timetable_id.eq(timetable_id))
+                        .select(timetable_inheritance::inner_timetable_id),
+                ),
+            )
+            .filter(timetable::train_schedule_set_id.is_not_null())
+            .select(timetable::train_schedule_set_id.assume_not_null())
             .load(conn.write().await.deref_mut())
             .await
             .map_err(Into::into)
@@ -89,16 +163,16 @@ impl Timetable {
         timetable_id: i64,
         conn: &mut DbConnection,
     ) -> Result<Vec<Offset>, database::DatabaseError> {
-        use database::tables::timetable_train_schedule_set;
+        use database::tables::timetable_inheritance;
         use database::tables::train_schedule;
 
         let start_times_milliseconds = train_schedule::dsl::train_schedule
             .select(train_schedule::dsl::start_time)
             .filter(
-                train_schedule::dsl::train_schedule_set_id.eq_any(
-                    timetable_train_schedule_set::dsl::timetable_train_schedule_set
-                        .select(timetable_train_schedule_set::dsl::train_schedule_set_id)
-                        .filter(timetable_train_schedule_set::dsl::timetable_id.eq(timetable_id)),
+                train_schedule::timetable_id.eq_any(
+                    timetable_inheritance::table
+                        .filter(timetable_inheritance::outer_timetable_id.eq(timetable_id))
+                        .select(timetable_inheritance::inner_timetable_id),
                 ),
             )
             .load(conn.write().await.deref_mut())
@@ -110,45 +184,63 @@ impl Timetable {
             .collect())
     }
 
-    pub async fn set_links_train_schedule_set(
+    pub async fn set_included_train_schedule_sets(
         timetable_id: i64,
         train_schedule_set_ids: HashSet<i64>,
         conn: &mut DbConnection,
     ) -> Result<(), crate::Error> {
         use crate::prelude::*;
-        use database::tables::timetable_train_schedule_set::dsl;
+        use database::tables::timetable;
+        use database::tables::timetable_inheritance::dsl;
 
         // Transaction to ensure consistency of modifications
         conn.transaction(async move |mut conn| {
-            // 1. Retrieve the current links
-            let existing_linked_ids: HashSet<i64> = dsl::timetable_train_schedule_set
-                .select(dsl::train_schedule_set_id)
-                .filter(dsl::timetable_id.eq(timetable_id))
+            // 1. Retrieve the timetables of the train schedule sets
+            let new_inner_timetable_ids: HashSet<i64> = timetable::table
+                .filter(timetable::train_schedule_set_id.eq_any(train_schedule_set_ids))
+                .select(timetable::id)
                 .load(conn.write().await.deref_mut())
                 .await?
                 .into_iter()
                 .collect();
 
-            // 2. Delete only the links that are NOT in the new list
-            let links_to_delete = existing_linked_ids.difference(&train_schedule_set_ids);
+            // 2. Retrieve the current inclusions of train schedule sets, leaving other inclusions untouched
+            let existing_inner_timetable_ids: HashSet<i64> = dsl::timetable_inheritance
+                .filter(dsl::outer_timetable_id.eq(timetable_id))
+                .filter(
+                    dsl::inner_timetable_id.eq_any(
+                        timetable::table
+                            .filter(timetable::is_train_schedule_set.eq(true))
+                            .select(timetable::id),
+                    ),
+                )
+                .select(dsl::inner_timetable_id)
+                .load(conn.write().await.deref_mut())
+                .await?
+                .into_iter()
+                .collect();
+
+            // 3. Delete only the inclusions that are NOT in the new list
+            let inclusions_to_delete =
+                existing_inner_timetable_ids.difference(&new_inner_timetable_ids);
             diesel::delete(
-                dsl::timetable_train_schedule_set
-                    .filter(dsl::timetable_id.eq(timetable_id))
-                    .filter(dsl::train_schedule_set_id.eq_any(links_to_delete)),
+                dsl::timetable_inheritance
+                    .filter(dsl::outer_timetable_id.eq(timetable_id))
+                    .filter(dsl::inner_timetable_id.eq_any(inclusions_to_delete)),
             )
             .execute(conn.write().await.deref_mut())
             .await?;
 
-            // 3. Create missing links
-            let links_to_create = train_schedule_set_ids.difference(&existing_linked_ids);
-            let changesets = links_to_create
-                .map(|train_schedule_set_id| {
-                    TimetableTrainScheduleSet::changeset()
-                        .timetable_id(timetable_id)
-                        .train_schedule_set_id(*train_schedule_set_id)
+            // 4. Create missing inclusions
+            let changesets = new_inner_timetable_ids
+                .difference(&existing_inner_timetable_ids)
+                .map(|inner_timetable_id| {
+                    TimetableInheritance::changeset()
+                        .outer_timetable_id(timetable_id)
+                        .inner_timetable_id(*inner_timetable_id)
                 })
                 .collect_vec();
-            let _: Vec<_> = TimetableTrainScheduleSet::create_batch(&mut conn, changesets).await?;
+            let _: Vec<_> = TimetableInheritance::create_batch(&mut conn, changesets).await?;
             Ok(())
         })
         .await
@@ -205,8 +297,8 @@ impl TimetableWithTrains {
             "SELECT timetable.*,
         array_remove(array_agg(train_schedule.id), NULL) as paced_train_ids
         FROM timetable
-        JOIN timetable_train_schedule_set ON timetable.id = timetable_train_schedule_set.timetable_id
-        LEFT JOIN train_schedule ON timetable_train_schedule_set.train_schedule_set_id = train_schedule.train_schedule_set_id
+        LEFT JOIN timetable_inheritance ON timetable.id = timetable_inheritance.outer_timetable_id
+        LEFT JOIN train_schedule ON timetable_inheritance.inner_timetable_id = train_schedule.timetable_id
         WHERE timetable.id = $1
         GROUP BY timetable.id",
         )

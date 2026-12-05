@@ -2,10 +2,9 @@ use axum::extract::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
-use chrono::DateTime;
-use chrono::Utc;
 use database::DbConnectionPool;
-use editoast_derive::EditoastError;
+use derive_more::From;
+use editoast_derive::ViewError;
 use models::prelude::*;
 use schemas::infra::DirectionalTrackRange;
 use serde::Deserialize;
@@ -16,7 +15,7 @@ use std::sync::Arc;
 use thiserror::Error;
 use utoipa::ToSchema;
 
-use crate::error::Result;
+use crate::views::DatabaseError;
 use authz::Role;
 use models::TemporarySpeedLimit;
 use models::TemporarySpeedLimitGroup;
@@ -26,8 +25,8 @@ use models::temporary_speed_limits;
 #[serde(remote = "Self")]
 #[cfg_attr(test, derive(Serialize))]
 struct TemporarySpeedLimitItemForm {
-    start_date_time: DateTime<Utc>,
-    end_date_time: DateTime<Utc>,
+    start_date_time: jiff::Timestamp,
+    end_date_time: jiff::Timestamp,
     track_ranges: Vec<DirectionalTrackRange>,
     speed_limit: f64,
     obj_id: String,
@@ -52,8 +51,8 @@ impl TemporarySpeedLimitItemForm {
         temporary_speed_limit_group_id: i64,
     ) -> Changeset<TemporarySpeedLimit> {
         TemporarySpeedLimit::changeset()
-            .start_date_time(self.start_date_time)
-            .end_date_time(self.end_date_time)
+            .start_date_time(self.start_date_time.into())
+            .end_date_time(self.end_date_time.into())
             .track_ranges(self.track_ranges)
             .speed_limit(self.speed_limit)
             .obj_id(self.obj_id)
@@ -87,15 +86,14 @@ impl Serialize for TemporarySpeedLimitItemForm {
     }
 }
 
-#[derive(Debug, Error, EditoastError)]
-#[editoast_error(base_id = "temporary_speed_limit")]
-enum TemporarySpeedLimitError {
-    #[error("Name '{name}' already used")]
-    #[editoast_error(status = 400)]
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum TemporarySpeedLimitError {
+    #[error("A group of temporary speed limits with '{{name}}' already exists")]
+    #[view_error(status = BAD_REQUEST, context)]
     NameAlreadyUsed { name: String },
     #[error(transparent)]
-    #[editoast_error(status = 500)]
-    Database(#[from] models::Error),
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
 impl From<temporary_speed_limits::TslGroupError> for TemporarySpeedLimitError {
@@ -104,7 +102,8 @@ impl From<temporary_speed_limits::TslGroupError> for TemporarySpeedLimitError {
             temporary_speed_limits::TslGroupError::NameAlreadyUsed { name } => {
                 Self::NameAlreadyUsed { name }
             }
-            temporary_speed_limits::TslGroupError::Database(err) => Self::Database(err),
+
+            temporary_speed_limits::TslGroupError::Database(err) => Self::from(err),
         }
     }
 }
@@ -116,6 +115,7 @@ impl From<temporary_speed_limits::TslGroupError> for TemporarySpeedLimitError {
     request_body = inline(TemporarySpeedLimitCreateForm),
     responses(
         (status = 201, body = inline(TemporarySpeedLimitCreateResponse), description = "The id of the created temporary speed limit group." ),
+        TemporarySpeedLimitError
     )
 )]
 pub(in crate::views) async fn create_temporary_speed_limit_group(
@@ -124,13 +124,13 @@ pub(in crate::views) async fn create_temporary_speed_limit_group(
         speed_limit_group_name,
         speed_limits,
     }): Json<TemporarySpeedLimitCreateForm>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, TemporarySpeedLimitError> {
     let conn = &mut db_pool.get().await?;
 
     // Create the speed limits group
     let TemporarySpeedLimitGroup { id: group_id, .. } = TemporarySpeedLimitGroup::changeset()
         .name(speed_limit_group_name.clone())
-        .creation_date(Utc::now())
+        .creation_date(models::Timestamp::now())
         .create(conn)
         .await
         .map_err(TemporarySpeedLimitError::from)?;
@@ -156,9 +156,8 @@ mod tests {
 
     use crate::views::test_app::TestApp;
     use axum_test::TestRequest;
-    use chrono::DateTime;
-    use chrono::Duration;
-    use chrono::Utc;
+    use jiff::SignedDuration;
+    use jiff::Timestamp;
     use models::TemporarySpeedLimitGroup;
 
     use schemas::infra::Direction;
@@ -171,8 +170,8 @@ mod tests {
     use models::TemporarySpeedLimit;
 
     struct TimePeriod {
-        start_date_time: DateTime<Utc>,
-        end_date_time: DateTime<Utc>,
+        start_date_time: Timestamp,
+        end_date_time: Timestamp,
     }
 
     impl TestApp {
@@ -217,8 +216,8 @@ mod tests {
                 group_name: Uuid::new_v4().to_string(),
                 obj_id: Uuid::new_v4().to_string(),
                 time_period: TimePeriod {
-                    start_date_time: Utc::now(),
-                    end_date_time: Utc::now() + Duration::days(1),
+                    start_date_time: Timestamp::now(),
+                    end_date_time: Timestamp::now() + SignedDuration::from_hours(24),
                 },
                 track_ranges: vec![
                     DirectionalTrackRange {
@@ -328,8 +327,8 @@ mod tests {
         let app = test_app!().skip_authz().build();
 
         let time_period = TimePeriod {
-            start_date_time: Utc::now() + Duration::days(1),
-            end_date_time: Utc::now(),
+            start_date_time: Timestamp::now() + SignedDuration::from_hours(24),
+            end_date_time: Timestamp::now(),
         };
 
         let _ = app

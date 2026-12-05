@@ -1,7 +1,7 @@
 import type { Style } from '@react-pdf/types';
 
 import type { OperationalPointWithTimeAndSpeed } from 'applications/operationalStudies/types';
-import type { CorePathfindingResultSuccess } from 'common/api/osrdEditoastApi';
+import type { CorePathfindingResult } from 'common/api/osrdEditoastApi';
 import { timeToLocaleStringRounded } from 'utils/date';
 import { addDurationToDate, Duration } from 'utils/duration';
 import { kgToT } from 'utils/physics';
@@ -14,7 +14,8 @@ export const getRowStyle = (
   stepDuration: Duration | null | undefined,
   isPathStep: boolean,
   isFirst: boolean,
-  isLast: boolean
+  isLast: boolean,
+  isStopHighlighted = true
 ) => {
   const isStop = !!stepDuration && !isLast;
   const isPathStepWithoutStop = isPathStep && !isFirst && !isLast && stepDuration === null;
@@ -35,7 +36,7 @@ export const getRowStyle = (
   }
 
   return {
-    rowStyle: isStop ? styles.simulation.blueRow : styles.simulation.tbody,
+    rowStyle: isStop && isStopHighlighted ? styles.simulation.blueRow : styles.simulation.tbody,
     stylesByColumn: {
       ...(isPathStepWithoutStop
         ? {
@@ -58,7 +59,7 @@ export const getRowStyle = (
 
 export const formatOperationalStudiesDataForSimulationTable = (
   operationalPointsList: OperationalPointWithTimeAndSpeed[],
-  pathItemPositions: CorePathfindingResultSuccess['path_item_positions'],
+  pathItemPositions: CorePathfindingResult['path_item_positions'],
   rollingStock: { mass: number; name: string },
   dateTimeLocale: Intl.Locale
 ) =>

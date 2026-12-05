@@ -31,6 +31,7 @@
     "length": "Longueur",
     "loadingGauge": "Gabarit",
     "maxSpeed": "Vitesse max.",
+    "noTowedRollingStock": "Aucun",
     "tonnage": "Tonnage",
     "towedRollingStock": "Matériel remorqué",
     "tractionEngine": "Engin de traction"
@@ -51,7 +52,6 @@
     "viaRollingStockMissing": "Au moins un engin de traction pour un changement de convoi n'est pas renseigné"
   },
   "header": {
-    "errorRequestsFolder": "Impossible d'ouvrir le dossier des demandes",
     "requests": "Demandes"
   },
   "infrastructure": "Infra",
@@ -123,6 +123,7 @@
   },
   "requestsSentModal": {
     "applicationDate": "Date d'application",
+    "asSoonAsPossible": "dès que possible",
     "asap": "d.q.p.",
     "calendar": {
       "lastDay": "[hie. -] HH:mm",
@@ -132,10 +133,15 @@
       "sameDay": "[auj. -] HH:mm",
       "sameElse": "ddd DD/MM"
     },
+    "dest": "dest.",
     "destination": "Destination",
+    "folder": "VDS",
+    "loading": "récupération des informations auprès de GESICO, vous pouvez démarrer une requête en parallèle",
+    "myRequests": "Mes demandes",
     "noRequests": "Aucune demande n’a pu être récupérée.",
     "origin": "Origine",
     "requestNumber": "N° de demande",
+    "respectDestinationSchedule": "heure permettant le respect de l'horaire à destination",
     "status": "État",
     "statuses": {
       "ACCEPTED": "Allouée",
@@ -145,7 +151,8 @@
       "REFUSED": "Non allouée"
     },
     "title": "Demandes GESICO",
-    "updateDate": "Mise à jour"
+    "updateDate": "Mise à jour",
+    "updatedAt": "mise à jour à"
   },
   "scenario": "Scénario",
   "scenarioExplorer": {
@@ -210,6 +217,7 @@
         "other": "Autres parcours",
         "pathType": "Type de parcours",
         "pdf": "PDF",
+        "placeholderInfoStatisticalCategory": "Vous trouverez la description du code statistique sélectionné",
         "posteriorTrain": "Sillon suivant",
         "referenceEngine": "engin de référence",
         "requestedRoute": "PARCOURS DEMANDÉ",
@@ -221,7 +229,6 @@
           "backtrack": "rebroussement",
           "consistChange": "changement de convoi",
           "driverSwitch": "relève conducteur",
-          "overtake": "dépassement",
           "passageTime": "passage",
           "serviceStop": "arrêt de service"
         },
@@ -324,6 +331,7 @@
     },
     "date": "Date",
     "destination": "Destination",
+    "generalStopInfo": "Ce point remarquable fait partie d’une gare d’arrêt général. La simulation marquera un arrêt de 1min.",
     "linkedTrain": {
       "anterior": "Sillon antérieur",
       "error": "Erreur de sillons liés",
@@ -338,6 +346,7 @@
       "backtrack": "rebroussement",
       "consistChange": "ch. de convoi",
       "driverSwitch": "relève conducteur",
+      "generalStop": "gare d’arrêt général",
       "overtake": "dépassement",
       "passageTime": "passage",
       "serviceStop": "arrêt de service"

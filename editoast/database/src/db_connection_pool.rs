@@ -258,7 +258,7 @@ impl DbConnectionPool {
     /// Creates a connection pool with the given settings
     ///
     /// In a testing environment, you should use `DbConnectionPool::for_tests` instead.
-    pub async fn try_initialize(url: Url, max_size: usize) -> Result<Self, DatabasePoolBuildError> {
+    pub fn try_initialize(url: Url, max_size: usize) -> Result<Self, DatabasePoolBuildError> {
         let pool = create_connection_pool(url, max_size)?.into();
         #[cfg(any(test, feature = "testing"))]
         let pool = Self {
@@ -334,7 +334,7 @@ impl DbConnectionPool {
     ///    #[cfg(not(any(test, feature = "testing")))]
     ///    let pool = {
     ///        let url = "postgresql://postgres:password@localhost/osrd".parse().unwrap();
-    ///        futures::executor::block_on(database::DbConnectionPool::try_initialize(url, 1)).unwrap()
+    ///        database::DbConnectionPool::try_initialize(url, 1).unwrap()
     ///    };
     ///    #[cfg(any(test, feature = "testing"))]
     ///    let pool = database::DbConnectionPool::for_tests();
@@ -358,16 +358,20 @@ impl DbConnectionPool {
     }
 
     #[cfg(any(test, feature = "testing"))]
-    async fn new_test(test_name: String) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
+    pub async fn new_test(
+        test_name: String,
+        connections: usize,
+    ) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
         let osrd_pool = Arc::new(create_connection_pool(
             "postgresql://postgres:password@localhost/osrd"
                 .parse()
                 .unwrap(),
-            1,
+            connections,
         )?);
         let osrd_conn = osrd_pool.get().await?;
         let osrd_conn = DbConnection::new(Arc::new(RwLock::new(osrd_conn)));
-        let (test_db_name, test_db_url) = create_test_database(osrd_conn, test_name).await?;
+        let (test_db_name, test_db_url) =
+            create_test_database(osrd_conn, format!("test_{test_name}")).await?;
         let url = Url::parse(&test_db_url).expect("Failed to parse postgresql url");
         tracing::info!(%url, "Using test database URL");
         let pool = create_connection_pool(url, 2)?.into();
@@ -382,8 +386,7 @@ impl DbConnectionPool {
     #[cfg(any(test, feature = "testing"))]
     pub fn for_tests() -> Self {
         let uuid_str = uuid::Uuid::new_v4().to_string().replace('-', "_");
-        let test_name = format!("test_{uuid_str}");
-        futures::executor::block_on(Self::new_test(test_name))
+        futures::executor::block_on(Self::new_test(uuid_str, 1))
             .expect("Failed to create test database")
     }
 }
@@ -478,14 +481,7 @@ fn establish_connection(config: &str) -> BoxFuture<'_, ConnectionResult<AsyncPgC
         let (client, conn) = tokio_postgres::connect(config, tls)
             .await
             .map_err(|e| ConnectionError::BadConnection(e.to_string()))?;
-        // The connection object performs the actual communication with the database,
-        // so spawn it off to run on its own.
-        tokio::spawn(async move {
-            if let Err(e) = conn.await {
-                tracing::error!("connection error: {}", e);
-            }
-        });
-        AsyncPgConnection::try_from(client).await
+        AsyncPgConnection::try_from_client_and_connection(client, conn).await
     };
     fut.boxed()
 }
@@ -498,7 +494,7 @@ mod tests {
     async fn connection_pool() {
         let uuid_str = uuid::Uuid::new_v4().to_string().replace('-', "_");
         let test_name = format!("test_{uuid_str}");
-        let db = DbConnectionPool::new_test(test_name).await.unwrap();
+        let db = DbConnectionPool::new_test(test_name, 1).await.unwrap();
 
         let osrd_conn = db.osrd_pool.get().await.expect("Failed to get connection");
         let osrd_conn = DbConnection::new(Arc::new(RwLock::new(osrd_conn)));

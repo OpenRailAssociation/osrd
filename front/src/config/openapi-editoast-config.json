@@ -10,9 +10,10 @@
   "endpointOverrides": [
     {
       "pattern": [
-        "postAuthzUserInfo",
+        "postAuthzUsersInfo",
         "postWorkerLoad",
         "postInfraByInfraIdMatchOperationalPoints",
+        "postScenariosByScenarioIdMatchMacroNodes",
         "postInfraByInfraIdObjectsAndObjectType",
         "postInfraByInfraIdPathfinding",
         "postInfraByInfraIdPathfindingBlocks",

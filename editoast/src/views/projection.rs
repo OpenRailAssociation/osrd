@@ -1,6 +1,5 @@
 use crate::error::Result;
 use core_client::CoreClient;
-use core_client::pathfinding::PathfindingResultSuccess;
 use core_client::pathfinding::TrackRange;
 use core_client::simulation::CompleteReportTrain;
 use core_client::simulation::ReportTrain;
@@ -344,7 +343,7 @@ pub fn interpolate_arrival_time(position: u64, report_train: &ReportTrain) -> i6
 )]
 pub async fn compute_projected_train_paths<T: TrainScheduleLike>(
     conn: &mut DbConnection,
-    core_client: Arc<CoreClient>,
+    core_client: CoreClient,
     valkey_client: Arc<cache::Client>,
     track_section_ranges: Vec<TrackRange>,
     infra: &Infra,
@@ -359,7 +358,7 @@ pub async fn compute_projected_train_paths<T: TrainScheduleLike>(
     let simulations = train_simulation_ordered_batch(
         conn,
         valkey_client.clone(),
-        core_client.clone(),
+        core_client,
         train_schedules,
         infra,
         electrical_profile_set_id,
@@ -368,7 +367,7 @@ pub async fn compute_projected_train_paths<T: TrainScheduleLike>(
     .await?;
 
     // 2. Extracts train simulation details and computes unique hashes for projected train paths.
-    let trains_details = extract_train_details(simulations, train_schedules).await;
+    let trains_details = extract_train_details(simulations, train_schedules);
 
     let train_hashes_to_idx: HashMap<String, Vec<usize>> = trains_details
         .iter()
@@ -473,7 +472,7 @@ impl TrainToProjectOnOperationalPoint {
                 schedule
                     .stop_for
                     .as_ref()
-                    .map(|stop_for| (&schedule.at, stop_for.num_milliseconds() as u64))
+                    .map(|stop_for| (&schedule.at, stop_for.as_millis() as u64))
             })
             .collect();
 
@@ -485,7 +484,7 @@ impl TrainToProjectOnOperationalPoint {
                 schedule
                     .arrival
                     .as_ref()
-                    .map(|arrival| (&schedule.at, arrival.num_milliseconds() as u64))
+                    .map(|arrival| (&schedule.at, arrival.as_millis() as u64))
             })
             .collect::<HashMap<_, _>>();
 
@@ -532,7 +531,7 @@ impl TrainToProjectOnOperationalPoint {
     fn new_from_invalid<T: TrainScheduleLike>(
         ts: &T,
         sim: SimulationResponseSuccess,
-        path: PathfindingResultSuccess,
+        path: core_client::pathfinding::PathfindingResult,
     ) -> Self {
         // Reuse the space-time curve from the track projection, so that scheduled
         // `PathItemLocation::TrackOffset`s are visible on the STD even for invalid trains.
@@ -550,9 +549,7 @@ impl TrainToProjectOnOperationalPoint {
                     || &schedule.at == first_path_item_key
                     || schedule.arrival.is_some()
             })
-            .filter_map(|schedule| {
-                Some((&schedule.at, schedule.stop_for?.num_milliseconds() as u64))
-            })
+            .filter_map(|schedule| Some((&schedule.at, schedule.stop_for?.as_millis() as u64)))
             .collect();
 
         let refs = ts
@@ -608,7 +605,7 @@ impl TrainToProjectOnOperationalPoint {
                 schedule
                     .stop_for
                     .as_ref()
-                    .map(|stop_for| (&schedule.at, stop_for.num_milliseconds() as u64))
+                    .map(|stop_for| (&schedule.at, stop_for.as_millis() as u64))
             })
             .collect();
         let CompleteReportTrain { report_train, .. } = sim.final_output;
@@ -719,7 +716,7 @@ impl OperationalPointProjection {
 pub async fn compute_projected_train_path_op<T: TrainScheduleLike>(
     conn: &mut DbConnection,
     valkey_client: Arc<cache::Client>,
-    core_client: Arc<CoreClient>,
+    core_client: CoreClient,
     train_schedules: &[T],
     op_cache: &OperationalPointCache,
     operational_points_projection: &OperationalPointProjection,
@@ -730,7 +727,7 @@ pub async fn compute_projected_train_path_op<T: TrainScheduleLike>(
     let simulations = train_simulation_ordered_batch(
         conn,
         valkey_client.clone(),
-        core_client.clone(),
+        core_client,
         train_schedules,
         infra,
         electrical_profile_set_id,
@@ -867,7 +864,7 @@ pub fn compute_projected_train_path_op_without_simulation<T: TrainScheduleLike>(
 fn extract_curve_for_invalid_train_with_sim<T: TrainScheduleLike>(
     train_schedule: &T,
     sim: &SimulationResponseSuccess,
-    path: &PathfindingResultSuccess,
+    path: &core_client::pathfinding::PathfindingResult,
 ) -> SpaceTimeCurve {
     let mut positions = vec![0];
     let mut times = vec![0];
@@ -889,12 +886,12 @@ fn extract_curve_for_invalid_train_with_sim<T: TrainScheduleLike>(
         else {
             continue;
         };
-        last_scheduled_time = arrival.num_milliseconds() as u64;
+        last_scheduled_time = arrival.as_millis() as u64;
         positions.push(*path_item_position);
         times.push(last_scheduled_time);
         if let Some(stop_for) = stop_for {
             positions.push(*path_item_position);
-            times.push((arrival.num_milliseconds() + stop_for.num_milliseconds()) as u64);
+            times.push((arrival.as_millis() + stop_for.as_millis()) as u64);
         }
     }
 
@@ -927,7 +924,7 @@ fn extract_curve_for_invalid_train_with_sim<T: TrainScheduleLike>(
     SpaceTimeCurve { positions, times }
 }
 
-pub async fn extract_train_details<T: TrainScheduleLike>(
+pub fn extract_train_details<T: TrainScheduleLike>(
     simulations: Vec<(Arc<simulation::Response>, Arc<PathfindingResult>)>,
     train_schedules: &[T],
 ) -> Vec<Option<TrainSimulationDetails>> {

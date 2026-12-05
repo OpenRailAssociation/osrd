@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 
 import type {
-  CorePathfindingResultSuccess,
+  CorePathfindingResult,
   TrackSection,
   TrainSchedule,
 } from 'common/api/osrdEditoastApi';
@@ -13,14 +13,14 @@ import type { PathWaypoint, ProjectionWaypoint } from 'modules/simulationResult/
 export function upsertTrackOffsetPathItemsInWaypoints(
   type: 'projection',
   path: TrainSchedule['path'],
-  pathItemsPositions: CorePathfindingResultSuccess['path_item_positions'],
+  pathItemsPositions: CorePathfindingResult['path_item_positions'],
   operationalPoints: ProjectionWaypoint[],
   t: TFunction<'operational-studies'>
 ): ProjectionWaypoint[];
 export function upsertTrackOffsetPathItemsInWaypoints(
   type: 'path',
   path: TrainSchedule['path'],
-  pathItemsPositions: CorePathfindingResultSuccess['path_item_positions'],
+  pathItemsPositions: CorePathfindingResult['path_item_positions'],
   operationalPoints: PathWaypoint[],
   t: TFunction<'operational-studies'>,
   trackSectionsById?: Record<string, TrackSection>
@@ -28,7 +28,7 @@ export function upsertTrackOffsetPathItemsInWaypoints(
 export function upsertTrackOffsetPathItemsInWaypoints(
   type: 'projection' | 'path',
   path: TrainSchedule['path'],
-  pathItemsPositions: CorePathfindingResultSuccess['path_item_positions'],
+  pathItemsPositions: CorePathfindingResult['path_item_positions'],
   operationalPoints: (ProjectionWaypoint | PathWaypoint)[],
   t: TFunction<'operational-studies'>,
   trackSectionsById: Record<string, TrackSection> = {}
@@ -44,7 +44,7 @@ export function upsertTrackOffsetPathItemsInWaypoints(
       const indexToInsert = operationalPointsWithAllWaypoints.findIndex(
         (op) => op.position >= positionOnPath
       );
-      let stepName = t('main.requestedPoint', { count: stepIndex });
+      let stepName = t('main.requestedPoint', { count: stepIndex + 1 });
       if (stepIndex === 0) {
         stepName = t('main.requestedOrigin');
       } else if (stepIndex === path.length - 1) {
@@ -56,10 +56,9 @@ export function upsertTrackOffsetPathItemsInWaypoints(
         opId: null,
         pathItemKey: step.key,
         name: stepName,
-        uic: 0,
-        country_code: '??',
+        country_code: null,
         is_passenger_station: false,
-        main_code: '',
+        main_code: null,
         position: positionOnPath,
         weight: null,
         location,

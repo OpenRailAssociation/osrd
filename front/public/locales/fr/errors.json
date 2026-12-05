@@ -49,7 +49,9 @@
       "UnknownResource": "Ressource inconnue",
       "UnknownResourceType": "Type de ressource inconnu",
       "UnknownSubject": "Sujet inconnu",
-      "UnknownUser": "Utilisateur inconnu '{{id}}'"
+      "UnknownUser": "Utilisateur inconnu '{{id}}'",
+      "identity_already_exists": "L'identité utilisateur '{{identity}}' existe déjà",
+      "no_identity_provided": "L'utilisateur doit avoir au moins une identité"
     },
     "authz_legacy": {
       "Openfga": "Erreur interne",
@@ -69,8 +71,7 @@
       "ObjectNotFound": "{{obj_type}} {{obj_id}} n'a pu être trouvé nulle part dans le cache de l'infrastructure"
     },
     "catalog_entry": {
-      "Database": "Erreur interne (base de données)",
-      "NotFound": "Entrée de catalogue '{{catalog_entry_id}}' non trouvée"
+      "not_found": "Entrée de catalogue '{{catalog_entry_id}}' non trouvée"
     },
     "core": {
       "pathfinding": {
@@ -83,6 +84,10 @@
       "CoreResponseFormatError": "Core : impossible d'analyser la réponse '{{msg}}'",
       "MqClientError": "Core : erreur du client MQ",
       "UnparsableErrorOutput": "Core : a renvoyé une erreur dans un format inconnu"
+    },
+    "create_user": {
+      "identity_already_exists": "Une des identités fournies est déjà associée à un autre utilisateur.",
+      "no_identity_provided": "L'utilisateur doit avoir au moins une identité"
     },
     "database": {
       "internal": "Erreur interne (base de données)"
@@ -97,14 +102,12 @@
       "Database": "Erreur interne (base de données)",
       "NotFound": "Profil électrique '{{electrical_profile_set_id}}' non trouvé"
     },
-    "fonts": {
-      "file_not_found": "Fichier pour la police de caractères demandée non trouvé"
-    },
+    "file_not_found": "Fichier '{{file}}' non trouvé",
     "geometry": {
       "UnexpectedGeometry": "Géometrie {{expected}} attendue mais {{actual}} reçue"
     },
-    "icons": {
-      "FileNotFound": "Fichier non trouvé"
+    "group": {
+      "not_found": "Le groupe {{group_id}} n’existe pas."
     },
     "infra": {
       "Database": "Erreur interne",
@@ -119,9 +122,9 @@
       "lines": {
         "LineNotFound": "Aucune ligne trouvée avec le code {{line_code}}"
       },
+      "not_found": "Infrastructure '{{infra_id}}' n'existe pas",
       "objects": {
-        "DuplicateIdsProvided": "Identifiants d'objet fournis en double",
-        "ObjectIdNotFound": "Objet '{{object_id}}' non trouvé"
+        "DuplicateIdsProvided": "Identifiants d'objet fournis en double"
       },
       "pathfinding": {
         "EndingTrackLocationNotFound": "Localisation de la fin de la section non trouvé",
@@ -157,6 +160,9 @@
       "NotFound": "Note '{{note_id}}' non trouvée.",
       "ScenarioNotFound": "Scénario '{{scenario_id}}' non trouvé",
       "WrongScenario": "La note '{note_id}' n'appartient pas au scénario '{scenario_id}'"
+    },
+    "match_macro_nodes": {
+      "scenario_not_found": "Scénario '{{scenario_id}}' non trouvé"
     },
     "model": {
       "ModelError": "Erreur interne (requêtage base de données)"
@@ -208,9 +214,7 @@
       "NameAlreadyUsed": "Un matériel roulant avec le nom '{{name}}' existe déjà"
     },
     "round_trips": {
-      "Database": "Erreur interne (base de données)",
-      "DuplicateTrainIds": "Les informations transmises contiennent des identifiants de train en double, ce qui n'est pas autorisé",
-      "TimetableNotFound": "Grille horaire '{{timetable_id}}' non trouvée"
+      "duplicate_train_ids": "Les informations transmises contiennent des identifiants de train en double, ce qui n'est pas autorisé"
     },
     "scenario": {
       "Database": "Erreur interne (base de données)",
@@ -240,17 +244,13 @@
     "search_journeys": {
       "Database": "database error",
       "InfraNotFound": "Infrastructure '{{infra_id}}' non trouvée",
-      "InvalidInput": "données d'entrée invalides: {{message}}"
+      "InvalidInput": "données d'entrée invalides : {{message}}"
     },
     "single_simulation": {
       "ElectricalProfileSetNotFound": "Profil électrique '{{electrical_profile_set_id}}' non trouvé",
       "PathNotFound": "Chemin '{{path_id}}' non trouvé",
       "RollingStockNotFound": "Matériel roulant '{{rolling_stock_id}}' non trouvé",
       "WrongCoreResponseFormat": "Mauvais format de réponse reçu de Core"
-    },
-    "sprites": {
-      "FileNotFound": "Fichier non trouvé",
-      "UnknownSignalingSystem": "Système de signalisation inconnu"
     },
     "stdcm": {
       "BatchRollingStockNotFound": "'{{ids}}' matériel roulant(s) non trouvé(s)",
@@ -265,27 +265,23 @@
       "TrainSimulationFail": "Échec de la simulation du train"
     },
     "stdcm_debug": {
-      "JsonParseError": "Erreur de lecture du fichier json",
-      "S3Error": "Erreur d'accès au s3",
-      "S3NotConfigured": "Editoast n'est pas configuré pour accéder au s3"
+      "json_parse": "Erreur de lecture du fichier json",
+      "s3": "Erreur d'accès au s3",
+      "s3_not_configured": "Editoast n'est pas configuré pour accéder au s3"
     },
     "stdcm_request": {
-      "Database": "Erreur interne (base de données)",
-      "Forbidden": "Accès refusé",
-      "MalformedParameters": "Curseur de pagination invalide dans les paramètres de requête",
-      "NotUser": "Les paramètres de requête by=group et by=user nécessitent un utilisateur authentifié"
+      "forbidden": "Accès refusé",
+      "malformed_parameters": "Curseur de pagination invalide dans les paramètres de requête",
+      "not_user": "Les paramètres de requête by=group et by=user nécessitent un utilisateur authentifié"
     },
     "stdcm_request_delete": {
-      "Database": "Erreur interne (base de données)",
-      "NotFound": "Requête stdcm '{{id}}' non trouvée"
+      "not_found": "Requête stdcm '{{id}}' non trouvée"
     },
     "stdcm_request_post": {
-      "Database": "Erreur interne (base de données)",
-      "NotUser": "La création d'une requête nécessite un utilisateur authentifié"
+      "not_user": "La création d'une requête nécessite un utilisateur authentifié"
     },
     "stdcm_search_env": {
-      "Database": "Erreur interne (base de données)",
-      "NotFound": "Environnement de recherche stdcm '{{env_id}}' non trouvé"
+      "not_found": "Environnement de recherche stdcm '{{env_id}}' non trouvé"
     },
     "study": {
       "Database": "Erreur interne (base de données)",
@@ -294,25 +290,31 @@
       "StartDateAfterEndDate": "La date de début de l'étude doit commencer avant sa date de fin"
     },
     "sub_categories": {
-      "CodeAlreadyUsed": "Le code de la sous-catégorie '{{code}}' est déjà utilisé",
-      "Database": "Erreur interne (base de données)",
-      "NotFound": "Sous catégorie '{{code}}' non trouvée"
+      "code_already_used": "Le code de la sous-catégorie '{{code}}' est déjà utilisé",
+      "not_found": "Sous catégorie '{{code}}' non trouvée"
     },
     "temporary_speed_limit": {
-      "Database": "Erreur interne (base de données)",
-      "NameAlreadyUsed": "Un groupe de limites temporaires de vitesse avec le nom '{{name}} existe déjà"
+      "name_already_used": "Un groupe de limites temporaires de vitesse avec le nom '{{name}} existe déjà"
     },
     "timetable": {
+      "BatchNotFound": "Grilles horaires '{{timetable_ids}}' non trouvées",
       "BatchTrainScheduleSetNotFound": "'{{count}}' paquet(s) de circulation non trouvés",
       "Database": "Erreur interne (base de données)",
       "InfraNotFound": "Infrastructure '{{infra_id}}' non trouvée",
       "InfraNotLoaded": "L'infrastructure '{{infra_id}}' n'est pas chargée",
+      "InvalidInners": "Les grilles horaires '{{inner_ids}}' ne peuvent pas être incluses dans la grille horaire '{{outer_id}}' : une grille horaire ne peut inclure que des paquets de circulation de même type",
+      "InvalidOuter": "La grille horaire '{{timetable_id}}' est un paquet de circulation : elle ne peut pas inclure d'autres grilles horaires",
+      "InvalidPaceInHourlyTimetable": "Les circulations aux indices '{{indices}}' ne peuvent être ajoutées à la trame '{{timetable_id}}' : elles doivent être cadencées, avec une heure de départ dans [0, intervalle) et un intervalle dans (0, durée]",
       "InvalidPeriod": "La période d'une trame doit être inférieure à 24h",
+      "InvalidType": "Une grille horaire doit être un paquet de circulation pour avoir une entrée de catalogue",
+      "MissingCatalogEntry": "Une grille horaire doit avoir une entrée de catalogue pour être publiée",
+      "MissingName": "Une grille horaire doit avoir un nom pour avoir une entrée de catalogue",
       "NotFound": "Grille horaire '{{timetable_id}}' non trouvée",
       "ParseError": "Impossible de parser train_id : '{{train_id}}'",
       "Timeout": "Le serveur n'a pas répondu à temps",
       "TrainScheduleNotFound": "Circulation '{{id}}' non trouvée",
       "TrainScheduleSetsNotFound": "'{{ids}}' paquets de circulation non trouvés",
+      "not_found": "Grille horaire '{{timetable_id}}' non trouvée",
       "similar_trains": {
         "Database": "Erreur interne (base de données)",
         "EmptyTrainsTraffic": "Les données de circulation sont vides",
@@ -349,17 +351,15 @@
       "TrainScheduleNotFound": "La circulation '{{train_schedule_id}}' n’a pas été trouvée"
     },
     "train_schedule_linking": {
-      "BatchNotFound": "{{count}} enchaînements(s) n'a/ont pas pu être trouvé(s)",
-      "Database": "Erreur interne (base de données)",
-      "RequestIncompatibleWithTimetableType": "La grille horaire {{timetable_id}} est de type {{timetable_type}}, donc elle ne peut pas contenir d'occurrences avec un train_schedule_instance_index.",
-      "SourceAlreadyUsed": "L'occurrence {{occurrence}} est déjà utilisée comme source.",
-      "TargetAlreadyUsed": "L'occurrence ({{occurrence}} est déjà utilisée comme cible.",
-      "TimetableNotFound": "Grille horaire '{{timetable_id}}' non trouvée"
+      "different_paced_train_time_windows": "Les circulations '{{source_train_schedule_id}}' et '{{target_train_schedule_id}}' ne partagent pas la même fenêtre temporelle, elles ne peuvent pas être reliées par un enchaînement dans une trame",
+      "not_found_in_batch": "{{count}} enchaînements(s) non trouvé(s)",
+      "request_incompatible_with_timetable_type": "La grille horaire {{timetable_id}} est de type {{timetable_type}}, donc elle ne peut pas contenir d'occurrences avec un train_schedule_instance_index.",
+      "source_already_used": "L'occurrence {{occurrence}} est déjà utilisée comme source.",
+      "target_already_used": "L'occurrence ({{occurrence}} est déjà utilisée comme cible.",
+      "train_schedules_not_found": "Circulation(s) non trouvée(s)"
     },
     "train_schedule_set": {
-      "CatalogEntryNotFound": "Catalogue '{{catalog_entry_id}}' non trouvé",
-      "Database": "Erreur interne (base de données)",
-      "NotFound": "Paquet de train '{{train_schedule_set_id}}' non trouvé"
+      "not_found": "Paquet de train '{{train_schedule_set_id}}' non trouvé"
     },
     "url": {
       "InvalidUrl": "Url invalide '{{url}}'"

@@ -6,7 +6,7 @@ import { isNil, toInteger } from 'lodash';
 import { useTranslation } from 'react-i18next';
 import type { MapRef } from 'react-map-gl/maplibre';
 import { useSelector } from 'react-redux';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import InfraErrorCorrector from 'applications/editor/components/InfraErrors/InfraErrorCorrector';
 import InfraErrorMapControl from 'applications/editor/components/InfraErrors/InfraErrorMapControl';
@@ -21,6 +21,7 @@ import type { switchProps } from 'applications/editor/tools/switchProps';
 import type { CommonToolState } from 'applications/editor/tools/types';
 import { centerMapOnObject, selectEntities } from 'applications/editor/tools/utils';
 import type { ObjectType } from 'common/api/osrdEditoastApi';
+import useAllowedUserRoles from 'common/authorization/hooks/useAllowedUserRoles';
 import useCheckUserPrivileges from 'common/authorization/hooks/useCheckUserPrivileges';
 import useProtectedAction from 'common/authorization/hooks/useProtectedAction';
 import { useModal } from 'common/BootstrapSNCF/ModalSNCF';
@@ -251,9 +252,9 @@ const Editor = () => {
    */
   useEffect(() => {
     // load the data model
-    dispatch(loadDataModel());
+    void dispatch(loadDataModel());
     if (isNil(urlInfra) && !isNil(infraID)) {
-      navigate(`/editor/${infraID}`);
+      void navigate(`/editor/${infraID}`);
     }
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, []);
@@ -273,7 +274,7 @@ const Editor = () => {
             message: t('Editor.tools.select-items.errors.invalid-url'),
           })
         );
-        navigate(`/editor/${urlInfra}`);
+        void navigate(`/editor/${urlInfra}`);
       }
       const paramsList = params?.split('|');
 
@@ -302,7 +303,8 @@ const Editor = () => {
             }
             selectEntities(entities, { switchTool, dispatch, editorState });
 
-            if (mapRef.current) centerMapOnObject(+urlInfra, entities, dispatch, mapRef.current);
+            if (mapRef.current)
+              void centerMapOnObject(+urlInfra, entities, dispatch, mapRef.current);
           } catch (e) {
             dispatch(
               setFailure(
@@ -314,7 +316,7 @@ const Editor = () => {
             );
           }
         };
-        selectObjectsAndFocus(selectedEntities);
+        void selectObjectsAndFocus(selectedEntities);
       }
     }
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
@@ -348,14 +350,14 @@ const Editor = () => {
     if (!isNil(urlInfra)) {
       const infradID = toInteger(urlInfra);
       dispatch(updateInfraID(infradID));
-      dispatch(updateTotalsIssue(infradID));
+      void dispatch(updateTotalsIssue(infradID));
     }
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [urlInfra]);
 
   // Lifecycle events on tools:
   useEffect(() => {
-    if (toolAndState.tool.onMount) toolAndState.tool.onMount(extendedContext);
+    if (toolAndState.tool.onMount) void toolAndState.tool.onMount(extendedContext);
 
     const { requiredLayers, incompatibleLayers } = toolAndState.tool;
     if (requiredLayers || incompatibleLayers) {
@@ -409,6 +411,9 @@ const Editor = () => {
     }
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [infra]);
+
+  const { infraEditorAllowed } = useAllowedUserRoles();
+  if (!infraEditorAllowed) return <Navigate to="/403" replace />;
 
   return (
     <EditorContext.Provider value={extendedContext}>

@@ -33,7 +33,7 @@ pub struct TrainBlockOccupancyDetails {
     pub simulation_end_time: u64,
 }
 
-async fn extract_block_occupancy_details<T: TrainScheduleLike>(
+fn extract_block_occupancy_details<T: TrainScheduleLike>(
     simulations: Vec<Arc<simulation::Response>>,
     train_schedules: &[T],
 ) -> Vec<Option<TrainBlockOccupancyDetails>> {
@@ -97,7 +97,7 @@ pub(in crate::views) struct OccupancyBlockForm {
 
 /// Compute the signal updates of a list of train schedules
 pub(super) async fn compute_batch_signal_updates<'a>(
-    core: Arc<CoreClient>,
+    core: CoreClient,
     infra: &Infra,
     path: &'a TrainPath,
     trains_details: &'a [TrainBlockOccupancyDetails],
@@ -131,7 +131,7 @@ pub(super) async fn compute_batch_signal_updates<'a>(
 )]
 pub(super) async fn compute_occupancy_blocks<T: TrainScheduleLike>(
     conn: &mut DbConnection,
-    core_client: Arc<CoreClient>,
+    core_client: CoreClient,
     valkey_client: Arc<cache::Client>,
     path: TrainPath,
     infra: &Infra,
@@ -157,7 +157,7 @@ pub(super) async fn compute_occupancy_blocks<T: TrainScheduleLike>(
     .collect();
 
     // 2. Extracts train simulation details and computes unique hashes for projected train paths.
-    let trains_details = extract_block_occupancy_details(simulations, trains_schedules).await;
+    let trains_details = extract_block_occupancy_details(simulations, trains_schedules);
 
     let train_hashes_to_idx: HashMap<String, Vec<usize>> = trains_details
         .iter()

@@ -189,6 +189,8 @@
       "suggestions": "Suggestions",
       "todo": "Todo"
     },
+    "scenarioAddCalendarModalTitle": "New calendar timetable",
+    "scenarioAddHourlyPatternModalTitle": "New hourly pattern",
     "scenarioCancel": "Cancel",
     "scenarioCreateButton": "Create a scenario",
     "scenarioCreationTitle": "Create a scenario",
@@ -198,13 +200,33 @@
     "scenarioDescription": "Description",
     "scenarioDescriptionInvalid": "The description for the scenario must not exceed 1024 characters",
     "scenarioDescriptionPlaceholder": "Short description of the scenario",
+    "scenarioEditCalendarModalTitle": "Edit calendar timetable",
+    "scenarioEditHourlyPatternModalTitle": "Edit hourly pattern",
+    "scenarioElectricalProfile": "Electrical profile",
     "scenarioInfraInvalid": "Infrastructure is required",
     "scenarioInfrastructureLabel": "Infrastructure",
     "scenarioModificationTitle": "Edit scenario",
     "scenarioName": "Scenario's name",
     "scenarioNameInvalid": "You have to set a name for scenario which does not exceed 128 characters",
+    "scenarioNoDescription": "No description",
+    "scenarioNoTags": "No tags",
+    "scenarioNoTimetableAddCalendar": "Add a calendar timetable",
+    "scenarioNoTimetableAddHourlyPattern": "Add an hourly pattern",
     "scenarioTags": "Tags",
-    "scenarioTimetableTypeCalendar": "Calendar",
+    "scenarioTimetableConfirmDelete": "Do you want to delete \"{{ name }}\"?",
+    "scenarioTimetableNameInvalid": "A name is required",
+    "scenarioTimetableNameLabel": "Name",
+    "scenarioTimetableSections": {
+      "CALENDAR": {
+        "empty": "No calendar timetable",
+        "title": "Calendar timetables"
+      },
+      "HOURLY": {
+        "empty": "No hourly timetable",
+        "title": "Hourly timetables"
+      }
+    },
+    "scenarioTimetableTypeCalendar": "Calendar timetable",
     "scenarioTimetableTypeHourly": "Hourly timetable",
     "scenarioUpdated": "Successful update!",
     "scenarioUpdatedDetails": "Scenario {{ name }} has been updated.",
@@ -428,7 +450,10 @@
       "alertMissingRequestedPoint": "At least two path steps are required to define an itinerary",
       "cancel": "Cancel",
       "cancelMapSelection": "Cancel",
+      "collapseSubForm": "Collapse details",
+      "countryCode": "Country code",
       "destination": "Destination",
+      "expandSubForm": "Expand details",
       "focusLocationOnMap": "Focus the map on this operational point",
       "frameAll": "Center on all path steps on map",
       "intermediateWaypointsPanel": {
@@ -446,13 +471,18 @@
       "mainCode": "Main code",
       "moveLocationOnMap": "Move location on the map",
       "movePointOnMap": "Move this waypoint using the map",
+      "name": "Name",
       "noComputation": "There will be no computation for this train",
+      "offset": "Offset (m)",
       "opId": "Operational point identifier",
+      "opIdCode": "OPID code",
       "opName": "Operational point name",
       "opType": "Type",
       "origin": "Origin",
       "pass": "Pass",
+      "primaryCode": "Primary code",
       "requestedPoint": "Point on map",
+      "secondaryCode": "Secondary code",
       "stop": "Stop",
       "submit": {
         "addService": "Add service",
@@ -462,8 +492,10 @@
         "editSingleTrain": "Edit single train"
       },
       "track": "Track",
+      "trackId": "Track ID",
       "trainName": "Train name",
       "uic": "UIC",
+      "uicCode": "UIC code",
       "unknownTrack": "Unknown track at {{names}}"
     },
     "launchPathFinding": "Launch pathfinding",
@@ -522,12 +554,14 @@
       "serviceChangeWarning": {
         "cancel": "Cancel",
         "confirm": "Confirm",
-        "explanationsLinkings": "Editing the cadence or the duration of the service will delete the linkings. Do you wish to continue?",
-        "explanationsWithLinkings_one": "Editing the cadence or the duration of the service will reset an exception and delete the linkings. Do you wish to continue?",
-        "explanationsWithLinkings_other": "Editing the cadence or the duration of the service will reset {{count}} exceptions and delete the linkings. Do you wish to continue?",
-        "explanations_one": "Editing the cadence or the duration of the service will reset an exception. Do you wish to continue?",
-        "explanations_other": "Editing the cadence or the duration of the service will reset {{count}} exceptions. Do you wish to continue?",
-        "header": "Service model changed"
+        "exceptionsCount_one": "an exception",
+        "exceptionsCount_other": "{{count}} exceptions",
+        "explanationsExceptions": "Editing the cadence or the duration of the service will reset {{exceptions}}. Do you wish to continue?",
+        "explanationsExceptionsAndLinkings": "Editing the cadence or the duration of the service will reset {{exceptions}} and delete {{linkings}}. Do you wish to continue?",
+        "explanationsLinkings": "Editing the cadence or the duration of the service will delete {{linkings}}. Do you wish to continue?",
+        "header": "Service model changed",
+        "linkingsCount_one": "a linking",
+        "linkingsCount_other": "{{count}} linkings"
       },
       "serviceModelTrain": "Service model train",
       "serviceOccurrence": "Service occurrence"

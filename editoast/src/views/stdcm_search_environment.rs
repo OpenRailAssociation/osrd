@@ -1,3 +1,4 @@
+use crate::views::DatabaseError;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
@@ -9,11 +10,11 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use axum::response::Response;
-use chrono::DateTime;
-use chrono::Utc;
 use database::DbConnectionPool;
-use editoast_derive::EditoastError;
+use derive_more::From;
+use editoast_derive::ViewError;
 use itertools::Itertools as _;
+use jiff::Timestamp;
 use models::prelude::*;
 use models::stdcm_search_environment::StdcmSearchEnvironment;
 use schemas::infra::OperationalPointStop;
@@ -28,19 +29,24 @@ use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-use crate::error::Result;
+#[derive(Debug, Error, ViewError)]
+#[error("Stdcm search environment '{env_id}', could not be found")]
+#[view_error(status = NOT_FOUND, context, path = stdcm_search_env::not_found)]
+pub(in crate::views) struct StdcmSearchEnvNotFound {
+    env_id: i64,
+}
 
-#[derive(Debug, Error, EditoastError)]
-#[editoast_error(base_id = "stdcm_search_env")]
-enum StdcmSearchEnvError {
-    /// Could not find the stdcm search env with the given ID
-    #[error("Stdcm search environment '{env_id}', could not be found")]
-    #[editoast_error(status = 404)]
-    NotFound { env_id: i64 },
-
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum StdcmSearchEnvError {
     #[error(transparent)]
-    #[editoast_error(status = 500)]
-    Database(#[from] models::Error),
+    NotFound(
+        #[from]
+        #[view_error]
+        StdcmSearchEnvNotFound,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
 #[derive(Default, Deserialize, Serialize, ToSchema)]
@@ -58,10 +64,10 @@ pub(in crate::views) struct StdcmSearchEnvironmentCreateForm {
     work_schedule_group_id: Option<i64>,
     temporary_speed_limit_group_id: Option<i64>,
     timetable_id: i64,
-    search_window_begin: DateTime<Utc>,
-    search_window_end: DateTime<Utc>,
-    enabled_from: DateTime<Utc>,
-    enabled_until: DateTime<Utc>,
+    search_window_begin: Timestamp,
+    search_window_end: Timestamp,
+    enabled_from: Timestamp,
+    enabled_until: Timestamp,
     allowed_tracks: Option<HashMap<String, HashSet<String>>>,
     forced_op_stops: Option<HashSet<OperationalPointStop>>,
     operational_points: Option<Vec<i64>>,
@@ -78,10 +84,10 @@ struct StdcmSearchEnvironmentResponse {
     work_schedule_group_id: Option<i64>,
     temporary_speed_limit_group_id: Option<i64>,
     timetable_id: i64,
-    search_window_begin: DateTime<Utc>,
-    search_window_end: DateTime<Utc>,
-    enabled_from: DateTime<Utc>,
-    enabled_until: DateTime<Utc>,
+    search_window_begin: Timestamp,
+    search_window_end: Timestamp,
+    enabled_from: Timestamp,
+    enabled_until: Timestamp,
     /// Map of a gauge with their authorized track section ids.
     /// None means no zones restrictions.
     #[schema(required)]
@@ -147,10 +153,10 @@ impl From<StdcmSearchEnvironmentCreateForm>
             .work_schedule_group_id(form.work_schedule_group_id)
             .temporary_speed_limit_group_id(form.temporary_speed_limit_group_id)
             .timetable_id(form.timetable_id)
-            .search_window_begin(form.search_window_begin)
-            .search_window_end(form.search_window_end)
-            .enabled_from(form.enabled_from)
-            .enabled_until(form.enabled_until)
+            .search_window_begin(form.search_window_begin.into())
+            .search_window_end(form.search_window_end.into())
+            .enabled_from(form.enabled_from.into())
+            .enabled_until(form.enabled_until.into())
             .allowed_tracks(form.allowed_tracks)
             .operational_points(form.operational_points.unwrap_or_default())
             .operational_points_id_filtered(form.operational_points_id_filtered.unwrap_or_default())
@@ -180,10 +186,10 @@ impl From<models::stdcm_search_environment::StdcmSearchEnvironment>
             work_schedule_group_id: from.work_schedule_group_id,
             temporary_speed_limit_group_id: from.temporary_speed_limit_group_id,
             timetable_id: from.timetable_id,
-            search_window_begin: from.search_window_begin,
-            search_window_end: from.search_window_end,
-            enabled_from: from.enabled_from,
-            enabled_until: from.enabled_until,
+            search_window_begin: from.search_window_begin.into(),
+            search_window_end: from.search_window_end.into(),
+            enabled_from: from.enabled_from.into(),
+            enabled_until: from.enabled_until.into(),
             allowed_tracks: from.allowed_tracks,
             forced_op_stops: from.forced_op_stops,
             operational_points: if !from.operational_points.is_empty() {
@@ -204,12 +210,13 @@ impl From<models::stdcm_search_environment::StdcmSearchEnvironment>
     request_body = StdcmSearchEnvironmentCreateForm,
     responses(
         (status = 201, body = StdcmSearchEnvironment),
+        DatabaseError,
     )
 )]
 pub(in crate::views) async fn create(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Json(form): Json<StdcmSearchEnvironmentCreateForm>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, DatabaseError> {
     let conn = &mut db_pool.get().await?;
     let changeset: Changeset<StdcmSearchEnvironment> = form.into();
     Ok((StatusCode::CREATED, Json(changeset.create(conn).await?)))
@@ -221,12 +228,13 @@ pub(in crate::views) async fn create(
     tag = "stdcm_search_environment",
     responses(
         (status = 200, body = StdcmSearchEnvironmentResponse),
-        (status = 204, description = "No search environment was created")
+        (status = 204, description = "No search environment was created"),
+        DatabaseError,
     )
 )]
 pub(in crate::views) async fn retrieve_latest(
     State(db_pool): State<Arc<DbConnectionPool>>,
-) -> Result<Response> {
+) -> Result<Response, DatabaseError> {
     let conn = &mut db_pool.get().await?;
     let search_env = StdcmSearchEnvironment::retrieve_latest_enabled(conn).await;
     if let Some(search_env) = search_env {
@@ -250,15 +258,16 @@ pub(in crate::views) struct StdcmSearchEnvIdParam {
     params(StdcmSearchEnvIdParam),
     responses(
         (status = 204, description = "The stdcm search environment was deleted successfully"),
+        StdcmSearchEnvError,
     )
 )]
 pub(in crate::views) async fn delete(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(StdcmSearchEnvIdParam { env_id }): Path<StdcmSearchEnvIdParam>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, StdcmSearchEnvError> {
     let conn = &mut db_pool.get().await?;
-    StdcmSearchEnvironment::delete_static_or_fail(conn, env_id, || StdcmSearchEnvError::NotFound {
-        env_id,
+    StdcmSearchEnvironment::delete_static_or_fail(conn, env_id, || {
+        StdcmSearchEnvError::NotFound(StdcmSearchEnvNotFound { env_id })
     })
     .await?;
 
@@ -281,12 +290,13 @@ pub(in crate::views) struct StdcmSearchEnvListResponse {
     params(PaginationQueryParams<1000>),
     responses(
         (status = 200, body = inline(StdcmSearchEnvListResponse), description = "The paginated list of all existing stdcm search environments"),
+        DatabaseError,
     )
 )]
 pub(in crate::views) async fn list(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Query(page_settings): Query<PaginationQueryParams<1000>>,
-) -> Result<Json<StdcmSearchEnvListResponse>> {
+) -> Result<Json<StdcmSearchEnvListResponse>, DatabaseError> {
     let mut conn = db_pool.get().await?;
     let settings = page_settings
         .into_selection_settings()
@@ -301,19 +311,19 @@ pub(in crate::views) async fn list(
 #[cfg(test)]
 pub mod tests {
     use std::collections::HashSet;
+    use std::str::FromStr as _;
 
     use axum::http::StatusCode;
-    use chrono::Duration;
-    use chrono::DurationRound as _;
-    use chrono::TimeZone as _;
-    use chrono::Utc;
+    use jiff::RoundMode;
+    use jiff::SignedDuration;
+    use jiff::TimestampRound;
+    use jiff::Unit;
     use models::Timetable;
     use pretty_assertions::assert_eq;
 
     use models::stdcm_search_environment::fixtures::stdcm_search_env_fixtures;
 
     use super::*;
-    use crate::error::InternalError;
     use crate::views::test_app;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -336,10 +346,10 @@ pub mod tests {
             work_schedule_group_id: Some(work_schedule_group.id),
             temporary_speed_limit_group_id: Some(temporary_speed_limit_group.id),
             timetable_id: timetable.id,
-            search_window_begin: Utc.with_ymd_and_hms(2024, 1, 2, 0, 0, 0).unwrap(),
-            search_window_end: Utc.with_ymd_and_hms(2024, 1, 15, 0, 0, 0).unwrap(),
-            enabled_from: Utc.with_ymd_and_hms(2024, 1, 1, 0, 0, 0).unwrap(),
-            enabled_until: Utc.with_ymd_and_hms(2024, 1, 1, 23, 59, 59).unwrap(),
+            search_window_begin: Timestamp::from_str("2024-01-02T00:00:00Z").unwrap(),
+            search_window_end: Timestamp::from_str("2024-01-15T00:00:00Z").unwrap(),
+            enabled_from: Timestamp::from_str("2024-01-01T00:00:00Z").unwrap(),
+            enabled_until: Timestamp::from_str("2024-01-01T23:59:59Z").unwrap(),
             operational_points: Some(Vec::from([1, 2, 3])),
             operational_points_id_filtered: Vec::from(["uuid-1".to_string(), "uuid-2".to_string()])
                 .into(),
@@ -390,10 +400,10 @@ pub mod tests {
             work_schedule_group_id: Some(work_schedule_group.id),
             temporary_speed_limit_group_id: Some(temporary_speed_limit_group.id),
             timetable_id: timetable.id,
-            search_window_begin: Utc.with_ymd_and_hms(2024, 1, 2, 0, 0, 0).unwrap(),
-            search_window_end: Utc.with_ymd_and_hms(2024, 1, 15, 0, 0, 0).unwrap(),
-            enabled_from: Utc.with_ymd_and_hms(2024, 1, 1, 0, 0, 0).unwrap(),
-            enabled_until: Utc.with_ymd_and_hms(2024, 1, 1, 23, 59, 59).unwrap(),
+            search_window_begin: Timestamp::from_str("2024-01-02T00:00:00Z").unwrap(),
+            search_window_end: Timestamp::from_str("2024-01-15T00:00:00Z").unwrap(),
+            enabled_from: Timestamp::from_str("2024-01-01T00:00:00Z").unwrap(),
+            enabled_until: Timestamp::from_str("2024-01-01T23:59:59Z").unwrap(),
             operational_points: Some(Vec::from([1, 2, 3])),
             operational_points_id_filtered: Vec::from(["uuid-1".to_string(), "uuid-2".to_string()])
                 .into(),
@@ -442,10 +452,10 @@ pub mod tests {
             work_schedule_group_id: Some(work_schedule_group.id),
             temporary_speed_limit_group_id: Some(temporary_speed_limit_group.id),
             timetable_id: hourly_timetable.id,
-            search_window_begin: Utc.with_ymd_and_hms(2024, 1, 2, 0, 0, 0).unwrap(),
-            search_window_end: Utc.with_ymd_and_hms(2024, 1, 15, 0, 0, 0).unwrap(),
-            enabled_from: Utc.with_ymd_and_hms(2024, 1, 1, 0, 0, 0).unwrap(),
-            enabled_until: Utc.with_ymd_and_hms(2024, 1, 1, 23, 59, 59).unwrap(),
+            search_window_begin: Timestamp::from_str("2024-01-02T00:00:00Z").unwrap(),
+            search_window_end: Timestamp::from_str("2024-01-15T00:00:00Z").unwrap(),
+            enabled_from: Timestamp::from_str("2024-01-01T00:00:00Z").unwrap(),
+            enabled_until: Timestamp::from_str("2024-01-01T23:59:59Z").unwrap(),
             operational_points: Some(Vec::from([1, 2, 3])),
             operational_points_id_filtered: Vec::from(["uuid-1".to_string(), "uuid-2".to_string()])
                 .into(),
@@ -460,14 +470,10 @@ pub mod tests {
         };
 
         // WHEN
-        let response: InternalError = app
-            .post("/stdcm/search_environment")
+        app.post("/stdcm/search_environment")
             .json(&form)
             .await
-            .assert_status_internal_server_error()
-            .json();
-
-        assert_eq!(&response.error_type, "editoast:ModelError")
+            .assert_status_internal_server_error();
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -485,10 +491,22 @@ pub mod tests {
             electrical_profile_set,
         ) = stdcm_search_env_fixtures(&mut pool.get_ok()).await;
 
-        let enabled_from =
-            Utc::now().duration_trunc(Duration::seconds(1)).unwrap() - Duration::days(1);
-        let enabled_until =
-            Utc::now().duration_trunc(Duration::seconds(1)).unwrap() + Duration::days(1);
+        let enabled_from = Timestamp::now()
+            .round(
+                TimestampRound::new()
+                    .smallest(Unit::Second)
+                    .mode(RoundMode::Trunc),
+            )
+            .unwrap()
+            - SignedDuration::from_hours(24);
+        let enabled_until = Timestamp::now()
+            .round(
+                TimestampRound::new()
+                    .smallest(Unit::Second)
+                    .mode(RoundMode::Trunc),
+            )
+            .unwrap()
+            + SignedDuration::from_hours(24);
 
         let best_env = StdcmSearchEnvironment::changeset()
             .infra_id(infra.id)
@@ -496,18 +514,18 @@ pub mod tests {
             .work_schedule_group_id(Some(work_schedule_group.id))
             .temporary_speed_limit_group_id(Some(temporary_speed_limit_group.id))
             .timetable_id(timetable.id)
-            .search_window_begin(Utc.with_ymd_and_hms(2024, 1, 1, 0, 0, 0).unwrap())
-            .search_window_end(Utc.with_ymd_and_hms(2024, 1, 15, 0, 0, 0).unwrap())
-            .enabled_from(enabled_from)
-            .enabled_until(enabled_until);
+            .search_window_begin(Timestamp::from_str("2024-01-01T00:00:00Z").unwrap().into())
+            .search_window_end(Timestamp::from_str("2024-01-15T00:00:00Z").unwrap().into())
+            .enabled_from(enabled_from.into())
+            .enabled_until(enabled_until.into());
         let too_old = best_env
             .clone()
-            .enabled_from(enabled_from - Duration::days(3))
-            .enabled_until(enabled_until - Duration::days(3));
+            .enabled_from((enabled_from - SignedDuration::from_hours(3 * 24)).into())
+            .enabled_until((enabled_until - SignedDuration::from_hours(3 * 24)).into());
         let too_young = best_env
             .clone()
-            .enabled_from(enabled_from + Duration::days(3))
-            .enabled_until(enabled_until + Duration::days(3));
+            .enabled_from((enabled_from + SignedDuration::from_hours(3 * 24)).into())
+            .enabled_until((enabled_until + SignedDuration::from_hours(3 * 24)).into());
 
         for env in [best_env, too_old, too_young] {
             env.create(&mut pool.get_ok())
@@ -564,10 +582,10 @@ pub mod tests {
             .work_schedule_group_id(Some(work_schedule_group.id))
             .temporary_speed_limit_group_id(Some(temporary_speed_limit_group.id))
             .timetable_id(timetable.id)
-            .search_window_begin(Utc.with_ymd_and_hms(2024, 1, 2, 0, 0, 0).unwrap())
-            .search_window_end(Utc.with_ymd_and_hms(2024, 1, 15, 0, 0, 0).unwrap())
-            .enabled_from(Utc.with_ymd_and_hms(2024, 1, 1, 0, 0, 0).unwrap())
-            .enabled_until(Utc.with_ymd_and_hms(2024, 1, 1, 23, 59, 59).unwrap())
+            .search_window_begin(Timestamp::from_str("2024-01-02T00:00:00Z").unwrap().into())
+            .search_window_end(Timestamp::from_str("2024-01-15T00:00:00Z").unwrap().into())
+            .enabled_from(Timestamp::from_str("2024-01-01T00:00:00Z").unwrap().into())
+            .enabled_until(Timestamp::from_str("2024-01-01T23:59:59Z").unwrap().into())
             .create(&mut pool.get_ok())
             .await
             .expect("Failed to create stdcm search environment");
@@ -606,10 +624,10 @@ pub mod tests {
             .work_schedule_group_id(Some(work_schedule_group.id))
             .temporary_speed_limit_group_id(Some(temporary_speed_limit_group.id))
             .timetable_id(timetable.id)
-            .search_window_begin(Utc.with_ymd_and_hms(2024, 1, 2, 0, 0, 0).unwrap())
-            .search_window_end(Utc.with_ymd_and_hms(2024, 1, 15, 0, 0, 0).unwrap())
-            .enabled_from(Utc.with_ymd_and_hms(2024, 1, 1, 0, 0, 0).unwrap())
-            .enabled_until(Utc.with_ymd_and_hms(2024, 1, 1, 23, 59, 59).unwrap())
+            .search_window_begin(Timestamp::from_str("2024-01-02T00:00:00Z").unwrap().into())
+            .search_window_end(Timestamp::from_str("2024-01-15T00:00:00Z").unwrap().into())
+            .enabled_from(Timestamp::from_str("2024-01-01T00:00:00Z").unwrap().into())
+            .enabled_until(Timestamp::from_str("2024-01-01T23:59:59Z").unwrap().into())
             .create(&mut pool.get_ok())
             .await
             .expect("Failed to create stdcm search environment");

@@ -5,22 +5,24 @@ import { useSelector } from 'react-redux';
 import { useScenarioContext } from 'applications/operationalStudies/hooks/useScenarioContext';
 import { useTimetableContext } from 'applications/operationalStudies/hooks/useTimetableContext';
 import type { TimetableJsonPayload } from 'applications/operationalStudies/types';
+import { convertNgeDtoToOsrd } from 'applications/operationalStudies/views/Scenario/components/MacroEditor/ngeToOsrd';
 import { osrdRailwayManagerApi } from 'common/api/osrdRailwayManagerApi';
 import { useSubCategoryContext } from 'common/SubCategoryContext';
+import { computeHourlyTimetableDuration } from 'modules/trainSchedule/helpers/hourlyTimetable';
 import { setFailure, setSuccess } from 'reducers/main';
 import { getRailwayManagerInterfaceUrl } from 'reducers/main/mainSelector';
 import { useAppDispatch } from 'store';
 import { castErrorToFailure } from 'utils/error';
 
 import { adaptPayloadForTargetTimetable, getPayloadTimetableType } from './helpers/adaptJsonImport';
-import { processJsonFile } from './helpers/parseJson';
+import { isNgeDto, processJsonFile } from './helpers/parseJson';
 import locallyProcessXmlFile from './helpers/parseXML';
 import { postFullImportPayload } from './helpers/postPayloads';
 
 const useImportTrainSchedules = () => {
   const { t } = useTranslation('operational-studies', { keyPrefix: 'importTrains' });
   const dispatch = useAppDispatch();
-  const { scenario, sandboxId } = useScenarioContext();
+  const { scenario, timetableId, timetableType, infraId, sandboxId } = useScenarioContext();
   const { upsertTrainSchedules, trainSchedules } = useTimetableContext();
 
   const subCategories = useSubCategoryContext();
@@ -38,7 +40,9 @@ const useImportTrainSchedules = () => {
     }
     try {
       const { paced_trains: train_schedules, ...rest } = await postTransformTimetable({
+        infraId,
         body: file,
+        // TODO: pass the proper compression header or drop compression support
       }).unwrap();
       return { ...rest, train_schedules };
     } catch (error: unknown) {
@@ -50,14 +54,16 @@ const useImportTrainSchedules = () => {
 
   const processFile = async (file: File): Promise<TimetableJsonPayload> => {
     const fileContent = await file.text();
-    const jsonPayload = processJsonFile(fileContent, file.type, t);
-    if (jsonPayload !== null) return jsonPayload;
-    return await processXmlFile(file, fileContent);
+    const jsonContent = processJsonFile(fileContent, file.type, t);
+    if (jsonContent === null) return await processXmlFile(file, fileContent);
+    if (isNgeDto(jsonContent)) {
+      return convertNgeDtoToOsrd(jsonContent, {
+        timetableType,
+        hourlyTimetableDuration: computeHourlyTimetableDuration([...trainSchedules.values()]),
+      });
+    }
+    return jsonContent;
   };
-
-  // TODO: adapt once the front handles multiple timetable per scenario
-  const timetableId = scenario.timetable_summaries[0].id;
-  const timetableType = scenario.timetable_summaries[0].type;
 
   const importFile = async (file: File) => {
     try {

@@ -26,6 +26,7 @@ import {
   type RelatedOperationalPoint,
   type SimulationResponse,
   type StdcmResponse,
+  type StdcmRequest,
 } from './generatedEditoastApi';
 
 // Type extension for PostTimetableByIdStdcm to include traceId
@@ -250,6 +251,28 @@ const osrdEditoastApi = generatedEditoastApi
         },
         providesTags: ['catalog_entry'],
       }),
+      getAllStdcmRequests: builder.query<StdcmRequest[], { by?: 'user' | 'group' }>({
+        queryFn: async ({ by }, { dispatch }) => {
+          const pageSize = 200;
+          const requests: StdcmRequest[] = [];
+          let after: string | undefined;
+          do {
+            const data = await dispatch(
+              osrdEditoastApi.endpoints.getStdcmRequests.initiate(
+                {
+                  by,
+                  after,
+                  limit: pageSize,
+                },
+                { subscribe: false }
+              )
+            ).unwrap();
+            requests.push(...data.requests);
+            after = data.links.next ?? undefined;
+          } while (after);
+          return { data: requests };
+        },
+      }),
     }),
   })
   .injectEndpoints({
@@ -289,6 +312,13 @@ const osrdEditoastApi = generatedEditoastApi
       },
       getTimetableByIdTrainSchedules: {
         providesTags: ['timetable', 'train_schedule', 'train_schedule_exceptions'],
+      },
+      // Only refetch the scenario which contains the timetables and their names.
+      patchTimetableById: {
+        invalidatesTags: ['scenarios'],
+      },
+      deleteTimetableById: {
+        invalidatesTags: ['scenarios'],
       },
       postTimetableByIdTrainScheduleException: {
         invalidatesTags: ['train_schedule_exceptions', 'train_schedule'],

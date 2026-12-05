@@ -30,11 +30,13 @@ async_fn_in_trait = "allow" # all of our public traits are only used inside the 
 [workspace.lints.clippy]
 allow_attributes = "deny"
 allow_attributes_without_reason = "deny"
+assert_is_empty = "deny"
 dbg_macro = "deny"
 decimal_literal_representation = "deny"
 float_cmp_const = "deny"
 get_unwrap = "deny"
 large_include_file = "deny"
+large_types_passed_by_value = "deny"
 lossy_float_literal = "deny"
 map_with_unused_argument_over_ranges = "deny"
 mem_forget = "deny"
@@ -48,9 +50,11 @@ redundant_test_prefix = "deny"
 rest_pat_in_fully_bound_structs = "deny"
 suspicious_xor_used_as_pow = "deny"
 tests_outside_test_module = "deny"
+trivially_copy_pass_by_ref = "deny"
 unnecessary_rest_pattern = "deny"
 unnecessary_self_imports = "deny"
 unseparated_literal_suffix = "deny"
+unused_async = "deny"
 unused_result_ok = "deny"
 unused_trait_names = "deny"
 verbose_file_reads = "deny"
@@ -66,11 +70,9 @@ authz = { path = "./authz" }
 aws-lc-rs = { version = "1.17.1", default-features = false }
 base64 = "0.23.1"
 cache = { path = "./cache" }
-chrono = { version = "0.4.45", default-features = false, features = ["serde"] }
 clap = { version = "4.6", features = ["derive", "env"] }
 common = { path = "./common" }
 core_client = { path = "./core_client" }
-core_task = { path = "./core_task" }
 darling = "0.24"
 dashmap = "6.1.0"
 database = { path = "./database" }
@@ -92,7 +94,6 @@ derive_more = { version = "2.1.1", features = [
 ] }
 diesel = { version = "2.3", default-features = false, features = [
   "32-column-tables",
-  "chrono",
   "postgres",
   "serde_json",
   "uuid",
@@ -149,7 +150,7 @@ rand = "0.10.1"
 rangemap = "1.7.1"
 regex = "1.12"
 reqwest = { version = "0.13.3", default-features = false, features = ["json"] }
-rstest = { version = "0.28.0", default-features = false }
+rstest = { version = "0.29.0", default-features = false }
 rustls-native-certs = "0.8.4"
 schemas = { path = "./schemas" }
 search = { path = "./search" }
@@ -180,9 +181,7 @@ tracing-opentelemetry = { version = "0.34.0", default-features = false, features
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 unit_system = { path = "./unit_system" }
 url = { version = "2.5.8", features = ["serde"] }
-urlencoding = "2.1.3"
-utoipa = { git = "https://github.com/osrd-project/utoipa.git", rev = "5103a24a6d6", features = [
-  "chrono",
+utoipa = { git = "https://github.com/juhaku/utoipa.git", rev = "7d0d0be2a0727f4d030ffcc49febbff7367d957b", features = [
   "jiff_0_2",
   "uuid",
 ] }
@@ -192,7 +191,6 @@ zstd = "0.14.0"
 
 [dependencies]
 anyhow = "1.0"
-approx.workspace = true
 authz.workspace = true
 axum = { version = "0.8.7", default-features = false, features = [
   "http1",
@@ -200,6 +198,7 @@ axum = { version = "0.8.7", default-features = false, features = [
   "multipart",
   "query",
   "tracing",
+  "ws",
 ] }
 axum-streams = { version = "0.30", features = ["json"] }
 axum-tracing-opentelemetry = { version = "0.42.1", default-features = false, features = [
@@ -207,7 +206,6 @@ axum-tracing-opentelemetry = { version = "0.42.1", default-features = false, fea
 ] }
 buildid = "1.0.4"
 cache.workspace = true
-chrono.workspace = true
 clap.workspace = true
 colored = "3.0.0"
 common = { workspace = true }
@@ -240,7 +238,7 @@ image = { version = "0.25.9", default-features = false, features = [
 inventory = "0.3"
 itertools.workspace = true
 jiff.workspace = true
-json-patch = { version = "4.1.0", default-features = false, features = [
+json-patch = { version = "5.0.0", default-features = false, features = [
   "utoipa",
 ] }
 linkme.workspace = true
@@ -256,7 +254,6 @@ postgis_diesel.workspace = true
 profile_connection_scan = { path = "./profile_connection_scan" }
 rand.workspace = true
 rangemap.workspace = true
-reqwest.workspace = true
 schemas.workspace = true
 search = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
@@ -286,6 +283,7 @@ utoipa.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+approx.workspace = true
 authz = { workspace = true }
 axum = { version = "0.8.4", default-features = false, features = [
   "macros",
@@ -298,12 +296,13 @@ database = { workspace = true, features = ["testing"] }
 fga = { path = "./fga", features = ["test_utilities"] }
 models = { workspace = true, features = ["testing"] }
 pretty_assertions.workspace = true
+proptest.workspace = true
 rstest.workspace = true
 schemas = { workspace = true, features = ["testing"] }
 tempfile.workspace = true
 
 [patch.crates-io]
-utoipa = { git = "https://github.com/osrd-project/utoipa.git", rev = "5103a24a6d6" }
+utoipa = { git = "https://github.com/juhaku/utoipa.git", rev = "7d0d0be2a0727f4d030ffcc49febbff7367d957b" }
 
 [lints]
 workspace = true

@@ -104,7 +104,7 @@ pub struct InvalidPathItem {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(tag = "status", rename_all = "snake_case")]
 pub enum PathfindingCoreResult {
-    Success(PathfindingResultSuccess),
+    Success(PathfindingResult),
     NotFoundInBlocks {
         track_section_ranges: Vec<TrackRange>,
         length: u64,
@@ -115,7 +115,7 @@ pub enum PathfindingCoreResult {
     },
     NotFoundInTracks,
     IncompatibleConstraints {
-        relaxed_constraints_path: Box<PathfindingResultSuccess>,
+        relaxed_constraints_path: Box<PathfindingResult>,
         incompatible_constraints: Box<IncompatibleConstraints>,
     },
     InvalidPathItems {
@@ -127,11 +127,11 @@ pub enum PathfindingCoreResult {
     },
 }
 
-/// A successful pathfinding result. This is also used for STDCM response.
+/// A pathfinding result. This is also used for STDCM response.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, ToSchema)]
-#[schema(as = CorePathfindingResultSuccess)]
+#[schema(as = CorePathfindingResult)]
 #[derive(Default)]
-pub struct PathfindingResultSuccess {
+pub struct PathfindingResult {
     /// Full description of the path data
     pub path: TrainPath,
     /// Length of the path in mm
@@ -145,8 +145,9 @@ pub struct PathfindingResultSuccess {
 }
 
 // Enum for input-related errors
+#[editoast_derive::title_variants]
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, ToSchema)]
-#[schema(as = CorePathfindingInputError, title_variants)]
+#[schema(as = CorePathfindingInputError)]
 #[serde(tag = "error_type", rename_all = "snake_case")]
 pub enum PathfindingInputError {
     InvalidPathItems {
@@ -164,8 +165,9 @@ pub enum PathfindingInputError {
 }
 
 // Enum for not-found results and incompatible constraints
+#[editoast_derive::title_variants]
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, ToSchema, Default)]
-#[schema(as = CorePathfindingNotFound, title_variants)]
+#[schema(as = CorePathfindingNotFound)]
 #[serde(tag = "error_type", rename_all = "snake_case")]
 pub enum PathfindingNotFound {
     NotFoundInBlocks {
@@ -179,7 +181,7 @@ pub enum PathfindingNotFound {
     #[default]
     NotFoundInTracks,
     IncompatibleConstraints {
-        relaxed_constraints_path: Box<PathfindingResultSuccess>,
+        relaxed_constraints_path: Box<PathfindingResult>,
         incompatible_constraints: Box<IncompatibleConstraints>,
     },
 }

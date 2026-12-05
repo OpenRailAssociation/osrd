@@ -9,8 +9,11 @@ import type {
   TimetableType,
   TrainScheduleResponse,
 } from 'common/api/osrdEditoastApi';
-import { computeHourlyTimetableDuration } from 'modules/trainSchedule/helpers/hourlyTimetable';
-import { getOccurrencesNb } from 'modules/trainSchedule/helpers/pacedTrain';
+import {
+  computeHourlyTimetableDuration,
+  computeImportedHourlyPacedTrainTimeWindow,
+  getHourlyUniqueTrainPacedAttributes,
+} from 'modules/trainSchedule/helpers/hourlyTimetable';
 import { Duration } from 'utils/duration';
 
 const rawStartTimeToMs = (startTime: TrainScheduleFromJson['start_time']): number =>
@@ -29,42 +32,12 @@ const mapExceptionStartTime = (
     : exception;
 
 /**
- * Adapt an exception of a calendar paced train starting at `timeOfDayMs` for import into an hourly
- * timetable:
- * - its occurrence index is shifted by the number of occurrences removed by bringing the paced
- *   train start time back under its interval, so that it still targets the same occurrence
- * - its start time, if any, becomes its local time of day modulo the time window
- */
-export const adaptCalendarExceptionToHourly = (
-  exception: PacedTrainException,
-  {
-    timeOfDayMs,
-    interval,
-    timeWindow,
-  }: { timeOfDayMs: number; interval: Duration; timeWindow: Duration }
-): PacedTrainException => {
-  const occurrencesCount = getOccurrencesNb({ interval, timeWindow });
-  const shiftedOccurrencesCount = Math.floor(timeOfDayMs / interval.ms);
-
-  const shiftedException =
-    exception.occurrence_index !== undefined
-      ? {
-          ...exception,
-          occurrence_index:
-            (exception.occurrence_index + shiftedOccurrencesCount) % occurrencesCount,
-        }
-      : exception;
-
-  return mapExceptionStartTime(shiftedException, (ms) => msSinceLocalMidnight(ms) % timeWindow.ms);
-};
-
-/**
  * Adapt a calendar-typed payload for import into an hourly timetable.
  *
- * - Paced trains keep their duration. Their start time becomes the local time of day modulo the
- *   interval (the database requires `start_time < interval` in hourly timetables), and the
- *   occurrence indexes of the exceptions are shifted accordingly so that they still target the
- *   same occurrences. Exception start times become the local time of day modulo the duration.
+ * - Paced trains keep their interval and lose their exceptions. Their duration becomes the hourly
+ *   timetable duration if the interval divides it, or the interval otherwise. Their start time
+ *   becomes the local time of day modulo the interval (the database requires
+ *   `start_time < interval` in hourly timetables).
  * - Unique trains become paced trains whose duration and interval are equal to the hourly
  *   timetable duration, starting at their local time of day modulo this duration.
  */
@@ -81,29 +54,22 @@ function calendarToHourly(
       return {
         ...train,
         start_time: timeOfDayMs % hourlyTimetableDuration.ms,
-        paced: {
-          interval: hourlyTimetableDuration.toISOString(),
-          time_window: hourlyTimetableDuration.toISOString(),
-          exceptions: [],
-        },
+        paced: getHourlyUniqueTrainPacedAttributes(hourlyTimetableDuration),
       };
     }
 
     const interval = Duration.parse(train.paced.interval);
-    const timeWindow = Duration.parse(train.paced.time_window);
 
     return {
       ...train,
       start_time: timeOfDayMs % interval.ms,
       paced: {
         ...train.paced,
-        exceptions: train.paced.exceptions.map((exception) =>
-          adaptCalendarExceptionToHourly(exception, {
-            timeOfDayMs,
-            interval,
-            timeWindow,
-          })
-        ),
+        time_window: computeImportedHourlyPacedTrainTimeWindow(
+          hourlyTimetableDuration,
+          interval
+        ).toISOString(),
+        exceptions: [],
       },
     };
   });
@@ -142,7 +108,7 @@ function hourlyToCalendar(
   }));
 }
 
-/** Payloads without timetable type (older exports, NGE, XML…) are considered as calendar ones. */
+/** Payloads without timetable type (older exports, XML…) are considered as calendar ones. */
 export const getPayloadTimetableType = (payload: TimetableJsonPayload): TimetableType =>
   payload.timetable_type ?? 'CALENDAR';
 

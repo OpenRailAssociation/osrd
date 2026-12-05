@@ -238,7 +238,7 @@ const SimulationResults = ({
   }
 
   return (
-    <div className="simulation-results" data-testid="simulation-results">
+    <>
       {/* SIMULATION : SPACE TIME CHART */}
       {activeBoards.has('std') && (
         <BoardWrapper
@@ -431,7 +431,7 @@ const SimulationResults = ({
           />
         </div>
       </BoardWrapper>
-    </div>
+    </>
   );
 };
 

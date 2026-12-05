@@ -1,11 +1,10 @@
 import { baseEditoastApi as api } from './baseGeneratedApis';
 export const addTagTypes = [
+  'assets',
   'authz',
   'catalog_entry',
   'documents',
   'electrical_profiles',
-  'fonts',
-  'icons',
   'infra',
   'rolling_stock',
   'delimited_area',
@@ -43,6 +42,10 @@ const injectedRtkApi = api
   })
   .injectEndpoints({
     endpoints: (build) => ({
+      getAssetsByFilePath: build.query<GetAssetsByFilePathApiResponse, GetAssetsByFilePathApiArg>({
+        query: (queryArg) => ({ url: `/assets/${queryArg['*file_path']}` }),
+        providesTags: ['assets'],
+      }),
       postAuthzGrants: build.mutation<PostAuthzGrantsApiResponse, PostAuthzGrantsApiArg>({
         query: (queryArg) => ({
           url: `/authz/grants`,
@@ -54,6 +57,24 @@ const injectedRtkApi = api
       getAuthzGroups: build.query<GetAuthzGroupsApiResponse, GetAuthzGroupsApiArg>({
         query: () => ({ url: `/authz/groups` }),
         providesTags: ['authz'],
+      }),
+      putAuthzGroups: build.mutation<PutAuthzGroupsApiResponse, PutAuthzGroupsApiArg>({
+        query: (queryArg) => ({
+          url: `/authz/groups`,
+          method: 'PUT',
+          body: queryArg.body,
+        }),
+        invalidatesTags: ['authz'],
+      }),
+      deleteAuthzGroupsByGroupId: build.mutation<
+        DeleteAuthzGroupsByGroupIdApiResponse,
+        DeleteAuthzGroupsByGroupIdApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/authz/groups/${queryArg.groupId}`,
+          method: 'DELETE',
+        }),
+        invalidatesTags: ['authz'],
       }),
       getAuthzMe: build.query<GetAuthzMeApiResponse, GetAuthzMeApiArg>({
         query: () => ({ url: `/authz/me` }),
@@ -82,13 +103,46 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ['authz'],
       }),
-      postAuthzUserInfo: build.query<PostAuthzUserInfoApiResponse, PostAuthzUserInfoApiArg>({
+      getAuthzUsers: build.query<GetAuthzUsersApiResponse, GetAuthzUsersApiArg>({
+        query: () => ({ url: `/authz/users` }),
+        providesTags: ['authz'],
+      }),
+      postAuthzUsers: build.mutation<PostAuthzUsersApiResponse, PostAuthzUsersApiArg>({
         query: (queryArg) => ({
-          url: `/authz/user/info`,
+          url: `/authz/users`,
+          method: 'POST',
+          body: queryArg.body,
+        }),
+        invalidatesTags: ['authz'],
+      }),
+      postAuthzUsersInfo: build.query<PostAuthzUsersInfoApiResponse, PostAuthzUsersInfoApiArg>({
+        query: (queryArg) => ({
+          url: `/authz/users/info`,
           method: 'POST',
           body: queryArg.body,
         }),
         providesTags: ['authz'],
+      }),
+      deleteAuthzUsersByUserId: build.mutation<
+        DeleteAuthzUsersByUserIdApiResponse,
+        DeleteAuthzUsersByUserIdApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/authz/users/${queryArg.userId}`,
+          method: 'DELETE',
+        }),
+        invalidatesTags: ['authz'],
+      }),
+      patchAuthzUsersByUserId: build.mutation<
+        PatchAuthzUsersByUserIdApiResponse,
+        PatchAuthzUsersByUserIdApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/authz/users/${queryArg.userId}`,
+          method: 'PATCH',
+          body: queryArg.body,
+        }),
+        invalidatesTags: ['authz'],
       }),
       getAuthzByResourceTypeAndResourceId: build.query<
         GetAuthzByResourceTypeAndResourceIdApiResponse,
@@ -218,27 +272,9 @@ const injectedRtkApi = api
         }),
         providesTags: ['electrical_profiles'],
       }),
-      getFontsByFontAndGlyph: build.query<
-        GetFontsByFontAndGlyphApiResponse,
-        GetFontsByFontAndGlyphApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/fonts/${queryArg.font}/${queryArg.glyph}`,
-        }),
-        providesTags: ['fonts'],
-      }),
       getHealth: build.query<GetHealthApiResponse, GetHealthApiArg>({
         query: () => ({ url: `/health` }),
         providesTags: [],
-      }),
-      getIconsBySignalingSystemAndFileName: build.query<
-        GetIconsBySignalingSystemAndFileNameApiResponse,
-        GetIconsBySignalingSystemAndFileNameApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/icons/${queryArg.signalingSystem}/${queryArg.fileName}`,
-        }),
-        providesTags: ['icons'],
       }),
       getInfra: build.query<GetInfraApiResponse, GetInfraApiArg>({
         query: (queryArg) => ({
@@ -918,6 +954,26 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ['scenarios'],
       }),
+      getScenariosByScenarioIdEvents: build.query<
+        GetScenariosByScenarioIdEventsApiResponse,
+        GetScenariosByScenarioIdEventsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/scenarios/${queryArg.scenarioId}/events`,
+        }),
+        providesTags: ['scenarios'],
+      }),
+      postScenariosByScenarioIdMatchMacroNodes: build.query<
+        PostScenariosByScenarioIdMatchMacroNodesApiResponse,
+        PostScenariosByScenarioIdMatchMacroNodesApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/scenarios/${queryArg.scenarioId}/match_macro_nodes`,
+          method: 'POST',
+          body: queryArg.body,
+        }),
+        providesTags: ['scenarios'],
+      }),
       postSearch: build.query<PostSearchApiResponse, PostSearchApiArg>({
         query: (queryArg) => ({
           url: `/search`,
@@ -958,15 +1014,6 @@ const injectedRtkApi = api
         GetSpritesSignalingSystemsApiArg
       >({
         query: () => ({ url: `/sprites/signaling_systems` }),
-        providesTags: ['sprites'],
-      }),
-      getSpritesBySignalingSystemAndFileName: build.query<
-        GetSpritesBySignalingSystemAndFileNameApiResponse,
-        GetSpritesBySignalingSystemAndFileNameApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/sprites/${queryArg.signalingSystem}/${queryArg.fileName}`,
-        }),
         providesTags: ['sprites'],
       }),
       getStdcmDebugDataByTraceId: build.query<
@@ -1130,6 +1177,20 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ['temporary_speed_limits'],
       }),
+      getTimetable: build.query<GetTimetableApiResponse, GetTimetableApiArg>({
+        query: (queryArg) => ({
+          url: `/timetable`,
+          params: {
+            timetable_type: queryArg.timetableType,
+            is_train_schedule_set: queryArg.isTrainScheduleSet,
+            catalog_entry_id: queryArg.catalogEntryId,
+            published: queryArg.published,
+            page: queryArg.page,
+            page_size: queryArg.pageSize,
+          },
+        }),
+        providesTags: ['timetable'],
+      }),
       postTimetable: build.mutation<PostTimetableApiResponse, PostTimetableApiArg>({
         query: (queryArg) => ({
           url: `/timetable`,
@@ -1138,6 +1199,10 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ['timetable'],
       }),
+      getTimetableById: build.query<GetTimetableByIdApiResponse, GetTimetableByIdApiArg>({
+        query: (queryArg) => ({ url: `/timetable/${queryArg.id}` }),
+        providesTags: ['timetable'],
+      }),
       deleteTimetableById: build.mutation<
         DeleteTimetableByIdApiResponse,
         DeleteTimetableByIdApiArg
@@ -1145,6 +1210,14 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/timetable/${queryArg.id}`,
           method: 'DELETE',
+        }),
+        invalidatesTags: ['timetable'],
+      }),
+      patchTimetableById: build.mutation<PatchTimetableByIdApiResponse, PatchTimetableByIdApiArg>({
+        query: (queryArg) => ({
+          url: `/timetable/${queryArg.id}`,
+          method: 'PATCH',
+          body: queryArg.timetablePatchForm,
         }),
         invalidatesTags: ['timetable'],
       }),
@@ -1160,6 +1233,17 @@ const injectedRtkApi = api
           },
         }),
         providesTags: ['timetable'],
+      }),
+      putTimetableByIdInners: build.mutation<
+        PutTimetableByIdInnersApiResponse,
+        PutTimetableByIdInnersApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/timetable/${queryArg.id}/inners`,
+          method: 'PUT',
+          body: queryArg.body,
+        }),
+        invalidatesTags: ['timetable'],
       }),
       postTimetableByIdPathStepsLocalTrackNames: build.query<
         PostTimetableByIdPathStepsLocalTrackNamesApiResponse,
@@ -1271,6 +1355,17 @@ const injectedRtkApi = api
           },
         }),
         providesTags: ['timetable'],
+      }),
+      postTimetableByIdTrainSchedules: build.mutation<
+        PostTimetableByIdTrainSchedulesApiResponse,
+        PostTimetableByIdTrainSchedulesApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/timetable/${queryArg.id}/train_schedules`,
+          method: 'POST',
+          body: queryArg.body,
+        }),
+        invalidatesTags: ['timetable', 'train_schedule'],
       }),
       getTimetableByIdTrainSchedulesAndTrainScheduleId: build.query<
         GetTimetableByIdTrainSchedulesAndTrainScheduleIdApiResponse,
@@ -1681,6 +1776,11 @@ const injectedRtkApi = api
     overrideExisting: false,
   });
 export { injectedRtkApi as generatedEditoastApi };
+export type GetAssetsByFilePathApiResponse = unknown;
+export type GetAssetsByFilePathApiArg = {
+  /** File path */
+  '*file_path': string;
+};
 export type PostAuthzGrantsApiResponse = unknown;
 export type PostAuthzGrantsApiArg = {
   /** List of new authorization to add or to remove (i.e. grants a resource to a person) */
@@ -1697,6 +1797,22 @@ export type GetAuthzGroupsApiResponse = /** status 200 List all the groups */ {
   name: string;
 }[];
 export type GetAuthzGroupsApiArg = void;
+export type PutAuthzGroupsApiResponse = /** status 201 Group created */ {
+  id: number;
+  name: string;
+  roles: Role[];
+};
+export type PutAuthzGroupsApiArg = {
+  /** Group to create with its roles */
+  body: {
+    name: string;
+    roles: Role[];
+  };
+};
+export type DeleteAuthzGroupsByGroupIdApiResponse = unknown;
+export type DeleteAuthzGroupsByGroupIdApiArg = {
+  groupId: number;
+};
 export type GetAuthzMeApiResponse = /** status 200 Get the info of the current user */ {
   id: number;
   name: string;
@@ -1734,7 +1850,38 @@ export type PostAuthzMePrivilegesApiArg = {
     [key: string]: number[];
   };
 };
-export type PostAuthzUserInfoApiResponse = /** status 200 Get information on a list of users */ {
+export type GetAuthzUsersApiResponse = /** status 200 List all the users */ {
+  direct_roles: Role[];
+  effective_roles: Role[];
+  groups: {
+    id: number;
+    name: string;
+  }[];
+  id: number;
+  identities: string[];
+  name: string;
+}[];
+export type GetAuthzUsersApiArg = void;
+export type PostAuthzUsersApiResponse = /** status 201 User created */ {
+  groups: {
+    id: number;
+    name: string;
+  }[];
+  id: number;
+  identities: string[];
+  name: string;
+  roles: Role[];
+};
+export type PostAuthzUsersApiArg = {
+  /** User to create, with its identities, groups, and roles */
+  body: {
+    groups: number[];
+    identities: string[];
+    name: string;
+    roles: Role[];
+  };
+};
+export type PostAuthzUsersInfoApiResponse = /** status 200 Get information on a list of users */ {
   groups: {
     id: number;
     name: string;
@@ -1744,11 +1891,35 @@ export type PostAuthzUserInfoApiResponse = /** status 200 Get information on a l
   name: string;
   roles: Role[];
 }[];
-export type PostAuthzUserInfoApiArg = {
+export type PostAuthzUsersInfoApiArg = {
   /** A list of user IDs and identities to get information on */
   body: {
     identities?: string[];
     ids?: number[];
+  };
+};
+export type DeleteAuthzUsersByUserIdApiResponse = unknown;
+export type DeleteAuthzUsersByUserIdApiArg = {
+  userId: number;
+};
+export type PatchAuthzUsersByUserIdApiResponse = /** status 200 The updated user */ {
+  groups: {
+    id: number;
+    name: string;
+  }[];
+  id: number;
+  identities: string[];
+  name: string;
+  roles: Role[];
+};
+export type PatchAuthzUsersByUserIdApiArg = {
+  userId: number;
+  /** The new values for the user to update */
+  body: {
+    groups: number[];
+    identities: string[];
+    name: string;
+    roles: Role[];
   };
 };
 export type GetAuthzByResourceTypeAndResourceIdApiResponse =
@@ -1828,22 +1999,8 @@ export type GetElectricalProfileSetByElectricalProfileSetIdLevelOrderApiResponse
 export type GetElectricalProfileSetByElectricalProfileSetIdLevelOrderApiArg = {
   electricalProfileSetId: number;
 };
-export type GetFontsByFontAndGlyphApiResponse = unknown;
-export type GetFontsByFontAndGlyphApiArg = {
-  /** Requested font */
-  font: string;
-  /** Requested unicode block */
-  glyph: string;
-};
 export type GetHealthApiResponse = unknown;
 export type GetHealthApiArg = void;
-export type GetIconsBySignalingSystemAndFileNameApiResponse = unknown;
-export type GetIconsBySignalingSystemAndFileNameApiArg = {
-  /** Signaling system name */
-  signalingSystem: string;
-  /** File name (svg) */
-  fileName: string;
-};
 export type GetInfraApiResponse = /** status 200 All infras, paginated */ PaginationStats & {
   results: Infra[];
 };
@@ -2008,7 +2165,9 @@ export type PostInfraByInfraIdMatchOperationalPointsApiArg = {
   };
 };
 export type PostInfraByInfraIdObjectsAndObjectTypeApiResponse =
-  /** status 200 The list of objects */ InfraObjectWithGeometry[];
+  /** status 200 The objects indexed by their id */ {
+    [key: string]: NullableInfraObject;
+  };
 export type PostInfraByInfraIdObjectsAndObjectTypeApiArg = {
   /** An existing infra ID */
   infraId: number;
@@ -2177,7 +2336,7 @@ export type PostLevelCrossingOccupancyApiResponse =
           type: 'created';
         }
     ) & {
-      duration: string;
+      duration: PositiveDuration;
       time_begin: number;
     } & {
       direction: Direction;
@@ -2390,6 +2549,20 @@ export type PatchScenariosByScenarioIdApiArg = {
   scenarioId: number;
   scenarioPatchForm: ScenarioPatchForm;
 };
+export type GetScenariosByScenarioIdEventsApiResponse = unknown;
+export type GetScenariosByScenarioIdEventsApiArg = {
+  scenarioId: number;
+};
+export type PostScenariosByScenarioIdMatchMacroNodesApiResponse =
+  /** status 200 The macro node matching each operational point reference */ {
+    related_operational_points: (null | MacroNodeResponse)[];
+  };
+export type PostScenariosByScenarioIdMatchMacroNodesApiArg = {
+  scenarioId: number;
+  body: {
+    operational_point_references: OperationalPointReference[];
+  };
+};
 export type PostSearchApiResponse = /** status 200 The search results */ SearchResultItem[];
 export type PostSearchApiArg = {
   page?: number;
@@ -2429,13 +2602,6 @@ export type PostSimilarTrainsApiArg = {
 export type GetSpritesSignalingSystemsApiResponse =
   /** status 200 List of supported signaling systems */ string[];
 export type GetSpritesSignalingSystemsApiArg = void;
-export type GetSpritesBySignalingSystemAndFileNameApiResponse = unknown;
-export type GetSpritesBySignalingSystemAndFileNameApiArg = {
-  /** Signaling system name */
-  signalingSystem: string;
-  /** File name (json, png or svg) */
-  fileName: string;
-};
 export type GetStdcmDebugDataByTraceIdApiResponse = /** status 200  */ {
   failure?: null | SimDebugFailureReport;
   simulation_data?: null | SimDebugData;
@@ -2543,15 +2709,35 @@ export type PostTemporarySpeedLimitGroupApiArg = {
     }[];
   };
 };
-export type PostTimetableApiResponse =
-  /** status 201 Timetable with train schedule ids */ TimetableResult;
+export type GetTimetableApiResponse = /** status 200 List of timetables */ ListTimetablesResponse;
+export type GetTimetableApiArg = {
+  timetableType?: TimetableType;
+  isTrainScheduleSet?: boolean;
+  catalogEntryId?: number;
+  published?: boolean;
+  page?: number;
+  pageSize?: number;
+};
+export type PostTimetableApiResponse = /** status 201 The created timetable */ TimetableResult;
 export type PostTimetableApiArg = {
   timetableForm: TimetableForm;
+};
+export type GetTimetableByIdApiResponse =
+  /** status 200 The timetable with its inner timetables */ TimetableResponse;
+export type GetTimetableByIdApiArg = {
+  /** A timetable ID */
+  id: number;
 };
 export type DeleteTimetableByIdApiResponse = unknown;
 export type DeleteTimetableByIdApiArg = {
   /** A timetable ID */
   id: number;
+};
+export type PatchTimetableByIdApiResponse = /** status 200 The updated timetable */ TimetableResult;
+export type PatchTimetableByIdApiArg = {
+  /** A timetable ID */
+  id: number;
+  timetablePatchForm: TimetablePatchForm;
 };
 export type GetTimetableByIdConflictsApiResponse = /** status 200 List of conflicts */ Conflict[];
 export type GetTimetableByIdConflictsApiArg = {
@@ -2559,6 +2745,14 @@ export type GetTimetableByIdConflictsApiArg = {
   id: number;
   infraId: number;
   electricalProfileSetId?: number;
+};
+export type PutTimetableByIdInnersApiResponse = unknown;
+export type PutTimetableByIdInnersApiArg = {
+  /** A timetable ID */
+  id: number;
+  body: {
+    inner_timetable_ids: number[];
+  };
 };
 export type PostTimetableByIdPathStepsLocalTrackNamesApiResponse =
   /** status 200 For each requested operational point reference, returns under its client-provided key the set of local track names found in the timetable's train schedules path step inputs */ {
@@ -2614,7 +2808,7 @@ export type PostTimetableByIdStdcmApiArg = {
   /** The infra id */
   infra: number;
   /** Whether this request is a fallback, sent after an initial request failed to find a path */
-  'x-osrd-stdcm-fallback'?: boolean | null;
+  'x-osrd-stdcm-fallback'?: boolean;
   body: {
     /** Set of authorized track section ids, empty means no restriction */
     allowed_track_sections?: string[];
@@ -2701,6 +2895,13 @@ export type GetTimetableByIdTrainSchedulesApiArg = {
   id: number;
   page?: number;
   pageSize?: number;
+};
+export type PostTimetableByIdTrainSchedulesApiResponse =
+  /** status 201 The created train schedules */ TrainScheduleResponse[];
+export type PostTimetableByIdTrainSchedulesApiArg = {
+  /** A timetable ID */
+  id: number;
+  body: TrainSchedule[];
 };
 export type GetTimetableByIdTrainSchedulesAndTrainScheduleIdApiResponse =
   /** status 200 Train schedule */ TrainScheduleResponse;
@@ -2913,7 +3114,7 @@ export type PostTrainSchedulesTrackOccupancyApiResponse =
           type: 'created';
         }
     ) & {
-      duration: string;
+      duration: PositiveDuration;
       time_begin: number;
     } & {
       path_item_relative_location: PathItemRelativeLocation;
@@ -3055,6 +3256,7 @@ export type RevokeBody = {
 export type Role = 'Admin' | 'Stdcm' | 'OperationalStudies';
 export type StandardPrivilege =
   | 'can_restricted_read'
+  | 'can_share_restricted_read'
   | 'can_read'
   | 'can_share_read'
   | 'can_write'
@@ -3715,6 +3917,7 @@ export type InfraObjectWithGeometry = {
   obj_id: string;
   railjson: object;
 };
+export type NullableInfraObject = null | InfraObjectWithGeometry;
 export type CorePropertyGeometryProjection = {
   /** Geometric offsets in millimeters, processed using haversine formula.
     Starts with 0 and is increasing. */
@@ -3840,7 +4043,7 @@ export type CoreTrainPath = {
   /** Track section ranges, in order. */
   track_section_ranges: CoreTrackRange[];
 };
-export type CorePathfindingResultSuccess = {
+export type CorePathfindingResult = {
   /** The indexes of the path items where the train backtracks */
   backtrack_path_items?: number[] | null;
   /** Length of the path in mm */
@@ -3923,7 +4126,7 @@ export type CorePathfindingNotFound =
   | {
       error_type: 'incompatible_constraints';
       incompatible_constraints: CoreIncompatibleConstraints;
-      relaxed_constraints_path: CorePathfindingResultSuccess;
+      relaxed_constraints_path: CorePathfindingResult;
     };
 export type PathfindingFailure =
   | (CorePathfindingInputError & {
@@ -3933,7 +4136,7 @@ export type PathfindingFailure =
       failed_status: 'pathfinding_not_found';
     });
 export type PathfindingResult =
-  | (CorePathfindingResultSuccess & {
+  | (CorePathfindingResult & {
       status: 'success';
     })
   | (PathfindingFailure & {
@@ -3982,8 +4185,10 @@ export type RoutePath = {
   }[];
   track_ranges: DirectionalTrackRange[];
 };
+export type PositiveDuration = string;
 export type LightModeEffortCurves = {
   is_electric: boolean;
+  power_restriction_codes: string[];
 };
 export type LightEffortCurves = {
   default_mode: string;
@@ -4438,7 +4643,24 @@ export type ScenarioPatchForm = {
   infra_id?: number | null;
   name?: string | null;
   tags?: null | Tags;
+  timetable_ids?: number[] | null;
 };
+export type ScenarioEvent =
+  | (MacroNoteResponse & {
+      type: 'MacroNoteUpserted';
+    })
+  | {
+      id: number;
+      type: 'MacroNoteDeleted';
+    };
+export type ScenarioEventMessage =
+  | {
+      Event: {
+        at: string;
+        event: ScenarioEvent;
+      };
+    }
+  | 'FatalError';
 export type SearchResultItemTrack = {
   infra_id: number;
   line_code: number;
@@ -4529,7 +4751,6 @@ export type PowerRestrictionItem = {
   to: string;
   value: string;
 };
-export type PositiveDuration = string;
 export type ReceptionSignal = 'OPEN' | 'STOP' | 'SHORT_SLIP_STOP';
 export type ScheduleItem = {
   arrival?: null | PositiveDuration;
@@ -4557,8 +4778,8 @@ export type SearchResultItemTrainSchedule = {
   /** For calendar timetables: elapsed ms since 1970-01-01T00:00:00Z.
     For hourly timetables: elapsed ms since the timetable start. */
   start_time: number;
+  timetable_id: number;
   train_name: string;
-  train_schedule_set_id: number;
 };
 export type SearchResultItemUser = {
   id: number;
@@ -4635,6 +4856,9 @@ export type JourneySearchQuery = {
   destination: OperationalPointPartReference;
   infra_id: number;
   origin: OperationalPointPartReference;
+  /** If true, the search is made on the entire origin and destination stations:
+    all the op sharing the country code + main code with the given ones are considered. */
+  search_whole_stations?: boolean;
   /** Amount of milliseconds from 1970-01-01 00:00:00 UTC to the center of the start window.
     
     The start window is defined as the time between
@@ -5004,13 +5228,54 @@ export type SubCategory = {
 export type SubCategoryPage = PaginationStats & {
   results: SubCategory[];
 };
-export type TimetableResult = {
+export type Timetable = {
+  catalog_entry_id?: number | null;
+  description: string;
+  id: number;
   is_train_schedule_set: boolean;
+  name?: string | null;
+  published: boolean;
+  timetable_type: TimetableType;
+  train_schedule_set_id?: number | null;
+};
+export type StrictlyPositiveDuration = string;
+export type TimetableRange = {
+  start_time: number;
+  time_window: StrictlyPositiveDuration;
+};
+export type InnerTimetable = {
+  ranges?: TimetableRange[] | null;
+  timetable: Timetable;
+};
+export type TimetableResponse = Timetable & {
+  inners: InnerTimetable[];
+  train_schedules_count: number;
+};
+export type ListTimetablesResponse = PaginationStats & {
+  results: TimetableResponse[];
+};
+export type TimetableResult = {
+  catalog_entry_id?: number | null;
+  description: string;
+  is_train_schedule_set: boolean;
+  published: boolean;
   timetable_id: number;
+  timetable_name?: string | null;
   timetable_type: TimetableType;
 };
 export type TimetableForm = {
+  catalog_entry_id?: number | null;
+  description?: string;
+  is_train_schedule_set?: boolean;
+  published?: boolean;
+  timetable_name?: string | null;
   timetable_type: TimetableType;
+};
+export type TimetablePatchForm = {
+  catalog_entry_id?: number | null;
+  description?: string | null;
+  name?: string | null;
+  published?: boolean | null;
 };
 export type CoreConflictType = 'Spacing' | 'Routing';
 export type CoreConflictRequirement = {
@@ -5107,7 +5372,7 @@ export type SimulationResponse =
 export type StdcmResponse =
   | {
       departure_time: string;
-      pathfinding_result: CorePathfindingResultSuccess;
+      pathfinding_result: CorePathfindingResult;
       simulation: SimulationResponseSuccess;
       status: 'success';
     }
@@ -5115,7 +5380,7 @@ export type StdcmResponse =
       last_reached_operational_point?: null | StdcmLastReachedOperationalPoint;
       most_blocking_work_schedules: StdcmConflictingWorkSchedule[];
       nearest_to_destination_work_schedules: StdcmConflictingWorkSchedule[];
-      partial_pathfinding_result?: null | CorePathfindingResultSuccess;
+      partial_pathfinding_result?: null | CorePathfindingResult;
       status: 'path_not_found';
     }
   | {
@@ -5270,7 +5535,6 @@ export type PacedTrainException = {
   /** Unique key for the exception within the paced train, required and generated by the frontend. */
   key: string;
 };
-export type StrictlyPositiveDuration = string;
 export type TrainSchedule = {
   category?: null | TrainCategory;
   comfort?: Comfort;
@@ -5303,7 +5567,7 @@ export type TrainSchedule = {
 };
 export type TrainScheduleResponse = TrainSchedule & {
   id: number;
-  train_schedule_set_id: number;
+  timetable_id: number;
 };
 export type TowedRollingStock = {
   /** Acceleration in m·s⁻² */

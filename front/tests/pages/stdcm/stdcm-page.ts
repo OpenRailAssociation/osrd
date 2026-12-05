@@ -63,15 +63,20 @@ class STDCMPage {
 
   async verifySuggestions(expectedSuggestions: string[]) {
     await expect(this.suggestionList).toBeVisible();
-    await expect(this.suggestionItems).toHaveCount(expectedSuggestions.length);
-    const actualSuggestions = await this.suggestionItems.allTextContents();
-    expect(actualSuggestions).toEqual(expectedSuggestions);
+    await expect(this.suggestionItems).toHaveText(expectedSuggestions);
   }
 
   async enableDebugMode(): Promise<void> {
     await expect(this.debugButton).toBeVisible();
     await this.debugButton.click();
     await expect(this.debugButton).toHaveClass(/selected/);
+  }
+
+  async expectStdcmPageLoaded(): Promise<void> {
+    await expect(this.helpButton).toBeVisible();
+    await expect(this.launchSimulationButton).toBeVisible();
+    await expect(this.consistCard).toBeVisible();
+    await expect(this.originCard).toBeVisible();
   }
 
   async verifyStdcmElementsVisibility(): Promise<void> {

@@ -8,14 +8,14 @@ import type {
 } from 'applications/operationalStudies/types';
 import type {
   PacedTrainException,
+  CoreOperationalPointOnPath,
   CoreSignalUpdate,
   PathItemLocation,
-  PathProperties,
-  RollingStockWithLiveries,
   ScheduleItem,
   SimulationResponseSuccess,
   TrainSchedule,
   PathItem,
+  LightRollingStockWithLiveries,
 } from 'common/api/osrdEditoastApi';
 import type { TrainScheduleWithDetails } from 'modules/trainSchedule/types';
 import type {
@@ -25,6 +25,7 @@ import type {
   TrainId,
 } from 'reducers/osrdconf/types';
 import type { SelectedTrain, SelectionSource } from 'reducers/simulationResults/types';
+import type { StartTime } from 'utils/duration';
 
 /**
  * This type refers to a waypoint, modified to carry its own unique ID (waypointId), and
@@ -32,9 +33,14 @@ import type { SelectedTrain, SelectionSource } from 'reducers/simulationResults/
  * the same operational point.
  * Can hold an OP found in infra, or a track-offset
  */
-export type PathWaypoint = Omit<PathProperties['operational_points'][number], 'id'> & {
+export type PathWaypoint = Omit<
+  CoreOperationalPointOnPath,
+  'id' | 'uic' | 'country_code' | 'main_code'
+> & {
   waypointId: string;
   opId: string | null;
+  country_code: string | null;
+  main_code: string | null;
   pathItemKey: string | null;
   location: PathItemLocation;
 };
@@ -62,7 +68,7 @@ export type BaseTrainProjection = {
 export type TrainSpaceTimeData = {
   id: number;
   name: string;
-  departureTime: Date;
+  departureTime: StartTime;
   originPathItem: PathItem;
   destinationPathItem: PathItem;
   schedule?: ScheduleItem[];
@@ -76,7 +82,7 @@ export type TrainSpaceTimeData = {
 export type IndividualTrainProjection = {
   key: string;
   name: string;
-  departureTime: Date;
+  departureTime: StartTime;
 } & BaseTrainProjection &
   (
     | { id: TrainScheduleId; type: 'trainSchedule' }
@@ -95,7 +101,7 @@ export type IndividualTrainProjection = {
 export type SpeedLimitTagValue = SimulationResponseSuccess['mrsp']['values'][number];
 
 export type SpeedDistanceDiagramData = {
-  rollingStock: RollingStockWithLiveries;
+  rollingStock: LightRollingStockWithLiveries;
   formattedPowerRestrictions: LayerData<PowerRestrictionValues>[] | undefined;
   simulation?: SimulationResponseSuccess;
   formattedPathProperties: PathPropertiesFormatted;
@@ -146,7 +152,7 @@ export type AspectLabel =
 
 export type DraggingState = {
   draggedTrain: IndividualTrainProjection;
-  initialDepartureTime: Date;
+  initialDepartureTime: StartTime;
 };
 
 /**

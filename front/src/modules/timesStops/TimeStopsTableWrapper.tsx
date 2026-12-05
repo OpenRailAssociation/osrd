@@ -3,9 +3,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useScenarioContext } from 'applications/operationalStudies/hooks/useScenarioContext';
 import type { PathPropertiesFormatted } from 'applications/operationalStudies/types';
 import type {
-  CorePathfindingResultSuccess,
+  LightRollingStock,
+  PathfindingResult,
   ReceptionSignal,
-  RollingStock,
   SimulationResponseSuccess,
 } from 'common/api/osrdEditoastApi';
 import useStartTimeWrappedWarning from 'modules/trainSchedule/hooks/useStartTimeWrappedWarning';
@@ -23,13 +23,13 @@ import useUpdateTimesStopsTable from './hooks/useUpdateTimesStopsTable';
 import TimesStopsTable from './TimesStopsTable';
 import {
   type CellUpdate,
+  type MarginValue,
   type PendingEdit,
   type PropagationMode,
-  type StopPropagationMode,
-  type MarginValue,
-  type TimesStopsRow,
-  type TimeFillMode,
   type RequestedTimeField,
+  type StopPropagationMode,
+  type TimeFillMode,
+  type TimesStopsRow,
 } from './types';
 
 type TimeStopsTableWrapperProps = {
@@ -39,13 +39,13 @@ type TimeStopsTableWrapperProps = {
   trainSchedulesWithDetails: TrainScheduleWithDetails[];
   simulatedTrain?: SimulationResponseSuccess['final_output'];
   simulatedBaseTrain?: SimulationResponseSuccess['base'];
-  simulatedPath?: CorePathfindingResultSuccess;
+  simulatedPath?: PathfindingResult;
   simulatedPathItemTimes?: Extract<SimulationSummary, { isValid: true }>['pathItemTimes'];
   simulatedPathItemRespect?: Extract<SimulationSummary, { isValid: true }>['pathItemRespect'];
   operationalPointsOnPath?: PathPropertiesFormatted['operationalPoints'];
   voltages?: PathPropertiesFormatted['voltages'];
   isSimulationDataLoading?: boolean;
-  rollingStock?: RollingStock;
+  rollingStock?: LightRollingStock;
 };
 
 const TimeStopsTableWrapper = ({
@@ -63,7 +63,7 @@ const TimeStopsTableWrapper = ({
   rollingStock,
 }: TimeStopsTableWrapperProps) => {
   const displayStartTimeWrappedWarning = useStartTimeWrappedWarning();
-  const { scenario } = useScenarioContext();
+  const { timetableType } = useScenarioContext();
 
   // Refs used to track simulation refresh after a user edit (see isAwaitingSimulation):
   //   - preEditPathItemTimesRef: batch summary (simulatedPathItemTimes reference)
@@ -121,8 +121,6 @@ const TimeStopsTableWrapper = ({
     });
   }, [rows, optimisticEdits]);
 
-  // TODO: adapt once the front handles multiple timetable per scenario
-  const timetableType = scenario.timetable_summaries[0].type;
   const startTime = useMemo(
     () => getTruncatedToSecondStartTime(selectedTrain, timetableType),
     [selectedTrain, timetableType]
@@ -241,11 +239,16 @@ const TimeStopsTableWrapper = ({
     commitUpdate({ row, field: 'referenceBaseArrival', value });
   };
 
+  const handleReferencePositionChange = (row: TimesStopsRow, value: number | null) => {
+    commitUpdate({ row, field: 'referencePosition', value });
+  };
+
   return (
     <TimesStopsTable
       rows={optimisticRows}
       startTime={startTime}
       isValid={stableIsValid}
+      pathFound={!!operationalPointsOnPath}
       isComputedDataPending={isAwaitingSimulation}
       availablePowerRestrictions={availablePowerRestrictions}
       powerRestrictionWarningCount={powerRestrictionWarningCount}
@@ -258,6 +261,7 @@ const TimeStopsTableWrapper = ({
       onPowerRestrictionChange={handlePowerRestrictionChange}
       onApplyTimesFromSimulation={handleApplyTimesFromSimulation}
       onReferenceBaseArrivalChange={handleReferenceBaseArrivalChange}
+      onReferencePositionChange={handleReferencePositionChange}
     />
   );
 };

@@ -67,8 +67,7 @@
       "ObjectNotFound": "{{obj_type}} {{obj_id}} não foi encontrado em nenhum lugar na cache da infraestrutura"
     },
     "catalog_entry": {
-      "Database": "Erro interno (base de dados)",
-      "NotFound": "Entrada do catálogo '{{catalog_entry_id}}' não encontrada"
+      "not_found": "Entrada do catálogo '{{catalog_entry_id}}' não encontrada"
     },
     "core": {
       "pathfinding": {
@@ -91,14 +90,9 @@
       "Database": "Erro interno (base de dados)",
       "NotFound": "Perfil elétrico '{{electrical_profile_set_id}}' não encontrado"
     },
-    "fonts": {
-      "FileNotFound": "Ficheiro para o tipo de letra solicitado não encontrado"
-    },
+    "file_not_found": "Ficheiro '{{file}}' não encontrado",
     "geometry": {
       "UnexpectedGeometry": "Geometria {{expected}} esperada mas {{actual}} recebida"
-    },
-    "icons": {
-      "FileNotFound": "Ficheiro não encontrado"
     },
     "infra": {
       "Database": "Erro interno",
@@ -113,9 +107,9 @@
       "lines": {
         "LineNotFound": "Nenhuma linha encontrada com o código {{line_code}}"
       },
+      "not_found": "Infraestrutura '{{infra_id}}' não existe",
       "objects": {
-        "DuplicateIdsProvided": "Identificadores de objeto duplicados fornecidos",
-        "ObjectIdNotFound": "Objeto '{{object_id}}' não encontrado"
+        "DuplicateIdsProvided": "Identificadores de objeto duplicados fornecidos"
       },
       "pathfinding": {
         "EndingTrackLocationNotFound": "Localização do fim da secção de via não encontrada",
@@ -200,9 +194,7 @@
       "NameAlreadyUsed": "Já existe um material circulante com o nome '{{name}}'"
     },
     "round_trips": {
-      "Database": "Erro interno (base de dados)",
-      "DuplicateTrainIds": "As informações transmitidas contêm identificadores de comboio duplicados, o que não é permitido",
-      "TimetableNotFound": "Horário '{{timetable_id}}' não encontrado"
+      "duplicate_train_ids": "As informações transmitidas contêm identificadores de comboio duplicados, o que não é permitido"
     },
     "scenario": {
       "Database": "Erro interno (base de dados)",

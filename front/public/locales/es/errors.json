@@ -56,9 +56,7 @@
       "Database": "Error interno (de la base de datos)",
       "NotFound": "No se encontró el documento «{{document_key}}»"
     },
-    "icons": {
-      "FileNotFound": "Archivo no encontrado"
-    },
+    "file_not_found": "Archivo '{{file}}' no encontrado",
     "infra": {
       "Database": "Error interno",
       "NotFound": "No se pudo encontrar la infraestructura «{{infra_id}}»",
@@ -71,6 +69,7 @@
       "NotFound": "No se encontró la nota «{{note_id}}»",
       "WrongScenario": "La nota «{note_id}» no pertenece al escenario «{scenario_id}»"
     },
+    "not_found": "No se pudo encontrar la infraestructura «{{infra_id}}»",
     "paced_train": {
       "Database": "Error interno (de la base de datos)",
       "InfraNotFound": "No se pudo encontrar la infraestructura «{{infra_id}}»"
@@ -104,9 +103,6 @@
     "single_simulation": {
       "PathNotFound": "No se pudo encontrar la ruta «{{path_id}}»"
     },
-    "sprites": {
-      "FileNotFound": "Archivo no encontrado"
-    },
     "stdcm_search_env": {
       "Database": "Error interno (base de datos)"
     },
@@ -115,8 +111,7 @@
       "NotFound": "No se pudo encontrar el estudio «{{study_id}}»"
     },
     "temporary_speed_limit": {
-      "Database": "Error interno (base de datos)",
-      "NameAlreadyUsed": "Ya existe un grupo de límites de velocidad temporales con el nombre «{{name}}»"
+      "name_already_used": "Ya existe un grupo de límites de velocidad temporales con el nombre «{{name}}»"
     },
     "timetable": {
       "Database": "Error interno (base de datos)"

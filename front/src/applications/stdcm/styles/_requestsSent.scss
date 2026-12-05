@@ -1,12 +1,64 @@
+.stdcm-requests-sent-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .stdcm-requests-sent-modal-body {
   padding: 0 !important;
   min-height: 600px;
   min-width: 906px;
   background-color: var(--ambientA10);
+  display: flex;
+  flex-direction: column;
+  border-radius: 0 0 12px 12px;
 }
 
 .stdcm-requests-sent-modal-footer {
   display: none !important;
+}
+
+.stdcm-requests-sent-modal-header-section {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.stdcm-requests-sent-folder-button {
+  color: var(--primary50);
+  background-color: var(--black5);
+  border-radius: 5px;
+  padding: 3px 10px;
+}
+
+.stdcm-requests-sent-modal-refresh-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+.stdcm-requests-sent-modal-updated-at {
+  color: var(--grey50);
+  font-size: 14px;
+  margin-right: 8px;
+}
+
+.stdcm-requests-sent-sync-button {
+  color: var(--primary40);
+  padding-bottom: 3px; // Compensate icon wrapper to make it vertically centered
+
+  &.spinning > span > svg {
+    animation: stdcm-requests-sent-spin 1s linear infinite;
+  }
+}
+
+@keyframes stdcm-requests-sent-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.stdcm-requests-my-requests {
+  font-size: 12px;
 }
 
 .stdcm-requests-sent-no-requests {
@@ -14,9 +66,47 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 600px;
+  flex: 1;
   color: var(--info60);
-  font-size: 14px;
+  font-size: 0.875rem;
+}
+
+.stdcm-requests-sent-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  flex: 1;
+
+  .stdcm-requests-sent-loader {
+    margin-bottom: 100px;
+
+    &::after {
+      content: '';
+      position: absolute;
+      aspect-ratio: 1;
+      inset: auto 0;
+      width: 17px;
+      margin: 0 auto;
+
+      --_g: no-repeat radial-gradient(farthest-side, var(--info60) 90%, #0000);
+
+      background:
+        var(--_g) 0 0,
+        var(--_g) 100% 0,
+        var(--_g) 100% 100%,
+        var(--_g) 0 100%;
+      background-size: 40% 40%;
+      animation: loader-animation 0.5s infinite;
+    }
+  }
+
+  .stdcm-requests-sent-loading-message {
+    width: 314px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--info60);
+  }
 }
 
 .stdcm-requests-sent-table-container {
@@ -32,7 +122,7 @@
     border: 1px solid var(--color-grey-30);
     border-width: 1px 1px 1px 0;
     padding: 8px;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
 
   thead {
@@ -40,7 +130,7 @@
       background: color-mix(in srgb, var(--black100) 5%, var(--ambientB5) 100%);
       color: var(--color-grey-50);
       font-weight: 400;
-      font-size: 12px;
+      font-size: 0.75rem;
     }
   }
 
@@ -50,6 +140,11 @@
 
   tr:nth-child(even) {
     background: var(--ambientA15);
+  }
+
+  .stdcm-status-color {
+    width: 8px;
+    padding-inline: 0;
   }
 
   .stdcm-requests-id {
@@ -65,11 +160,11 @@
   }
 
   .stdcm-requests-application-date {
-    width: 110px;
+    width: 90px;
   }
 
   .stdcm-requests-op-name {
-    font-size: 16px;
+    font-size: 1rem;
   }
 
   .stdcm-requests-start-time-wrapper {
@@ -78,7 +173,7 @@
   }
 
   .stdcm-requests-start-time-left {
-    width: 210px;
+    width: 200px;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -134,6 +229,16 @@
 
   .stdcm-requests-main-code {
     color: var(--color-grey-50);
-    font-size: 16px;
+    font-size: 1rem;
+  }
+}
+
+@keyframes loader-animation {
+  100% {
+    background-position:
+      100% 0,
+      100% 100%,
+      0 100%,
+      0 0;
   }
 }

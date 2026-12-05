@@ -1,6 +1,5 @@
 use std::hash::DefaultHasher;
 use std::hash::Hash as _;
-use std::sync::Arc;
 
 use core_client::AsCoreRequest as _;
 use core_client::CoreClient;
@@ -17,12 +16,12 @@ pub(super) fn build_request(
     core_env: &CoreEnv,
     electrical_profile_set_id: Option<u64>,
     SimulationKey(sim_consist, params, pathfinding::PathfindingKey(pf_consist, constraints)): &SimulationKey,
-    core_client::pathfinding::PathfindingResultSuccess {
+    core_client::pathfinding::PathfindingResult {
         path,
         path_item_positions,
         backtrack_path_items,
         ..
-    }: core_client::pathfinding::PathfindingResultSuccess,
+    }: core_client::pathfinding::PathfindingResult,
 ) -> Result<core_client::simulation::Request, ()> {
     if constraints.path_items.len() != path_item_positions.len() {
         tracing::error!(
@@ -128,7 +127,7 @@ pub(super) fn build_request(
 impl Task for core_client::simulation::Request {
     type Output = core_client::simulation::Response;
     type Error = core_client::Error;
-    type Context = Arc<CoreClient>;
+    type Context = CoreClient;
 
     // The compressed size of a simulation is:
     // - Mean: 18.5kB
@@ -146,7 +145,7 @@ impl Task for core_client::simulation::Request {
     }
 
     async fn compute(self, ctx: Self::Context) -> Result<Self::Output, Self::Error> {
-        self.fetch(ctx.as_ref(), Headers::default()).await
+        self.fetch(&ctx, Headers::default()).await
     }
 }
 
@@ -178,7 +177,7 @@ mod tests {
             routes: Vec::new(),
             track_section_ranges: Vec::new(),
         };
-        let path_success = core_client::pathfinding::PathfindingResultSuccess {
+        let path_success = core_client::pathfinding::PathfindingResult {
             path: path.clone(),
             length: 100,
             path_item_positions: path_item_positions.clone(),
@@ -280,7 +279,7 @@ mod tests {
             routes: Vec::new(),
             track_section_ranges: Vec::new(),
         };
-        let path_success = core_client::pathfinding::PathfindingResultSuccess {
+        let path_success = core_client::pathfinding::PathfindingResult {
             path: path.clone(),
             length: 100,
             path_item_positions: path_item_positions.clone(),
@@ -442,7 +441,7 @@ mod tests {
             routes: Vec::new(),
             track_section_ranges: Vec::new(),
         };
-        let path_success = core_client::pathfinding::PathfindingResultSuccess {
+        let path_success = core_client::pathfinding::PathfindingResult {
             path,
             length: 100,
             path_item_positions: path_positions,

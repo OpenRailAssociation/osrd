@@ -33,7 +33,7 @@ impl TrainScheduleRoundTrips {
         page: u64,
         page_size: u64,
     ) -> Result<(Vec<Self>, u64), database::DatabaseError> {
-        use database::tables::timetable_train_schedule_set;
+        use database::tables::timetable_inheritance;
         use database::tables::train_schedule;
         use database::tables::train_schedule_round_trips;
 
@@ -41,10 +41,10 @@ impl TrainScheduleRoundTrips {
             .inner_join(train_schedule::table)
             .select(train_schedule_round_trips::all_columns)
             .filter(
-                train_schedule::dsl::train_schedule_set_id.eq_any(
-                    timetable_train_schedule_set::dsl::timetable_train_schedule_set
-                        .select(timetable_train_schedule_set::dsl::train_schedule_set_id)
-                        .filter(timetable_train_schedule_set::dsl::timetable_id.eq(timetable_id)),
+                train_schedule::timetable_id.eq_any(
+                    timetable_inheritance::table
+                        .filter(timetable_inheritance::outer_timetable_id.eq(timetable_id))
+                        .select(timetable_inheritance::inner_timetable_id),
                 ),
             )
             .order_by(train_schedule_round_trips::id.asc());

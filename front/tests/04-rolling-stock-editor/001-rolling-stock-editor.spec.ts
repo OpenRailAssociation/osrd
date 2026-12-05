@@ -113,7 +113,7 @@ test.describe('Rolling stock editor management', { tag: '@rs-editor' }, () => {
         await rollingStockEditorPage.verifyRollingStockDetailsTable(
           rollingstockDetails.expectedValues
         );
-        await rollingStockEditorPage.editRollingStock(uniqueRollingStockName);
+        await rollingStockEditorPage.selectRollingStockAndOpenEditForm(uniqueRollingStockName);
         for (const input of rollingstockDetails.inputs) {
           const value = input.id === 'name' ? uniqueRollingStockName : input.value;
           await verifyAndCheckInputById(page, input.id, value, input.isNumeric);
@@ -175,7 +175,7 @@ test.describe('Rolling stock editor management', { tag: '@rs-editor' }, () => {
       await rollingStockEditorPage.verifyRollingStockDetailsTable(
         rollingstockDetails.updatedExpectedValues
       );
-      await rollingStockEditorPage.editRollingStock(uniqueUpdatedRollingStockName);
+      await rollingStockEditorPage.selectRollingStockAndOpenEditForm(uniqueUpdatedRollingStockName);
     });
   });
 
@@ -199,7 +199,6 @@ test.describe('Rolling stock editor management', { tag: '@rs-editor' }, () => {
 
     await test.step('Search deleted rolling stock → expect no results', async () => {
       await rollingStockEditorPage.searchRollingStock(uniqueDeletedRollingStockName, false);
-      await expect(rollingStockEditorPage.noRollingStockResult).toBeVisible();
       await expect.poll(() => rollingStockEditorPage.getRollingStockSearchNumber()).toEqual(0);
     });
   });

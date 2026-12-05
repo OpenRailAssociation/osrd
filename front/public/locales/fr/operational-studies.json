@@ -189,6 +189,8 @@
       "suggestions": "Suggestions",
       "todo": "À traiter"
     },
+    "scenarioAddCalendarModalTitle": "Nouvelle grille calendaire",
+    "scenarioAddHourlyPatternModalTitle": "Nouvelle trame",
     "scenarioCancel": "Annuler",
     "scenarioCreateButton": "Créer le scénario",
     "scenarioCreationTitle": "Créer un scénario",
@@ -198,13 +200,33 @@
     "scenarioDescription": "Description",
     "scenarioDescriptionInvalid": "La description pour le scénario ne doit pas dépasser 1024 caractères",
     "scenarioDescriptionPlaceholder": "Courte description du scénario",
+    "scenarioEditCalendarModalTitle": "Modifier la grille calendaire",
+    "scenarioEditHourlyPatternModalTitle": "Modifier la trame",
+    "scenarioElectricalProfile": "Profil électrique",
     "scenarioInfraInvalid": "Infrastructure requise",
     "scenarioInfrastructureLabel": "Infrastructure",
     "scenarioModificationTitle": "Modifier le scénario",
     "scenarioName": "Nom du scénario",
     "scenarioNameInvalid": "Vous devez renseigner un nom pour le scénario qui ne dépasse pas 128 caractères",
+    "scenarioNoDescription": "Pas de description",
+    "scenarioNoTags": "Pas d'étiquette",
+    "scenarioNoTimetableAddCalendar": "Ajouter une grille calendaire",
+    "scenarioNoTimetableAddHourlyPattern": "Ajouter une trame",
     "scenarioTags": "Étiquettes",
-    "scenarioTimetableTypeCalendar": "Calendrier",
+    "scenarioTimetableConfirmDelete": "Voulez-vous supprimer « {{ name }} » ?",
+    "scenarioTimetableNameInvalid": "Un nom est requis",
+    "scenarioTimetableNameLabel": "Nom",
+    "scenarioTimetableSections": {
+      "CALENDAR": {
+        "empty": "Pas de grille calendaire",
+        "title": "Grilles calendaires"
+      },
+      "HOURLY": {
+        "empty": "Pas de trame",
+        "title": "Trames"
+      }
+    },
+    "scenarioTimetableTypeCalendar": "Grille calendaire",
     "scenarioTimetableTypeHourly": "Trame",
     "scenarioUpdated": "Mise à jour réussie !",
     "scenarioUpdatedDetails": "Le scénario {{ name }} a bien été mis à jour.",
@@ -428,7 +450,10 @@
       "alertMissingRequestedPoint": "Il faut au minimum deux points de passage pour définir un itinéraire",
       "cancel": "Annuler",
       "cancelMapSelection": "Annuler",
+      "collapseSubForm": "Réduire les détails",
+      "countryCode": "Code du pays",
       "destination": "Destination",
+      "expandSubForm": "Afficher les détails",
       "focusLocationOnMap": "Centrer la carte sur ce point remarquable",
       "frameAll": "Centrer sur tous les points de passage sur la carte",
       "intermediateWaypointsPanel": {
@@ -446,13 +471,18 @@
       "mainCode": "Code principal",
       "moveLocationOnMap": "Déplacer le point remarquable sur la carte",
       "movePointOnMap": "Déplacez ce point en utilisant la carte",
+      "name": "Nom",
       "noComputation": "Il n'y aura pas de calcul pour ce train",
+      "offset": "Position (m)",
       "opId": "Identifiant de point",
+      "opIdCode": "Code OPID",
       "opName": "Nom du point remarquable",
       "opType": "Type",
       "origin": "Origine",
       "pass": "Passage",
+      "primaryCode": "Code principal",
       "requestedPoint": "Point sur la carte",
+      "secondaryCode": "Code secondaire",
       "stop": "Arrêt",
       "submit": {
         "addService": "Ajouter la mission",
@@ -462,8 +492,10 @@
         "editSingleTrain": "Modifier le train unique"
       },
       "track": "Voie",
+      "trackId": "ID de la voie",
       "trainName": "Nom du train",
       "uic": "UIC",
+      "uicCode": "Code UIC",
       "unknownTrack": "Voie inconnue à {{names}}"
     },
     "launchPathFinding": "Lancer la recherche d'itinéraire",
@@ -522,12 +554,14 @@
       "serviceChangeWarning": {
         "cancel": "Annuler",
         "confirm": "Confirmer",
-        "explanationsLinkings": "Modifier la cadence ou la plage de répétition supprimera les enchaînements. Voulez-vous continuer ?",
-        "explanationsWithLinkings_one": "Modifier la cadence ou la plage de répétition supprimera une exception et les enchaînements. Voulez-vous continuer ?",
-        "explanationsWithLinkings_other": "Modifier la cadence ou la plage de répétition supprimera {{count}} exceptions et les enchaînements. Voulez-vous continuer ?",
-        "explanations_one": "Modifier la cadence ou la plage de répétition supprimera une exception. Voulez-vous continuer ?",
-        "explanations_other": "Modifier la cadence ou la plage de répétition supprimera {{count}} exceptions. Voulez-vous continuer ?",
-        "header": "Modèle de service modifié"
+        "exceptionsCount_one": "une exception",
+        "exceptionsCount_other": "{{count}} exceptions",
+        "explanationsExceptions": "Modifier la cadence ou la plage de répétition supprimera {{exceptions}}. Voulez-vous continuer ?",
+        "explanationsExceptionsAndLinkings": "Modifier la cadence ou la plage de répétition supprimera {{exceptions}} et {{linkings}}. Voulez-vous continuer ?",
+        "explanationsLinkings": "Modifier la cadence ou la plage de répétition supprimera {{linkings}}. Voulez-vous continuer ?",
+        "header": "Modèle de service modifié",
+        "linkingsCount_one": "un enchaînement",
+        "linkingsCount_other": "{{count}} enchaînements"
       },
       "serviceModelTrain": "Train modèle de mission",
       "serviceOccurrence": "Occurrence de mission"

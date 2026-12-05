@@ -12,7 +12,6 @@ import {
 import cx from 'classnames';
 import { isEqual } from 'lodash';
 import { useTranslation } from 'react-i18next';
-import { useSelector } from 'react-redux';
 
 import { useScenarioContext } from 'applications/operationalStudies/hooks/useScenarioContext';
 import type {
@@ -40,7 +39,6 @@ import {
 } from 'modules/trainSchedule/helpers/pacedTrain';
 import useStartTimeWrappedWarning from 'modules/trainSchedule/hooks/useStartTimeWrappedWarning';
 import type { Train } from 'reducers/osrdconf/types';
-import { getFeatureFlag } from 'reducers/user/userSelectors';
 import { Duration, type StartTime } from 'utils/duration';
 import { usePrevious } from 'utils/hooks/state';
 import { kmhToMs } from 'utils/physics';
@@ -108,7 +106,7 @@ function getFieldsFromTrain(
   train: Train,
   rollingStocks: LightRollingStockWithLiveries[],
   timetableType: TimetableType,
-  hasLinkings: boolean
+  linkingsCount: number
 ): TrainFieldsState {
   const rollingStock = rollingStocks.find((rs) => rs.name === train.rolling_stock_name);
   const startTime = parseStartTime(train.start_time, timetableType);
@@ -130,7 +128,7 @@ function getFieldsFromTrain(
     initial_speed:
       train.initial_speed === undefined ? null : String(Math.round(train.initial_speed * 36) / 10),
     service_changed_confirmed:
-      !train.paced || (train.paced.exceptions.length === 0 && !hasLinkings),
+      !train.paced || (train.paced.exceptions.length === 0 && linkingsCount === 0),
   };
 }
 
@@ -265,16 +263,12 @@ const ExpandedTrainForm = ({
   const { t, i18n } = useTranslation(['operational-studies', 'translation']);
   const displayStartTimeWrappedWarning = useStartTimeWrappedWarning();
   const infraID = useInfraID();
-  const { scenario } = useScenarioContext();
-  // TODO: adapt once the front handles multiple timetable per scenario
-  const timetableId = scenario.timetable_summaries[0].id;
-  const timetableType = scenario.timetable_summaries[0].type;
+  const { timetableId, timetableType } = useScenarioContext();
   const speedLimitTags = useSpeedLimitTags(infraID);
   const categoryOptions = useCategoryOptions(false);
 
   const { filteredRollingStockList: rollingStocks } = useFilterRollingStock();
 
-  const linkingsEnabled = useSelector(getFeatureFlag('linkings'));
   const { data: linkings } = osrdEditoastApi.endpoints.postTrainSchedulesLinkings.useQuery(
     {
       body: {
@@ -282,13 +276,13 @@ const ExpandedTrainForm = ({
         train_schedules: [extractEditoastIdFromTrainId(train.id)],
       },
     },
-    { skip: !linkingsEnabled || !train.paced, refetchOnMountOrArgChange: true }
+    { skip: !train.paced, refetchOnMountOrArgChange: true }
   );
-  const hasLinkings = !!linkings?.length;
+  const linkingsCount = linkings?.length ?? 0;
 
   const fieldsFromTrain = useMemo(
-    () => getFieldsFromTrain(train, rollingStocks, timetableType, hasLinkings),
-    [train, rollingStocks, timetableType, hasLinkings]
+    () => getFieldsFromTrain(train, rollingStocks, timetableType, linkingsCount),
+    [train, rollingStocks, timetableType, linkingsCount]
   );
   const [fields, setFields] = useState<TrainFieldsState>(fieldsFromTrain);
 
@@ -344,7 +338,7 @@ const ExpandedTrainForm = ({
       }
 
       if (trainPayloadChanged(updatedTrain, train)) {
-        onPersistTrain(updatedTrain);
+        void onPersistTrain(updatedTrain);
       }
       return persistedFields;
     },
@@ -465,7 +459,7 @@ const ExpandedTrainForm = ({
         onFieldImmediateChange={onFieldImmediateChange}
         onPersistTrain={onPersistTrain}
         revertServiceChange={revertServiceChange}
-        hasLinkings={hasLinkings}
+        linkingsCount={linkingsCount}
       />
       <div
         className={cx('train-form', {

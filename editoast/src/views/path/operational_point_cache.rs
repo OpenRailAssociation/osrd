@@ -110,7 +110,7 @@ impl OperationalPointCache {
         conn: DbConnection,
         infra_id: i64,
         operational_points: &[OperationalPointReference],
-    ) -> Result<OperationalPointCache> {
+    ) -> Result<OperationalPointCache, models::Error> {
         if operational_points.is_empty() {
             return Ok(OperationalPointCache::default());
         }
@@ -221,6 +221,21 @@ impl OperationalPointCache {
                 .get_from_uic(&(*uic, secondary_code.clone()))
                 .map(|op| op.obj_id.clone()),
         }
+    }
+
+    /// Retrieve IDs of the operational points that are sharing the same country code + main code as a given reference
+    pub fn get_station_op_ids(&self, op_ref: &OperationalPointReference) -> Vec<String> {
+        let Some(reference_op) = self.get_from_reference(op_ref) else {
+            return Vec::new();
+        };
+        self.ops
+            .iter()
+            .filter(|op| {
+                op.country_code == reference_op.country_code
+                    && op.main_code == reference_op.main_code
+            })
+            .map(|op| op.obj_id.clone())
+            .collect()
     }
 
     /// Extract locations from path items
@@ -364,16 +379,17 @@ impl OperationalPointCache {
         }
     }
 
-    pub fn get_reference(&self, op_ref: OperationalPointReference) -> Option<&OperationalPoint> {
+    pub fn get_from_reference(
+        &self,
+        op_ref: &OperationalPointReference,
+    ) -> Option<&OperationalPoint> {
         match op_ref {
-            OperationalPointReference::Id {
-                ref operational_point,
-            } => self
+            OperationalPointReference::Id { operational_point } => self
                 .get_from_id(&operational_point.0)
                 .map(|op_model| &op_model.schema),
             OperationalPointReference::Domestic {
                 country_code,
-                ref main_code,
+                main_code,
                 secondary_code,
             } => self
                 .get_from_domestic(&Domestic {
@@ -386,7 +402,7 @@ impl OperationalPointCache {
                 uic,
                 secondary_code,
             } => self
-                .get_from_uic(&(uic, secondary_code.clone()))
+                .get_from_uic(&(*uic, secondary_code.clone()))
                 .map(|op| &op.schema),
         }
     }
@@ -433,7 +449,7 @@ async fn retrieve_op_from_uic(
     conn: &mut DbConnection,
     infra_id: i64,
     ops_uic: &[u32],
-) -> Result<Vec<OperationalPointModel>> {
+) -> Result<Vec<OperationalPointModel>, models::Error> {
     OperationalPointModel::retrieve_from_uic(conn, infra_id, ops_uic)
         .await
         .map_err(Into::into)
@@ -444,7 +460,7 @@ async fn retrieve_op_from_domestics(
     conn: &mut DbConnection,
     infra_id: i64,
     domestics: &[models::infra_objects::Domestic],
-) -> Result<Vec<OperationalPointModel>> {
+) -> Result<Vec<OperationalPointModel>, models::Error> {
     OperationalPointModel::retrieve_from_domestics(conn, infra_id, domestics)
         .await
         .map_err(Into::into)
@@ -455,7 +471,7 @@ async fn retrieve_op_from_ids(
     conn: &mut DbConnection,
     infra_id: i64,
     ops_id: &[String],
-) -> Result<Vec<OperationalPointModel>> {
+) -> Result<Vec<OperationalPointModel>, models::Error> {
     OperationalPointModel::retrieve_from_ids(conn, infra_id, ops_id)
         .await
         .map_err(Into::into)

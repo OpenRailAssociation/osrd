@@ -13,6 +13,11 @@
   "default": "Es ist ein Fehler aufgetreten.",
   "editoast": {
     "DatabaseAccessError": "Fehler beim Datenbankzugriff",
+    "JoinError": {
+      "cancelled": "Vorgang abgebrochen",
+      "panic": "Schwerwiegender Fehler",
+      "unhandled_add_case_here": "Unerwarteter JoinError-Fall"
+    },
     "app_health": {
       "Core": "Core ist fehlerhaft",
       "Database": "Datenbankfehler",
@@ -58,8 +63,7 @@
       "ObjectNotFound": "{{obj_type}} {{obj_id}} konnte nirgends im Infrastruktur-Cache gefunden werden"
     },
     "catalog_entry": {
-      "Database": "Interner Fehler (Datenbank)",
-      "NotFound": "Katalogeintrag '{{catalog_entry_id}}' nicht gefunden"
+      "not_found": "Katalogeintrag '{{catalog_entry_id}}' nicht gefunden"
     },
     "core": {
       "pathfinding": {
@@ -84,14 +88,9 @@
       "Database": "Interner Fehler (Datenbank)",
       "NotFound": "Bahnstromprofil '{{electrical_profile_set_id}}' nicht gefunden"
     },
-    "fonts": {
-      "FileNotFound": "Datei für die angeforderte Schriftart nicht gefunden"
-    },
+    "file_not_found": "Datei '{{file}}' nicht gefunden",
     "geometry": {
       "UnexpectedGeometry": "Geometrie {{expected}} erwartet, aber {{actual}} erhalten"
-    },
-    "icons": {
-      "FileNotFound": "Datei nicht gefunden"
     },
     "infra": {
       "Database": "Interner Fehler",
@@ -106,9 +105,9 @@
       "lines": {
         "LineNotFound": "Keine Strecke mit Code {{line_code}} gefunden"
       },
+      "not_found": "Infrastruktur '{{infra_id}}' existiert nicht",
       "objects": {
-        "DuplicateIdsProvided": "Doppelte Objekt-IDs angegeben",
-        "ObjectIdNotFound": "Objekt '{{object_id}}' nicht gefunden"
+        "DuplicateIdsProvided": "Doppelte Objekt-IDs angegeben"
       },
       "pathfinding": {
         "EndingTrackLocationNotFound": "Position des Gleisabschnitt-Ende nicht gefunden",
@@ -205,9 +204,7 @@
       "NameAlreadyUsed": "Ein Schienenfahrzeug mit dem Namen '{{name}}' existiert bereits"
     },
     "round_trips": {
-      "Database": "Interner Fehler (Datenbank)",
-      "DuplicateTrainIds": "Die übermittelten Daten enthalten doppelte Zug-IDs, was nicht erlaubt ist",
-      "TimetableNotFound": "Fahrplan '{{timetable_id}}' nicht gefunden"
+      "duplicate_train_ids": "Die übermittelten Daten enthalten doppelte Zug-IDs, was nicht erlaubt ist"
     },
     "scenario": {
       "Database": "Interner Fehler (Datenbank)",
@@ -240,10 +237,6 @@
       "RollingStockNotFound": "Schienenfahrzeug '{{rolling_stock_id}}' nicht gefunden",
       "WrongCoreResponseFormat": "Falsches Antwortformat von Core erhalten"
     },
-    "sprites": {
-      "FileNotFound": "Datei nicht gefunden",
-      "UnknownSignalingSystem": "Unbekanntes Zugsicherungssystem"
-    },
     "stdcm": {
       "Database": "Interner Fehler (Datenbank)",
       "InfraNotFound": "Infrastruktur '{{infra_id}}' nicht gefunden",
@@ -256,8 +249,7 @@
       "TrainSimulationFail": "Zugsimulation fehlgeschlagen"
     },
     "stdcm_search_env": {
-      "Database": "Interner Fehler (Datenbank)",
-      "NotFound": "STDCM-Suchumgebung '{{env_id}}' nicht gefunden"
+      "not_found": "STDCM-Suchumgebung '{{env_id}}' nicht gefunden"
     },
     "study": {
       "Database": "Interner Fehler (Datenbank)",
@@ -266,22 +258,24 @@
       "StartDateAfterEndDate": "Das Startdatum der Studie muss vor dem Enddatum liegen"
     },
     "sub_categories": {
-      "CodeAlreadyUsed": "Der Code der Unterkategorie '{{code}}' wird bereits verwendet",
-      "Database": "Interner Fehler (Datenbank)",
-      "NotFound": "Unterkategorie '{{code}}' nicht gefunden"
+      "code_already_used": "Der Code der Unterkategorie '{{code}}' wird bereits verwendet",
+      "not_found": "Unterkategorie '{{code}}' nicht gefunden"
     },
     "temporary_speed_limit": {
-      "Database": "Interner Fehler (Datenbank)",
-      "NameAlreadyUsed": "Eine Gruppe temporärer Geschwindigkeitsbegrenzungen mit dem Namen '{{name}}' existiert bereits"
+      "name_already_used": "Eine Gruppe temporärer Geschwindigkeitsbegrenzungen mit dem Namen '{{name}}' existiert bereits"
     },
     "timetable": {
+      "BatchNotFound": "Fahrpläne '{{timetable_ids}}' nicht gefunden",
       "BatchTrainScheduleSetNotFound": "'{{count}}' Zugpaket(e) nicht gefunden",
       "Database": "Interner Fehler (Datenbank)",
       "InfraNotFound": "Infrastruktur '{{infra_id}}' existiert nicht",
       "InfraNotLoaded": "Infrastruktur '{{infra_id}}' ist nicht geladen",
+      "InvalidInners": "Fahrpläne '{{inner_ids}}' können nicht in Fahrplan '{{outer_id}}' eingebunden werden: ein Fahrplan kann nur Zugpakete desselben Typs enthalten",
+      "InvalidOuter": "Fahrplan '{{timetable_id}}' ist ein Zugpaket: er kann keine anderen Fahrpläne enthalten",
       "NotFound": "Fahrplan '{{timetable_id}}' nicht gefunden",
       "ParseError": "train_id konnte nicht analysiert werden: '{{train_id}}'",
       "TrainScheduleSetsNotFound": "'{{ids}}' Zugpakete nicht gefunden",
+      "not_found": "Fahrplan '{{timetable_id}}' nicht gefunden",
       "similar_trains": {
         "Database": "Interner Fehler (Datenbank)",
         "EmptyTrainsTraffic": "Die Verkehrsdaten sind leer",
@@ -315,13 +309,10 @@
       "TrainScheduleNotFound": "Zugfahrplan '{{train_schedule_id}}' nicht gefunden"
     },
     "train_schedule_linking": {
-      "Database": "Interner Fehler (Datenbank)",
-      "TimetableNotFound": "Fahrplan '{{timetable_id}}' nicht gefunden"
+      "timetable_not_found": "Fahrplan '{{timetable_id}}' nicht gefunden"
     },
     "train_schedule_set": {
-      "CatalogEntryNotFound": "Katalogeintrag '{{catalog_entry_id}}' nicht gefunden",
-      "Database": "Interner Fehler (Datenbank)",
-      "NotFound": "Zugpaket '{{train_schedule_set_id}}' nicht gefunden"
+      "not_found": "Zugpaket '{{train_schedule_set_id}}' nicht gefunden"
     },
     "url": {
       "InvalidUrl": "Ungültige URL '{{url}}'"

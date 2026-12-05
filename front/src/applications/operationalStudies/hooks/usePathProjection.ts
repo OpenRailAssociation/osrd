@@ -71,12 +71,11 @@ const createVirtualOp = (
     opId: null,
     pathItemKey,
     name: virtualName,
-    uic: opRef.type === 'uic' ? opRef.uic : 0,
     secondary_code: (opRef.type !== 'id' && opRef.secondary_code) || null,
-    main_code: opRef.type === 'domestic' ? opRef.main_code : '',
+    main_code: opRef.type === 'domestic' ? opRef.main_code : null,
     position,
     weight,
-    country_code: opRef.type === 'domestic' ? opRef.country_code : '??',
+    country_code: opRef.type === 'domestic' ? opRef.country_code : null,
     is_passenger_station: false,
     location: {
       type: 'operational_point_part_reference',
@@ -126,12 +125,12 @@ const usePathProjection = (
     : skipToken;
   const baseTrainScheduleArg = exceptionId ? { id: rawTrainScheduleId!, infraId } : skipToken;
 
-  const { data: pathfinding } =
+  const { currentData: pathfinding } =
     osrdEditoastApi.endpoints.getTrainSchedulesByIdPath.useQuery(trainScheduleArg);
   const { currentData: baseTrainSchedulePath } =
     osrdEditoastApi.endpoints.getTrainSchedulesByIdPath.useQuery(baseTrainScheduleArg);
 
-  const { data: pathProperties } =
+  const { currentData: pathProperties } =
     osrdEditoastApi.endpoints.postInfraByInfraIdPathProperties.useQuery(
       pathfinding?.status === 'success'
         ? {
@@ -173,7 +172,7 @@ const usePathProjection = (
     return { opRefs: refs, opRefPathItemKeys: refPathItemKeys };
   }, [pathUsedForProjection]);
 
-  const { data: matchedOperationalPoints } =
+  const { currentData: matchedOperationalPoints } =
     osrdEditoastApi.endpoints.postInfraByInfraIdMatchOperationalPoints.useQuery(
       opRefs.length > 0
         ? {
@@ -264,16 +263,11 @@ const usePathProjection = (
         const occurrenceCount = (opOccurrenceCounts.get(matchedOp.id) ?? 0) + 1;
         opOccurrenceCounts.set(matchedOp.id, occurrenceCount);
         normalizedOps.push({
-          country_code: matchedOp.country_code,
+          ...omit(matchedOp, 'id', 'uic'),
           waypointId: buildOpWaypointId(matchedOp.id, occurrenceCount),
           opId: matchedOp.id,
           pathItemKey,
-          is_passenger_station: matchedOp.is_passenger_station,
-          main_code: matchedOp.main_code,
-          name: matchedOp.name,
           position,
-          secondary_code: matchedOp.secondary_code,
-          uic: matchedOp.uic,
           weight,
           location: {
             type: 'operational_point_part_reference',
@@ -297,14 +291,13 @@ const usePathProjection = (
       operationalPointReferences: opRefs,
       operationalPointDistances,
     };
-    // TODO: Remove this lint by moving the related API operation, opRefs and opRefPathItemKeys in their own hook
-    //       so their updates are synchronized together (see usePathOps for the same problem)
-    /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [
     pathfinding,
     pathProperties,
     matchedOperationalPoints,
     pathUsedForProjection,
+    opRefs,
+    opRefPathItemKeys,
     projectingOnSimulatedPathException,
     t,
   ]);

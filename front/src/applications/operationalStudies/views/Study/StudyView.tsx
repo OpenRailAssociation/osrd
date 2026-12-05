@@ -105,13 +105,12 @@ const StudyView = () => {
     setItems: setScenariosList,
     toggleSelection: toggleScenarioSelection,
     deleteItems,
-  } = useMultiSelection<ScenarioCardDetails>((scenarioId) => {
-    deleteScenario({ scenarioId });
+  } = useMultiSelection<ScenarioCardDetails>(async (scenarioId) => {
+    await deleteScenario({ scenarioId });
 
     // For each scenarios, clean the local storage if a manchette is saved
     const deletedScenario = scenarios!.results.find((scenario) => scenario.id === scenarioId);
-    // TODO: adapt once the front handles multiple timetable per scenario
-    cleanScenarioLocalStorage(deletedScenario!.timetable_summaries[0].id);
+    cleanScenarioLocalStorage(deletedScenario!);
   });
   const handleDeleteScenario = () => {
     if (selectedScenarioIds.length > 0 && studyId && projectId) {
@@ -226,7 +225,7 @@ const StudyView = () => {
   );
 
   useEffect(() => {
-    getScenarioList();
+    void getScenarioList();
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [sortOption, filter, scenarios]);
 

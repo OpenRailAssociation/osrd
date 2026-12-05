@@ -4,11 +4,10 @@ import type {
   CoreIncompatibleConstraints,
   TrainSchedule,
   PathProperties,
-  CorePathfindingResultSuccess,
+  CorePathfindingResult,
   SimulationResponse,
   SimulationResponseSuccess,
   MacroNodeForm,
-  RollingStockWithLiveries,
   TrainCategory,
   SearchResultItemStudy,
   StudyWithScenarios,
@@ -21,6 +20,7 @@ import type {
   PathfindingResult,
   TimetableType,
   CorePropertyGeometryProjection,
+  LightRollingStockWithLiveries,
 } from 'common/api/osrdEditoastApi';
 import type { RangedValue } from 'common/types';
 import type { ProjectionWaypoint, PathWaypoint } from 'modules/simulationResult/types';
@@ -67,7 +67,7 @@ export type ManageTrainSchedulePathProperties = {
   geometry: NonNullable<PathProperties['geometry']>;
   suggestedOperationalPoints: SuggestedOP[];
   length: number;
-  trackSectionRanges: NonNullable<CorePathfindingResultSuccess['path']['track_section_ranges']>;
+  trackSectionRanges: NonNullable<CorePathfindingResult['path']['track_section_ranges']>;
   incompatibleConstraints?: CoreIncompatibleConstraints;
 };
 
@@ -130,16 +130,16 @@ export type SimulationResults =
   | {
       isValid: false;
       train: Train;
-      rollingStock?: RollingStockWithLiveries;
+      rollingStock?: LightRollingStockWithLiveries;
       path?: PathfindingResult;
       pathProperties?: PathPropertiesFormatted;
     }
   | {
       isValid: true;
       train: Train;
-      rollingStock: RollingStockWithLiveries;
+      rollingStock: LightRollingStockWithLiveries;
       simulation: SimulationResponseSuccess;
-      path: CorePathfindingResultSuccess;
+      path: CorePathfindingResult;
       pathProperties: PathPropertiesFormatted;
       powerRestrictions: LayerData<PowerRestrictionValues>[];
     };
@@ -190,7 +190,7 @@ export type PathProjectionResult = {
 } & (
   | {
       pathfindingStatus: 'succeeded';
-      pathfinding: CorePathfindingResultSuccess;
+      pathfinding: CorePathfindingResult;
       geometry: PathProperties['geometry'];
       projectingOnSimulatedPathException: boolean | undefined;
     }

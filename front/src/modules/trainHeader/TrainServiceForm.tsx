@@ -48,7 +48,7 @@ type TrainServiceFormProps = {
   ) => void;
   onPersistTrain: ExpandedTrainFormProps['onPersistTrain'];
   revertServiceChange: () => void;
-  hasLinkings: boolean;
+  linkingsCount: number;
 };
 
 export default function TrainServiceForm({
@@ -61,13 +61,11 @@ export default function TrainServiceForm({
   onFieldImmediateChange,
   onPersistTrain,
   revertServiceChange,
-  hasLinkings,
+  linkingsCount,
 }: TrainServiceFormProps) {
   const { t } = useTranslation(['operational-studies', 'translation']);
   const displayStartTimeWrappedWarning = useStartTimeWrappedWarning();
-  const { scenario } = useScenarioContext();
-  // TODO: adapt once the front handles multiple timetable per scenario
-  const timetableType = scenario.timetable_summaries[0].type;
+  const { timetableType } = useScenarioContext();
 
   const [extraOccurrencesVisible, setExtraOccurrencesVisible] = useState(false);
 
@@ -233,7 +231,7 @@ export default function TrainServiceForm({
             setAddedExceptionDate={(newAddedExceptionDate) =>
               onFieldChange('added_exception_date', newAddedExceptionDate)
             }
-            onCreateAddedException={() => {
+            onCreateAddedException={async () => {
               // In an hourly timetable, an added occurrence must start within the time window
               let startTime = fields.added_exception_date;
               const wrappedStartTime =
@@ -245,7 +243,7 @@ export default function TrainServiceForm({
                 onFieldChange('added_exception_date', startTime);
                 displayStartTimeWrappedWarning(true);
               }
-              onPersistTrain(train, { addedExceptions: [{ startTime }] });
+              await onPersistTrain(train, { addedExceptions: [{ startTime }] });
             }}
           />
           <div
@@ -258,10 +256,10 @@ export default function TrainServiceForm({
                 <ExtraOccurrenceRow
                   key={`${occurrence.id}-${occurrence.key}`}
                   startTime={parseStartTime(occurrence.start_time!.value, timetableType)}
-                  onDelete={() => {
+                  onDelete={async () => {
                     // TODO_EXCEPTION: remove this when the exception migration will be done
                     if (occurrence.id !== null && occurrence.id !== undefined) {
-                      onPersistTrain(train, { deletedAddedExceptionId: occurrence.id });
+                      await onPersistTrain(train, { deletedAddedExceptionId: occurrence.id });
                     }
                   }}
                 />
@@ -272,7 +270,7 @@ export default function TrainServiceForm({
       {isServiceChangeWarningDialogVisible && (
         <ServiceChangeWarningDialog
           exceptionsCount={train.paced!.exceptions.length}
-          hasLinkings={hasLinkings}
+          linkingsCount={linkingsCount}
           onCancel={revertServiceChange}
           onConfirm={confirmServiceChange}
         />

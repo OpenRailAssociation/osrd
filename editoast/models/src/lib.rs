@@ -8,6 +8,7 @@ pub mod infra_objects;
 pub mod macro_node;
 pub mod macro_note;
 pub mod map;
+pub mod notifications;
 pub mod pagination;
 pub mod prelude;
 pub mod project;
@@ -28,7 +29,7 @@ pub mod tags;
 pub mod temporary_speed_limits;
 pub mod timestamp;
 pub mod timetable;
-pub mod timetable_train_schedule_set;
+pub mod timetable_inheritance;
 pub mod timetable_type;
 pub mod towed_rolling_stock;
 pub mod train_schedule;
@@ -67,7 +68,7 @@ pub use temporary_speed_limits::TemporarySpeedLimit;
 pub use temporary_speed_limits::TemporarySpeedLimitGroup;
 pub use timestamp::Timestamp;
 pub use timetable::Timetable;
-pub use timetable_train_schedule_set::TimetableTrainScheduleSet;
+pub use timetable_inheritance::TimetableInheritance;
 pub use towed_rolling_stock::TowedRollingStock;
 pub use train_schedule::TrainSchedule;
 pub use train_schedule_exception::TrainScheduleException;
@@ -134,7 +135,7 @@ fn try_parse_check_violation(e: &(dyn DatabaseErrorInformation + Send + Sync)) -
 fn try_parse_foreign_key_violation(
     e: &(dyn DatabaseErrorInformation + Send + Sync),
 ) -> Option<Error> {
-    if regex!(r#"update or delete on table .* violates foreign key constraint"#)
+    if regex!(r#"update or delete on table .* violates RESTRICT setting of foreign key constraint"#)
         .is_match(e.message())
     {
         Some(Error::ForeignKeyViolation {
@@ -171,7 +172,7 @@ impl From<diesel::result::Error> for Error {
                     Self::DatabaseError(e.into())
                 })
             }
-            diesel::result::Error::DatabaseError(DatabaseErrorKind::ForeignKeyViolation, inner) => {
+            diesel::result::Error::DatabaseError(DatabaseErrorKind::RestrictViolation, inner) => {
                 try_parse_foreign_key_violation(inner.as_ref()).unwrap_or_else(|| {
                     // falling back to the generic error — since it's still semantically correct, logging the error is enough
                     tracing::error!(
@@ -254,7 +255,7 @@ mod tests {
             .update_batch(&mut pool.get_ok(), ids.iter().cloned().take(2))
             .await
             .expect("Failed to update documents");
-        assert!(missing.is_empty());
+        assert_eq!(missing, HashSet::new());
         assert!(updated_docs.iter().all(|d| d.content_type == new_ct));
         assert_eq!(updated_docs.len(), 2);
 
@@ -416,7 +417,7 @@ mod tests {
                 .collect::<Vec<&Document>>()
         );
         assert_eq!(unique_count, 1);
-        assert!(past_unique_ct_index.is_empty());
+        assert_eq!(past_unique_ct_index, []);
         assert_eq!(unique_count_bis, 1);
         assert_eq!(with_unique.len(), 1);
         assert_eq!(with_unique[0], documents[unique_doc_idx]);

@@ -2,7 +2,7 @@
 ##############
 # Cargo chef #
 ##############
-FROM lukemathwalker/cargo-chef:0.1.78-rust-1.99.1-alpine3.24 AS chef
+FROM lukemathwalker/cargo-chef:0.1.78-rust-1.100.0-alpine3.24 AS chef
 WORKDIR /editoast
 ENV CARGO_HOME=/cargo_editoast
 ENV PATH="/cargo_editoast/bin:$PATH"
@@ -88,7 +88,7 @@ RUN --mount=type=cache,target=/cargo_editoast/registry \
 # Running env #
 ###############
 FROM alpine:3.24 AS running_env
-RUN apk add --no-cache jemalloc curl ca-certificates geos libpq postgresql16-client
+RUN apk add --no-cache jemalloc curl ca-certificates geos libpq postgresql18-client
 
 COPY --from=run_builder /cargo_editoast/bin/editoast /usr/local/bin/editoast
 COPY --from=run_builder /cargo_editoast/bin/fga_migrations /usr/local/bin/fga_migrations

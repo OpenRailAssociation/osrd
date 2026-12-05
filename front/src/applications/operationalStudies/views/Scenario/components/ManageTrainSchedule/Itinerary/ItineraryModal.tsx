@@ -60,7 +60,7 @@ import type {
 } from 'reducers/osrdconf/types';
 import { useAppDispatch } from 'store';
 import { addElementAtIndex } from 'utils/array';
-import { Duration, type StartTime, startTimeToDate } from 'utils/duration';
+import { Duration, type StartTime } from 'utils/duration';
 import useModalFocusTrap from 'utils/hooks/useModalFocusTrap';
 import { msToKmh } from 'utils/physics';
 
@@ -160,8 +160,7 @@ export function setupStateWithTrainSchedule(
     rollingStockId: trainSchedule.rollingStock?.id,
     rollingStockComfort: trainSchedule.comfort ?? 'STANDARD',
     pathSteps: trainSchedule.path.map((_, index) => computeBasePathStep(trainSchedule, index)),
-    // TODO Hourly timetables: keep the Duration start time in the conf state instead of a fictive date
-    startTime: startTimeToDate(trainSchedule.startTime),
+    startTime: trainSchedule.startTime,
     name: trainSchedule.name,
     category: trainSchedule.category ?? null,
     initialSpeed: trainSchedule.initial_speed
@@ -218,14 +217,12 @@ const ItineraryModal = ({
   const { t } = useTranslation('operational-studies', {
     keyPrefix: 'manageTrainSchedule.itineraryModal',
   });
-  const { workerStatus, scenario } = useScenarioContext();
+  const { workerStatus, timetableType } = useScenarioContext();
   const mapSettings = useMapSettings();
   const dispatch = useAppDispatch();
   const { updateViewport } = useMapSettingsActions();
   const infraId = useInfraID();
   const fitViewportToInfra = useFitViewportToInfra();
-  // TODO: adapt once the front handles multiple timetable per scenario
-  const timetableType = scenario.timetable_summaries[0].type;
   const [trainState, setTrainState] = useState<ItineraryModalTrainState>(
     blankNewTrainState(defaultStartTime, timetableType)
   );
@@ -267,7 +264,7 @@ const ItineraryModal = ({
           category: train.category ?? undefined,
         });
       } else {
-        if (infraId) fitViewportToInfra(infraId);
+        if (infraId) void fitViewportToInfra(infraId);
         setTrainState(blankNewTrainState(defaultStartTime, timetableType));
         setModalFormState({
           name: '',
@@ -303,6 +300,7 @@ const ItineraryModal = ({
   const [bannerWiggle, setBannerWiggle] = useState(0);
 
   const [hoveredGapIndex, setHoveredGapIndex] = useState<number | null>(null);
+  const [expandedStepKeys, setExpandedStepKeys] = useState<string[]>([]);
   const [mapSelectionStepKey, setMapSelectionStepKey] = useState<string | null>(null);
   const [customTracksByOpKey, setCustomTracksByOpKey] = useState<
     Map<string, { trackId: string; trackName: string }[]>
@@ -345,7 +343,8 @@ const ItineraryModal = ({
     pathSteps,
     pendingStepKeyRef
   );
-  const { launchPathfinding, pathProperties, pathfindingError } = usePathfinding();
+  const { launchPathfinding, resetPathfinding, pathProperties, pathfindingError } =
+    usePathfinding();
   const { convertFeatureClickToLocation } = useMapTrackSelection(infraId);
 
   // Fetch local track names from timetable train schedules is now handled inside usePathStepsMetadata
@@ -676,7 +675,7 @@ const ItineraryModal = ({
     );
 
     const controller = new AbortController();
-    launchPathfinding({
+    void launchPathfinding({
       pathSteps: pathfindingLocations,
       pathStepsMetadataByKey: metadataByPathStepKey,
       rollingStockId: modalFormState.rollingStockId,
@@ -803,12 +802,17 @@ const ItineraryModal = ({
     openModal();
   }, []);
 
+  // Only frame when a marker moved, not when an empty step is added or focused
+  const pathStepsCoordinatesKey = JSON.stringify(
+    [...pathStepsMetadataByKey.values()].flatMap(computePathStepCoordinates)
+  );
+
   useEffect(() => {
     if (locatedStepsCount < 2 || pathStepsMetadataByKey.size < 2) return;
 
     frameAllPathSteps();
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
-  }, [pathStepsMetadataByKey, hasInvalidPathStep]);
+  }, [pathStepsCoordinatesKey]);
 
   const resetCategoryWarning = useCallback(() => {
     setCategoryWarning(undefined);
@@ -829,17 +833,31 @@ const ItineraryModal = ({
             onModalFormStateChange={setModalFormState}
             onCategoryWarningChange={setCategoryWarning}
             onRollingStockMessageChange={setRollingStockMessage}
+            onResetRollingStock={resetPathfinding}
             currentSubCategory={currentSubCategory}
             categoryColors={categoryColors}
           />
         </div>
         <div className="itinerary-modal-form-body" data-testid="itinerary-modal-form-body">
-          {categoryWarning && <Banner message={categoryWarning} onClose={resetCategoryWarning} />}
-          {rollingStockMessage && <Banner type="info" message={rollingStockMessage} />}
+          {categoryWarning && (
+            <Banner
+              message={categoryWarning}
+              onClose={resetCategoryWarning}
+              dataTestId="category-warning-banner"
+            />
+          )}
+          {rollingStockMessage && (
+            <Banner
+              type="info"
+              message={rollingStockMessage}
+              dataTestId="rolling-stock-message-banner"
+            />
+          )}
           {(hasInvalidPathStepDisplay || invalidTrackSteps.length > 0) && (
             <div key={`invalid-op-${bannerWiggle}`}>
               <Banner
                 type="info"
+                dataTestId="invalid-op-banner"
                 message={
                   invalidTrackSteps.length > 0
                     ? `${t('unknownTrack', {
@@ -852,7 +870,11 @@ const ItineraryModal = ({
           )}
           {!hasInvalidPathStepDisplay && invalidTrackSteps.length === 0 && pathfindingError && (
             <div key={`pathfinding-${bannerWiggle}`}>
-              <Banner type="info" message={`${pathfindingError}. ${t('noComputation')}.`} />
+              <Banner
+                type="info"
+                message={`${pathfindingError}. ${t('noComputation')}.`}
+                dataTestId="pathfinding-error-banner"
+              />
             </div>
           )}
           {submitAttempted &&
@@ -861,6 +883,7 @@ const ItineraryModal = ({
               <div key={`missing-step-${bannerWiggle}`}>
                 <Banner
                   type="error"
+                  dataTestId="missing-step-banner"
                   message={t(
                     locatedStepsCount === 0
                       ? 'alertMissingRequestedPoint'
@@ -882,11 +905,12 @@ const ItineraryModal = ({
                 data-testid="reverse-itinerary-button"
                 className="reverse-itinerary-button"
                 type="button"
+                tabIndex={-1}
                 onClick={reverseItinerary}
               >
                 <ArrowSwitch />
               </button>
-              <button className="frame-all" onClick={frameAllPathSteps}>
+              <button className="frame-all" onClick={frameAllPathSteps} tabIndex={-1}>
                 <FrameAll title={t('frameAll')} aria-label={t('frameAll')} />
               </button>
             </div>
@@ -900,6 +924,7 @@ const ItineraryModal = ({
               const pathStepMetadata = pathStepsMetadataByKey.get(pathStep.key);
               const isInvalid = isStepInvalid(pathStep, pathStepMetadata);
               const isMapSelecting = mapSelectionStepKey === pathStep.key;
+              const isSubFormExpanded = expandedStepKeys.includes(pathStep.key);
 
               const previousPathStepMetadata = pathStepsMetadataByKey.get(pathSteps[i - 1]?.key);
               const isTrailingPlaceholder =
@@ -1046,6 +1071,17 @@ const ItineraryModal = ({
                     isTrailingPlaceHolder={isTrailingPlaceholder}
                     isOnlyStep={isOnlyStep}
                     isInvalid={isInvalid}
+                    isSubFormExpanded={isSubFormExpanded}
+                    isPreviousSubFormExpanded={
+                      i === 0 ? false : expandedStepKeys.includes(pathSteps[i - 1].key)
+                    }
+                    onSubFormToggled={() => {
+                      setExpandedStepKeys(
+                        isSubFormExpanded
+                          ? expandedStepKeys.filter((key) => key !== pathStep.key)
+                          : [...expandedStepKeys, pathStep.key]
+                      );
+                    }}
                     isMapSelectionMode={isMapSelecting}
                     isDestination={i === pathSteps.length - 2}
                     onStartMapSelection={() => handleStartMapSelection(pathStep.key)}

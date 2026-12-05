@@ -24,6 +24,7 @@ import {
   addDurationToStartTime,
   subtractStartTime,
 } from 'utils/duration';
+import { mmToKm } from 'utils/physics';
 
 import { ARRIVAL_TIME_ACCEPTABLE_ERROR, marginsUndefined } from '../consts';
 import { computeMargins, getTheoreticalMargins } from '../helpers/computeMargins';
@@ -72,12 +73,14 @@ type BuildTableRowParams = {
   opOnPathIndex: number;
   name?: string;
   secondaryCode?: string | null;
+  secondaryName?: string | null;
   trackName?: string;
   hasRequestedTrack?: boolean;
   startDate: StartTime;
   schedule?: ScheduleItem;
   computedArrival?: Duration;
   computedBaseArrival?: Duration;
+  computedPosition?: number;
   invalidPathStep?: boolean;
   scheduleNotHonored?: boolean;
   marginNotHonored?: boolean;
@@ -94,13 +97,15 @@ const buildTableRow = ({
   pathStepKey,
   opOnPathIndex,
   name,
-  secondaryCode,
+  secondaryCode = null,
+  secondaryName = null,
   trackName,
   hasRequestedTrack = false,
   startDate,
   schedule,
   computedArrival,
   computedBaseArrival,
+  computedPosition,
   invalidPathStep,
   scheduleNotHonored,
   marginNotHonored,
@@ -154,6 +159,12 @@ const buildTableRow = ({
 
   const baseArrival = hasSimulation ? computedBaseArrivalValue : referenceBaseArrival;
 
+  const referencePosition = schedule?.reference_position ?? null;
+  const computedPositionValue = computedPosition !== undefined ? computedPosition : null;
+
+  const positionValue = computedPositionValue ?? referencePosition;
+  const position = positionValue !== null ? mmToKm(positionValue) : null;
+
   const {
     theoreticalMargin,
     isTheoreticalMarginBoundary,
@@ -178,7 +189,8 @@ const buildTableRow = ({
     stepStatus,
     opOnPathIndex,
     name: name ?? '',
-    secondaryCode: secondaryCode ?? '',
+    secondaryCode,
+    secondaryName,
     track: trackName ?? '',
     requestedArrival,
     computedArrival: computedArrivalDate,
@@ -198,6 +210,7 @@ const buildTableRow = ({
     timeFromPreviousOp: null, // TODO : Idem
     totalTravelTime: null, // TODO : Idem
     baseArrival,
+    position,
   };
 };
 
@@ -216,7 +229,7 @@ const useTimesStopsTableData = (
   operationalPointsOnPath?: PathPropertiesFormatted['operationalPoints']
 ): { allRows: TimesStopsRow[]; rows: TimesStopsRow[]; stableIsValid: boolean } => {
   const { t } = useTranslation('operational-studies');
-  const { scenario, getTrackSectionsByIds } = useScenarioContext();
+  const { timetableType, getTrackSectionsByIds } = useScenarioContext();
   const displayOnlyPathSteps = useSelector(getDisplayOnlyPathSteps);
 
   // Stale-while-revalidate: keep the last known-good simulation props in a ref so the table
@@ -283,11 +296,9 @@ const useTimesStopsTableData = (
       const sections = await getTrackSectionsByIds(trackIds);
       setTrackSections(sections);
     };
-    fetchTrackSections();
+    void fetchTrackSections();
   }, [trackIds, getTrackSectionsByIds]);
 
-  // TODO: adapt once the front handles multiple timetable per scenario
-  const timetableType = scenario.timetable_summaries[0].type;
   const allRows = useMemo(() => {
     const startDate = getTruncatedToSecondStartTime(selectedTrain, timetableType);
     const scheduleByAt = keyBy(selectedTrain.schedule, 'at');
@@ -303,6 +314,11 @@ const useTimesStopsTableData = (
             ? stableOPs.find((op) => op.pathItemKey === pathStep.key)
             : undefined);
 
+        const matchingPosition =
+          pathStep.location.type === 'operational_point_part_reference' && operationalPointsOnPath
+            ? operationalPointsOnPath.find((op) => op.pathItemKey === pathStep.key)?.position
+            : undefined;
+
         const name = getOperationalPointName(
           matchingOp,
           pathStep.location,
@@ -311,6 +327,7 @@ const useTimesStopsTableData = (
           t
         );
         const secondaryCode = getOperationalPointSecondaryCode(matchingOp, pathStep.location);
+        const secondaryName = matchingOp?.secondary_name;
 
         const pathStepLocation = pathStep.location;
 
@@ -371,12 +388,14 @@ const useTimesStopsTableData = (
           opOnPathIndex: -1,
           name,
           secondaryCode,
+          secondaryName,
           trackName,
           hasRequestedTrack,
           startDate,
           schedule,
           computedArrival,
           computedBaseArrival,
+          computedPosition: matchingPosition,
           invalidPathStep:
             (!matchingOp && pathStepLocation.type === 'operational_point_part_reference') ||
             isRequestedTrackUnknown,
@@ -410,6 +429,7 @@ const useTimesStopsTableData = (
             ...matchingPathStepRow,
             track: trackName ?? matchingPathStepRow.track,
             opOnPathIndex: opIndex,
+            position: mmToKm(op.position),
           });
         } else {
           const computedArrival = stableTrain
@@ -433,20 +453,25 @@ const useTimesStopsTableData = (
               opOnPathIndex: opIndex,
               name: op.name,
               secondaryCode: op.secondary_code,
+              secondaryName: op.secondary_name,
               trackName,
               startDate,
               computedArrival,
               computedBaseArrival,
+              computedPosition: op.position,
               shortSlipDistance,
               closedSignal,
               hasSimulation: stableIsValid,
               location: {
                 type: 'operational_point_part_reference',
+                // There's no matching path step, so this is necessarily an OP
+                // coming from the infrastructure. Thus, code fields will be
+                // populated.
                 operational_point: {
                   type: 'domestic',
-                  main_code: op.main_code,
+                  main_code: op.main_code!,
                   secondary_code: op.secondary_code ?? null,
-                  country_code: op.country_code,
+                  country_code: op.country_code!,
                 },
               },
             }),
@@ -463,6 +488,7 @@ const useTimesStopsTableData = (
 
     return formattedRows;
   }, [
+    operationalPointsOnPath,
     timetableType,
     selectedTrain,
     stableIsValid,

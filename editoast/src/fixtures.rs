@@ -1,10 +1,10 @@
-use chrono::Duration as ChronoDuration;
-use chrono::Utc;
 use database::DbConnection;
+use jiff::SignedDuration as JiffDuration;
 
 use models::CatalogEntry;
 use models::ElectricalProfileSet;
 use models::SubCategory;
+use models::TimetableInheritance;
 use models::WorkSchedule;
 use models::WorkScheduleGroup;
 use models::prelude::*;
@@ -15,7 +15,6 @@ use models::scenario_timetable::ScenarioTimetable;
 use models::study::Study;
 use models::tags::Tags;
 use models::timetable::Timetable;
-use models::timetable_train_schedule_set::TimetableTrainScheduleSet;
 use models::towed_rolling_stock::TowedRollingStock;
 use models::train_schedule_exception::TrainScheduleException;
 use schemas::TrainScheduleExceptionChangeGroups;
@@ -52,7 +51,12 @@ pub async fn create_timetable_with_train_schedule_set(
 ) -> (Timetable, TrainScheduleSetWithTimetable) {
     let timetable = create_timetable(conn).await;
     let train_schedule_set = create_train_schedule_set(conn).await;
-    let _ = link_train_schedule_set_to_timetable(conn, train_schedule_set.id, timetable.id).await;
+    let _ = include_train_schedule_set_in_timetable(
+        conn,
+        train_schedule_set.timetable_id,
+        timetable.id,
+    )
+    .await;
     (timetable, train_schedule_set)
 }
 
@@ -63,7 +67,12 @@ pub async fn create_hourly_timetable_with_train_schedule_set(
     // The train schedule set type must match the timetable type (DB constraint).
     let timetable = create_hourly_timetable(conn).await;
     let train_schedule_set = create_hourly_train_schedule_set(conn).await;
-    let _ = link_train_schedule_set_to_timetable(conn, train_schedule_set.id, timetable.id).await;
+    let _ = include_train_schedule_set_in_timetable(
+        conn,
+        train_schedule_set.timetable_id,
+        timetable.id,
+    )
+    .await;
     (timetable, train_schedule_set)
 }
 
@@ -71,9 +80,35 @@ pub async fn create_timetable_with_simple_paced_train(
     conn: &mut DbConnection,
 ) -> (Timetable, models::TrainSchedule) {
     let (timetable, train_schedule_set) = create_timetable_with_train_schedule_set(conn).await;
-    let train_schedule = create_simple_paced_train(conn, train_schedule_set.id).await;
+    let train_schedule = create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
 
     (timetable, train_schedule)
+}
+
+/// Returns a tuple of (outer_timetable, inner_timetable), named "outer" and "inner":
+/// the outer timetable has one train and includes the inner one, which has two trains
+pub async fn create_timetable_with_inner_and_trains(
+    conn: &mut DbConnection,
+) -> (Timetable, Timetable) {
+    let (outer_timetable, train_schedule_set) =
+        create_timetable_with_train_schedule_set(conn).await;
+    let outer_timetable = Timetable::changeset()
+        .name(Some("outer".into()))
+        .update(conn, outer_timetable.id)
+        .await
+        .expect("Failed to name outer timetable")
+        .expect("The outer timetable should exist");
+    let inner_timetable = Timetable::changeset()
+        .name(Some("inner".into()))
+        .update(conn, train_schedule_set.timetable_id)
+        .await
+        .expect("Failed to name inner timetable")
+        .expect("The inner timetable should exist");
+    create_simple_paced_train(conn, outer_timetable.id).await;
+    create_simple_paced_train(conn, inner_timetable.id).await;
+    create_simple_paced_train(conn, inner_timetable.id).await;
+
+    (outer_timetable, inner_timetable)
 }
 
 pub async fn create_timetable(conn: &mut DbConnection) -> Timetable {
@@ -126,42 +161,39 @@ pub async fn create_catalog_entry(conn: &mut DbConnection) -> CatalogEntry {
     create_catalog_entry_with_name(conn, "test").await
 }
 
-async fn link_train_schedule_set_to_timetable(
+async fn include_train_schedule_set_in_timetable(
     conn: &mut DbConnection,
-    train_schedule_set_id: i64,
+    train_schedule_set_timetable_id: i64,
     timetable_id: i64,
-) -> TimetableTrainScheduleSet {
-    TimetableTrainScheduleSet::changeset()
-        .train_schedule_set_id(train_schedule_set_id)
-        .timetable_id(timetable_id)
+) -> TimetableInheritance {
+    TimetableInheritance::changeset()
+        .outer_timetable_id(timetable_id)
+        .inner_timetable_id(train_schedule_set_timetable_id)
         .create(conn)
         .await
-        .expect("Failed to link train schedule set to timetable")
+        .expect("Failed to include train schedule set in timetable")
 }
 
 pub fn simple_paced_train_base() -> TrainSchedule {
     TrainSchedule {
         train_occurrence: schemas::TrainOccurrence::fake(),
         paced: Some(Paced {
-            time_window: ChronoDuration::hours(2).try_into().unwrap(),
-            interval: ChronoDuration::minutes(15).try_into().unwrap(),
+            time_window: JiffDuration::from_hours(2).try_into().unwrap(),
+            interval: JiffDuration::from_mins(15).try_into().unwrap(),
             exceptions: vec![],
         }),
     }
 }
 
-pub fn simple_paced_train_changeset(
-    train_schedule_set_id: i64,
-) -> Changeset<models::TrainSchedule> {
-    Changeset::<models::TrainSchedule>::from(simple_paced_train_base())
-        .train_schedule_set_id(train_schedule_set_id)
+pub fn simple_paced_train_changeset(timetable_id: i64) -> Changeset<models::TrainSchedule> {
+    Changeset::<models::TrainSchedule>::from(simple_paced_train_base()).timetable_id(timetable_id)
 }
 
 pub async fn create_simple_paced_train(
     conn: &mut DbConnection,
-    train_schedule_set_id: i64,
+    timetable_id: i64,
 ) -> models::TrainSchedule {
-    simple_paced_train_changeset(train_schedule_set_id)
+    simple_paced_train_changeset(timetable_id)
         .create(conn)
         .await
         .expect("Failed to create paced train")
@@ -330,7 +362,7 @@ pub async fn create_small_infra(conn: &mut DbConnection) -> Infra {
 pub async fn create_work_schedule_group(conn: &mut DbConnection) -> WorkScheduleGroup {
     WorkScheduleGroup::changeset()
         .name("Empty work schedule group".to_string())
-        .creation_date(Utc::now())
+        .creation_date(Timestamp::now())
         .create(conn)
         .await
         .expect("Failed to create empty work schedule group")

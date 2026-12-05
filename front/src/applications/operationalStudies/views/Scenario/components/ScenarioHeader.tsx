@@ -1,18 +1,41 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
-import { X, ChevronDown, ChevronUp, Hubot, Person, SignOut } from '@osrd-project/ui-icons';
+import { OptionGroup } from '@osrd-project/ui-core';
+import {
+  X,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  Hubot,
+  Person,
+  PatternHourly,
+  SignOut,
+  TimetableCalendar,
+} from '@osrd-project/ui-icons';
+import { skipToken } from '@reduxjs/toolkit/query';
 import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
-import { useScenarioContext } from 'applications/operationalStudies/hooks/useScenarioContext';
+import { useScenarioContextWithOptionalTimetable } from 'applications/operationalStudies/hooks/useScenarioContext';
+import useUrlOrStorageParam from 'applications/operationalStudies/hooks/useUrlOrStorageParam';
 import type { Board } from 'applications/operationalStudies/types';
-import { osrdEditoastApi } from 'common/api/osrdEditoastApi';
+import {
+  osrdEditoastApi,
+  type TimetableSummary,
+  type TimetableType,
+} from 'common/api/osrdEditoastApi';
 import UserActionsDropdown from 'common/NavBar/UserActionsDropdown';
-import AddAndEditScenarioModal from 'modules/scenario/components/AddOrEditScenarioModal';
+import AddAndEditScenarioModal, {
+  type ScenarioField,
+} from 'modules/scenario/components/AddOrEditScenarioModal';
+import AddOrEditTimetableModal from 'modules/scenario/components/AddOrEditTimetableModal';
+import { getFeatureFlag } from 'reducers/user/userSelectors';
 import useAuth from 'utils/hooks/useAuth';
 
 import InfraLoadingState from './InfraLoadingState';
+import ScenarioExpandedHeader from './ScenarioExpandedHeader';
 
 const BOARDS: Board[] = [
   'trains',
@@ -25,6 +48,8 @@ const BOARDS: Board[] = [
   'conflicts',
 ];
 
+const TIMETABLE_TYPES: TimetableType[] = ['HOURLY', 'CALENDAR'];
+
 type ScenarioHeaderProps = {
   activeBoards: Set<Board>;
   toggleBoard: (board: Board) => void;
@@ -33,19 +58,20 @@ type ScenarioHeaderProps = {
 const ScenarioHeader = ({ activeBoards, toggleBoard }: ScenarioHeaderProps) => {
   const { username, impersonatedUser, impersonate } = useAuth();
   const navigate = useNavigate();
-  const { scenario, timetableId, infraId } = useScenarioContext();
+  const { scenario, timetableId, timetableType, infraId } =
+    useScenarioContextWithOptionalTimetable();
   const { t } = useTranslation('operational-studies');
+  const multipleTimetablesEnabled = useSelector(getFeatureFlag('multipleTimetables'));
+  const { setParamsInUrlAndStorage } = useUrlOrStorageParam('timetable');
 
   // The chronogram is not supported by hourly timetables yet.
-  // TODO: adapt once the front handles multiple timetable per scenario
-  const timetableType = scenario.timetable_summaries[0].type;
   const boards = useMemo(
     () => (timetableType === 'HOURLY' ? BOARDS.filter((board) => board !== 'chronogram') : BOARDS),
     [timetableType]
   );
 
   const { totalConflictsCount } = osrdEditoastApi.endpoints.getTimetableByIdConflicts.useQueryState(
-    { id: timetableId, infraId },
+    timetableId !== undefined ? { id: timetableId, infraId } : skipToken,
     { selectFromResult: ({ data }) => ({ totalConflictsCount: data?.length ?? 0 }) }
   );
 
@@ -54,11 +80,28 @@ const ScenarioHeader = ({ activeBoards, toggleBoard }: ScenarioHeaderProps) => {
     username: false,
   });
   const [areScenarioDetailsVisible, setAreScenarioDetailsVisible] = useState(false);
-  const [openEditScenarioModal, setOpenEditScenarioModal] = useState(false);
+  const [scenarioFieldToEdit, setScenarioFieldToEdit] = useState<ScenarioField | null>(null);
+  const [timetableTypeToCreate, setTimetableTypeToCreate] = useState<TimetableType | null>(null);
+  const [timetableToEdit, setTimetableToEdit] = useState<TimetableSummary | null>(null);
 
   const headerRef = useRef<HTMLElement>(null);
   const scenarioNameRef = useRef<HTMLSpanElement>(null);
   const usernameRef = useRef<HTMLSpanElement>(null);
+
+  // The timetable name is optional, so we use its type as a fallback label
+  const getTimetableLabel = ({ name, type }: TimetableSummary) =>
+    name ??
+    (type === 'HOURLY'
+      ? t('main.scenarioTimetableTypeHourly')
+      : t('main.scenarioTimetableTypeCalendar'));
+  const isTimetableSelectorVisible = multipleTimetablesEnabled && timetableId !== undefined;
+  const timetableSections = TIMETABLE_TYPES.map((type) => ({
+    title: t(`main.scenarioTimetableSections.${type}.title`),
+    icon: type === 'HOURLY' ? <PatternHourly size="lg" /> : <TimetableCalendar size="lg" />,
+    items: scenario.timetable_summaries
+      .filter((timetable) => timetable.type === type)
+      .map((timetable) => ({ value: timetable.id, label: getTimetableLabel(timetable) })),
+  })).filter(({ items }) => items.length > 0);
 
   const { electricalProfileSet } = osrdEditoastApi.endpoints.getElectricalProfileSet.useQuery(
     undefined,
@@ -76,8 +119,10 @@ const ScenarioHeader = ({ activeBoards, toggleBoard }: ScenarioHeaderProps) => {
     setAreScenarioDetailsVisible((prev) => !prev);
   };
 
-  const closeScenario = () => {
-    navigate(`/operational-studies/projects/${scenario.project.id}/studies/${scenario.study_id}`);
+  const closeScenario = async () => {
+    await navigate(
+      `/operational-studies/projects/${scenario.project.id}/studies/${scenario.study_id}`
+    );
   };
 
   useEffect(() => {
@@ -139,10 +184,24 @@ const ScenarioHeader = ({ activeBoards, toggleBoard }: ScenarioHeaderProps) => {
               {scenario.name}
             </span>
 
-            <button className="chevron-btn" type="button">
-              {areScenarioDetailsVisible ? <ChevronUp /> : <ChevronDown />}
-            </button>
+            {!isTimetableSelectorVisible && (
+              <button className="chevron-btn" type="button">
+                {areScenarioDetailsVisible ? <ChevronUp /> : <ChevronDown />}
+              </button>
+            )}
           </div>
+
+          {isTimetableSelectorVisible && (
+            <>
+              <ChevronRight className="breadcrumb-separator" />
+              <OptionGroup
+                sections={timetableSections}
+                selectedValue={timetableId}
+                onSelect={(id) => setParamsInUrlAndStorage('timetable', String(id))}
+                getItemKey={(id) => String(id)}
+              />
+            </>
+          )}
 
           <div className="spacer" />
         </div>
@@ -187,7 +246,11 @@ const ScenarioHeader = ({ activeBoards, toggleBoard }: ScenarioHeaderProps) => {
           <div className="spacer" />
           <UserActionsDropdown className="dropdwon-position" titleContent={userDropdownTitle} />
           {impersonatedUser && (
-            <button type="button" onClick={() => impersonate(undefined)}>
+            <button
+              type="button"
+              data-testid="stop-impersonation-btn"
+              onClick={() => impersonate(undefined)}
+            >
               <SignOut className="ml-3 text-black" />
             </button>
           )}
@@ -195,7 +258,15 @@ const ScenarioHeader = ({ activeBoards, toggleBoard }: ScenarioHeaderProps) => {
       </div>
 
       {/* scenario details */}
-      {areScenarioDetailsVisible && (
+      {areScenarioDetailsVisible && multipleTimetablesEnabled && (
+        <ScenarioExpandedHeader
+          onEditScenario={setScenarioFieldToEdit}
+          onAddTimetable={setTimetableTypeToCreate}
+          onEditTimetable={setTimetableToEdit}
+          onCollapse={() => setAreScenarioDetailsVisible(false)}
+        />
+      )}
+      {areScenarioDetailsVisible && !multipleTimetablesEnabled && (
         <div className="scenario-details">
           <span className="scenario-description" data-testid="scenario-details-description">
             {scenario.description}
@@ -234,7 +305,7 @@ const ScenarioHeader = ({ activeBoards, toggleBoard }: ScenarioHeaderProps) => {
               className="edit-scenario"
               type="button"
               aria-label={t('main.editScenario')}
-              onClick={() => setOpenEditScenarioModal(true)}
+              onClick={() => setScenarioFieldToEdit('name')}
               title={t('main.editScenario')}
               data-testid="edit-scenario"
             >
@@ -243,13 +314,27 @@ const ScenarioHeader = ({ activeBoards, toggleBoard }: ScenarioHeaderProps) => {
           </div>
         </div>
       )}
-      {openEditScenarioModal ? (
+      {scenarioFieldToEdit && (
         <AddAndEditScenarioModal
           editionMode
           scenario={scenario}
-          onCancel={() => setOpenEditScenarioModal(false)}
+          fieldToFocus={scenarioFieldToEdit}
+          onCancel={() => setScenarioFieldToEdit(null)}
         />
-      ) : undefined}
+      )}
+      {timetableTypeToCreate && (
+        <AddOrEditTimetableModal
+          timetableType={timetableTypeToCreate}
+          onCancel={() => setTimetableTypeToCreate(null)}
+        />
+      )}
+      {timetableToEdit && (
+        <AddOrEditTimetableModal
+          timetableType={timetableToEdit.type}
+          timetable={timetableToEdit}
+          onCancel={() => setTimetableToEdit(null)}
+        />
+      )}
     </header>
   );
 };

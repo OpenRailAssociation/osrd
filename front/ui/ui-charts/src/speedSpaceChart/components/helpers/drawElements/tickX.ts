@@ -97,6 +97,9 @@ export const drawTickX = ({ ctx, width, height, store }: DrawFunctionParams) => 
       // Merge opacities
       const opacity = Math.min(opacityCursor, opacityRightBorder, opacityLeftBorder);
 
+      // Without speeds, the tick positions are NaN: there is nothing to label (and chroma rejects a NaN alpha)
+      if (Number.isNaN(opacity)) continue;
+
       ctx.fillStyle = chroma(GREY_30).alpha(opacity).css();
       ctx.fillText(textPosition, positionX, positionY + CURVE_MARGIN_SIDES * 1.33);
     }

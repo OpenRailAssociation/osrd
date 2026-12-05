@@ -1,8 +1,11 @@
+use std::collections::BTreeMap;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::sync::Arc;
 
 use crate::error::Result;
+use crate::views::DatabaseError;
+use crate::views::OpenFgaError;
 use crate::views::authz::resources::IncompatibleGrant;
 use crate::views::authz::resources::Resource;
 use crate::views::authz::resources::StandardGrant;
@@ -31,6 +34,7 @@ use axum::response::Json;
 use database::DbConnection;
 use database::DbConnectionPool;
 use editoast_derive::EditoastError;
+use editoast_derive::ViewError;
 use futures::TryStreamExt as _;
 use itertools::Itertools as _;
 use models::Group;
@@ -202,6 +206,26 @@ pub(in crate::views) struct UserInfo {
     roles: HashSet<Role>,
     #[schema(inline)]
     groups: HashSet<Group>,
+}
+
+#[derive(Serialize, ToSchema)]
+#[cfg_attr(test, derive(Debug, Deserialize, PartialEq, Eq))]
+pub(in crate::views) struct FullUserInfo {
+    id: i64,
+    name: String,
+    identities: Vec<String>,
+    direct_roles: HashSet<authz::Role>,
+    effective_roles: HashSet<authz::Role>,
+    #[schema(inline)]
+    groups: HashSet<Group>,
+}
+
+#[derive(Serialize, Deserialize, ToSchema)]
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
+pub(in crate::views) struct GroupInfo {
+    id: i64,
+    name: String,
+    roles: HashSet<Role>,
 }
 
 #[editoast_derive::route(Role::Admin)]
@@ -422,7 +446,7 @@ pub(in crate::views) async fn user_privileges(
                     }
                     Err(Check::HasRollingStockPrivilege(
                         Actor::Issuer,
-                        RollingStockPrivilege::CanRead,
+                        RollingStockPrivilege::CanRestrictedRead,
                         rolling_stock,
                     )) => {
                         result.entry(ResourceType::RollingStock).or_default().push(
@@ -1053,6 +1077,514 @@ pub(in crate::views) async fn list_groups(
     Ok(Json(groups))
 }
 
+#[derive(Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "lowercase")]
+pub(in crate::views) struct CreateUserForm {
+    name: String,
+    identities: Vec<String>,
+    groups: HashSet<i64>,
+    roles: HashSet<Role>,
+}
+
+#[derive(Debug, thiserror::Error, ViewError)]
+#[error("The group `{group_id}` does not exist")]
+#[view_error(status = NOT_FOUND, context, path = group::not_found)]
+pub(in crate::views) struct GroupNotFound {
+    group_id: i64,
+}
+
+#[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
+pub(in crate::views) enum CreateUserError {
+    #[error("no identity provided for the new user")]
+    #[view_error(status = UNPROCESSABLE_ENTITY)]
+    NoIdentityProvided,
+    #[error(transparent)]
+    GroupNotFound(
+        #[from]
+        #[view_error]
+        GroupNotFound,
+    ),
+    #[error("the provided identity `{identity:?}` is already associated with another user")]
+    #[view_error(status = CONFLICT)]
+    IdentityAlreadyExists { identity: String },
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+    #[error(transparent)]
+    OpenFgaError(
+        #[from]
+        #[view_error]
+        OpenFgaError,
+    ),
+}
+
+impl From<models::authn::user::AddIdentitiesError> for CreateUserError {
+    fn from(value: models::authn::user::AddIdentitiesError) -> Self {
+        match value {
+            models::authn::user::AddIdentitiesError::DuplicateIdentity(identity) => {
+                CreateUserError::IdentityAlreadyExists { identity }
+            }
+            models::authn::user::AddIdentitiesError::Error(error) => {
+                CreateUserError::Database(DatabaseError::from(error))
+            }
+        }
+    }
+}
+
+#[editoast_derive::route(Role::Admin)]
+#[utoipa::path(
+    post,
+    path = "",
+    tag = "authz",
+    request_body(
+        content = inline(CreateUserForm),
+        description = "User to create, with its identities, groups, and roles",
+    ),
+    responses((status = 201, description = "User created", body = inline(UserInfo)), CreateUserError),
+)]
+pub(in crate::views) async fn create_user(
+    State(AppState {
+        db_pool, openfga, ..
+    }): State<AppState>,
+    Json(CreateUserForm {
+        name,
+        identities,
+        groups,
+        roles,
+    }): Json<CreateUserForm>,
+) -> Result<(StatusCode, Json<UserInfo>), CreateUserError> {
+    let mut conn = db_pool.get().await.map_err(DatabaseError::from)?;
+
+    if identities.is_empty() {
+        return Err(CreateUserError::NoIdentityProvided);
+    }
+
+    // Check that the input groups all exist:
+    let (groups, missing): (HashSet<Group>, _) = Group::retrieve_batch(&mut conn, groups)
+        .await
+        .map_err(DatabaseError::from)?;
+    if let Some(subject_id) = missing.into_iter().next() {
+        return Err(CreateUserError::GroupNotFound(GroupNotFound {
+            group_id: subject_id,
+        }));
+    }
+
+    // Persist the user and its roles or rollback if anything fails:
+    let created_user = conn
+        .transaction::<models::User, CreateUserError, _, _>(async |conn| {
+            // Persist the user in the database:
+            let new_user = User::register(conn.clone(), identities.clone(), name.clone()).await?;
+
+            // Persist the user groups and roles in OpenFGA:
+            let authz_user = authz::User(new_user.id);
+            let add_groups_op =
+                v2::Protected::from_iter(groups.iter().map(|group| {
+                    v2::add_members(authz::Group(group.id), HashSet::from([authz_user]))
+                }));
+            let add_roles_op = v2::add_roles(authz::Subject::user(authz_user), roles.clone());
+            let system_authorizer = SystemAuthorizer::new_infallible(&openfga);
+            add_roles_op
+                .zip(add_groups_op)
+                .run::<OpenFgaError, _>(&system_authorizer)
+                .await?;
+
+            Ok(new_user)
+        })
+        .await?;
+
+    Ok((
+        StatusCode::CREATED,
+        Json(UserInfo {
+            id: created_user.id,
+            name,
+            identities,
+            roles,
+            groups,
+        }),
+    ))
+}
+
+#[derive(Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "lowercase")]
+pub(in crate::views) struct CreateGroupForm {
+    name: String,
+    roles: HashSet<Role>,
+}
+
+#[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
+pub(in crate::views) enum CreateGroupError {
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+    #[error(transparent)]
+    OpenFgaError(
+        #[from]
+        #[view_error]
+        OpenFgaError,
+    ),
+}
+
+#[editoast_derive::route(Role::Admin)]
+#[utoipa::path(
+    put,
+    path = "",
+    tag = "authz",
+    request_body(
+        content = inline(CreateGroupForm),
+        description = "Group to create with its roles",
+    ),
+    responses((status = 201, description = "Group created", body = inline(GroupInfo)), CreateGroupError),
+)]
+pub(in crate::views) async fn create_group(
+    State(AppState {
+        db_pool, openfga, ..
+    }): State<AppState>,
+    Json(CreateGroupForm { name, roles }): Json<CreateGroupForm>,
+) -> Result<(StatusCode, Json<GroupInfo>), CreateGroupError> {
+    let conn = db_pool.get().await?;
+    let group_info = conn
+        .transaction::<_, CreateGroupError, _, _>(async |conn| {
+            let models::Group { id, name } = models::Group::upsert(conn, name).await?;
+            let system_authorizer = SystemAuthorizer::new_infallible(&openfga);
+            v2::add_roles(authz::Subject::group(id), roles.clone())
+                .run::<OpenFgaError, _>(&system_authorizer)
+                .await?;
+            Ok(GroupInfo { id, name, roles })
+        })
+        .await?;
+    Ok((StatusCode::CREATED, Json(group_info)))
+}
+
+#[derive(Deserialize, IntoParams)]
+pub(in crate::views) struct GroupIdParam {
+    group_id: i64,
+}
+
+#[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
+pub(in crate::views) enum DeleteGroupError {
+    #[error(transparent)]
+    GroupNotFound(
+        #[from]
+        #[view_error]
+        GroupNotFound,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
+#[editoast_derive::route(Role::Admin)]
+#[utoipa::path(
+    delete,
+    path = "",
+    tag = "authz",
+    params(GroupIdParam),
+    responses((status = 204, description = "Delete a group"), DeleteGroupError),
+)]
+pub(in crate::views) async fn delete_group(
+    State(AppState { db_pool, .. }): State<AppState>,
+    Path(GroupIdParam { group_id }): Path<GroupIdParam>,
+) -> Result<impl IntoResponse, DeleteGroupError> {
+    let mut conn = db_pool.get().await?;
+    if models::Group::delete_static(&mut conn, group_id).await? {
+        Ok(StatusCode::NO_CONTENT)
+    } else {
+        Err(DeleteGroupError::GroupNotFound(GroupNotFound { group_id }))
+    }
+}
+
+#[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
+pub(in crate::views) enum ListUsersError {
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+    #[error(transparent)]
+    OpenFgaError(
+        #[from]
+        #[view_error]
+        OpenFgaError,
+    ),
+}
+
+#[editoast_derive::route(Role::Admin)]
+#[utoipa::path(
+    get,
+    path = "",
+    tag = "authz",
+    responses((
+        status = 200,
+        description = "List all the users",
+        body = inline(Vec<FullUserInfo>),
+    ),
+    ListUsersError,
+    )
+)]
+pub(in crate::views) async fn list_users(
+    State(AppState {
+        db_pool, openfga, ..
+    }): State<AppState>,
+) -> Result<Json<Vec<FullUserInfo>>, ListUsersError> {
+    let user_with_identities = UserWithIdentities::stream(db_pool.get().await?)
+        .await?
+        .try_collect::<Vec<_>>()
+        .await?;
+
+    // Fetch roles and groups for each user in parallel using OpenFGA
+    let protected_list = user_with_identities
+        .iter()
+        .map(|UserWithIdentities { user, .. }| {
+            let list_roles = authz::v2::subject_roles(authz::Subject::user(user.id));
+            let list_groups = authz::v2::user_groups(authz::User(user.id));
+            let direct_roles = authz::v2::user_direct_roles(authz::User(user.id));
+            list_roles.zip(list_groups).zip(direct_roles)
+        })
+        .collect_vec();
+
+    let protected = v2::Protected::from_iter(protected_list);
+
+    let system_authorizer = SystemAuthorizer::new_infallible(&openfga);
+    let all_users_roles_and_groups = protected.run::<OpenFgaError, _>(&system_authorizer).await?;
+
+    // Fetch groups from the database to get their names
+    let groups_from_db: BTreeMap<_, _> = Group::retrieve_batch_with_key_unchecked(
+        &mut db_pool.get().await?,
+        all_users_roles_and_groups
+            .iter()
+            .flat_map(|((_, groups), _)| groups.iter().map(|g| **g))
+            .collect_vec(),
+    )
+    .await?;
+
+    // Build the final response by combining user info, roles, and groups
+    let users = all_users_roles_and_groups
+        .into_iter()
+        .zip(user_with_identities)
+        .map(
+            |(
+                ((effective_roles, groups), direct_roles),
+                UserWithIdentities { user, identities },
+            )| {
+                let groups = groups
+                    .into_iter()
+                    .filter_map(|g| groups_from_db.get(&*g).cloned())
+                    .collect::<HashSet<_>>();
+                FullUserInfo {
+                    id: user.id,
+                    name: user.name,
+                    identities,
+                    direct_roles,
+                    effective_roles: HashSet::from_iter(effective_roles),
+                    groups,
+                }
+            },
+        )
+        .collect_vec();
+
+    Ok(Json(users))
+}
+
+#[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
+pub(in crate::views) enum DeleteUserError {
+    #[error(transparent)]
+    UserNotFound(
+        #[from]
+        #[view_error]
+        UserNotFound,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
+#[derive(Debug, thiserror::Error, ViewError)]
+#[error("The user `{user_id}` does not exist")]
+#[view_error(status = NOT_FOUND, context, path = user::not_found)]
+pub(in crate::views) struct UserNotFound {
+    user_id: i64,
+}
+
+#[derive(Deserialize, IntoParams)]
+pub(in crate::views) struct UserIdParam {
+    user_id: i64,
+}
+
+#[editoast_derive::route(Role::Admin)]
+#[utoipa::path(
+    delete,
+    path = "/users/{user_id}",
+    tag = "authz",
+    params(UserIdParam),
+    responses(
+        (
+            status = 204,
+            description = "The user was successfully deleted",
+        ),
+        DeleteUserError
+    ),
+)]
+pub(in crate::views) async fn delete_user(
+    State(AppState { db_pool, .. }): State<AppState>,
+    Path(UserIdParam { user_id }): Path<UserIdParam>,
+) -> Result<impl IntoResponse, DeleteUserError> {
+    let mut conn = db_pool.get().await?;
+    if User::delete_static(&mut conn, user_id).await? {
+        Ok(StatusCode::NO_CONTENT)
+    } else {
+        Err(UserNotFound { user_id })?
+    }
+}
+
+#[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
+pub(in crate::views) enum UpdateUserError {
+    #[error("no identity provided for the new user")]
+    #[view_error(status = UNPROCESSABLE_ENTITY)]
+    NoIdentityProvided,
+    #[error(transparent)]
+    UserNotFound(
+        #[from]
+        #[view_error]
+        UserNotFound,
+    ),
+    #[error("the provided identity `{identity:?}` is already associated with another user")]
+    #[view_error(status = CONFLICT)]
+    IdentityAlreadyExists { identity: String },
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+    #[error(transparent)]
+    OpenFgaError(
+        #[from]
+        #[view_error]
+        OpenFgaError,
+    ),
+}
+
+impl From<models::authn::user::AddIdentitiesError> for UpdateUserError {
+    fn from(value: models::authn::user::AddIdentitiesError) -> Self {
+        match value {
+            models::authn::user::AddIdentitiesError::DuplicateIdentity(identity) => {
+                UpdateUserError::IdentityAlreadyExists { identity }
+            }
+            models::authn::user::AddIdentitiesError::Error(error) => {
+                UpdateUserError::Database(DatabaseError::from(error))
+            }
+        }
+    }
+}
+
+#[editoast_derive::route(Role::Admin)]
+#[utoipa::path(
+    patch,
+    path = "/user/{user_id}",
+    tag = "authz",
+    params(UserIdParam),
+    request_body(
+        content = inline(CreateUserForm),
+        description = "The new values for the user to update",
+    ),
+    responses(
+        (status = 200, description = "The updated user", body = inline(UserInfo)),
+        UpdateUserError
+    ),
+)]
+pub(in crate::views) async fn update_user(
+    State(AppState {
+        db_pool, openfga, ..
+    }): State<AppState>,
+    Path(UserIdParam { user_id }): Path<UserIdParam>,
+    Json(CreateUserForm {
+        name,
+        identities,
+        groups,
+        roles,
+    }): Json<CreateUserForm>,
+) -> Result<(StatusCode, Json<UserInfo>), UpdateUserError> {
+    if identities.is_empty() {
+        return Err(UpdateUserError::NoIdentityProvided);
+    }
+
+    let conn = db_pool.get().await?;
+    let user_info = conn
+        .transaction::<_, UpdateUserError, _, _>(async move |mut conn| {
+            let user = User::changeset()
+                .name(name)
+                .update_or_fail(&mut conn, user_id, || {
+                    UpdateUserError::UserNotFound(UserNotFound { user_id })
+                })
+                .await?;
+
+            // Update the user identities
+            let existing_identities = user.get_identities(conn.clone()).await?;
+            let identities_to_add = identities
+                .clone()
+                .into_iter()
+                .filter(|identity| !existing_identities.contains(identity))
+                .collect_vec();
+            let identities_to_remove = existing_identities
+                .clone()
+                .into_iter()
+                .filter(|identity| !identities.contains(identity))
+                .collect_vec();
+            user.add_identities(conn.clone(), identities_to_add).await?;
+            let _ = user
+                .remove_identities(conn.clone(), identities_to_remove)
+                .await
+                .map_err(|err| match err {
+                    models::authn::user::RemoveIdentitiesError::NoRemainingIdentities {
+                        ..
+                    } => unreachable!(
+                        "an identity was provided and we only delete the extra identities"
+                    ),
+                    models::authn::user::RemoveIdentitiesError::Error(error) => error,
+                })?;
+
+            // Update the user roles and groups
+            let system_authorizer = SystemAuthorizer::new_infallible(&openfga);
+            let subject = authz::Subject::user(user_id);
+            let user_authz = authz::User(user_id);
+
+            let (current_roles, current_groups) = v2::user_direct_roles(user_authz)
+                .zip(v2::user_groups(user_authz))
+                .run::<OpenFgaError, _>(&system_authorizer)
+                .await?;
+            let current_groups = current_groups.into_iter().collect::<HashSet<_>>();
+            let roles_to_add = roles.difference(&current_roles).copied().collect();
+            let roles_to_remove = current_roles.difference(&roles).copied().collect();
+
+            let new_groups = groups.into_iter().map(authz::Group).collect::<HashSet<_>>();
+            let groups_to_add = new_groups
+                .difference(&current_groups)
+                .copied()
+                .collect::<HashSet<_>>();
+            let groups_to_remove = current_groups
+                .difference(&new_groups)
+                .copied()
+                .collect::<HashSet<_>>();
+
+            let user_groups: HashSet<Group> =
+                Group::retrieve_batch_unchecked(&mut conn, new_groups.iter().map(|group| **group))
+                    .await?;
+
+            v2::add_roles(subject, roles_to_add)
+                .zip(v2::remove_roles(subject, roles_to_remove))
+                .zip(v2::add_groups(user_authz, groups_to_add))
+                .zip(v2::remove_groups(user_authz, groups_to_remove))
+                .run::<OpenFgaError, _>(&system_authorizer)
+                .await?;
+
+            Ok(UserInfo {
+                id: user_id,
+                name: user.name,
+                identities,
+                roles,
+                groups: user_groups,
+            })
+        })
+        .await?;
+
+    Ok((StatusCode::OK, Json(user_info)))
+}
+
 #[cfg(test)]
 mod tests {
     use authz::ProjectGrant;
@@ -1126,6 +1658,7 @@ mod tests {
             infra_privileges.remove(&infra1).unwrap(),
             HashSet::from([
                 StandardPrivilege::CanRestrictedRead,
+                StandardPrivilege::CanShareRestrictedRead,
                 StandardPrivilege::CanRead,
                 StandardPrivilege::CanShareRead,
                 StandardPrivilege::CanWrite,
@@ -1139,6 +1672,7 @@ mod tests {
             infra_privileges.remove(&infra2).unwrap(),
             HashSet::from([
                 StandardPrivilege::CanRestrictedRead,
+                StandardPrivilege::CanShareRestrictedRead,
                 StandardPrivilege::CanRead,
                 StandardPrivilege::CanShareRead,
                 StandardPrivilege::CanWrite,
@@ -1149,6 +1683,7 @@ mod tests {
             infra_privileges.remove(&infra3).unwrap(),
             HashSet::from([
                 StandardPrivilege::CanRestrictedRead,
+                StandardPrivilege::CanShareRestrictedRead,
                 StandardPrivilege::CanRead,
                 StandardPrivilege::CanShareRead
             ])
@@ -1222,6 +1757,7 @@ mod tests {
             privileges.remove(&infra1).unwrap(),
             HashSet::from([
                 StandardPrivilege::CanRestrictedRead,
+                StandardPrivilege::CanShareRestrictedRead,
                 StandardPrivilege::CanRead,
                 StandardPrivilege::CanShareRead
             ])
@@ -1231,6 +1767,7 @@ mod tests {
             privileges.remove(&infra3).unwrap(),
             HashSet::from([
                 StandardPrivilege::CanRestrictedRead,
+                StandardPrivilege::CanShareRestrictedRead,
                 StandardPrivilege::CanRead,
                 StandardPrivilege::CanShareRead,
             ])
@@ -1239,6 +1776,7 @@ mod tests {
             privileges.remove(&infra4).unwrap(),
             HashSet::from([
                 StandardPrivilege::CanRestrictedRead,
+                StandardPrivilege::CanShareRestrictedRead,
                 StandardPrivilege::CanRead,
                 StandardPrivilege::CanShareRead,
                 StandardPrivilege::CanWrite,
@@ -3772,7 +4310,7 @@ mod tests {
         let group_2 = app.group("group_2").with_members([&user_2]).create().await;
 
         let mut users_info = app
-            .post("/authz/user/info")
+            .post("/authz/users/info")
             .by_user(admin.as_ref())
             .json(&json!({
                 "ids": [user_1.id],
@@ -3816,7 +4354,7 @@ mod tests {
             ]
         );
 
-        app.post("/authz/user/info")
+        app.post("/authz/users/info")
             .by_user(admin.as_ref())
             .json(&json!({ "ids": [i64::MAX] }))
             .await
@@ -3884,6 +4422,295 @@ mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn create_user() {
+        let app = test_app!().build();
+        let conn = app.db_pool().get_ok();
+
+        let admin = app
+            .user("admin", "Admin")
+            .with_roles([Role::Admin])
+            .create()
+            .await;
+
+        let groups = HashSet::from([
+            app.group("group_1").create().await,
+            app.group("group_2").create().await,
+        ]);
+
+        let create_user_form = CreateUserForm {
+            name: "alice".to_string(),
+            identities: vec!["identity_1".to_string(), "identity_2".to_string()],
+            groups: groups.iter().map(|group| group.id).collect::<HashSet<_>>(),
+            roles: HashSet::from([Role::Stdcm, Role::OperationalStudies]),
+        };
+
+        let created_user = app
+            .post("/authz/users")
+            .by_user(admin.as_ref())
+            .json(&create_user_form)
+            .await
+            .assert_status(StatusCode::CREATED)
+            .json::<UserInfo>();
+
+        let expected_user_info = UserInfo {
+            id: created_user.id, // we don't care about this field in the comparison
+            name: create_user_form.name.clone(),
+            identities: create_user_form.identities.clone(),
+            roles: create_user_form.roles.clone(),
+            groups: HashSet::from_iter(groups.iter().map(|group| models::Group {
+                id: group.id,
+                name: group.info.name.clone(),
+            })),
+        };
+        assert_eq!(created_user, expected_user_info);
+
+        // Check that the tuples of the user groups and roles have been created in openfga:
+
+        let openfga = app.openfga();
+        let user_roles = openfga
+            .subject_roles(&authz::Subject::user(created_user.id))
+            .await;
+        assert_eq!(
+            user_roles,
+            HashSet::from([Role::Stdcm, Role::OperationalStudies])
+        );
+
+        let user_groups = openfga.user_groups(authz::User(created_user.id)).await;
+        assert_eq!(
+            user_groups,
+            create_user_form
+                .groups
+                .into_iter()
+                .map(authz::Group)
+                .collect::<HashSet<_>>()
+        );
+
+        // Check that the created user is persisted matches all the identities that we gave him:
+
+        let users = UserWithIdentities::retrieve_by_identity(
+            conn.clone(),
+            &created_user
+                .identities
+                .first()
+                .expect("returned user contains no identities"),
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(
+            users,
+            Some(UserWithIdentities {
+                user: models::User {
+                    id: created_user.id,
+                    name: created_user.name
+                },
+                identities: created_user.identities
+            })
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn create_user_requires_admin_role() {
+        let app = test_app!().build();
+        let admin = app
+            .user("admin", "Admin")
+            .with_roles([Role::Admin])
+            .create()
+            .await;
+        let regular_user = app.user("alice", "identity").create().await;
+
+        app.post("/authz/users")
+            .by_user(regular_user.as_ref())
+            .json(&json!({
+                "name": "bob",
+                "identities": ["ross"],
+                "groups": [],
+                "roles": [],
+            }))
+            .await
+            .assert_status_forbidden();
+
+        app.post("/authz/users")
+            .by_user(admin.as_ref())
+            .json(&json!({
+                "name": "bob",
+                "identities": ["ross"],
+                "groups": [],
+                "roles": [],
+            }))
+            .await
+            .assert_status(StatusCode::CREATED);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn create_user_nonexistent_group() {
+        let app = test_app!().build();
+        let admin = app
+            .user("admin", "Admin")
+            .with_roles([Role::Admin])
+            .create()
+            .await;
+        let group = app.group("CHOAM").create().await;
+
+        // nonexistent group
+        app.post("/authz/users")
+            .by_user(admin.as_ref())
+            .json(&json!({
+                "name": "bob",
+                "identities": ["ross"],
+                "groups": [group.id, i64::MAX],
+                "roles": [Role::OperationalStudies],
+            }))
+            .await
+            .assert_status_not_found();
+
+        // valid groups
+        app.post("/authz/users")
+            .by_user(admin.as_ref())
+            .json(&json!({
+                "name": "bob",
+                "identities": ["ross"],
+                "groups": [group.id],
+                "roles": [Role::OperationalStudies, Role::Stdcm],
+            }))
+            .await
+            .assert_status(StatusCode::CREATED);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn create_user_duplicate_identity() {
+        let app = test_app!().build();
+        let admin = app
+            .user("admin", "Admin")
+            .with_roles([Role::Admin])
+            .create()
+            .await;
+
+        let alice = app.user("alice", "identity").create().await;
+
+        app.post("/authz/users")
+            .by_user(admin.as_ref())
+            .json(&json!({
+                "name": "bob",
+                "identities": [alice.info.identities.first().unwrap()],
+                "groups": [],
+                "roles": [],
+            }))
+            .await
+            .assert_status_conflict();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn create_group() {
+        let app = test_app!().build();
+        let conn = app.db_pool().get_ok();
+        let admin = app
+            .user("admin", "Admin")
+            .with_roles([Role::Admin])
+            .create()
+            .await;
+
+        let create_group_form = CreateGroupForm {
+            name: "Sharknado Fanclub".to_string(),
+            roles: HashSet::from([Role::Stdcm, Role::Admin]),
+        };
+
+        let created_group = app
+            .put("/authz/groups")
+            .by_user(admin.as_ref())
+            .json(&create_group_form)
+            .await
+            .assert_status(StatusCode::CREATED)
+            .json::<GroupInfo>();
+
+        // Check that the http response is correct:
+        let expected_group = GroupInfo {
+            id: created_group.id, // we don't care about that field in the comparison
+            name: create_group_form.name.clone(),
+            roles: create_group_form.roles.clone(),
+        };
+        assert_eq!(created_group, expected_group);
+
+        // Check that the group has been correctly persisted in the database:
+        let registered_group = models::Group::retrieve(conn, created_group.id)
+            .await
+            .expect("database error while retrieving the created group")
+            .expect("the new group has not been persisted in the database");
+
+        let expected_group = models::Group {
+            id: created_group.id,
+            name: created_group.name,
+        };
+        assert_eq!(registered_group, expected_group);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn delete_group() {
+        let app = test_app!().build();
+        let conn = app.db_pool().get_ok();
+        let admin = app
+            .user("admin", "Admin")
+            .with_roles([Role::Admin])
+            .create()
+            .await;
+        let group = app.group("Antimemetics Division").create().await;
+
+        app.delete(&format!("/authz/groups/{}", group.id))
+            .by_user(admin.as_ref())
+            .await
+            .assert_status(StatusCode::NO_CONTENT);
+
+        // Check that the group has been correctly deleted from the database:
+        let group_from_db = models::Group::retrieve(conn, group.id)
+            .await
+            .expect("database error while retrieving the created group");
+        assert!(group_from_db.is_none());
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn delete_group_requires_admin_role() {
+        let app = test_app!().build();
+        let conn = app.db_pool().get_ok();
+        let admin = app
+            .user("admin", "Admin")
+            .with_roles([Role::Admin])
+            .create()
+            .await;
+        let regular_user = app.user("John Smith", "regular_joe").create().await;
+        let group = app.group("Antimemetics Division").create().await;
+
+        // A regular user should not be able to delete the group:
+
+        app.delete(&format!("/authz/groups/{}", group.id))
+            .by_user(regular_user.as_ref())
+            .await
+            .assert_status_forbidden();
+
+        let group_from_db = models::Group::retrieve(conn.clone(), group.id)
+            .await
+            .expect("database error while retrieving the created group");
+        assert_eq!(
+            group_from_db,
+            Some(Group {
+                id: group.id,
+                name: group.info.name
+            })
+        );
+
+        // But an admin can:
+
+        app.delete(&format!("/authz/groups/{}", group.id))
+            .by_user(admin.as_ref())
+            .await
+            .assert_status(StatusCode::NO_CONTENT);
+
+        let group_from_db = models::Group::retrieve(conn, group.id)
+            .await
+            .expect("database error while retrieving the created group");
+        assert!(group_from_db.is_none());
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn list_groups_test() {
         let app = test_app!().build();
 
@@ -3930,5 +4757,460 @@ mod tests {
             .by_user(user.as_ref())
             .await
             .assert_status_forbidden();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn list_users() {
+        let app = test_app!().build();
+
+        let admin = app
+            .user("admin", "Admin")
+            .with_roles([Role::Admin])
+            .create()
+            .await;
+
+        let user_1 = app
+            .user("user1", "User 1")
+            .with_roles([Role::OperationalStudies])
+            .create()
+            .await;
+        let user_2 = app
+            .user("user2", "User 2")
+            .with_roles([Role::Stdcm])
+            .create()
+            .await;
+        let group = app
+            .group("Group")
+            .with_members([&user_1, &user_2])
+            .create()
+            .await;
+        let group_2 = app
+            .group("Group 2")
+            .with_roles([Role::OperationalStudies])
+            .with_members([&user_2])
+            .create()
+            .await;
+
+        // List all users as admin
+        let users = app
+            .get("/authz/users")
+            .by_user(admin.as_ref())
+            .await
+            .assert_status_ok()
+            .json::<Vec<FullUserInfo>>();
+
+        // Verify all users are returned
+        let expected_users = [
+            FullUserInfo {
+                id: admin.id,
+                name: "Admin".to_string(),
+                identities: admin.info.identities.clone(),
+                direct_roles: HashSet::from([Role::Admin]),
+                effective_roles: HashSet::from([Role::Admin]),
+                groups: HashSet::new(),
+            },
+            FullUserInfo {
+                id: user_1.id,
+                name: "User 1".to_string(),
+                identities: user_1.info.identities.clone(),
+                direct_roles: HashSet::from([Role::OperationalStudies]),
+                effective_roles: HashSet::from([Role::OperationalStudies]),
+                groups: HashSet::from([Group {
+                    id: group.id,
+                    name: group.info.name.clone(),
+                }]),
+            },
+            FullUserInfo {
+                id: user_2.id,
+                name: "User 2".to_string(),
+                identities: user_2.info.identities.clone(),
+                direct_roles: HashSet::from([Role::Stdcm]),
+                effective_roles: HashSet::from([Role::Stdcm, Role::OperationalStudies]),
+                groups: HashSet::from([
+                    Group {
+                        id: group.id,
+                        name: group.info.name.clone(),
+                    },
+                    Group {
+                        id: group_2.id,
+                        name: group_2.info.name.clone(),
+                    },
+                ]),
+            },
+        ];
+
+        assert_eq!(users, expected_users);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn list_users_forbidden_non_admin() {
+        let app = test_app!().build();
+
+        // Create a non-admin user
+        let user = app
+            .user("user", "User")
+            .with_roles([Role::OperationalStudies])
+            .create()
+            .await;
+
+        // Try to list users as non-admin
+        app.get("/authz/users")
+            .by_user(user.as_ref())
+            .await
+            .assert_status_forbidden();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn delete_user() {
+        let app = test_app!().build();
+        let mut conn = app.db_pool().get_ok();
+
+        let admin = app
+            .user("admin", "Admin")
+            .with_roles([Role::Admin])
+            .create()
+            .await;
+        let user_1 = app.user("user1", "User 1").create().await;
+        let user_2 = app.user("user2", "User 2").create().await;
+        let user_to_delete = app.user("user_to_delete", "User to Delete").create().await;
+
+        // Delete user_to_delete as admin
+        let path = format!("/authz/users/{}", user_to_delete.id);
+        app.delete(path.as_str())
+            .by_user(admin.as_ref())
+            .await
+            .assert_status_no_content();
+
+        let users = User::list(&mut conn, SelectionSettings::new())
+            .await
+            .unwrap();
+
+        let expected_users = vec![
+            User {
+                id: admin.id,
+                name: admin.info.name,
+            },
+            User {
+                id: user_1.id,
+                name: user_1.info.name,
+            },
+            User {
+                id: user_2.id,
+                name: user_2.info.name,
+            },
+        ];
+
+        assert_eq!(users, expected_users);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn delete_user_forbidden_non_admin() {
+        let app = test_app!().build();
+        let user = app
+            .user("user", "User")
+            .with_roles([Role::OperationalStudies])
+            .create()
+            .await;
+
+        let user_to_delete = app
+            .user("user_to_delete", "User to Delete")
+            .with_roles([Role::OperationalStudies])
+            .create()
+            .await;
+
+        let path = format!("/authz/users/{}", user_to_delete.id);
+        app.delete(path.as_str())
+            .by_user(user.as_ref())
+            .await
+            .assert_status_forbidden();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn update_user() {
+        let app = test_app!().build();
+        let conn = app.db_pool().get_ok();
+
+        let admin = app
+            .user("admin", "Admin")
+            .with_roles([Role::Admin])
+            .create()
+            .await;
+
+        let user = app
+            .user("Walter White", "Teacher")
+            .with_roles([Role::Stdcm, Role::OperationalStudies])
+            .create()
+            .await;
+
+        let _group_being_removed = app
+            .group("group_1")
+            .with_roles([Role::Admin])
+            .with_members(vec![&user])
+            .create()
+            .await;
+        let group_being_kept = app
+            .group("group_2")
+            .with_roles([Role::OperationalStudies])
+            .with_members(vec![&user])
+            .create()
+            .await;
+        let group_being_added = app.group("group_3").create().await; // not assigned yet
+
+        let update_user_form = CreateUserForm {
+            name: "Heisenberg".to_string(),
+            identities: vec![
+                "Criminal Mastermind".to_string(),
+                "Pork pie hat enthusiast".to_string(),
+            ],
+            groups: HashSet::from([group_being_kept.clone(), group_being_added.clone()])
+                .iter()
+                .map(|group| group.id)
+                .collect::<HashSet<_>>(),
+            roles: HashSet::from([Role::Admin, Role::Stdcm]),
+        };
+
+        let created_user = app
+            .patch(&format!("/authz/users/{}", user.id))
+            .by_user(admin.as_ref())
+            .json(&update_user_form)
+            .await
+            .assert_status_ok()
+            .json::<UserInfo>();
+
+        let expected_user_info = UserInfo {
+            id: user.id,
+            name: "Heisenberg".to_string(),
+            identities: vec![
+                "Criminal Mastermind".to_string(),
+                "Pork pie hat enthusiast".to_string(),
+            ],
+            roles: HashSet::from([Role::Admin, Role::Stdcm]),
+            groups: HashSet::from([group_being_kept.clone(), group_being_added.clone()])
+                .iter()
+                .map(|group| models::Group {
+                    id: group.id,
+                    name: group.info.name.clone(),
+                })
+                .collect::<HashSet<_>>(),
+        };
+        assert_eq!(created_user, expected_user_info);
+
+        // Check that the tuples of the user groups and roles have been created in openfga:
+
+        let openfga = app.openfga();
+        assert_eq!(
+            openfga
+                .user_direct_roles(authz::User(created_user.id))
+                .await,
+            HashSet::from([Role::Admin, Role::Stdcm])
+        );
+        let user_roles = openfga
+            .subject_roles(&authz::Subject::user(created_user.id))
+            .await;
+        assert_eq!(
+            user_roles,
+            HashSet::from([Role::Admin, Role::Stdcm, Role::OperationalStudies])
+        );
+
+        let user_groups = openfga.user_groups(authz::User(created_user.id)).await;
+        assert_eq!(
+            user_groups,
+            [group_being_kept, group_being_added]
+                .into_iter()
+                .map(|group| authz::Group(group.id))
+                .collect::<HashSet<_>>()
+        );
+
+        // Check that the created user is persisted and matches its new list of identities:
+
+        let users = UserWithIdentities::retrieve_by_identity(
+            conn.clone(),
+            &created_user
+                .identities
+                .first()
+                .expect("returned user contains no identities"),
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(
+            users,
+            Some(UserWithIdentities {
+                user: models::User {
+                    id: created_user.id,
+                    name: created_user.name
+                },
+                identities: created_user.identities
+            })
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn update_user_identity_owned_by_another_user() {
+        let app = test_app!().build();
+        let conn = app.db_pool().get_ok();
+
+        let admin = app
+            .user("admin", "Admin")
+            .with_roles([Role::Admin])
+            .create()
+            .await;
+
+        let user = app.user("Teacher", "Walter White").create().await;
+        let other_user = app
+            .user("Criminal Mastermind", "Gustavo Fring")
+            .create()
+            .await;
+
+        // The endpoint call should fail:
+
+        let user_form_stealing_identity = CreateUserForm {
+            name: "Heisenberg".to_string(),
+            identities: vec![other_user.info.identities[0].clone()],
+            groups: HashSet::new(),
+            roles: HashSet::new(),
+        };
+
+        app.patch(&format!("/authz/users/{}", user.id))
+            .by_user(admin.as_ref())
+            .json(&user_form_stealing_identity)
+            .await
+            .assert_status_conflict();
+
+        // The users should not have been updated in the DB:
+
+        let new_walter = UserWithIdentities::retrieve_by_identity(
+            conn.clone(),
+            &user
+                .info
+                .identities
+                .first()
+                .expect("returned user contains no identities"),
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(
+            new_walter,
+            Some(UserWithIdentities {
+                user: models::User {
+                    id: user.id,
+                    name: user.info.name.clone()
+                },
+                identities: user.info.identities.clone()
+            })
+        );
+
+        let new_gustavo = UserWithIdentities::retrieve_by_identity(
+            conn.clone(),
+            &other_user
+                .info
+                .identities
+                .first()
+                .expect("returned user contains no identities"),
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(
+            new_gustavo,
+            Some(UserWithIdentities {
+                user: models::User {
+                    id: other_user.id,
+                    name: other_user.info.name
+                },
+                identities: other_user.info.identities
+            })
+        );
+
+        // The user update should succeed if an unassigned identity is given:
+
+        let user_form_new_identity = CreateUserForm {
+            name: "Walter White".to_string(),
+            identities: vec!["Teacher".to_string(), "Heisenberg".to_string()],
+            groups: HashSet::new(),
+            roles: HashSet::new(),
+        };
+
+        app.patch(&format!("/authz/users/{}", user.id))
+            .by_user(admin.as_ref())
+            .json(&user_form_new_identity)
+            .await
+            .assert_status_ok();
+
+        let new_heisenberg = UserWithIdentities::retrieve_by_identity(
+            conn.clone(),
+            &user
+                .info
+                .identities
+                .first()
+                .expect("returned user contains no identities"),
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(
+            new_heisenberg,
+            Some(UserWithIdentities {
+                user: models::User {
+                    id: user.id,
+                    name: "Walter White".to_string(),
+                },
+                identities: vec!["Teacher".to_string(), "Heisenberg".to_string()]
+            })
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn update_user_no_identity_provided() {
+        let app = test_app!().build();
+        let conn = app.db_pool().get_ok();
+
+        let admin = app
+            .user("admin", "Admin")
+            .with_roles([Role::Admin])
+            .create()
+            .await;
+
+        let user = app.user("Walter White", "Teacher").create().await;
+
+        let user_form_missing_identities = CreateUserForm {
+            name: "Heisenberg".to_string(),
+            identities: vec![],
+            groups: HashSet::new(),
+            roles: HashSet::new(),
+        };
+
+        // The user update should fail if no identity is provided:
+
+        app.patch(&format!("/authz/users/{}", user.id))
+            .by_user(admin.as_ref())
+            .json(&user_form_missing_identities)
+            .await
+            .assert_status_unprocessable_entity();
+
+        // The user and its identities should not have been altered in the DB:
+
+        let users = UserWithIdentities::retrieve_by_identity(
+            conn.clone(),
+            &user
+                .info
+                .identities
+                .first()
+                .expect("returned user contains no identities"),
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(
+            users,
+            Some(UserWithIdentities {
+                user: models::User {
+                    id: user.id,
+                    name: user.info.name
+                },
+                identities: user.info.identities
+            })
+        );
     }
 }

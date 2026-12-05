@@ -12,6 +12,52 @@ servers:
 - url: http://localhost:4000/api/
   description: Local development
 paths:
+  /assets/{*file_path}:
+    get:
+      tags:
+      - assets
+      parameters:
+      - name: '*file_path'
+        in: path
+        description: File path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The requested asset
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: File '{file}' not found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - file
+                      properties:
+                        file:
+                          type: string
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:file_not_found
   /authz/grants:
     post:
       tags:
@@ -67,6 +113,225 @@ paths:
                       format: int64
                     name:
                       type: string
+    put:
+      tags:
+      - authz
+      requestBody:
+        description: Group to create with its roles
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - roles
+              properties:
+                name:
+                  type: string
+                roles:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Role'
+                  uniqueItems: true
+        required: true
+      responses:
+        '201':
+          description: Group created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                - name
+                - roles
+                properties:
+                  id:
+                    type: integer
+                    format: int64
+                  name:
+                    type: string
+                  roles:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Role'
+                    uniqueItems: true
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+                - type: object
+                  description: 'openfga error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:authorization:open_fga
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
+  /authz/groups/{group_id}:
+    delete:
+      tags:
+      - authz
+      parameters:
+      - name: group_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '204':
+          description: Delete a group
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: The group `{group_id}` does not exist
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - group_id
+                      properties:
+                        group_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:group:not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /authz/me:
     get:
       tags:
@@ -213,7 +478,373 @@ paths:
                   - infra
                   - rolling_stock
                   - project
-  /authz/user/info:
+  /authz/users:
+    get:
+      tags:
+      - authz
+      responses:
+        '200':
+          description: List all the users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required:
+                  - id
+                  - name
+                  - identities
+                  - direct_roles
+                  - effective_roles
+                  - groups
+                  properties:
+                    direct_roles:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Role'
+                      uniqueItems: true
+                    effective_roles:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Role'
+                      uniqueItems: true
+                    groups:
+                      type: array
+                      items:
+                        type: object
+                        required:
+                        - id
+                        - name
+                        properties:
+                          id:
+                            type: integer
+                            format: int64
+                          name:
+                            type: string
+                      uniqueItems: true
+                    id:
+                      type: integer
+                      format: int64
+                    identities:
+                      type: array
+                      items:
+                        type: string
+                    name:
+                      type: string
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+                - type: object
+                  description: 'openfga error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:authorization:open_fga
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
+    post:
+      tags:
+      - authz
+      requestBody:
+        description: User to create, with its identities, groups, and roles
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - identities
+              - groups
+              - roles
+              properties:
+                groups:
+                  type: array
+                  items:
+                    type: integer
+                    format: int64
+                  uniqueItems: true
+                identities:
+                  type: array
+                  items:
+                    type: string
+                name:
+                  type: string
+                roles:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Role'
+                  uniqueItems: true
+        required: true
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                - name
+                - identities
+                - roles
+                - groups
+                properties:
+                  groups:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - name
+                      properties:
+                        id:
+                          type: integer
+                          format: int64
+                        name:
+                          type: string
+                    uniqueItems: true
+                  id:
+                    type: integer
+                    format: int64
+                  identities:
+                    type: array
+                    items:
+                      type: string
+                  name:
+                    type: string
+                  roles:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Role'
+                    uniqueItems: true
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: The group `{group_id}` does not exist
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - group_id
+                      properties:
+                        group_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:group:not_found
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: the provided identity `{identity:?}` is already associated with another user
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '409'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:create_user:identity_already_exists
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: no identity provided for the new user
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '422'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:create_user:no_identity_provided
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+                - type: object
+                  description: 'openfga error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:authorization:open_fga
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
+  /authz/users/info:
     post:
       tags:
       - authz
@@ -278,6 +909,351 @@ paths:
                       items:
                         $ref: '#/components/schemas/Role'
                       uniqueItems: true
+  /authz/users/{user_id}:
+    delete:
+      tags:
+      - authz
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '204':
+          description: The user was successfully deleted
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: The user `{user_id}` does not exist
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - user_id
+                      properties:
+                        user_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:user:not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
+    patch:
+      tags:
+      - authz
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        description: The new values for the user to update
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - identities
+              - groups
+              - roles
+              properties:
+                groups:
+                  type: array
+                  items:
+                    type: integer
+                    format: int64
+                  uniqueItems: true
+                identities:
+                  type: array
+                  items:
+                    type: string
+                name:
+                  type: string
+                roles:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Role'
+                  uniqueItems: true
+        required: true
+      responses:
+        '200':
+          description: The updated user
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                - name
+                - identities
+                - roles
+                - groups
+                properties:
+                  groups:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - name
+                      properties:
+                        id:
+                          type: integer
+                          format: int64
+                        name:
+                          type: string
+                    uniqueItems: true
+                  id:
+                    type: integer
+                    format: int64
+                  identities:
+                    type: array
+                    items:
+                      type: string
+                  name:
+                    type: string
+                  roles:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Role'
+                    uniqueItems: true
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: The user `{user_id}` does not exist
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - user_id
+                      properties:
+                        user_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:user:not_found
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: the provided identity `{identity:?}` is already associated with another user
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '409'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:update_user:identity_already_exists
+        '422':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: no identity provided for the new user
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '422'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:update_user:no_identity_provided
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+                - type: object
+                  description: 'openfga error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:authorization:open_fga
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /authz/{resource_type}/{resource_id}:
     get:
       tags:
@@ -362,6 +1338,60 @@ paths:
                       type: array
                       items:
                         $ref: '#/components/schemas/CatalogEntry'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
     post:
       tags:
       - catalog_entry
@@ -378,6 +1408,60 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CatalogEntry'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /catalog_entries/{id}:
     put:
       tags:
@@ -404,7 +1488,92 @@ paths:
               schema:
                 $ref: '#/components/schemas/CatalogEntry'
         '404':
-          description: Catalog entry not found
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Catalog entry '{catalog_entry_id}' could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - catalog_entry_id
+                      properties:
+                        catalog_entry_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:catalog_entry:not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
     delete:
       tags:
       - catalog_entry
@@ -420,7 +1589,92 @@ paths:
         '204':
           description: The catalog entry was deleted
         '404':
-          description: Catalog entry not found
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Catalog entry '{catalog_entry_id}' could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - catalog_entry_id
+                      properties:
+                        catalog_entry_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:catalog_entry:not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /documents:
     post:
       tags:
@@ -723,6 +1977,60 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/LightElectricalProfileSet'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
     post:
       tags:
       - electrical_profiles
@@ -1093,59 +2401,6 @@ paths:
                       type: string
                       enum:
                       - editoast:database:unavailable
-  /fonts/{font}/{glyph}:
-    get:
-      tags:
-      - fonts
-      summary: This endpoint is used by map libre to retrieve the fonts. They are separated by font and unicode block
-      parameters:
-      - name: font
-        in: path
-        description: Requested font
-        required: true
-        schema:
-          type: string
-      - name: glyph
-        in: path
-        description: Requested unicode block
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Glyphs in PBF format of the font at the requested unicode block
-        '404':
-          description: ''
-          content:
-            application/json:
-              schema:
-                oneOf:
-                - type: object
-                  description: File '{file}' not found
-                  required:
-                  - type
-                  - status
-                  - message
-                  - context
-                  properties:
-                    context:
-                      type: object
-                      required:
-                      - file
-                      properties:
-                        file:
-                          type: string
-                    message:
-                      type: string
-                    status:
-                      type: integer
-                      format: int32
-                      enum:
-                      - '404'
-                    type:
-                      type: string
-                      enum:
-                      - editoast:fonts:file_not_found
   /health:
     get:
       responses:
@@ -1155,26 +2410,6 @@ paths:
             text/plain:
               schema:
                 type: string
-  /icons/{signaling_system}/{file_name}:
-    get:
-      tags:
-      - icons
-      parameters:
-      - name: signaling_system
-        in: path
-        description: Signaling system name
-        required: true
-        schema:
-          type: string
-      - name: file_name
-        in: path
-        description: File name (svg)
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: The requested icon
   /infra:
     get:
       tags:
@@ -1811,6 +3046,7 @@ paths:
       tags:
       - infra
       summary: Retrieves specific infra objects
+      description: The objects are returned indexed by their id, with `null` for each id that is not in the infra.
       parameters:
       - name: infra_id
         in: path
@@ -1834,17 +3070,19 @@ paths:
         required: true
       responses:
         '200':
-          description: The list of objects
+          description: The objects indexed by their id
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/InfraObjectWithGeometry'
+                type: object
+                additionalProperties:
+                  $ref: '#/components/schemas/NullableInfraObject'
+                propertyNames:
+                  type: string
         '400':
           description: Duplicate object ids provided
         '404':
-          description: Object ID or infra ID invalid
+          description: Infra ID invalid
   /infra/{infra_id}/objects/{object_type}/ids:
     get:
       tags:
@@ -1902,6 +3140,162 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PathProperties'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Forbidden (403) — user has insufficient privileges
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '403'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:authorizer:forbidden
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Infra '{infra_id}', could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - infra_id
+                      properties:
+                        infra_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:infra:not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+                - type: object
+                  description: 'openfga error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:authorization:open_fga
+                - type: object
+                  description: 'Core error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:core
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /infra/{infra_id}/pathfinding:
     post:
       tags:
@@ -2506,8 +3900,7 @@ paths:
                       - duration
                       properties:
                         duration:
-                          type: string
-                          example: PT5M
+                          $ref: '#/components/schemas/PositiveDuration'
                         time_begin:
                           type: integer
                           format: int64
@@ -3155,6 +4548,87 @@ paths:
       responses:
         '204':
           description: Round trips were successfully upserted
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: The payload contains duplicate train IDs which is not allowed
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '400'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:round_trips:duplicate_train_ids
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /round_trips/delete:
     post:
       tags:
@@ -3173,6 +4647,60 @@ paths:
       responses:
         '204':
           description: Round trips were successfully deleted
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /scenarios:
     get:
       tags:
@@ -3306,6 +4834,208 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ScenarioWithDetails'
+  /scenarios/{scenario_id}/events:
+    get:
+      tags:
+      - scenarios
+      parameters:
+      - name: scenario_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '101':
+          description: WebSocket sending ScenarioEventMessage JSON messages
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScenarioEventMessage'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
+  /scenarios/{scenario_id}/match_macro_nodes:
+    post:
+      tags:
+      - scenarios
+      summary: |-
+        Take a list of operational point references and return for each of them the macro node
+        of the scenario referencing the same operational point
+      parameters:
+      - name: scenario_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - operational_point_references
+              properties:
+                operational_point_references:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/OperationalPointReference'
+        required: true
+      responses:
+        '200':
+          description: The macro node matching each operational point reference
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - related_operational_points
+                properties:
+                  related_operational_points:
+                    type: array
+                    items:
+                      oneOf:
+                      - type: 'null'
+                      - $ref: '#/components/schemas/MacroNodeResponse'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Scenario '{scenario_id}', could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - scenario_id
+                      properties:
+                        scenario_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:match_macro_nodes:scenario_not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /search:
     post:
       tags:
@@ -3505,29 +5235,6 @@ paths:
               example:
               - BAL
               - TVM300
-  /sprites/{signaling_system}/{file_name}:
-    get:
-      tags:
-      - sprites
-      summary: This endpoint is used by map libre to retrieve the atlas of each signaling system
-      parameters:
-      - name: signaling_system
-        in: path
-        description: Signaling system name
-        required: true
-        schema:
-          type: string
-      - name: file_name
-        in: path
-        description: File name (json, png or svg)
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Atlas image of config
-        '404':
-          description: Signaling system not found
   /stdcm/debug_data/{trace_id}:
     get:
       tags:
@@ -3555,6 +5262,97 @@ paths:
                     oneOf:
                     - type: 'null'
                     - $ref: '#/components/schemas/SimDebugData'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'S3 error fetching ''{path}'': {message}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - path
+                      - message
+                      properties:
+                        message:
+                          type: string
+                        path:
+                          type: string
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:stdcm_debug:s3
+                - type: object
+                  description: 'Failed to parse JSON from S3 object ''{path}'': {message}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - path
+                      - message
+                      properties:
+                        message:
+                          type: string
+                        path:
+                          type: string
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:stdcm_debug:json_parse
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: S3 is not configured
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:stdcm_debug:s3_not_configured
   /stdcm/search_environment:
     get:
       tags:
@@ -3568,6 +5366,60 @@ paths:
                 $ref: '#/components/schemas/StdcmSearchEnvironmentResponse'
         '204':
           description: No search environment was created
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
     post:
       tags:
       - stdcm_search_environment
@@ -3584,6 +5436,60 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StdcmSearchEnvironment'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /stdcm/search_environment/list:
     get:
       tags:
@@ -3622,6 +5528,60 @@ paths:
                       type: array
                       items:
                         $ref: '#/components/schemas/StdcmSearchEnvironmentResponse'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /stdcm/search_environment/{env_id}:
     delete:
       tags:
@@ -3637,6 +5597,93 @@ paths:
       responses:
         '204':
           description: The stdcm search environment was deleted successfully
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Stdcm search environment '{env_id}', could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - env_id
+                      properties:
+                        env_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:stdcm_search_env:not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /stdcm_requests:
     get:
       tags:
@@ -3842,6 +5889,87 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StdcmRequest'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Creating a request requires an authenticated user
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '401'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:stdcm_request_post:not_user
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /stdcm_requests/{id}:
     delete:
       tags:
@@ -3857,6 +5985,93 @@ paths:
       responses:
         '204':
           description: The stdcm request was deleted successfully
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Stdcm request {id} not found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - id
+                      properties:
+                        id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:stdcm_request_delete:not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /studies:
     get:
       tags:
@@ -4018,6 +6233,60 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SubCategoryPage'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
     post:
       tags:
       - sub_categories
@@ -4038,6 +6307,92 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/SubCategory'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Sub category '{code}', is already used
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - code
+                      properties:
+                        code:
+                          type: string
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '400'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:sub_categories:code_already_used
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /sub_category/{code}:
     delete:
       tags:
@@ -4051,6 +6406,92 @@ paths:
       responses:
         '204':
           description: Delete a sub category
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Sub category '{code}', could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - code
+                      properties:
+                        code:
+                          type: string
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:sub_categories:not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /temporary_speed_limit_group:
     post:
       tags:
@@ -4106,7 +6547,142 @@ paths:
                   group_id:
                     type: integer
                     format: int64
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: A group of temporary speed limits with '{{name}}' already exists
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - name
+                      properties:
+                        name:
+                          type: string
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '400'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:temporary_speed_limit:name_already_used
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /timetable:
+    get:
+      tags:
+      - timetable
+      parameters:
+      - name: timetable_type
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/TimetableType'
+      - name: is_train_schedule_set
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: catalog_entry_id
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: published
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 1
+          minimum: 1
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 100
+          maximum: 100
+          minimum: 1
+      responses:
+        '200':
+          description: List of timetables
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListTimetablesResponse'
     post:
       tags:
       - timetable
@@ -4119,12 +6695,32 @@ paths:
         required: true
       responses:
         '201':
-          description: Timetable with train schedule ids
+          description: The created timetable
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/TimetableResult'
   /timetable/{id}:
+    get:
+      tags:
+      - timetable
+      parameters:
+      - name: id
+        in: path
+        description: A timetable ID
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: The timetable with its inner timetables
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimetableResponse'
+        '404':
+          description: Timetable not found
     delete:
       tags:
       - timetable
@@ -4142,6 +6738,31 @@ paths:
           description: No content
         '404':
           description: Timetable not found
+    patch:
+      tags:
+      - timetable
+      summary: Update a timetable
+      parameters:
+      - name: id
+        in: path
+        description: A timetable ID
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimetablePatchForm'
+        required: true
+      responses:
+        '200':
+          description: The updated timetable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimetableResult'
   /timetable/{id}/conflicts:
     get:
       tags:
@@ -4180,6 +6801,41 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Conflict'
+  /timetable/{id}/inners:
+    put:
+      tags:
+      - timetable
+      summary: Set the timetables included in another one
+      description: |-
+        Replaces all the existing inclusions by the given ones.
+
+        Currently, only train schedule sets can be included so ranges are not supported yet.
+      parameters:
+      - name: id
+        in: path
+        description: A timetable ID
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - inner_timetable_ids
+              properties:
+                inner_timetable_ids:
+                  type: array
+                  items:
+                    type: integer
+                    format: int64
+                  uniqueItems: true
+        required: true
+      responses:
+        '204':
+          description: The inner timetables have been included in the outer timetable
   /timetable/{id}/path_steps/local_track_names:
     post:
       tags:
@@ -4341,6 +6997,93 @@ paths:
                     results:
                       $ref: '#/components/schemas/RoundTrips'
                 description: Paginated list of round trips / one-way
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Timetable {timetable_id} could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - timetable_id
+                      properties:
+                        timetable_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:timetable:not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /timetable/{id}/stdcm:
     post:
       tags:
@@ -4371,9 +7114,7 @@ paths:
         description: Whether this request is a fallback, sent after an initial request failed to find a path
         required: false
         schema:
-          type:
-          - boolean
-          - 'null'
+          type: boolean
       requestBody:
         content:
           application/json:
@@ -4585,6 +7326,244 @@ paths:
                       $ref: '#/components/schemas/LinkingOccurrenceId'
                     target:
                       $ref: '#/components/schemas/LinkingOccurrenceId'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Some train schedules could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - ids
+                      properties:
+                        ids:
+                          type: array
+                          items:
+                            type: integer
+                            format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_linking:train_schedules_not_found
+                - type: object
+                  description: Timetable {timetable_id} could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - timetable_id
+                      properties:
+                        timetable_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:timetable:not_found
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Occurrence {occurrence} is already used as a source.
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - occurrence
+                      properties:
+                        occurrence:
+                          type: string
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '409'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_linking:source_already_used
+                - type: object
+                  description: Occurrence {occurrence} is already used as a target.
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - occurrence
+                      properties:
+                        occurrence:
+                          type: string
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '409'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_linking:target_already_used
+                - type: object
+                  description: Timetable {timetable_id} has type {timetable_type}, so it can't have occurrences with train_schedule_instance_index
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - timetable_id
+                      - timetable_type
+                      properties:
+                        timetable_id:
+                          type: integer
+                          format: int64
+                        timetable_type:
+                          type: string
+                          enum:
+                          - CALENDAR
+                          - HOURLY
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '409'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_linking:request_incompatible_with_timetable_type
+                - type: object
+                  description: Train schedules {source_train_schedule_id} and {target_train_schedule_id} have different time windows, they can't be linked in an hourly timetable.
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - source_train_schedule_id
+                      - target_train_schedule_id
+                      properties:
+                        source_train_schedule_id:
+                          type: integer
+                          format: int64
+                        target_train_schedule_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '409'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_linking:different_paced_train_time_windows
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /timetable/{id}/train_schedule_sets:
     get:
       tags:
@@ -4718,6 +7697,36 @@ paths:
                         $ref: '#/components/schemas/TrainScheduleResponse'
         '404':
           description: Timetable not found
+    post:
+      tags:
+      - timetable
+      - train_schedule
+      summary: Create train schedules by batch
+      parameters:
+      - name: id
+        in: path
+        description: A timetable ID
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/TrainSchedule'
+        required: true
+      responses:
+        '201':
+          description: The created train schedules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrainScheduleResponse'
   /timetable/{id}/train_schedules/{train_schedule_id}:
     get:
       tags:
@@ -4970,6 +7979,60 @@ paths:
                         type: integer
                         format: int64
                         minimum: 0
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
     post:
       tags:
       - train_schedule_set
@@ -4986,6 +8049,60 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TrainScheduleSetResponse'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /train_schedule_sets/{id}:
     get:
       tags:
@@ -5006,7 +8123,92 @@ paths:
               schema:
                 $ref: '#/components/schemas/TrainScheduleSetResponse'
         '404':
-          description: Train schedule set not found
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Train schedule set '{train_schedule_set_id}' could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - train_schedule_set_id
+                      properties:
+                        train_schedule_set_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_set:not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
     put:
       tags:
       - train_schedule_set
@@ -5032,7 +8234,92 @@ paths:
               schema:
                 $ref: '#/components/schemas/TrainScheduleSetResponse'
         '404':
-          description: Train schedule set not found
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Train schedule set '{train_schedule_set_id}' could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - train_schedule_set_id
+                      properties:
+                        train_schedule_set_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_set:not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
     delete:
       tags:
       - train_schedule_set
@@ -5048,7 +8335,92 @@ paths:
         '204':
           description: the train schedule set is deleted
         '404':
-          description: Train schedule set not found
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Train schedule set '{train_schedule_set_id}' could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - train_schedule_set_id
+                      properties:
+                        train_schedule_set_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_set:not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /train_schedule_sets/{id}/train_schedules:
     get:
       tags:
@@ -5073,7 +8445,92 @@ paths:
                 items:
                   $ref: '#/components/schemas/TrainScheduleResponse'
         '404':
-          description: Train schedule set not found
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Train schedule set '{train_schedule_set_id}' could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - train_schedule_set_id
+                      properties:
+                        train_schedule_set_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_set:not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
     post:
       tags:
       - train_schedule_set
@@ -5104,6 +8561,93 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/TrainScheduleResponse'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Train schedule set '{train_schedule_set_id}' could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - train_schedule_set_id
+                      properties:
+                        train_schedule_set_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_set:not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /train_schedules:
     delete:
       tags:
@@ -5174,7 +8718,92 @@ paths:
                     target:
                       $ref: '#/components/schemas/LinkingOccurrenceId'
         '404':
-          description: Timetable doesn't exist.
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: Timetable {timetable_id} could not be found
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - timetable_id
+                      properties:
+                        timetable_id:
+                          type: integer
+                          format: int64
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:timetable:not_found
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /train_schedules/linkings/delete:
     post:
       tags:
@@ -5192,6 +8821,93 @@ paths:
       responses:
         '204':
           description: Linkings deleted
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: '{count} linking(s) could not be found'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                      required:
+                      - count
+                      properties:
+                        count:
+                          type: integer
+                          minimum: 0
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '404'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:train_schedule_linking:not_found_in_batch
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database error: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '500'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:internal
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  description: 'database unavailable: {0}'
+                  required:
+                  - type
+                  - status
+                  - message
+                  - context
+                  properties:
+                    context:
+                      type: object
+                    message:
+                      type: string
+                    status:
+                      type: integer
+                      format: int32
+                      enum:
+                      - '503'
+                    type:
+                      type: string
+                      enum:
+                      - editoast:database:unavailable
   /train_schedules/move:
     patch:
       tags:
@@ -5572,8 +9288,7 @@ paths:
                           - duration
                           properties:
                             duration:
-                              type: string
-                              example: PT5M
+                              $ref: '#/components/schemas/PositiveDuration'
                             time_begin:
                               type: integer
                               format: int64
@@ -5608,6 +9323,11 @@ paths:
       - timetable
       - train_schedule
       summary: Update a paced train
+      description: |-
+        If the pace has changed, delete all the exceptions and linkings associated with the paced train.
+
+        The exceptions provided in the request body are ignored: they will not be created if they don't
+        exist yet and and will not be kept either if the train pace has changed.
       parameters:
       - name: id
         in: path
@@ -6730,10 +10450,10 @@ components:
           incompatible_constraints:
             $ref: '#/components/schemas/CoreIncompatibleConstraints'
           relaxed_constraints_path:
-            $ref: '#/components/schemas/CorePathfindingResultSuccess'
-    CorePathfindingResultSuccess:
+            $ref: '#/components/schemas/CorePathfindingResult'
+    CorePathfindingResult:
       type: object
-      description: A successful pathfinding result. This is also used for STDCM response.
+      description: A pathfinding result. This is also used for STDCM response.
       required:
       - path
       - length
@@ -7878,51 +11598,6 @@ components:
           type: string
           enum:
           - editoast:cache_operation:ObjectNotFound
-    EditoastCatalogEntryErrorDatabase:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastCatalogEntryErrorDatabaseContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 500
-        type:
-          type: string
-          enum:
-          - editoast:catalog_entry:Database
-    EditoastCatalogEntryErrorNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastCatalogEntryErrorNotFoundContext
-          required:
-          - catalog_entry_id
-          properties:
-            catalog_entry_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:catalog_entry:NotFound
     EditoastCoreErrorBrokenPipe:
       type: object
       required:
@@ -8137,8 +11812,6 @@ components:
       - $ref: '#/components/schemas/EditoastAutoFixesEditoastErrorMissingErrorObject'
       - $ref: '#/components/schemas/EditoastCacheOperationErrorDuplicateIdsProvided'
       - $ref: '#/components/schemas/EditoastCacheOperationErrorObjectNotFound'
-      - $ref: '#/components/schemas/EditoastCatalogEntryErrorDatabase'
-      - $ref: '#/components/schemas/EditoastCatalogEntryErrorNotFound'
       - $ref: '#/components/schemas/EditoastCoreErrorBrokenPipe'
       - $ref: '#/components/schemas/EditoastCoreErrorCoreResponseFormatError'
       - $ref: '#/components/schemas/EditoastCoreErrorMqClientError'
@@ -8150,10 +11823,7 @@ components:
       - $ref: '#/components/schemas/EditoastErrorDatabase'
       - $ref: '#/components/schemas/EditoastErrorInfraNotFound'
       - $ref: '#/components/schemas/EditoastErrorInvalidInput'
-      - $ref: '#/components/schemas/EditoastGeometryErrorUnexpectedGeometry'
       - $ref: '#/components/schemas/EditoastGetObjectsErrorsDuplicateIdsProvided'
-      - $ref: '#/components/schemas/EditoastGetObjectsErrorsObjectIdNotFound'
-      - $ref: '#/components/schemas/EditoastIconErrorsFileNotFound'
       - $ref: '#/components/schemas/EditoastInfraApiErrorDatabase'
       - $ref: '#/components/schemas/EditoastInfraApiErrorNotFound'
       - $ref: '#/components/schemas/EditoastLayersErrorLayerNotFound'
@@ -8165,12 +11835,6 @@ components:
       - $ref: '#/components/schemas/EditoastLevelCrossingErrorTrainBatchNotFound'
       - $ref: '#/components/schemas/EditoastLevelCrossingErrorUnsupportedTimetableType'
       - $ref: '#/components/schemas/EditoastLinesErrorsLineNotFound'
-      - $ref: '#/components/schemas/EditoastLinkingErrorBatchNotFound'
-      - $ref: '#/components/schemas/EditoastLinkingErrorDatabase'
-      - $ref: '#/components/schemas/EditoastLinkingErrorRequestIncompatibleWithTimetableType'
-      - $ref: '#/components/schemas/EditoastLinkingErrorSourceAlreadyUsed'
-      - $ref: '#/components/schemas/EditoastLinkingErrorTargetAlreadyUsed'
-      - $ref: '#/components/schemas/EditoastLinkingErrorTimetableNotFound'
       - $ref: '#/components/schemas/EditoastListErrorsErrorsWrongErrorTypeProvided'
       - $ref: '#/components/schemas/EditoastMacroNodeErrorDatabase'
       - $ref: '#/components/schemas/EditoastMacroNodeErrorNotFound'
@@ -8205,9 +11869,6 @@ components:
       - $ref: '#/components/schemas/EditoastRollingStockErrorKeyNotFound'
       - $ref: '#/components/schemas/EditoastRollingStockErrorLiveryMultipartError'
       - $ref: '#/components/schemas/EditoastRollingStockErrorNameAlreadyUsed'
-      - $ref: '#/components/schemas/EditoastRoundTripsErrorDatabase'
-      - $ref: '#/components/schemas/EditoastRoundTripsErrorDuplicateTrainIds'
-      - $ref: '#/components/schemas/EditoastRoundTripsErrorTimetableNotFound'
       - $ref: '#/components/schemas/EditoastScenarioErrorDatabase'
       - $ref: '#/components/schemas/EditoastScenarioErrorInfraNotFound'
       - $ref: '#/components/schemas/EditoastScenarioErrorNotFound'
@@ -8219,11 +11880,6 @@ components:
       - $ref: '#/components/schemas/EditoastSimilarTrainsErrorInvalidPath'
       - $ref: '#/components/schemas/EditoastSimilarTrainsErrorRollingStockNotFound'
       - $ref: '#/components/schemas/EditoastSimilarTrainsErrorSpeedLimitNotFound'
-      - $ref: '#/components/schemas/EditoastSpriteErrorsFileNotFound'
-      - $ref: '#/components/schemas/EditoastSpriteErrorsUnknownSignalingSystem'
-      - $ref: '#/components/schemas/EditoastStdcmDebugErrorJsonParseError'
-      - $ref: '#/components/schemas/EditoastStdcmDebugErrorS3Error'
-      - $ref: '#/components/schemas/EditoastStdcmDebugErrorS3NotConfigured'
       - $ref: '#/components/schemas/EditoastStdcmErrorBatchRollingStockNotFound'
       - $ref: '#/components/schemas/EditoastStdcmErrorDatabase'
       - $ref: '#/components/schemas/EditoastStdcmErrorInfraNotFound'
@@ -8234,23 +11890,19 @@ components:
       - $ref: '#/components/schemas/EditoastStdcmErrorTimetableNotFound'
       - $ref: '#/components/schemas/EditoastStdcmErrorTowedRollingStockNotFound'
       - $ref: '#/components/schemas/EditoastStdcmErrorTrainSimulationFail'
-      - $ref: '#/components/schemas/EditoastStdcmRequestDeleteErrorDatabase'
-      - $ref: '#/components/schemas/EditoastStdcmRequestDeleteErrorNotFound'
-      - $ref: '#/components/schemas/EditoastStdcmRequestPostErrorDatabase'
-      - $ref: '#/components/schemas/EditoastStdcmRequestPostErrorNotUser'
-      - $ref: '#/components/schemas/EditoastStdcmSearchEnvErrorDatabase'
-      - $ref: '#/components/schemas/EditoastStdcmSearchEnvErrorNotFound'
       - $ref: '#/components/schemas/EditoastStudyErrorDatabase'
       - $ref: '#/components/schemas/EditoastStudyErrorNotFound'
       - $ref: '#/components/schemas/EditoastStudyErrorProjectNotFound'
-      - $ref: '#/components/schemas/EditoastSubCategoryErrorCodeAlreadyUsed'
-      - $ref: '#/components/schemas/EditoastSubCategoryErrorDatabase'
-      - $ref: '#/components/schemas/EditoastSubCategoryErrorNotFound'
-      - $ref: '#/components/schemas/EditoastTemporarySpeedLimitErrorDatabase'
-      - $ref: '#/components/schemas/EditoastTemporarySpeedLimitErrorNameAlreadyUsed'
+      - $ref: '#/components/schemas/EditoastTimetableErrorBatchNotFound'
       - $ref: '#/components/schemas/EditoastTimetableErrorDatabase'
       - $ref: '#/components/schemas/EditoastTimetableErrorInfraNotFound'
+      - $ref: '#/components/schemas/EditoastTimetableErrorInvalidInners'
+      - $ref: '#/components/schemas/EditoastTimetableErrorInvalidOuter'
+      - $ref: '#/components/schemas/EditoastTimetableErrorInvalidPaceInHourlyTimetable'
       - $ref: '#/components/schemas/EditoastTimetableErrorInvalidPeriod'
+      - $ref: '#/components/schemas/EditoastTimetableErrorInvalidType'
+      - $ref: '#/components/schemas/EditoastTimetableErrorMissingCatalogEntry'
+      - $ref: '#/components/schemas/EditoastTimetableErrorMissingName'
       - $ref: '#/components/schemas/EditoastTimetableErrorNotFound'
       - $ref: '#/components/schemas/EditoastTimetableErrorParseError'
       - $ref: '#/components/schemas/EditoastTimetableErrorTimeout'
@@ -8277,8 +11929,6 @@ components:
       - $ref: '#/components/schemas/EditoastTrainScheduleExceptionErrorOccurrenceIndexAlreadyUsed'
       - $ref: '#/components/schemas/EditoastTrainScheduleExceptionErrorTimetableNotFound'
       - $ref: '#/components/schemas/EditoastTrainScheduleExceptionErrorTrainScheduleNotFound'
-      - $ref: '#/components/schemas/EditoastTrainScheduleSetErrorDatabase'
-      - $ref: '#/components/schemas/EditoastTrainScheduleSetErrorNotFound'
       - $ref: '#/components/schemas/EditoastUnexpectedJoinError'
       - $ref: '#/components/schemas/EditoastWorkScheduleErrorDatabase'
       - $ref: '#/components/schemas/EditoastWorkScheduleErrorNameAlreadyUsed'
@@ -8360,34 +12010,6 @@ components:
           type: string
           enum:
           - editoast:search_journeys:InvalidInput
-    EditoastGeometryErrorUnexpectedGeometry:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastGeometryErrorUnexpectedGeometryContext
-          required:
-          - actual
-          - expected
-          properties:
-            actual:
-              type: string
-            expected:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:geometry:UnexpectedGeometry
     EditoastGetObjectsErrorsDuplicateIdsProvided:
       type: object
       required:
@@ -8408,56 +12030,6 @@ components:
           type: string
           enum:
           - editoast:infra:objects:DuplicateIdsProvided
-    EditoastGetObjectsErrorsObjectIdNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastGetObjectsErrorsObjectIdNotFoundContext
-          required:
-          - object_id
-          properties:
-            object_id:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:infra:objects:ObjectIdNotFound
-    EditoastIconErrorsFileNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastIconErrorsFileNotFoundContext
-          required:
-          - file
-          properties:
-            file:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:icons:FileNotFound
     EditoastInfraApiErrorDatabase:
       type: object
       required:
@@ -8724,154 +12296,6 @@ components:
           type: string
           enum:
           - editoast:infra:lines:LineNotFound
-    EditoastLinkingErrorBatchNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastLinkingErrorBatchNotFoundContext
-          required:
-          - count
-          properties:
-            count:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:train_schedule_linking:BatchNotFound
-    EditoastLinkingErrorDatabase:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastLinkingErrorDatabaseContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:train_schedule_linking:Database
-    EditoastLinkingErrorRequestIncompatibleWithTimetableType:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastLinkingErrorRequestIncompatibleWithTimetableTypeContext
-          required:
-          - timetable_id
-          - timetable_type
-          properties:
-            timetable_id:
-              type: integer
-            timetable_type:
-              type: object
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 409
-        type:
-          type: string
-          enum:
-          - editoast:train_schedule_linking:RequestIncompatibleWithTimetableType
-    EditoastLinkingErrorSourceAlreadyUsed:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastLinkingErrorSourceAlreadyUsedContext
-          required:
-          - occurrence
-          properties:
-            occurrence:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 409
-        type:
-          type: string
-          enum:
-          - editoast:train_schedule_linking:SourceAlreadyUsed
-    EditoastLinkingErrorTargetAlreadyUsed:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastLinkingErrorTargetAlreadyUsedContext
-          required:
-          - occurrence
-          properties:
-            occurrence:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 409
-        type:
-          type: string
-          enum:
-          - editoast:train_schedule_linking:TargetAlreadyUsed
-    EditoastLinkingErrorTimetableNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastLinkingErrorTimetableNotFoundContext
-          required:
-          - timetable_id
-          properties:
-            timetable_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:train_schedule_linking:TimetableNotFound
     EditoastListErrorsErrorsWrongErrorTypeProvided:
       type: object
       required:
@@ -9652,71 +13076,6 @@ components:
           type: string
           enum:
           - editoast:rollingstocks:NameAlreadyUsed
-    EditoastRoundTripsErrorDatabase:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastRoundTripsErrorDatabaseContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 500
-        type:
-          type: string
-          enum:
-          - editoast:round_trips:Database
-    EditoastRoundTripsErrorDuplicateTrainIds:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastRoundTripsErrorDuplicateTrainIdsContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:round_trips:DuplicateTrainIds
-    EditoastRoundTripsErrorTimetableNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastRoundTripsErrorTimetableNotFoundContext
-          required:
-          - timetable_id
-          properties:
-            timetable_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:round_trips:TimetableNotFound
     EditoastScenarioErrorDatabase:
       type: object
       required:
@@ -9967,132 +13326,6 @@ components:
           type: string
           enum:
           - editoast:timetable:similar_trains:SpeedLimitNotFound
-    EditoastSpriteErrorsFileNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastSpriteErrorsFileNotFoundContext
-          required:
-          - file
-          properties:
-            file:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:sprites:FileNotFound
-    EditoastSpriteErrorsUnknownSignalingSystem:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastSpriteErrorsUnknownSignalingSystemContext
-          required:
-          - signaling_system
-          properties:
-            signaling_system:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:sprites:UnknownSignalingSystem
-    EditoastStdcmDebugErrorJsonParseError:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastStdcmDebugErrorJsonParseErrorContext
-          required:
-          - message
-          - path
-          properties:
-            message:
-              type: string
-            path:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 500
-        type:
-          type: string
-          enum:
-          - editoast:stdcm_debug:JsonParseError
-    EditoastStdcmDebugErrorS3Error:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastStdcmDebugErrorS3ErrorContext
-          required:
-          - message
-          - path
-          properties:
-            message:
-              type: string
-            path:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 500
-        type:
-          type: string
-          enum:
-          - editoast:stdcm_debug:S3Error
-    EditoastStdcmDebugErrorS3NotConfigured:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastStdcmDebugErrorS3NotConfiguredContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 503
-        type:
-          type: string
-          enum:
-          - editoast:stdcm_debug:S3NotConfigured
     EditoastStdcmErrorBatchRollingStockNotFound:
       type: object
       required:
@@ -10342,136 +13575,6 @@ components:
           type: string
           enum:
           - editoast:stdcm:TrainSimulationFail
-    EditoastStdcmRequestDeleteErrorDatabase:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastStdcmRequestDeleteErrorDatabaseContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 500
-        type:
-          type: string
-          enum:
-          - editoast:stdcm_request_delete:Database
-    EditoastStdcmRequestDeleteErrorNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastStdcmRequestDeleteErrorNotFoundContext
-          required:
-          - id
-          properties:
-            id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:stdcm_request_delete:NotFound
-    EditoastStdcmRequestPostErrorDatabase:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastStdcmRequestPostErrorDatabaseContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 500
-        type:
-          type: string
-          enum:
-          - editoast:stdcm_request_post:Database
-    EditoastStdcmRequestPostErrorNotUser:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastStdcmRequestPostErrorNotUserContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 401
-        type:
-          type: string
-          enum:
-          - editoast:stdcm_request_post:NotUser
-    EditoastStdcmSearchEnvErrorDatabase:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastStdcmSearchEnvErrorDatabaseContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 500
-        type:
-          type: string
-          enum:
-          - editoast:stdcm_search_env:Database
-    EditoastStdcmSearchEnvErrorNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastStdcmSearchEnvErrorNotFoundContext
-          required:
-          - env_id
-          properties:
-            env_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:stdcm_search_env:NotFound
     EditoastStudyErrorDatabase:
       type: object
       required:
@@ -10542,7 +13645,7 @@ components:
           type: string
           enum:
           - editoast:study:ProjectNotFound
-    EditoastSubCategoryErrorCodeAlreadyUsed:
+    EditoastTimetableErrorBatchNotFound:
       type: object
       required:
       - type
@@ -10551,57 +13654,12 @@ components:
       properties:
         context:
           type: object
-          title: EditoastSubCategoryErrorCodeAlreadyUsedContext
+          title: EditoastTimetableErrorBatchNotFoundContext
           required:
-          - code
+          - timetable_ids
           properties:
-            code:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:sub_categories:CodeAlreadyUsed
-    EditoastSubCategoryErrorDatabase:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastSubCategoryErrorDatabaseContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 500
-        type:
-          type: string
-          enum:
-          - editoast:sub_categories:Database
-    EditoastSubCategoryErrorNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastSubCategoryErrorNotFoundContext
-          required:
-          - code
-          properties:
-            code:
-              type: string
+            timetable_ids:
+              type: object
         message:
           type: string
         status:
@@ -10611,52 +13669,7 @@ components:
         type:
           type: string
           enum:
-          - editoast:sub_categories:NotFound
-    EditoastTemporarySpeedLimitErrorDatabase:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastTemporarySpeedLimitErrorDatabaseContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 500
-        type:
-          type: string
-          enum:
-          - editoast:temporary_speed_limit:Database
-    EditoastTemporarySpeedLimitErrorNameAlreadyUsed:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastTemporarySpeedLimitErrorNameAlreadyUsedContext
-          required:
-          - name
-          properties:
-            name:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:temporary_speed_limit:NameAlreadyUsed
+          - editoast:timetable:BatchNotFound
     EditoastTimetableErrorDatabase:
       type: object
       required:
@@ -10702,6 +13715,87 @@ components:
           type: string
           enum:
           - editoast:timetable:InfraNotFound
+    EditoastTimetableErrorInvalidInners:
+      type: object
+      required:
+      - type
+      - status
+      - message
+      properties:
+        context:
+          type: object
+          title: EditoastTimetableErrorInvalidInnersContext
+          required:
+          - inner_ids
+          - outer_id
+          properties:
+            inner_ids:
+              type: object
+            outer_id:
+              type: integer
+        message:
+          type: string
+        status:
+          type: integer
+          enum:
+          - 422
+        type:
+          type: string
+          enum:
+          - editoast:timetable:InvalidInners
+    EditoastTimetableErrorInvalidOuter:
+      type: object
+      required:
+      - type
+      - status
+      - message
+      properties:
+        context:
+          type: object
+          title: EditoastTimetableErrorInvalidOuterContext
+          required:
+          - timetable_id
+          properties:
+            timetable_id:
+              type: integer
+        message:
+          type: string
+        status:
+          type: integer
+          enum:
+          - 422
+        type:
+          type: string
+          enum:
+          - editoast:timetable:InvalidOuter
+    EditoastTimetableErrorInvalidPaceInHourlyTimetable:
+      type: object
+      required:
+      - type
+      - status
+      - message
+      properties:
+        context:
+          type: object
+          title: EditoastTimetableErrorInvalidPaceInHourlyTimetableContext
+          required:
+          - indices
+          - timetable_id
+          properties:
+            indices:
+              type: array
+            timetable_id:
+              type: integer
+        message:
+          type: string
+        status:
+          type: integer
+          enum:
+          - 422
+        type:
+          type: string
+          enum:
+          - editoast:timetable:InvalidPaceInHourlyTimetable
     EditoastTimetableErrorInvalidPeriod:
       type: object
       required:
@@ -10727,6 +13821,66 @@ components:
           type: string
           enum:
           - editoast:timetable:InvalidPeriod
+    EditoastTimetableErrorInvalidType:
+      type: object
+      required:
+      - type
+      - status
+      - message
+      properties:
+        context:
+          type: object
+          title: EditoastTimetableErrorInvalidTypeContext
+        message:
+          type: string
+        status:
+          type: integer
+          enum:
+          - 422
+        type:
+          type: string
+          enum:
+          - editoast:timetable:InvalidType
+    EditoastTimetableErrorMissingCatalogEntry:
+      type: object
+      required:
+      - type
+      - status
+      - message
+      properties:
+        context:
+          type: object
+          title: EditoastTimetableErrorMissingCatalogEntryContext
+        message:
+          type: string
+        status:
+          type: integer
+          enum:
+          - 422
+        type:
+          type: string
+          enum:
+          - editoast:timetable:MissingCatalogEntry
+    EditoastTimetableErrorMissingName:
+      type: object
+      required:
+      - type
+      - status
+      - message
+      properties:
+        context:
+          type: object
+          title: EditoastTimetableErrorMissingNameContext
+        message:
+          type: string
+        status:
+          type: integer
+          enum:
+          - 422
+        type:
+          type: string
+          enum:
+          - editoast:timetable:MissingName
     EditoastTimetableErrorNotFound:
       type: object
       required:
@@ -11372,51 +14526,6 @@ components:
           type: string
           enum:
           - editoast:train_schedule_exception:TrainScheduleNotFound
-    EditoastTrainScheduleSetErrorDatabase:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastTrainScheduleSetErrorDatabaseContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 500
-        type:
-          type: string
-          enum:
-          - editoast:train_schedule_set:Database
-    EditoastTrainScheduleSetErrorNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastTrainScheduleSetErrorNotFoundContext
-          required:
-          - train_schedule_set_id
-          properties:
-            train_schedule_set_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:train_schedule_set:NotFound
     EditoastUnexpectedJoinError:
       type: object
       required:
@@ -12486,6 +15595,20 @@ components:
         value:
           type: number
           format: double
+    InnerTimetable:
+      type: object
+      description: A timetable included in another timetable
+      required:
+      - timetable
+      properties:
+        ranges:
+          type:
+          - array
+          - 'null'
+          items:
+            $ref: '#/components/schemas/TimetableRange'
+        timetable:
+          $ref: '#/components/schemas/Timetable'
     InternalError:
       type: object
       required:
@@ -12554,6 +15677,11 @@ components:
           format: int64
         origin:
           $ref: '#/components/schemas/OperationalPointPartReference'
+        search_whole_stations:
+          type: boolean
+          description: |-
+            If true, the search is made on the entire origin and destination stations:
+            all the op sharing the country code + main code with the given ones are considered.
         start_ms:
           type: integer
           format: int32
@@ -12681,9 +15809,14 @@ components:
       type: object
       required:
       - is_electric
+      - power_restriction_codes
       properties:
         is_electric:
           type: boolean
+        power_restriction_codes:
+          type: array
+          items:
+            type: string
     LightRollingStock:
       type: object
       required:
@@ -12855,6 +15988,17 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/StdcmRequest'
+    ListTimetablesResponse:
+      allOf:
+      - $ref: '#/components/schemas/PaginationStats'
+      - type: object
+        required:
+        - results
+        properties:
+          results:
+            type: array
+            items:
+              $ref: '#/components/schemas/TimetableResponse'
     LoadingGaugeLimit:
       type: object
       required:
@@ -13183,6 +16327,11 @@ components:
     NonBlankString:
       type: string
       minLength: 1
+    NullableInfraObject:
+      oneOf:
+      - type: 'null'
+      - $ref: '#/components/schemas/InfraObjectWithGeometry'
+        description: An infra object, `null` if it is not in the infra
     ObjectRef:
       type: object
       required:
@@ -14131,7 +17280,7 @@ components:
     PathfindingResult:
       oneOf:
       - allOf:
-        - $ref: '#/components/schemas/CorePathfindingResultSuccess'
+        - $ref: '#/components/schemas/CorePathfindingResult'
         - type: object
           required:
           - status
@@ -15173,6 +18322,55 @@ components:
           items:
             type: integer
             format: int64
+    ScenarioEvent:
+      oneOf:
+      - allOf:
+        - $ref: '#/components/schemas/MacroNoteResponse'
+        - type: object
+          required:
+          - type
+          properties:
+            type:
+              type: string
+              enum:
+              - MacroNoteUpserted
+        title: ScenarioEventMacroNoteUpserted
+      - type: object
+        title: ScenarioEventMacroNoteDeleted
+        required:
+        - id
+        - type
+        properties:
+          id:
+            type: integer
+            format: int64
+          type:
+            type: string
+            enum:
+            - MacroNoteDeleted
+    ScenarioEventMessage:
+      oneOf:
+      - type: object
+        title: ScenarioEventMessageEvent
+        required:
+        - Event
+        properties:
+          Event:
+            type: object
+            required:
+            - at
+            - event
+            properties:
+              at:
+                type: string
+                format: date-time
+              event:
+                $ref: '#/components/schemas/ScenarioEvent'
+      - type: string
+        title: ScenarioEventMessageFatalError
+        description: A fatal error occurred while processing the event stream. The WebSocket will be closed after this message.
+        enum:
+        - FatalError
     ScenarioPatchForm:
       type: object
       description: This structure is used by the patch endpoint to patch a scenario
@@ -15199,6 +18397,13 @@ components:
           oneOf:
           - type: 'null'
           - $ref: '#/components/schemas/Tags'
+        timetable_ids:
+          type:
+          - array
+          - 'null'
+          items:
+            type: integer
+            format: int64
     ScenarioReference:
       type: object
       required:
@@ -15760,7 +18965,7 @@ components:
       - train_name
       - labels
       - rolling_stock_name
-      - train_schedule_set_id
+      - timetable_id
       - start_time
       - schedule
       - margins
@@ -15818,11 +19023,11 @@ components:
           description: |-
             For calendar timetables: elapsed ms since 1970-01-01T00:00:00Z.
             For hourly timetables: elapsed ms since the timetable start.
-        train_name:
-          type: string
-        train_schedule_set_id:
+        timetable_id:
           type: integer
           format: int64
+        train_name:
+          type: string
     SearchResultItemUser:
       type: object
       description: A search result item for a query with `object = "user"`
@@ -16564,6 +19769,7 @@ components:
       type: string
       enum:
       - can_restricted_read
+      - can_share_restricted_read
       - can_read
       - can_share_read
       - can_write
@@ -16690,7 +19896,7 @@ components:
             type: string
             format: date-time
           pathfinding_result:
-            $ref: '#/components/schemas/CorePathfindingResultSuccess'
+            $ref: '#/components/schemas/CorePathfindingResult'
           simulation:
             $ref: '#/components/schemas/SimulationResponseSuccess'
           status:
@@ -16719,7 +19925,7 @@ components:
           partial_pathfinding_result:
             oneOf:
             - type: 'null'
-            - $ref: '#/components/schemas/CorePathfindingResultSuccess'
+            - $ref: '#/components/schemas/CorePathfindingResult'
           status:
             type: string
             enum:
@@ -17451,26 +20657,141 @@ components:
             within the target document where the operation is performed.
         value:
           description: Value to test against.
+    Timetable:
+      type: object
+      required:
+      - id
+      - timetable_type
+      - is_train_schedule_set
+      - description
+      - published
+      properties:
+        catalog_entry_id:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        description:
+          type: string
+        id:
+          type: integer
+          format: int64
+        is_train_schedule_set:
+          type: boolean
+        name:
+          type:
+          - string
+          - 'null'
+        published:
+          type: boolean
+        timetable_type:
+          $ref: '#/components/schemas/TimetableType'
+        train_schedule_set_id:
+          type:
+          - integer
+          - 'null'
+          format: int64
     TimetableForm:
       type: object
       required:
       - timetable_type
       properties:
+        catalog_entry_id:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        description:
+          type: string
+        is_train_schedule_set:
+          type: boolean
+        published:
+          type: boolean
+        timetable_name:
+          type:
+          - string
+          - 'null'
         timetable_type:
           $ref: '#/components/schemas/TimetableType'
+    TimetablePatchForm:
+      type: object
+      description: |-
+        This structure is used by the patch endpoint to patch a timetable
+
+        The type of a timetable cannot be changed after its creation
+      properties:
+        catalog_entry_id:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        description:
+          type:
+          - string
+          - 'null'
+        name:
+          type:
+          - string
+          - 'null'
+        published:
+          type:
+          - boolean
+          - 'null'
+    TimetableRange:
+      type: object
+      required:
+      - start_time
+      - time_window
+      properties:
+        start_time:
+          type: integer
+          format: int64
+        time_window:
+          $ref: '#/components/schemas/StrictlyPositiveDuration'
+    TimetableResponse:
+      allOf:
+      - $ref: '#/components/schemas/Timetable'
+      - type: object
+        required:
+        - inners
+        - train_schedules_count
+        properties:
+          inners:
+            type: array
+            items:
+              $ref: '#/components/schemas/InnerTimetable'
+          train_schedules_count:
+            type: integer
+            format: int64
+            minimum: 0
     TimetableResult:
       type: object
-      description: Creation result for a Timetable
+      description: A timetable with its data
       required:
       - timetable_id
       - timetable_type
       - is_train_schedule_set
+      - description
+      - published
       properties:
+        catalog_entry_id:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        description:
+          type: string
         is_train_schedule_set:
+          type: boolean
+        published:
           type: boolean
         timetable_id:
           type: integer
           format: int64
+        timetable_name:
+          type:
+          - string
+          - 'null'
         timetable_type:
           $ref: '#/components/schemas/TimetableType'
     TimetableSummary:
@@ -17975,12 +21296,12 @@ components:
       - type: object
         required:
         - id
-        - train_schedule_set_id
+        - timetable_id
         properties:
           id:
             type: integer
             format: int64
-          train_schedule_set_id:
+          timetable_id:
             type: integer
             format: int64
     TrainScheduleSet:

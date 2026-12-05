@@ -8,6 +8,7 @@ import {
   type ItineraryModalContextType,
   type TrainScheduleToEditData,
 } from 'applications/operationalStudies/hooks/useItineraryModalContext';
+import useMacroNoteEvents from 'applications/operationalStudies/hooks/useMacroNoteEvents';
 import { useScenarioContext } from 'applications/operationalStudies/hooks/useScenarioContext';
 import useScenarioData from 'applications/operationalStudies/hooks/useScenarioData';
 import {
@@ -27,7 +28,7 @@ import { setFailure } from 'reducers/main';
 import type { TrainId } from 'reducers/osrdconf/types';
 import { updateHoveredTrainId } from 'reducers/simulationResults';
 import { useAppDispatch } from 'store';
-import { Duration } from 'utils/duration';
+import { Duration, type StartTime } from 'utils/duration';
 import { castErrorToFailure } from 'utils/error';
 import { usePrevious } from 'utils/hooks/state';
 
@@ -58,7 +59,7 @@ const ScenarioContent = ({ activeBoards, toggleBoard }: ScenarioContentProps) =>
   const dispatch = useAppDispatch();
   const { scenario, sandboxId } = useScenarioContext();
 
-  const { infraId, timetableId, isInfraLoaded } = useScenarioContext();
+  const { infraId, timetableId, timetableType, isInfraLoaded } = useScenarioContext();
 
   const [trainScheduleToEditData, setTrainScheduleToEditData] = useState<TrainScheduleToEditData>();
   const [macroBoardHeight, setMacroBoardHeight] = useState<number>(MACRO_EDITOR_HEIGHT);
@@ -106,7 +107,7 @@ const ScenarioContent = ({ activeBoards, toggleBoard }: ScenarioContentProps) =>
     updateTrainScheduleDepartureTime,
     selectedTrainScheduleIds,
     setSelectedTrainScheduleIds,
-  } = useScenarioData(scenario, infraId, timetableId);
+  } = useScenarioData();
 
   const {
     showOnlySelectedTrain,
@@ -130,27 +131,19 @@ const ScenarioContent = ({ activeBoards, toggleBoard }: ScenarioContentProps) =>
     setIsScrollingToTimeStopsTable(true);
   }, [activeBoards, toggleBoard]);
 
-  // TODO: adapt once the front handles multiple timetable per scenario
-  const timetableSummary = scenario.timetable_summaries[0];
-
   const refreshNge = useCallback(async () => {
     if (!activeBoards.has('macro')) return;
-    const state = new MacroEditorState(
-      infraId,
-      scenario.id,
-      timetableSummary.id,
-      timetableSummary.type
-    );
+    const state = new MacroEditorState(infraId, scenario.id, timetableId, timetableType);
 
-    const dto = await loadNgeDto(state, timetableSummary.id, dispatch, t);
+    const dto = await loadNgeDto(state, timetableId, dispatch, t);
     macroEditorState.current = state;
     setNgeDto(dto);
-  }, [dispatch, infraId, scenario.id, timetableSummary, activeBoards, t]);
+  }, [dispatch, infraId, scenario.id, timetableId, timetableType, activeBoards, t]);
 
   const upsertTrainSchedulesWithNge = useCallback(
     (updatedTrainSchedules: TrainScheduleResponse[]) => {
       upsertTrainSchedules(updatedTrainSchedules);
-      refreshNge();
+      void refreshNge();
     },
     [upsertTrainSchedules, refreshNge]
   );
@@ -158,7 +151,7 @@ const ScenarioContent = ({ activeBoards, toggleBoard }: ScenarioContentProps) =>
   const removeTrainSchedulesWithNge = useCallback(
     (trainScheduleIds: number[]) => {
       removeTrainSchedules(trainScheduleIds);
-      refreshNge();
+      void refreshNge();
     },
     [removeTrainSchedules, refreshNge]
   );
@@ -166,11 +159,11 @@ const ScenarioContent = ({ activeBoards, toggleBoard }: ScenarioContentProps) =>
   const updateTrainScheduleDepartureTimeWithNge = useCallback(
     async (
       draggedTrainId: TrainId,
-      newDeparture: Date,
+      newDeparture: StartTime,
       panelSelectionMode?: PanelSelectionMode
     ) => {
       await updateTrainScheduleDepartureTime(draggedTrainId, newDeparture, panelSelectionMode);
-      refreshNge();
+      void refreshNge();
     },
     [updateTrainScheduleDepartureTime, refreshNge]
   );
@@ -200,7 +193,7 @@ const ScenarioContent = ({ activeBoards, toggleBoard }: ScenarioContentProps) =>
   useEffect(() => {
     if (activeBoards.has('macro')) {
       if (!prevMacroActive) setNGEIsLoading(true);
-      refreshNge();
+      void refreshNge();
     }
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [activeBoards.has('macro'), i18n.language, refreshNge]);
@@ -228,12 +221,20 @@ const ScenarioContent = ({ activeBoards, toggleBoard }: ScenarioContentProps) =>
 
   const handleNGELoad = useCallback(() => setNGEIsLoading(false), []);
 
+  // TODO: replace these logs by the NGE createNote/updateNote/deleteNote calls to apply the macro
+  // notes changes made from other clients
+  useMacroNoteEvents({
+    enabled: activeBoards.has('macro'),
+    onUpsert: (note) => console.debug('note upserted', note),
+    onDelete: (noteId) => console.debug('note deleted', noteId),
+  });
+
   const defaultStartTime = useMemo(
     () =>
-      timetableSummary.type === 'CALENDAR'
+      timetableType === 'CALENDAR'
         ? computeLatestMidnight([...trainSchedulesById.values()], now)
         : Duration.zero,
-    [timetableSummary.type, trainSchedulesById]
+    [timetableType, trainSchedulesById]
   );
 
   return (
@@ -267,7 +268,7 @@ const ScenarioContent = ({ activeBoards, toggleBoard }: ScenarioContentProps) =>
           </div>
           <div className="center-column">
             {!isInfraLoaded && !itineraryModalOpen && <ScenarioLoaderMessage />}
-            <div className="scenario-results">
+            <div className="scenario-results" data-testid="scenario-results">
               {/* STD / TABLES / SDD / MAP */}
               {isInfraLoaded && isBoardSimulationResultsActive && (
                 <SimulationResults
@@ -317,7 +318,7 @@ const ScenarioContent = ({ activeBoards, toggleBoard }: ScenarioContentProps) =>
                 </BoardWrapper>
               )}
               {/* CHRONOGRAM */}
-              {timetableSummary.type === 'CALENDAR' &&
+              {timetableType === 'CALENDAR' &&
                 isInfraLoaded &&
                 trainSchedulesWithDetails.length > 0 && (
                   <BoardWrapper

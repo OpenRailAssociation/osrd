@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date
+from datetime import time as time_aliased
+from datetime import timedelta
 from enum import Enum
 from typing import Annotated, Any, Literal
 
@@ -18,11 +20,20 @@ from pydantic import (
     StrictFloat,
     StrictInt,
     StrictStr,
-    constr,
+    StringConstraints,
 )
 from typing_extensions import TypeAliasType
 
 from .overrides import OffsetInMs
+
+
+class StatisticalCategory(BaseModel):
+    code: Annotated[StrictStr, Field(title="Code")]
+    label: Annotated[StrictStr, Field(title="Label")]
+
+
+class StatisticalCategoriesResponse(BaseModel):
+    results: Annotated[list[StatisticalCategory], Field(title="Results")]
 
 
 class OperationalPointReferenceId(BaseModel):
@@ -846,29 +857,6 @@ class EditoastCacheOperationErrorObjectNotFound(BaseModel):
     )
 
 
-class EditoastCatalogEntryErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None, Field(title="EditoastCatalogEntryErrorDatabaseContext")
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:catalog_entry:Database"] = "editoast:catalog_entry:Database"
-
-
-class EditoastCatalogEntryErrorNotFoundContext(BaseModel):
-    catalog_entry_id: StrictInt
-
-
-class EditoastCatalogEntryErrorNotFound(BaseModel):
-    context: Annotated[
-        EditoastCatalogEntryErrorNotFoundContext | None,
-        Field(title="EditoastCatalogEntryErrorNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:catalog_entry:NotFound"] = "editoast:catalog_entry:NotFound"
-
-
 class EditoastCoreErrorBrokenPipe(BaseModel):
     context: Annotated[
         dict[str, Any] | None, Field(title="EditoastCoreErrorBrokenPipeContext")
@@ -1020,23 +1008,6 @@ class EditoastErrorInvalidInput(BaseModel):
     )
 
 
-class EditoastGeometryErrorUnexpectedGeometryContext(BaseModel):
-    actual: StrictStr
-    expected: StrictStr
-
-
-class EditoastGeometryErrorUnexpectedGeometry(BaseModel):
-    context: Annotated[
-        EditoastGeometryErrorUnexpectedGeometryContext | None,
-        Field(title="EditoastGeometryErrorUnexpectedGeometryContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:geometry:UnexpectedGeometry"] = (
-        "editoast:geometry:UnexpectedGeometry"
-    )
-
-
 class EditoastGetObjectsErrorsDuplicateIdsProvided(BaseModel):
     context: Annotated[
         dict[str, Any] | None,
@@ -1047,36 +1018,6 @@ class EditoastGetObjectsErrorsDuplicateIdsProvided(BaseModel):
     type: Literal["editoast:infra:objects:DuplicateIdsProvided"] = (
         "editoast:infra:objects:DuplicateIdsProvided"
     )
-
-
-class EditoastGetObjectsErrorsObjectIdNotFoundContext(BaseModel):
-    object_id: StrictStr
-
-
-class EditoastGetObjectsErrorsObjectIdNotFound(BaseModel):
-    context: Annotated[
-        EditoastGetObjectsErrorsObjectIdNotFoundContext | None,
-        Field(title="EditoastGetObjectsErrorsObjectIdNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:infra:objects:ObjectIdNotFound"] = (
-        "editoast:infra:objects:ObjectIdNotFound"
-    )
-
-
-class EditoastIconErrorsFileNotFoundContext(BaseModel):
-    file: StrictStr
-
-
-class EditoastIconErrorsFileNotFound(BaseModel):
-    context: Annotated[
-        EditoastIconErrorsFileNotFoundContext | None,
-        Field(title="EditoastIconErrorsFileNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:icons:FileNotFound"] = "editoast:icons:FileNotFound"
 
 
 class EditoastInfraApiErrorDatabase(BaseModel):
@@ -1232,98 +1173,6 @@ class EditoastLinesErrorsLineNotFound(BaseModel):
     status: Literal[400] = 400
     type: Literal["editoast:infra:lines:LineNotFound"] = (
         "editoast:infra:lines:LineNotFound"
-    )
-
-
-class EditoastLinkingErrorBatchNotFoundContext(BaseModel):
-    count: StrictInt
-
-
-class EditoastLinkingErrorBatchNotFound(BaseModel):
-    context: Annotated[
-        EditoastLinkingErrorBatchNotFoundContext | None,
-        Field(title="EditoastLinkingErrorBatchNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:train_schedule_linking:BatchNotFound"] = (
-        "editoast:train_schedule_linking:BatchNotFound"
-    )
-
-
-class EditoastLinkingErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None, Field(title="EditoastLinkingErrorDatabaseContext")
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:train_schedule_linking:Database"] = (
-        "editoast:train_schedule_linking:Database"
-    )
-
-
-class EditoastLinkingErrorRequestIncompatibleWithTimetableTypeContext(BaseModel):
-    timetable_id: StrictInt
-    timetable_type: dict[str, Any]
-
-
-class EditoastLinkingErrorRequestIncompatibleWithTimetableType(BaseModel):
-    context: Annotated[
-        EditoastLinkingErrorRequestIncompatibleWithTimetableTypeContext | None,
-        Field(title="EditoastLinkingErrorRequestIncompatibleWithTimetableTypeContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[409] = 409
-    type: Literal[
-        "editoast:train_schedule_linking:RequestIncompatibleWithTimetableType"
-    ] = "editoast:train_schedule_linking:RequestIncompatibleWithTimetableType"
-
-
-class EditoastLinkingErrorSourceAlreadyUsedContext(BaseModel):
-    occurrence: StrictStr
-
-
-class EditoastLinkingErrorSourceAlreadyUsed(BaseModel):
-    context: Annotated[
-        EditoastLinkingErrorSourceAlreadyUsedContext | None,
-        Field(title="EditoastLinkingErrorSourceAlreadyUsedContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[409] = 409
-    type: Literal["editoast:train_schedule_linking:SourceAlreadyUsed"] = (
-        "editoast:train_schedule_linking:SourceAlreadyUsed"
-    )
-
-
-class EditoastLinkingErrorTargetAlreadyUsedContext(BaseModel):
-    occurrence: StrictStr
-
-
-class EditoastLinkingErrorTargetAlreadyUsed(BaseModel):
-    context: Annotated[
-        EditoastLinkingErrorTargetAlreadyUsedContext | None,
-        Field(title="EditoastLinkingErrorTargetAlreadyUsedContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[409] = 409
-    type: Literal["editoast:train_schedule_linking:TargetAlreadyUsed"] = (
-        "editoast:train_schedule_linking:TargetAlreadyUsed"
-    )
-
-
-class EditoastLinkingErrorTimetableNotFoundContext(BaseModel):
-    timetable_id: StrictInt
-
-
-class EditoastLinkingErrorTimetableNotFound(BaseModel):
-    context: Annotated[
-        EditoastLinkingErrorTimetableNotFoundContext | None,
-        Field(title="EditoastLinkingErrorTimetableNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:train_schedule_linking:TimetableNotFound"] = (
-        "editoast:train_schedule_linking:TimetableNotFound"
     )
 
 
@@ -1771,43 +1620,6 @@ class EditoastRollingStockErrorNameAlreadyUsed(BaseModel):
     )
 
 
-class EditoastRoundTripsErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None, Field(title="EditoastRoundTripsErrorDatabaseContext")
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:round_trips:Database"] = "editoast:round_trips:Database"
-
-
-class EditoastRoundTripsErrorDuplicateTrainIds(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(title="EditoastRoundTripsErrorDuplicateTrainIdsContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:round_trips:DuplicateTrainIds"] = (
-        "editoast:round_trips:DuplicateTrainIds"
-    )
-
-
-class EditoastRoundTripsErrorTimetableNotFoundContext(BaseModel):
-    timetable_id: StrictInt
-
-
-class EditoastRoundTripsErrorTimetableNotFound(BaseModel):
-    context: Annotated[
-        EditoastRoundTripsErrorTimetableNotFoundContext | None,
-        Field(title="EditoastRoundTripsErrorTimetableNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:round_trips:TimetableNotFound"] = (
-        "editoast:round_trips:TimetableNotFound"
-    )
-
-
 class EditoastScenarioErrorDatabase(BaseModel):
     context: Annotated[
         dict[str, Any] | None, Field(title="EditoastScenarioErrorDatabaseContext")
@@ -1949,80 +1761,6 @@ class EditoastSimilarTrainsErrorSpeedLimitNotFound(BaseModel):
     status: Literal[400] = 400
     type: Literal["editoast:timetable:similar_trains:SpeedLimitNotFound"] = (
         "editoast:timetable:similar_trains:SpeedLimitNotFound"
-    )
-
-
-class EditoastSpriteErrorsFileNotFoundContext(BaseModel):
-    file: StrictStr
-
-
-class EditoastSpriteErrorsFileNotFound(BaseModel):
-    context: Annotated[
-        EditoastSpriteErrorsFileNotFoundContext | None,
-        Field(title="EditoastSpriteErrorsFileNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:sprites:FileNotFound"] = "editoast:sprites:FileNotFound"
-
-
-class EditoastSpriteErrorsUnknownSignalingSystemContext(BaseModel):
-    signaling_system: StrictStr
-
-
-class EditoastSpriteErrorsUnknownSignalingSystem(BaseModel):
-    context: Annotated[
-        EditoastSpriteErrorsUnknownSignalingSystemContext | None,
-        Field(title="EditoastSpriteErrorsUnknownSignalingSystemContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:sprites:UnknownSignalingSystem"] = (
-        "editoast:sprites:UnknownSignalingSystem"
-    )
-
-
-class EditoastStdcmDebugErrorJsonParseErrorContext(BaseModel):
-    message: StrictStr
-    path: StrictStr
-
-
-class EditoastStdcmDebugErrorJsonParseError(BaseModel):
-    context: Annotated[
-        EditoastStdcmDebugErrorJsonParseErrorContext | None,
-        Field(title="EditoastStdcmDebugErrorJsonParseErrorContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:stdcm_debug:JsonParseError"] = (
-        "editoast:stdcm_debug:JsonParseError"
-    )
-
-
-class EditoastStdcmDebugErrorS3ErrorContext(BaseModel):
-    message: StrictStr
-    path: StrictStr
-
-
-class EditoastStdcmDebugErrorS3Error(BaseModel):
-    context: Annotated[
-        EditoastStdcmDebugErrorS3ErrorContext | None,
-        Field(title="EditoastStdcmDebugErrorS3ErrorContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:stdcm_debug:S3Error"] = "editoast:stdcm_debug:S3Error"
-
-
-class EditoastStdcmDebugErrorS3NotConfigured(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(title="EditoastStdcmDebugErrorS3NotConfiguredContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[503] = 503
-    type: Literal["editoast:stdcm_debug:S3NotConfigured"] = (
-        "editoast:stdcm_debug:S3NotConfigured"
     )
 
 
@@ -2174,85 +1912,6 @@ class EditoastStdcmErrorTrainSimulationFail(BaseModel):
     )
 
 
-class EditoastStdcmRequestDeleteErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(title="EditoastStdcmRequestDeleteErrorDatabaseContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:stdcm_request_delete:Database"] = (
-        "editoast:stdcm_request_delete:Database"
-    )
-
-
-class EditoastStdcmRequestDeleteErrorNotFoundContext(BaseModel):
-    id: StrictInt
-
-
-class EditoastStdcmRequestDeleteErrorNotFound(BaseModel):
-    context: Annotated[
-        EditoastStdcmRequestDeleteErrorNotFoundContext | None,
-        Field(title="EditoastStdcmRequestDeleteErrorNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:stdcm_request_delete:NotFound"] = (
-        "editoast:stdcm_request_delete:NotFound"
-    )
-
-
-class EditoastStdcmRequestPostErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(title="EditoastStdcmRequestPostErrorDatabaseContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:stdcm_request_post:Database"] = (
-        "editoast:stdcm_request_post:Database"
-    )
-
-
-class EditoastStdcmRequestPostErrorNotUser(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(title="EditoastStdcmRequestPostErrorNotUserContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[401] = 401
-    type: Literal["editoast:stdcm_request_post:NotUser"] = (
-        "editoast:stdcm_request_post:NotUser"
-    )
-
-
-class EditoastStdcmSearchEnvErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None, Field(title="EditoastStdcmSearchEnvErrorDatabaseContext")
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:stdcm_search_env:Database"] = (
-        "editoast:stdcm_search_env:Database"
-    )
-
-
-class EditoastStdcmSearchEnvErrorNotFoundContext(BaseModel):
-    env_id: StrictInt
-
-
-class EditoastStdcmSearchEnvErrorNotFound(BaseModel):
-    context: Annotated[
-        EditoastStdcmSearchEnvErrorNotFoundContext | None,
-        Field(title="EditoastStdcmSearchEnvErrorNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:stdcm_search_env:NotFound"] = (
-        "editoast:stdcm_search_env:NotFound"
-    )
-
-
 class EditoastStudyErrorDatabase(BaseModel):
     context: Annotated[
         dict[str, Any] | None, Field(title="EditoastStudyErrorDatabaseContext")
@@ -2290,74 +1949,19 @@ class EditoastStudyErrorProjectNotFound(BaseModel):
     type: Literal["editoast:study:ProjectNotFound"] = "editoast:study:ProjectNotFound"
 
 
-class EditoastSubCategoryErrorCodeAlreadyUsedContext(BaseModel):
-    code: StrictStr
+class EditoastTimetableErrorBatchNotFoundContext(BaseModel):
+    timetable_ids: dict[str, Any]
 
 
-class EditoastSubCategoryErrorCodeAlreadyUsed(BaseModel):
+class EditoastTimetableErrorBatchNotFound(BaseModel):
     context: Annotated[
-        EditoastSubCategoryErrorCodeAlreadyUsedContext | None,
-        Field(title="EditoastSubCategoryErrorCodeAlreadyUsedContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:sub_categories:CodeAlreadyUsed"] = (
-        "editoast:sub_categories:CodeAlreadyUsed"
-    )
-
-
-class EditoastSubCategoryErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None, Field(title="EditoastSubCategoryErrorDatabaseContext")
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:sub_categories:Database"] = (
-        "editoast:sub_categories:Database"
-    )
-
-
-class EditoastSubCategoryErrorNotFoundContext(BaseModel):
-    code: StrictStr
-
-
-class EditoastSubCategoryErrorNotFound(BaseModel):
-    context: Annotated[
-        EditoastSubCategoryErrorNotFoundContext | None,
-        Field(title="EditoastSubCategoryErrorNotFoundContext"),
+        EditoastTimetableErrorBatchNotFoundContext | None,
+        Field(title="EditoastTimetableErrorBatchNotFoundContext"),
     ] = None
     message: StrictStr
     status: Literal[404] = 404
-    type: Literal["editoast:sub_categories:NotFound"] = (
-        "editoast:sub_categories:NotFound"
-    )
-
-
-class EditoastTemporarySpeedLimitErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(title="EditoastTemporarySpeedLimitErrorDatabaseContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:temporary_speed_limit:Database"] = (
-        "editoast:temporary_speed_limit:Database"
-    )
-
-
-class EditoastTemporarySpeedLimitErrorNameAlreadyUsedContext(BaseModel):
-    name: StrictStr
-
-
-class EditoastTemporarySpeedLimitErrorNameAlreadyUsed(BaseModel):
-    context: Annotated[
-        EditoastTemporarySpeedLimitErrorNameAlreadyUsedContext | None,
-        Field(title="EditoastTemporarySpeedLimitErrorNameAlreadyUsedContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:temporary_speed_limit:NameAlreadyUsed"] = (
-        "editoast:temporary_speed_limit:NameAlreadyUsed"
+    type: Literal["editoast:timetable:BatchNotFound"] = (
+        "editoast:timetable:BatchNotFound"
     )
 
 
@@ -2386,6 +1990,54 @@ class EditoastTimetableErrorInfraNotFound(BaseModel):
     )
 
 
+class EditoastTimetableErrorInvalidInnersContext(BaseModel):
+    inner_ids: dict[str, Any]
+    outer_id: StrictInt
+
+
+class EditoastTimetableErrorInvalidInners(BaseModel):
+    context: Annotated[
+        EditoastTimetableErrorInvalidInnersContext | None,
+        Field(title="EditoastTimetableErrorInvalidInnersContext"),
+    ] = None
+    message: StrictStr
+    status: Literal[422] = 422
+    type: Literal["editoast:timetable:InvalidInners"] = (
+        "editoast:timetable:InvalidInners"
+    )
+
+
+class EditoastTimetableErrorInvalidOuterContext(BaseModel):
+    timetable_id: StrictInt
+
+
+class EditoastTimetableErrorInvalidOuter(BaseModel):
+    context: Annotated[
+        EditoastTimetableErrorInvalidOuterContext | None,
+        Field(title="EditoastTimetableErrorInvalidOuterContext"),
+    ] = None
+    message: StrictStr
+    status: Literal[422] = 422
+    type: Literal["editoast:timetable:InvalidOuter"] = "editoast:timetable:InvalidOuter"
+
+
+class EditoastTimetableErrorInvalidPaceInHourlyTimetableContext(BaseModel):
+    indices: list[Any]
+    timetable_id: StrictInt
+
+
+class EditoastTimetableErrorInvalidPaceInHourlyTimetable(BaseModel):
+    context: Annotated[
+        EditoastTimetableErrorInvalidPaceInHourlyTimetableContext | None,
+        Field(title="EditoastTimetableErrorInvalidPaceInHourlyTimetableContext"),
+    ] = None
+    message: StrictStr
+    status: Literal[422] = 422
+    type: Literal["editoast:timetable:InvalidPaceInHourlyTimetable"] = (
+        "editoast:timetable:InvalidPaceInHourlyTimetable"
+    )
+
+
 class EditoastTimetableErrorInvalidPeriodContext(BaseModel):
     timetable_period: StrictInt
 
@@ -2400,6 +2052,36 @@ class EditoastTimetableErrorInvalidPeriod(BaseModel):
     type: Literal["editoast:timetable:InvalidPeriod"] = (
         "editoast:timetable:InvalidPeriod"
     )
+
+
+class EditoastTimetableErrorInvalidType(BaseModel):
+    context: Annotated[
+        dict[str, Any] | None, Field(title="EditoastTimetableErrorInvalidTypeContext")
+    ] = None
+    message: StrictStr
+    status: Literal[422] = 422
+    type: Literal["editoast:timetable:InvalidType"] = "editoast:timetable:InvalidType"
+
+
+class EditoastTimetableErrorMissingCatalogEntry(BaseModel):
+    context: Annotated[
+        dict[str, Any] | None,
+        Field(title="EditoastTimetableErrorMissingCatalogEntryContext"),
+    ] = None
+    message: StrictStr
+    status: Literal[422] = 422
+    type: Literal["editoast:timetable:MissingCatalogEntry"] = (
+        "editoast:timetable:MissingCatalogEntry"
+    )
+
+
+class EditoastTimetableErrorMissingName(BaseModel):
+    context: Annotated[
+        dict[str, Any] | None, Field(title="EditoastTimetableErrorMissingNameContext")
+    ] = None
+    message: StrictStr
+    status: Literal[422] = 422
+    type: Literal["editoast:timetable:MissingName"] = "editoast:timetable:MissingName"
 
 
 class EditoastTimetableErrorNotFoundContext(BaseModel):
@@ -2801,34 +2483,6 @@ class EditoastTrainScheduleExceptionErrorTrainScheduleNotFound(BaseModel):
     )
 
 
-class EditoastTrainScheduleSetErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(title="EditoastTrainScheduleSetErrorDatabaseContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:train_schedule_set:Database"] = (
-        "editoast:train_schedule_set:Database"
-    )
-
-
-class EditoastTrainScheduleSetErrorNotFoundContext(BaseModel):
-    train_schedule_set_id: StrictInt
-
-
-class EditoastTrainScheduleSetErrorNotFound(BaseModel):
-    context: Annotated[
-        EditoastTrainScheduleSetErrorNotFoundContext | None,
-        Field(title="EditoastTrainScheduleSetErrorNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:train_schedule_set:NotFound"] = (
-        "editoast:train_schedule_set:NotFound"
-    )
-
-
 class EditoastUnexpectedJoinError(BaseModel):
     context: Annotated[
         dict[str, Any] | None, Field(title="EditoastUnexpectedJoinErrorContext")
@@ -3103,6 +2757,7 @@ class LightElectricalProfileSet(BaseModel):
 
 class LightModeEffortCurves(BaseModel):
     is_electric: StrictBool
+    power_restriction_codes: list[StrictStr]
 
 
 class LinkingOccurrenceIdUnique(BaseModel):
@@ -3205,6 +2860,9 @@ class OperationCreate12(InfraObjectElectrification, OperationCreate1):
 
 
 class OperationDelete(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
     obj_id: StrictStr
     obj_type: ObjectType
     operation_type: Literal["DELETE"] = "DELETE"
@@ -3522,7 +3180,7 @@ SwitchesDirectionsAdditionalProperty = TypeAliasType(
 class PathfindingOutput(BaseModel):
     detectors: list[Identifier]
     switches_directions: dict[
-        constr(min_length=1, max_length=255, strict=True),
+        Annotated[str, StringConstraints(min_length=1, max_length=255, strict=True)],
         SwitchesDirectionsAdditionalProperty,
     ]
     track_ranges: list[DirectionalTrackRange]
@@ -3817,6 +3475,11 @@ class RoutePath(BaseModel):
     track_ranges: list[DirectionalTrackRange]
 
 
+class ScenarioEventMacroNoteDeleted(BaseModel):
+    id: StrictInt
+    type: Literal["MacroNoteDeleted"] = "MacroNoteDeleted"
+
+
 class ScenarioReference(BaseModel):
     project_id: StrictInt
     project_name: StrictStr
@@ -3974,7 +3637,10 @@ ParametersAdditionalProperty = TypeAliasType(
 
 class ConditionalParameter(BaseModel):
     on_route: Annotated[StrictStr, Field(min_length=1)]
-    parameters: dict[constr(min_length=1, strict=True), ParametersAdditionalProperty]
+    parameters: dict[
+        Annotated[str, StringConstraints(min_length=1, strict=True)],
+        ParametersAdditionalProperty,
+    ]
 
 
 DefaultParametersAdditionalProperty = TypeAliasType(
@@ -3990,10 +3656,14 @@ SettingsAdditionalProperty = TypeAliasType(
 class LogicalSignal(BaseModel):
     conditional_parameters: list[ConditionalParameter]
     default_parameters: dict[
-        constr(min_length=1, strict=True), DefaultParametersAdditionalProperty
+        Annotated[str, StringConstraints(min_length=1, strict=True)],
+        DefaultParametersAdditionalProperty,
     ]
     next_signaling_systems: list[StrictStr]
-    settings: dict[constr(min_length=1, strict=True), SettingsAdditionalProperty]
+    settings: dict[
+        Annotated[str, StringConstraints(min_length=1, strict=True)],
+        SettingsAdditionalProperty,
+    ]
     signaling_system: StrictStr
 
 
@@ -4262,6 +3932,7 @@ class StandardGrant(Enum):
 
 class StandardPrivilege(Enum):
     can_restricted_read = "can_restricted_read"
+    can_share_restricted_read = "can_share_restricted_read"
     can_read = "can_read"
     can_share_read = "can_share_read"
     can_write = "can_write"
@@ -4453,7 +4124,8 @@ class SwitchType(BaseModel):
         extra="forbid",
     )
     groups: dict[
-        constr(min_length=1, max_length=255, strict=True), list[SwitchPortConnection]
+        Annotated[str, StringConstraints(min_length=1, max_length=255, strict=True)],
+        list[SwitchPortConnection],
     ]
     id: Annotated[StrictStr, Field(max_length=255, min_length=1)]
     ports: list[Port]
@@ -4472,6 +4144,27 @@ class TestOperation(BaseModel):
     value: Any
     """
     Value to test against.
+    """
+
+
+class TimetablePatchForm(BaseModel):
+    """
+    This structure is used by the patch endpoint to patch a timetable
+
+    The type of a timetable cannot be changed after its creation
+    """
+
+    catalog_entry_id: StrictInt | None = None
+    description: StrictStr | None = None
+    name: StrictStr | None = None
+    published: StrictBool | None = None
+
+
+class TimetableRange(BaseModel):
+    start_time: StrictInt
+    time_window: Annotated[timedelta, Field(examples=["PT2H"])]
+    """
+    Duration in ISO 8601 format (e.g. PT2H for 2 hours)
     """
 
 
@@ -4871,13 +4564,6 @@ class SendLastMinuteRequestAuthorizedGetResponse(BaseModel):
     """
 
 
-class SendLastMinuteRequestFolderUrlGetResponse(BaseModel):
-    url: StrictStr
-    """
-    The url of the folder
-    """
-
-
 class SendLastMinuteRequestStatusesPostRequest(RootModel[list[StrictStr]]):
     root: list[StrictStr]
 
@@ -5166,8 +4852,6 @@ class EditoastError(
         | EditoastAutoFixesEditoastErrorMissingErrorObject
         | EditoastCacheOperationErrorDuplicateIdsProvided
         | EditoastCacheOperationErrorObjectNotFound
-        | EditoastCatalogEntryErrorDatabase
-        | EditoastCatalogEntryErrorNotFound
         | EditoastCoreErrorBrokenPipe
         | EditoastCoreErrorCoreResponseFormatError
         | EditoastCoreErrorMqClientError
@@ -5179,10 +4863,7 @@ class EditoastError(
         | EditoastErrorDatabase
         | EditoastErrorInfraNotFound
         | EditoastErrorInvalidInput
-        | EditoastGeometryErrorUnexpectedGeometry
         | EditoastGetObjectsErrorsDuplicateIdsProvided
-        | EditoastGetObjectsErrorsObjectIdNotFound
-        | EditoastIconErrorsFileNotFound
         | EditoastInfraApiErrorDatabase
         | EditoastInfraApiErrorNotFound
         | EditoastLayersErrorLayerNotFound
@@ -5194,12 +4875,6 @@ class EditoastError(
         | EditoastLevelCrossingErrorTrainBatchNotFound
         | EditoastLevelCrossingErrorUnsupportedTimetableType
         | EditoastLinesErrorsLineNotFound
-        | EditoastLinkingErrorBatchNotFound
-        | EditoastLinkingErrorDatabase
-        | EditoastLinkingErrorRequestIncompatibleWithTimetableType
-        | EditoastLinkingErrorSourceAlreadyUsed
-        | EditoastLinkingErrorTargetAlreadyUsed
-        | EditoastLinkingErrorTimetableNotFound
         | EditoastListErrorsErrorsWrongErrorTypeProvided
         | EditoastMacroNodeErrorDatabase
         | EditoastMacroNodeErrorNotFound
@@ -5234,9 +4909,6 @@ class EditoastError(
         | EditoastRollingStockErrorKeyNotFound
         | EditoastRollingStockErrorLiveryMultipartError
         | EditoastRollingStockErrorNameAlreadyUsed
-        | EditoastRoundTripsErrorDatabase
-        | EditoastRoundTripsErrorDuplicateTrainIds
-        | EditoastRoundTripsErrorTimetableNotFound
         | EditoastScenarioErrorDatabase
         | EditoastScenarioErrorInfraNotFound
         | EditoastScenarioErrorNotFound
@@ -5248,11 +4920,6 @@ class EditoastError(
         | EditoastSimilarTrainsErrorInvalidPath
         | EditoastSimilarTrainsErrorRollingStockNotFound
         | EditoastSimilarTrainsErrorSpeedLimitNotFound
-        | EditoastSpriteErrorsFileNotFound
-        | EditoastSpriteErrorsUnknownSignalingSystem
-        | EditoastStdcmDebugErrorJsonParseError
-        | EditoastStdcmDebugErrorS3Error
-        | EditoastStdcmDebugErrorS3NotConfigured
         | EditoastStdcmErrorBatchRollingStockNotFound
         | EditoastStdcmErrorDatabase
         | EditoastStdcmErrorInfraNotFound
@@ -5263,23 +4930,19 @@ class EditoastError(
         | EditoastStdcmErrorTimetableNotFound
         | EditoastStdcmErrorTowedRollingStockNotFound
         | EditoastStdcmErrorTrainSimulationFail
-        | EditoastStdcmRequestDeleteErrorDatabase
-        | EditoastStdcmRequestDeleteErrorNotFound
-        | EditoastStdcmRequestPostErrorDatabase
-        | EditoastStdcmRequestPostErrorNotUser
-        | EditoastStdcmSearchEnvErrorDatabase
-        | EditoastStdcmSearchEnvErrorNotFound
         | EditoastStudyErrorDatabase
         | EditoastStudyErrorNotFound
         | EditoastStudyErrorProjectNotFound
-        | EditoastSubCategoryErrorCodeAlreadyUsed
-        | EditoastSubCategoryErrorDatabase
-        | EditoastSubCategoryErrorNotFound
-        | EditoastTemporarySpeedLimitErrorDatabase
-        | EditoastTemporarySpeedLimitErrorNameAlreadyUsed
+        | EditoastTimetableErrorBatchNotFound
         | EditoastTimetableErrorDatabase
         | EditoastTimetableErrorInfraNotFound
+        | EditoastTimetableErrorInvalidInners
+        | EditoastTimetableErrorInvalidOuter
+        | EditoastTimetableErrorInvalidPaceInHourlyTimetable
         | EditoastTimetableErrorInvalidPeriod
+        | EditoastTimetableErrorInvalidType
+        | EditoastTimetableErrorMissingCatalogEntry
+        | EditoastTimetableErrorMissingName
         | EditoastTimetableErrorNotFound
         | EditoastTimetableErrorParseError
         | EditoastTimetableErrorTimeout
@@ -5306,8 +4969,6 @@ class EditoastError(
         | EditoastTrainScheduleExceptionErrorOccurrenceIndexAlreadyUsed
         | EditoastTrainScheduleExceptionErrorTimetableNotFound
         | EditoastTrainScheduleExceptionErrorTrainScheduleNotFound
-        | EditoastTrainScheduleSetErrorDatabase
-        | EditoastTrainScheduleSetErrorNotFound
         | EditoastUnexpectedJoinError
         | EditoastWorkScheduleErrorDatabase
         | EditoastWorkScheduleErrorNameAlreadyUsed
@@ -5345,8 +5006,6 @@ class EditoastError(
         | EditoastAutoFixesEditoastErrorMissingErrorObject
         | EditoastCacheOperationErrorDuplicateIdsProvided
         | EditoastCacheOperationErrorObjectNotFound
-        | EditoastCatalogEntryErrorDatabase
-        | EditoastCatalogEntryErrorNotFound
         | EditoastCoreErrorBrokenPipe
         | EditoastCoreErrorCoreResponseFormatError
         | EditoastCoreErrorMqClientError
@@ -5358,10 +5017,7 @@ class EditoastError(
         | EditoastErrorDatabase
         | EditoastErrorInfraNotFound
         | EditoastErrorInvalidInput
-        | EditoastGeometryErrorUnexpectedGeometry
         | EditoastGetObjectsErrorsDuplicateIdsProvided
-        | EditoastGetObjectsErrorsObjectIdNotFound
-        | EditoastIconErrorsFileNotFound
         | EditoastInfraApiErrorDatabase
         | EditoastInfraApiErrorNotFound
         | EditoastLayersErrorLayerNotFound
@@ -5373,12 +5029,6 @@ class EditoastError(
         | EditoastLevelCrossingErrorTrainBatchNotFound
         | EditoastLevelCrossingErrorUnsupportedTimetableType
         | EditoastLinesErrorsLineNotFound
-        | EditoastLinkingErrorBatchNotFound
-        | EditoastLinkingErrorDatabase
-        | EditoastLinkingErrorRequestIncompatibleWithTimetableType
-        | EditoastLinkingErrorSourceAlreadyUsed
-        | EditoastLinkingErrorTargetAlreadyUsed
-        | EditoastLinkingErrorTimetableNotFound
         | EditoastListErrorsErrorsWrongErrorTypeProvided
         | EditoastMacroNodeErrorDatabase
         | EditoastMacroNodeErrorNotFound
@@ -5413,9 +5063,6 @@ class EditoastError(
         | EditoastRollingStockErrorKeyNotFound
         | EditoastRollingStockErrorLiveryMultipartError
         | EditoastRollingStockErrorNameAlreadyUsed
-        | EditoastRoundTripsErrorDatabase
-        | EditoastRoundTripsErrorDuplicateTrainIds
-        | EditoastRoundTripsErrorTimetableNotFound
         | EditoastScenarioErrorDatabase
         | EditoastScenarioErrorInfraNotFound
         | EditoastScenarioErrorNotFound
@@ -5427,11 +5074,6 @@ class EditoastError(
         | EditoastSimilarTrainsErrorInvalidPath
         | EditoastSimilarTrainsErrorRollingStockNotFound
         | EditoastSimilarTrainsErrorSpeedLimitNotFound
-        | EditoastSpriteErrorsFileNotFound
-        | EditoastSpriteErrorsUnknownSignalingSystem
-        | EditoastStdcmDebugErrorJsonParseError
-        | EditoastStdcmDebugErrorS3Error
-        | EditoastStdcmDebugErrorS3NotConfigured
         | EditoastStdcmErrorBatchRollingStockNotFound
         | EditoastStdcmErrorDatabase
         | EditoastStdcmErrorInfraNotFound
@@ -5442,23 +5084,19 @@ class EditoastError(
         | EditoastStdcmErrorTimetableNotFound
         | EditoastStdcmErrorTowedRollingStockNotFound
         | EditoastStdcmErrorTrainSimulationFail
-        | EditoastStdcmRequestDeleteErrorDatabase
-        | EditoastStdcmRequestDeleteErrorNotFound
-        | EditoastStdcmRequestPostErrorDatabase
-        | EditoastStdcmRequestPostErrorNotUser
-        | EditoastStdcmSearchEnvErrorDatabase
-        | EditoastStdcmSearchEnvErrorNotFound
         | EditoastStudyErrorDatabase
         | EditoastStudyErrorNotFound
         | EditoastStudyErrorProjectNotFound
-        | EditoastSubCategoryErrorCodeAlreadyUsed
-        | EditoastSubCategoryErrorDatabase
-        | EditoastSubCategoryErrorNotFound
-        | EditoastTemporarySpeedLimitErrorDatabase
-        | EditoastTemporarySpeedLimitErrorNameAlreadyUsed
+        | EditoastTimetableErrorBatchNotFound
         | EditoastTimetableErrorDatabase
         | EditoastTimetableErrorInfraNotFound
+        | EditoastTimetableErrorInvalidInners
+        | EditoastTimetableErrorInvalidOuter
+        | EditoastTimetableErrorInvalidPaceInHourlyTimetable
         | EditoastTimetableErrorInvalidPeriod
+        | EditoastTimetableErrorInvalidType
+        | EditoastTimetableErrorMissingCatalogEntry
+        | EditoastTimetableErrorMissingName
         | EditoastTimetableErrorNotFound
         | EditoastTimetableErrorParseError
         | EditoastTimetableErrorTimeout
@@ -5485,8 +5123,6 @@ class EditoastError(
         | EditoastTrainScheduleExceptionErrorOccurrenceIndexAlreadyUsed
         | EditoastTrainScheduleExceptionErrorTimetableNotFound
         | EditoastTrainScheduleExceptionErrorTrainScheduleNotFound
-        | EditoastTrainScheduleSetErrorDatabase
-        | EditoastTrainScheduleSetErrorNotFound
         | EditoastUnexpectedJoinError
         | EditoastWorkScheduleErrorDatabase
         | EditoastWorkScheduleErrorNameAlreadyUsed
@@ -5631,6 +5267,11 @@ class JourneySearchQuery(BaseModel):
     destination: OperationalPointPartReference
     infra_id: StrictInt
     origin: OperationalPointPartReference
+    search_whole_stations: StrictBool | None = None
+    """
+    If true, the search is made on the entire origin and destination stations:
+    all the op sharing the country code + main code with the given ones are considered.
+    """
     start_ms: Annotated[StrictInt, Field(ge=0)]
     """
     Amount of milliseconds from 1970-01-01 00:00:00 UTC to the center of the start window.
@@ -6034,7 +5675,7 @@ class Route(BaseModel):
     id: Annotated[StrictStr, Field(max_length=255, min_length=1)]
     release_detectors: list[ReleaseDetector]
     switches_directions: dict[
-        constr(min_length=1, max_length=255, strict=True),
+        Annotated[str, StringConstraints(min_length=1, max_length=255, strict=True)],
         SwitchesDirectionsAdditionalProperty,
     ]
 
@@ -6065,6 +5706,25 @@ class ScenarioCreateForm(BaseModel):
     timetable_ids: list[StrictInt] | None = None
 
 
+class ScenarioEventMacroNoteUpserted(MacroNoteResponse):
+    type: Literal["MacroNoteUpserted"] = "MacroNoteUpserted"
+
+
+class Event(BaseModel):
+    at: AwareDatetime
+    event: ScenarioEventMacroNoteUpserted | ScenarioEventMacroNoteDeleted
+
+
+class ScenarioEventMessageEvent(BaseModel):
+    Event_1: Annotated[Event, Field(alias="Event")]
+
+
+class ScenarioEventMessage(
+    RootModel[ScenarioEventMessageEvent | Literal["FatalError"]]
+):
+    root: ScenarioEventMessageEvent | Literal["FatalError"]
+
+
 class ScenarioPatchForm(BaseModel):
     """
     This structure is used by the patch endpoint to patch a scenario
@@ -6075,6 +5735,7 @@ class ScenarioPatchForm(BaseModel):
     infra_id: StrictInt | None = None
     name: StrictStr | None = None
     tags: list[StrictStr] | None = None
+    timetable_ids: list[StrictInt] | None = None
 
 
 class SearchPayload(BaseModel):
@@ -6416,17 +6077,37 @@ class SwitchExtensions(BaseModel):
     sncf: SwitchSncfExtension | None = None
 
 
+class Timetable(BaseModel):
+    catalog_entry_id: StrictInt | None = None
+    description: StrictStr
+    id: StrictInt
+    is_train_schedule_set: StrictBool
+    name: StrictStr | None = None
+    published: StrictBool
+    timetable_type: TimetableType
+    train_schedule_set_id: StrictInt | None = None
+
+
 class TimetableForm(BaseModel):
+    catalog_entry_id: StrictInt | None = None
+    description: StrictStr | None = None
+    is_train_schedule_set: StrictBool | None = None
+    published: StrictBool | None = None
+    timetable_name: StrictStr | None = None
     timetable_type: TimetableType
 
 
 class TimetableResult(BaseModel):
     """
-    Creation result for a Timetable
+    A timetable with its data
     """
 
+    catalog_entry_id: StrictInt | None = None
+    description: StrictStr
     is_train_schedule_set: StrictBool
+    published: StrictBool
     timetable_id: StrictInt
+    timetable_name: StrictStr | None = None
     timetable_type: TimetableType
 
 
@@ -6537,13 +6218,13 @@ class RequestStatusItem(BaseModel):
         | OperationalPointReferenceDomestic
         | OperationalPointReferenceUic
     )
-    begin_time: StrictFloat | None = None
+    begin_time: time_aliased | None = None
     end_op: (
         OperationalPointReferenceId
         | OperationalPointReferenceDomestic
         | OperationalPointReferenceUic
     )
-    end_time: StrictFloat | None = None
+    end_time: time_aliased | None = None
     updated_at: AwareDatetime
     created_at: AwareDatetime
     train_start: AwareDatetime
@@ -6622,9 +6303,9 @@ class CorePathfindingInputError(
     )
 
 
-class CorePathfindingResultSuccess(BaseModel):
+class CorePathfindingResult(BaseModel):
     """
-    A successful pathfinding result. This is also used for STDCM response.
+    A pathfinding result. This is also used for STDCM response.
     """
 
     backtrack_path_items: list[BacktrackPathItem] | None = None
@@ -6777,6 +6458,15 @@ class InfraObjectRoute(BaseModel):
     railjson: Route
 
 
+class InnerTimetable(BaseModel):
+    """
+    A timetable included in another timetable
+    """
+
+    ranges: list[TimetableRange] | None = None
+    timetable: Timetable
+
+
 class JourneyProposals(BaseModel):
     journeys: list[list[TrainSchedulePart]]
     """
@@ -6887,6 +6577,9 @@ class OperationCreate10(InfraObjectRoute, OperationCreate1):
 
 
 class OperationUpdate(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
     obj_id: StrictStr
     obj_type: ObjectType
     railjson_patch: list[
@@ -6966,7 +6659,7 @@ class PathItem(BaseModel):
 class PathfindingNotFoundIncompatibleConstraints(BaseModel):
     error_type: Literal["incompatible_constraints"] = "incompatible_constraints"
     incompatible_constraints: CoreIncompatibleConstraints
-    relaxed_constraints_path: CorePathfindingResultSuccess
+    relaxed_constraints_path: CorePathfindingResult
 
 
 class PathfindingFailurePathfindingNotFound5(
@@ -7029,7 +6722,7 @@ class PathfindingInput(BaseModel):
     """
 
 
-class PathfindingResultSuccess(CorePathfindingResultSuccess):
+class PathfindingResultSuccess(CorePathfindingResult):
     status: Literal["success"] = "success"
 
 
@@ -7276,8 +6969,8 @@ class SearchResultItemTrainSchedule(BaseModel):
     For calendar timetables: elapsed ms since 1970-01-01T00:00:00Z.
     For hourly timetables: elapsed ms since the timetable start.
     """
+    timetable_id: StrictInt
     train_name: StrictStr
-    train_schedule_set_id: StrictInt
 
 
 class Signal(BaseModel):
@@ -7345,13 +7038,15 @@ class SpeedSection(BaseModel):
     id: Annotated[StrictStr, Field(max_length=255, min_length=1)]
     on_routes: list[OnRoute] | None = None
     speed_limit: StrictFloat | None = None
-    speed_limit_by_tag: dict[constr(min_length=1, strict=True), StrictFloat]
+    speed_limit_by_tag: dict[
+        Annotated[str, StringConstraints(min_length=1, strict=True)], StrictFloat
+    ]
     track_ranges: list[ApplicableDirectionsTrackRange]
 
 
 class StdcmResponseSuccess(BaseModel):
     departure_time: AwareDatetime
-    pathfinding_result: CorePathfindingResultSuccess
+    pathfinding_result: CorePathfindingResult
     simulation: SimulationResponseSuccess
     status: Literal["success"] = "success"
 
@@ -7368,8 +7063,16 @@ class Switch(BaseModel):
     extensions: SwitchExtensions | None = None
     group_change_delay: StrictFloat
     id: Annotated[StrictStr, Field(max_length=255, min_length=1)]
-    ports: dict[constr(min_length=1, max_length=255, strict=True), TrackEndpoint]
+    ports: dict[
+        Annotated[str, StringConstraints(min_length=1, max_length=255, strict=True)],
+        TrackEndpoint,
+    ]
     switch_type: Annotated[StrictStr, Field(max_length=255, min_length=1)]
+
+
+class TimetableResponse(Timetable):
+    inners: list[InnerTimetable]
+    train_schedules_count: Annotated[StrictInt, Field(ge=0)]
 
 
 class TrackSectionModel(BaseModel):
@@ -7521,6 +7224,10 @@ class InfraObjectSpeedSection(BaseModel):
 class InfraObjectSwitch(BaseModel):
     obj_type: Literal["Switch"] = "Switch"
     railjson: Switch
+
+
+class ListTimetablesResponse(PaginationStats):
+    results: list[TimetableResponse]
 
 
 class MacroNodeBatchForm(BaseModel):
@@ -7797,7 +7504,7 @@ class StdcmResponsePathNotFound(BaseModel):
     last_reached_operational_point: StdcmLastReachedOperationalPoint | None = None
     most_blocking_work_schedules: list[StdcmConflictingWorkSchedule]
     nearest_to_destination_work_schedules: list[StdcmConflictingWorkSchedule]
-    partial_pathfinding_result: CorePathfindingResultSuccess | None = None
+    partial_pathfinding_result: CorePathfindingResult | None = None
     status: Literal["path_not_found"] = "path_not_found"
 
 
@@ -7881,6 +7588,10 @@ class InfraObjectWithGeometry(BaseModel):
     """
     obj_id: StrictStr
     railjson: dict[str, Any]
+
+
+class NullableInfraObject(RootModel[InfraObjectWithGeometry | None]):
+    root: InfraObjectWithGeometry | None
 
 
 class OperationCreate11(InfraObjectOperationalPoint, OperationCreate1):
@@ -8005,7 +7716,7 @@ class TrainScheduleException(BaseModel):
 
 class TrainScheduleResponse(TrainSchedule):
     id: StrictInt
-    train_schedule_set_id: StrictInt
+    timetable_id: StrictInt
 
 
 class TransformTimetableResponse(BaseModel):

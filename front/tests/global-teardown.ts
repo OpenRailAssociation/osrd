@@ -8,6 +8,7 @@ import ROLLING_STOCK_NAMES, {
 } from './assets/constants/project-const';
 import { logger } from './logging-fixture';
 import { deleteApiRequest, deleteStdcmEnvironment, listStdcmEnvironment } from './utils/api-utils';
+import { deleteE2EUsersAndGroup } from './utils/permission-utils';
 import { deleteProject, deleteRollingStocks } from './utils/teardown-utils';
 
 teardown('teardown', async ({ browser }) => {
@@ -34,6 +35,8 @@ teardown('teardown', async ({ browser }) => {
     for (const env of testStdcmEnvs) {
       await deleteStdcmEnvironment(env.id);
     }
+
+    await deleteE2EUsersAndGroup();
 
     // Delete infra
     await deleteApiRequest(`/api/infra/${process.env.TEST_INFRA_ID}`);
