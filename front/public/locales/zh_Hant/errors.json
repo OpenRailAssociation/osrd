@@ -305,6 +305,7 @@
       "Timeout": "請求逾時",
       "TrainScheduleNotFound": "找不到列車時刻表「{{id}}」",
       "TrainScheduleSetsNotFound": "找不到列車時刻表集合「{{ids}}」",
+      "not_found": "找不到時刻表「{{timetable_id}}」",
       "similar_trains": {
         "Database": "內部錯誤（資料庫）",
         "EmptyTrainsTraffic": "列車行車資料為空",
@@ -331,14 +332,12 @@
       "TrainScheduleSetNotFound": "找不到列車時刻表集合「{{train_schedule_set_id}}」"
     },
     "train_schedule_exception": {
-      "BatchNotFound": "找不到「{{count}}」筆列車時刻表例外",
-      "Database": "內部錯誤（資料庫）",
-      "InvalidOccurrenceIndex": "針對時間區間為「{{time_window}}」、間隔為「{{interval}}」的列車時刻表「{{train_schedule_id}}」，班次索引「{{occurrence_index}}」無效",
-      "NotFound": "找不到列車時刻表例外「{{exception_id}}」",
-      "NotPacedTrain": "列車時刻表「{{train_schedule_id}}」不是週期列車",
-      "OccurrenceIndexAlreadyUsed": "班次索引「{{occurrence_index}}」已被同一份列車時刻表的其他例外使用",
-      "TimetableNotFound": "找不到時刻表「{{timetable_id}}」",
-      "TrainScheduleNotFound": "找不到列車時刻表「{{train_schedule_id}}」"
+      "batch_not_found": "找不到「{{count}}」筆列車時刻表例外",
+      "invalid_occurrence_index": "針對時間區間為「{{time_window}}」、間隔為「{{interval}}」的列車時刻表「{{train_schedule_id}}」，班次索引「{{occurrence_index}}」無效",
+      "not_found": "找不到列車時刻表例外「{{exception_id}}」",
+      "not_paced_train": "列車時刻表「{{train_schedule_id}}」不是週期列車",
+      "occurrence_index_already_used": "班次索引「{{occurrence_index}}」已被同一份列車時刻表的其他例外使用",
+      "train_schedule_not_found": "找不到列車時刻表「{{train_schedule_id}}」"
     },
     "train_schedule_linking": {
       "BatchNotFound": "找不到 {{count}} 筆列車關聯",
