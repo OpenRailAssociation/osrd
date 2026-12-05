@@ -45,7 +45,8 @@ use core_client::simulation::RoutingZoneRequirement;
 use core_client::simulation::SpacingRequirement;
 use database::DbConnection;
 use models::Infra;
-use models::timetable::TimetableWithTrains;
+use models::TimetableInheritance;
+use models::timetable::Timetable;
 use models::train_schedule::OccurrenceId;
 use schemas::TrainOccurrence;
 use schemas::train_schedule::TrainScheduleLike as _;
@@ -121,18 +122,21 @@ pub(in crate::views) async fn retrieve_trains(
     mut conn: DbConnection,
     timetable_id: i64,
 ) -> Result<(TimetableType, Vec<models::TrainSchedule>)> {
-    let timetable_trains =
-        TimetableWithTrains::retrieve_or_fail(conn.clone(), timetable_id, || {
-            TimetableError::NotFound { timetable_id }
-        })
-        .await?;
-    let trains = models::TrainSchedule::retrieve_batch_unchecked(
+    let timetable = Timetable::retrieve_or_fail(conn.clone(), timetable_id, || {
+        TimetableError::NotFound { timetable_id }
+    })
+    .await?;
+    let timetable_ids =
+        TimetableInheritance::list_timetable_ids_from_root(&mut conn, timetable_id).await?;
+    let trains = models::TrainSchedule::list(
         &mut conn,
-        timetable_trains.paced_train_ids,
+        SelectionSettings::new()
+            .filter(move || models::TrainSchedule::TIMETABLE_ID.eq_any(timetable_ids.clone())),
     )
     .await?;
 
-    Ok((timetable_trains.timetable_type.0, trains))
+    // All inner timetables have their outer timetable type for now (adaptation will be needed with daily patterns)
+    Ok((timetable.timetable_type.0, trains))
 }
 
 /// Build the core conflict detection request
@@ -1081,8 +1085,9 @@ mod tests {
             .create()
             .await;
 
-        // Period = 5 * 7 = 35h.
-        for time_window in [5, 7] {
+        // Period = 5 * 7 = 35h, the second train schedule being owned directly by the timetable
+        for (time_window, timetable_id) in [(5, train_schedule_set.timetable_id), (7, timetable.id)]
+        {
             let mut base = simple_paced_train_base();
             base.train_occurrence.start_time = units::millisecond::i64::new(0);
             base.paced.as_mut().unwrap().time_window =
@@ -1090,7 +1095,7 @@ mod tests {
             base.paced.as_mut().unwrap().interval =
                 SignedDuration::from_hours(1).try_into().unwrap();
             TrainScheduleChangeset::from(base)
-                .timetable_id(train_schedule_set.timetable_id)
+                .timetable_id(timetable_id)
                 .create(&mut pool.get_ok())
                 .await
                 .expect("Failed to create paced train");

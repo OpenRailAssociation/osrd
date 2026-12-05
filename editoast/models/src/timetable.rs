@@ -1,11 +1,4 @@
-use database::DatabaseError;
-use database::tables::sql_types;
 use diesel::prelude::*;
-use diesel::sql_query;
-use diesel::sql_types::Array;
-use diesel::sql_types::BigInt;
-use diesel::sql_types::Nullable;
-use diesel::sql_types::Text;
 #[expect(
     clippy::unused_trait_names,
     reason = "if not in scope, collides with `diesel::prelude::RunQueryDsl`"
@@ -160,21 +153,14 @@ impl Timetable {
     }
 
     pub async fn gather_start_times(
-        timetable_id: i64,
+        timetable_ids: Vec<i64>,
         conn: &mut DbConnection,
     ) -> Result<Vec<Offset>, database::DatabaseError> {
-        use database::tables::timetable_inheritance;
         use database::tables::train_schedule;
 
         let start_times_milliseconds = train_schedule::dsl::train_schedule
             .select(train_schedule::dsl::start_time)
-            .filter(
-                train_schedule::timetable_id.eq_any(
-                    timetable_inheritance::table
-                        .filter(timetable_inheritance::outer_timetable_id.eq(timetable_id))
-                        .select(timetable_inheritance::inner_timetable_id),
-                ),
-            )
+            .filter(train_schedule::timetable_id.eq_any(timetable_ids))
             .load(conn.write().await.deref_mut())
             .await
             .map_err(database::DatabaseError::from)?;
@@ -272,56 +258,6 @@ impl Timetable {
             .execute(conn.write().await.deref_mut())
             .await
             .map_err(Into::into)
-    }
-}
-
-/// Should be used to retrieve a timetable with its paced trains
-#[derive(Debug, Clone, QueryableByName)]
-pub struct TimetableWithTrains {
-    #[diesel(sql_type = BigInt)]
-    pub id: i64,
-    #[diesel(sql_type = sql_types::TimetableType)]
-    pub timetable_type: TimetableType,
-    #[diesel(sql_type = Nullable<Text>)]
-    pub name: Option<String>,
-    #[diesel(sql_type = Array<BigInt>)]
-    pub paced_train_ids: Vec<i64>,
-}
-
-impl TimetableWithTrains {
-    pub async fn retrieve(
-        conn: DbConnection,
-        timetable_id: i64,
-    ) -> Result<Option<Self>, DatabaseError> {
-        let result = sql_query(
-            "SELECT timetable.*,
-        array_remove(array_agg(train_schedule.id), NULL) as paced_train_ids
-        FROM timetable
-        LEFT JOIN timetable_inheritance ON timetable.id = timetable_inheritance.outer_timetable_id
-        LEFT JOIN train_schedule ON timetable_inheritance.inner_timetable_id = train_schedule.timetable_id
-        WHERE timetable.id = $1
-        GROUP BY timetable.id",
-        )
-        .bind::<BigInt, _>(timetable_id)
-        .get_result::<TimetableWithTrains>(conn.write().await.deref_mut())
-        .await;
-        match result {
-            Ok(result) => Ok(Some(result)),
-            Err(diesel::result::Error::NotFound) => Ok(None),
-            Err(err) => Err(err.into()),
-        }
-    }
-
-    pub async fn retrieve_or_fail<E, F>(conn: DbConnection, id: i64, fail: F) -> Result<Self, E>
-    where
-        E: From<DatabaseError>,
-        F: FnOnce() -> E + Send,
-    {
-        match Self::retrieve(conn, id).await {
-            Ok(Some(obj)) => Ok(obj),
-            Ok(None) => Err(fail()),
-            Err(e) => Err(E::from(e)),
-        }
     }
 }
 

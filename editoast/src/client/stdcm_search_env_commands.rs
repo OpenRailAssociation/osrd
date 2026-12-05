@@ -6,6 +6,7 @@ use jiff::SignedDuration;
 use jiff::Timestamp;
 use models::ElectricalProfileSet;
 use models::Infra;
+use models::TimetableInheritance;
 use models::WorkScheduleGroup;
 use models::prelude::*;
 use models::scenario::Scenario;
@@ -290,7 +291,9 @@ async fn resolve_search_window(
     let (begin, end) = if let (Some(begin), Some(end)) = (search_window_begin, search_window_end) {
         (begin, end)
     } else {
-        let start_times = Timetable::gather_start_times(timetable_id, conn).await?;
+        let timetable_ids =
+            TimetableInheritance::list_timetable_ids_from_root(conn, timetable_id).await?;
+        let start_times = Timetable::gather_start_times(timetable_ids, conn).await?;
 
         let (Some(min), Some(max)) = (
             start_times
@@ -413,16 +416,25 @@ mod tests {
 
         let (timetable, train_schedule_set) = create_timetable_with_train_schedule_set(conn).await;
 
-        let start_times = vec![
+        let train_schedule_set_start_times = vec![
             ms_since_epoch("2000-01-01T12:00:00Z"),
             ms_since_epoch("2000-02-02T00:00:00Z"),
             ms_since_epoch("2000-01-01T11:59:59Z"), // earliest
+        ];
+        // The train schedules owned directly by the timetable are also considered
+        let own_start_times = vec![
             ms_since_epoch("2000-01-15T08:59:59Z"),
             ms_since_epoch("2000-02-02T00:00:01Z"), // latest
             ms_since_epoch("2000-01-19T17:00:00Z"),
         ];
 
-        create_trains_from_start_times(start_times, train_schedule_set.timetable_id, conn).await;
+        create_trains_from_start_times(
+            train_schedule_set_start_times,
+            train_schedule_set.timetable_id,
+            conn,
+        )
+        .await;
+        create_trains_from_start_times(own_start_times, timetable.id, conn).await;
 
         let (begin, end) =
             resolve_search_window(timetable.id, search_window_begin, search_window_end, conn)

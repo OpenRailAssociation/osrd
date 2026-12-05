@@ -561,12 +561,12 @@ pub(in crate::views) async fn get_train_schedules(
         return Err(TimetableError::NotFound { timetable_id }.into());
     }
 
-    let inner_timetable_ids =
-        TimetableInheritance::list_inner_timetable_ids(conn, timetable_id).await?;
+    let timetable_ids =
+        TimetableInheritance::list_timetable_ids_from_root(conn, timetable_id).await?;
 
     let settings = pagination_params
         .into_selection_settings()
-        .filter(move || models::TrainSchedule::TIMETABLE_ID.eq_any(inner_timetable_ids.clone()))
+        .filter(move || models::TrainSchedule::TIMETABLE_ID.eq_any(timetable_ids.clone()))
         .order_by(move || models::TrainSchedule::ID.asc());
 
     let (paced_trains, stats) = models::TrainSchedule::list_paginated(conn, settings).await?;
@@ -720,15 +720,15 @@ pub(in crate::views) async fn requirements(
     })
     .await?;
 
-    let inner_timetable_ids =
-        TimetableInheritance::list_inner_timetable_ids(conn, timetable_id).await?;
+    let timetable_ids =
+        TimetableInheritance::list_timetable_ids_from_root(conn, timetable_id).await?;
 
     // List trains and paced trains
     let (paced_trains, stats) = models::TrainSchedule::list_paginated(
         conn,
         page_settings
             .into_selection_settings()
-            .filter(move || models::TrainSchedule::TIMETABLE_ID.eq_any(inner_timetable_ids.clone()))
+            .filter(move || models::TrainSchedule::TIMETABLE_ID.eq_any(timetable_ids.clone()))
             .order_by(move || models::TrainSchedule::ID.asc()),
     )
     .await?;
@@ -898,14 +898,13 @@ pub(in crate::views) async fn get_local_track_names(
         })
         .await?;
 
-        let inner_timetable_ids =
-            TimetableInheritance::list_inner_timetable_ids(conn, timetable_id).await?;
+        let timetable_ids =
+            TimetableInheritance::list_timetable_ids_from_root(conn, timetable_id).await?;
 
         let train_schedules = models::TrainSchedule::list(
             conn,
-            SelectionSettings::new().filter(move || {
-                models::TrainSchedule::TIMETABLE_ID.eq_any(inner_timetable_ids.clone())
-            }),
+            SelectionSettings::new()
+                .filter(move || models::TrainSchedule::TIMETABLE_ID.eq_any(timetable_ids.clone())),
         )
         .await?;
 
@@ -1426,7 +1425,6 @@ mod tests {
     use core_client::simulation::RoutingZoneRequirement;
     use database::DbConnection;
     use jiff::SignedDuration;
-    use models::TimetableInheritance;
     use models::train_schedule::TrainScheduleChangeset;
     use pretty_assertions::assert_eq;
     use rstest::rstest;
@@ -1732,18 +1730,30 @@ mod tests {
         )
         .await;
 
+        // A train schedule owned directly by the timetable
+        let own_train_schedule = create_simple_paced_train(&mut pool.get_ok(), timetable1.id).await;
+
         let list: ListTrainSchedulesResponse = app
             .get(format!("/timetable/{}/train_schedules", timetable1.id).as_str())
             .await
             .assert_status_ok()
             .json();
 
-        // Check if the timetable has the two train schedules, with the timetable of their train schedule set
-        assert_eq!(list.results.len(), 2);
-        assert!(
+        // Check if the timetable has its own train schedule and the two of its train schedule set
+        assert_eq!(list.results.len(), 3);
+        assert_eq!(
             list.results
                 .iter()
-                .all(|result| result.timetable_id == train_schedule_set1.timetable_id)
+                .filter(|result| result.timetable_id == train_schedule_set1.timetable_id)
+                .count(),
+            2
+        );
+        assert_eq!(
+            list.results
+                .iter()
+                .filter(|result| result.id == own_train_schedule.id)
+                .count(),
+            1
         );
 
         // Check if the first train schedule contains only his own exception
@@ -2173,38 +2183,48 @@ mod tests {
         let (timetable, train_schedule) =
             create_timetable_with_simple_paced_train(&mut db_pool.get().await.unwrap()).await;
 
-        let mut train_schedule_base_2 = simple_paced_train_base();
-        train_schedule_base_2.train_occurrence.path = vec![
-            PathItem {
-                key: "Mid_West_station".into(),
-                location: PathItemLocation::OperationalPointPartReference(
-                    OperationalPointPartReference {
-                        operational_point: OperationalPointReference::Id {
-                            operational_point: "Mid_West_station".into(),
+        // Paced train stopping at Mid_West_station on the given local track
+        let train_schedule_base = |mid_west_track: &str| {
+            let mut base = simple_paced_train_base();
+            base.train_occurrence.path = vec![
+                PathItem {
+                    key: "Mid_West_station".into(),
+                    location: PathItemLocation::OperationalPointPartReference(
+                        OperationalPointPartReference {
+                            operational_point: OperationalPointReference::Id {
+                                operational_point: "Mid_West_station".into(),
+                            },
+                            local_track_name: Some(mid_west_track.into()),
                         },
-                        local_track_name: Some("West_1".into()),
-                    },
-                ),
-            },
-            PathItem {
-                key: "Mid_East_station".into(),
-                location: PathItemLocation::OperationalPointPartReference(
-                    OperationalPointPartReference {
-                        operational_point: OperationalPointReference::Id {
-                            operational_point: "Mid_East_station".into(),
+                    ),
+                },
+                PathItem {
+                    key: "Mid_East_station".into(),
+                    location: PathItemLocation::OperationalPointPartReference(
+                        OperationalPointPartReference {
+                            operational_point: OperationalPointReference::Id {
+                                operational_point: "Mid_East_station".into(),
+                            },
+                            local_track_name: Some("East_1".into()),
                         },
-                        local_track_name: Some("East_1".into()),
-                    },
-                ),
-            },
-        ];
-        train_schedule_base_2.train_occurrence.schedule = vec![ScheduleItem::new_with_stop(
-            "Mid_West_station",
-            SignedDuration::from_secs(0),
-        )];
+                    ),
+                },
+            ];
+            base.train_occurrence.schedule = vec![ScheduleItem::new_with_stop(
+                "Mid_West_station",
+                SignedDuration::from_secs(0),
+            )];
+            base
+        };
 
-        Changeset::<models::TrainSchedule>::from(train_schedule_base_2)
+        Changeset::<models::TrainSchedule>::from(train_schedule_base("West_1"))
             .timetable_id(train_schedule.timetable_id)
+            .create(&mut db_pool.get().await.unwrap())
+            .await
+            .expect("Failed to create paced train");
+        // A train schedule owned directly by the timetable, at another track of Mid_West_station
+        Changeset::<models::TrainSchedule>::from(train_schedule_base("West_2"))
+            .timetable_id(timetable.id)
             .create(&mut db_pool.get().await.unwrap())
             .await
             .expect("Failed to create paced train");
@@ -2247,7 +2267,7 @@ mod tests {
 
         assert_eq!(
             response.get("Mid_West_station"),
-            Some(&HashSet::from(["West_1".to_string()]))
+            Some(&HashSet::from(["West_1".to_string(), "West_2".to_string()]))
         );
         assert_eq!(response.get("8711"), Some(&HashSet::new()));
         assert_eq!(
@@ -2665,12 +2685,14 @@ mod tests {
             .json();
         assert_eq!(&response.error_type, expected_error_type);
 
-        let included_timetables = TimetableInheritance::list_inner_timetable_ids(
+        let included_timetables = Timetable::list_inners_timetables_batch(
             &mut app.db_pool().get_ok(),
-            outer_timetable_id,
+            &[outer_timetable_id],
         )
         .await
-        .expect("Failed to retrieve inner timetables");
+        .expect("Failed to retrieve inner timetables")
+        .remove(&outer_timetable_id)
+        .unwrap_or_default();
         assert!(
             included_timetables.is_empty(),
             "nothing must have been included"
@@ -2709,10 +2731,13 @@ mod tests {
                 .assert_status_no_content();
 
             let included_timetables: HashSet<i64> =
-                TimetableInheritance::list_inner_timetable_ids(&mut conn, outer_timetable_id)
+                Timetable::list_inners_timetables_batch(&mut conn, &[outer_timetable_id])
                     .await
                     .expect("Failed to retrieve inner timetables")
+                    .remove(&outer_timetable_id)
+                    .unwrap_or_default()
                     .into_iter()
+                    .map(|inner| inner.timetable.id)
                     .collect();
             assert_eq!(included_timetables, select(inners));
         }
