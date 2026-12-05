@@ -89,6 +89,12 @@ export default defineConfig(({ mode }) => {
     server: {
       open: false,
       port: +env.OSRD_VITE_PORT || 3000,
+      proxy: env.OSRD_VITE_PROXY
+        ? {
+            '/api': env.OSRD_VITE_PROXY, // editoast
+            '/auth': env.OSRD_VITE_PROXY, // gateway
+          }
+        : undefined,
     },
     test: {
       coverage: {
