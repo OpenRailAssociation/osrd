@@ -277,11 +277,9 @@
       "TrainScheduleSetsNotFound": "'{{ids}}' Zugpakete nicht gefunden",
       "not_found": "Fahrplan '{{timetable_id}}' nicht gefunden",
       "similar_trains": {
-        "Database": "Interner Fehler (Datenbank)",
-        "EmptyTrainsTraffic": "Die Verkehrsdaten sind leer",
-        "InvalidPath": "Ungültiger Pfad im Fahrplan",
-        "RollingStockNotFound": "Schienenfahrzeug '{{rolling_stock_name}}' existiert nicht",
-        "SpeedLimitNotFound": "Geschwindigkeitsbegrenzung '{{speed_limit_tag}}' existiert nicht"
+        "empty_trains_traffic": "Die Verkehrsdaten sind leer",
+        "rolling_stock_not_found": "Schienenfahrzeug '{{rolling_stock_name}}' existiert nicht",
+        "speed_limit_not_found": "Geschwindigkeitsbegrenzung '{{speed_limit_tag}}' existiert nicht"
       }
     },
     "towedrollingstocks": {

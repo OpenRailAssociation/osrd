@@ -30,16 +30,18 @@ use axum::extract::State;
 use database::DbConnection;
 use derive_more::Deref;
 use derive_more::Display;
-use editoast_derive::EditoastError;
+use derive_more::From;
+use editoast_derive::ViewError;
 use jiff::Timestamp;
 use serde::Deserialize;
 use serde::Serialize;
 use utoipa::ToSchema;
 
-use crate::error::Result;
 use crate::generated_data::speed_limit_tags_config::SpeedLimitTagIds;
+use crate::views::DatabaseError;
 use crate::views::timetable::similar_trains::graph::AdvancementError;
 use crate::views::timetable::similar_trains::graph::AdvancementErrorKind;
+use crate::views::timetable::similar_trains::new_train::InvalidTrain;
 use crate::views::timetable::similar_trains::past_train::PastTrain;
 use models::prelude::*;
 use models::rolling_stock::RollingStock;
@@ -135,29 +137,24 @@ pub(in crate::views) struct Response {
     similar_trains: Vec<SimilarTrainItem>,
 }
 
-#[derive(Debug, thiserror::Error, EditoastError, derive_more::From)]
-#[editoast_error(base_id = "timetable:similar_trains")]
-enum SimilarTrainsError {
-    #[error(transparent)]
-    #[editoast_error(status = 400)]
-    InvalidPath(#[from] new_train::InvalidTrain),
-
-    #[error("Rolling stock '{rolling_stock_name}' does not exist")]
-    #[editoast_error(status = 400)]
-    RollingStockNotFound { rolling_stock_name: String },
-
-    #[error("Speed limit tag '{speed_limit_tag}' does not exist")]
-    #[editoast_error(status = 400)]
-    SpeedLimitNotFound { speed_limit_tag: String },
-
+#[derive(Debug, thiserror::Error, ViewError, From)]
+#[view_error(path = timetable::similar_trains)]
+pub(in crate::views) enum SimilarTrainsError {
     #[error("Trains traffic is empty")]
-    #[editoast_error(status = 400)]
+    #[view_error(status = NOT_FOUND)]
     EmptyTrainsTraffic,
-
-    #[error("Database error")]
-    #[editoast_error(status = 500)]
+    #[error("Rolling stock '{rolling_stock_name}' does not exist")]
+    #[view_error(status = BAD_REQUEST, context)]
+    RollingStockNotFound { rolling_stock_name: String },
+    #[error("Speed limit tag '{speed_limit_tag}' does not exist")]
+    #[view_error(status = BAD_REQUEST, context)]
+    SpeedLimitNotFound { speed_limit_tag: String },
+    #[error(transparent)]
+    #[view_error(status = BAD_REQUEST)]
+    InvalidTrain(#[from] InvalidTrain),
+    #[error(transparent)]
     #[from(forward)]
-    Database(models::Error),
+    Database(#[view_error] DatabaseError),
 }
 
 #[editoast_derive::route(Role::Stdcm)]
@@ -171,6 +168,7 @@ enum SimilarTrainsError {
             description = "A combination of reference train identifiers similar to the provided train",
             body = inline(Response),
         ),
+        SimilarTrainsError
     ),
 )]
 pub(in crate::views) async fn similar_trains(
@@ -184,14 +182,14 @@ pub(in crate::views) async fn similar_trains(
         rolling_stock,
         waypoints,
     }): Json<Request>,
-) -> Result<Json<Response>> {
+) -> Result<Json<Response>, SimilarTrainsError> {
     let mut conn = db_pool.get().await?;
 
     // Get trains traffic
     let traffic = trains_traffic.read().await;
     // If the train traffic is empty, finding a similar train is not possible
     if traffic.len() == 0 {
-        return Err(SimilarTrainsError::EmptyTrainsTraffic.into());
+        return Err(SimilarTrainsError::EmptyTrainsTraffic);
     }
 
     // Step 1: input validation and preprocessing
@@ -209,8 +207,7 @@ pub(in crate::views) async fn similar_trains(
             new_train::Waypoint::passing_by(id)
         }
     });
-    let new_train =
-        new_train::NewTrain::new(new_train_waypoints).map_err(SimilarTrainsError::from)?;
+    let new_train = new_train::NewTrain::new(new_train_waypoints)?;
 
     tracing::debug!(
         n_segments = new_train.segment_endpoints().count(),
@@ -373,14 +370,13 @@ async fn validate_rolling_stock_input(
         speed_limit_tag,
     }: &RollingStockCharacteristics,
     speed_limit_tag_ids: &SpeedLimitTagIds,
-) -> Result<()> {
+) -> Result<(), SimilarTrainsError> {
     if let Some(name) = name
         && !RollingStock::exists(conn, name.clone()).await?
     {
         return Err(SimilarTrainsError::RollingStockNotFound {
             rolling_stock_name: name.clone(),
-        }
-        .into());
+        });
     }
 
     if speed_limit_tag
@@ -389,8 +385,7 @@ async fn validate_rolling_stock_input(
     {
         return Err(SimilarTrainsError::SpeedLimitNotFound {
             speed_limit_tag: speed_limit_tag.as_ref().cloned().unwrap(),
-        }
-        .into());
+        });
     }
 
     Ok(())

@@ -315,11 +315,9 @@
       "TrainScheduleSetsNotFound": "'{{ids}}' train schedule sets not found",
       "not_found": "Timetable '{{timetable_id}}' could not be found",
       "similar_trains": {
-        "Database": "Internal error (database)",
-        "EmptyTrainsTraffic": "Trains traffic data are empty",
-        "InvalidPath": "Invalid path in schedule",
-        "RollingStockNotFound": "Rolling stock '{{rolling_stock_name}}' does not exist",
-        "SpeedLimitNotFound": "Speed limit tag '{{speed_limit_tag}}' does not exist"
+        "empty_trains_traffic": "Trains traffic data are empty",
+        "rolling_stock_not_found": "Rolling stock '{{rolling_stock_name}}' does not exist",
+        "speed_limit_not_found": "Speed limit tag '{{speed_limit_tag}}' does not exist"
       }
     },
     "towedrollingstocks": {
