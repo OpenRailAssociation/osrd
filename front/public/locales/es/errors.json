@@ -65,9 +65,7 @@
       }
     },
     "macro_note": {
-      "Database": "Error interno (base de datos)",
-      "NotFound": "No se encontró la nota «{{note_id}}»",
-      "WrongScenario": "La nota «{note_id}» no pertenece al escenario «{scenario_id}»"
+      "not_found": "No se encontró la nota «{{note_id}}»"
     },
     "not_found": "No se pudo encontrar la infraestructura «{{infra_id}}»",
     "paced_train": {

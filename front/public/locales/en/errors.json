@@ -150,18 +150,10 @@
       "UnsupportedTimetableType": "Hourly timetables are not supported."
     },
     "macro_node": {
-      "Database": "Internal error",
-      "NotFound": "Node {{node_id}} not found.",
-      "ScenarioNotFound": "Scenario '{{scenario_id}}' not found"
+      "not_found": "Node {{node_id}} not found."
     },
     "macro_note": {
-      "Database": "Internal error (database)",
-      "NotFound": "Note '{{note_id}}' not found.",
-      "ScenarioNotFound": "Scenario '{{scenario_id}}' not found",
-      "WrongScenario": "Note '{note_id}' does not belong to scenario '{scenario_id}'"
-    },
-    "match_macro_nodes": {
-      "scenario_not_found": "Scenario '{{scenario_id}}' not found"
+      "not_found": "Note '{{note_id}}' not found."
     },
     "model": {
       "ModelError": "Internal error (database query)"
@@ -221,6 +213,7 @@
       "NotFound": "Scenario not found",
       "StudyNotFound": "Study '{{study_id}}' not found"
     },
+    "scenario_not_found": "Scenario '{{scenario_id}}' not found",
     "search": {
       "ArgMissing": "Expected argument of type {{expected}} at position {{arg_pos}} is missing",
       "ArgTypeMismatch": "Expected argument of type {{expected}} at position {{arg_pos}}, but got {{actual}}",

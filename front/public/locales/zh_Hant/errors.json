@@ -18,6 +18,7 @@
       "panic": "程式異常終止（Panic）",
       "unhandled_add_case_here": "未預期的 JoinError 異常狀況"
     },
+    "ScenarioNotFound": "找不到情境「{{scenario_id}}」",
     "app_health": {
       "Core": "Core 服務發生錯誤",
       "Database": "資料庫錯誤",
@@ -143,18 +144,10 @@
       "UnsupportedTimetableType": "不支援整點時刻表。"
     },
     "macro_node": {
-      "Database": "內部錯誤",
-      "NotFound": "找不到節點 {{node_id}}。",
-      "ScenarioNotFound": "找不到情境「{{scenario_id}}」"
+      "not_found": "找不到節點 {{node_id}}。"
     },
     "macro_note": {
-      "Database": "內部錯誤（資料庫）",
-      "NotFound": "找不到註記「{{note_id}}」。",
-      "ScenarioNotFound": "找不到情境「{{scenario_id}}」",
-      "WrongScenario": "註記「{note_id}」不屬於情境「{scenario_id}」"
-    },
-    "match_macro_nodes": {
-      "scenario_not_found": "找不到情境「{{scenario_id}}」"
+      "not_found": "找不到註記「{{note_id}}」。"
     },
     "model": {
       "ModelError": "內部錯誤（資料庫查詢）"
