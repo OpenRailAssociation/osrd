@@ -63,7 +63,7 @@ export default function svgToReact(
     const svgWidth = parseInt(svgElement.getAttribute('width') ?? '0', 10);
     const svgHeight = parseInt(svgElement.getAttribute('height') ?? '0', 10);
     const svgViewBox = svgElement.getAttribute('viewBox');
-    const svgPath = svgElement.outerHTML
+    const svgPath = svgElement.innerHTML
       ?.split('\n')
       .map((line) => line.trim())
       .join('')
