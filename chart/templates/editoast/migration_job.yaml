@@ -8,7 +8,7 @@ metadata:
   labels:
     {{- toYaml ($mergedLabels | default dict) | nindent 4 }}
   annotations:
-    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook": post-install,pre-upgrade
     "helm.sh/hook-weight": "-5"
     "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
 spec:
@@ -33,7 +33,7 @@ spec:
             - |
               set -euo pipefail
               {{- with .Values.services.editoast.init.extend }}
-              {{- . | nindent 14 }}
+              {{- . | replace "$" "$$" | nindent 14 }}
               {{- end }}
               fga_migrations apply && diesel migration run
           env:
