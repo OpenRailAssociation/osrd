@@ -17,7 +17,7 @@ const StdcmDefaultCard = ({
   onClick,
   disabled = false,
   className = '',
-  testIdPrefix = '',
+  testIdPrefix,
   tooltip,
 }: StdcmCardProps) => (
   <div title={tooltip} style={{ display: 'contents' }}>
