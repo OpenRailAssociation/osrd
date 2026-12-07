@@ -7,14 +7,20 @@ import { REQUIRED_USER_ROLES_FOR } from '../../../common/authorization/roleBaseA
 import { useModal } from '../../../common/BootstrapSNCF/ModalSNCF';
 
 type AddNewCardProps = {
-  testId: string;
+  testIdPrefix: string;
   className: string;
   modalComponent?: ReactNode;
   item: 'project' | 'study' | 'scenario';
   onOpenModal?: () => void;
 };
 
-const AddNewCard = ({ testId, className, modalComponent, item, onOpenModal }: AddNewCardProps) => {
+const AddNewCard = ({
+  testIdPrefix,
+  className,
+  modalComponent,
+  item,
+  onOpenModal,
+}: AddNewCardProps) => {
   const { t } = useTranslation('operational-studies');
   const { openModal } = useModal();
 
@@ -24,7 +30,7 @@ const AddNewCard = ({ testId, className, modalComponent, item, onOpenModal }: Ad
 
   return (
     <div
-      data-testid={testId}
+      data-testid={testIdPrefix}
       className={className}
       {...(!newProjectStudyScenarioAllowed && { 'aria-disabled': true })}
       role="button"

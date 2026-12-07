@@ -211,7 +211,7 @@ const StdcmConsist = ({
         }
         disabled={disabled}
         className="consist"
-        testId="consist"
+        testIdPrefix="consist"
       >
         <div className="traction-engine">
           <ComboBox

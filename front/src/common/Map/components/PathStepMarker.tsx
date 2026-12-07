@@ -37,7 +37,7 @@ export type PathStepsMarkerProps = {
   markerIndicator: string;
   name?: string;
   coordinates: Position;
-  testId?: string;
+  testIdPrefix?: string;
   markerState?: PATH_STEP_MARKER_STATE;
   draggable?: boolean;
   isSelected?: boolean;
@@ -53,7 +53,7 @@ const PathStepMarker = ({
   markerIndicator,
   name,
   coordinates,
-  testId,
+  testIdPrefix,
   markerState = PATH_STEP_MARKER_STATE.REST,
   draggable,
   isSelected,
@@ -99,7 +99,7 @@ const PathStepMarker = ({
     >
       <div
         className={cx('path-step-marker', { draggable, dragging: isDragging })}
-        data-testid={testId}
+        data-testid={testIdPrefix}
       >
         <img src={MARKER_IMAGES[effectiveMarkerState]} alt={MARKER_IMAGES[effectiveMarkerState]} />
         <span className={cx('indicator', effectiveMarkerState)}>{markerIndicator}</span>

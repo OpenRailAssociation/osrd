@@ -43,7 +43,7 @@ type IconConfig = {
   icon: React.ReactNode;
   action: () => void;
   className?: string;
-  testId?: string;
+  testIdPrefix?: string;
 };
 
 export type InputProps = React.InputHTMLAttributes<HTMLInputElement> &
@@ -142,7 +142,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
                 className={iconConfig?.className}
                 onClick={iconConfig.action}
                 data-testid={
-                  iconConfig.testId ?? (testIdPrefix ? `${testIdPrefix}-icon` : undefined)
+                  iconConfig.testIdPrefix ?? (testIdPrefix ? `${testIdPrefix}-icon` : undefined)
                 }
               >
                 {iconConfig.icon}

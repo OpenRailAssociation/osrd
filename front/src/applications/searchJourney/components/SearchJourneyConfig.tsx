@@ -41,7 +41,7 @@ const SearchJourneyConfig = () => {
           name={t('origin.title')}
           className="extremity"
           tip="bottom"
-          testId="search-journey-card-origin"
+          testIdPrefix="search-journey-card-origin"
         >
           <SearchJourneyOperationalPoint field="origin" operationalPoint={origin} />
           <SearchJourneyStartTime />
@@ -49,7 +49,7 @@ const SearchJourneyConfig = () => {
         <StdcmCard
           name={t('destination.title')}
           className="extremity"
-          testId="search-journey-card-destination"
+          testIdPrefix="search-journey-card-destination"
         >
           <SearchJourneyOperationalPoint field="destination" operationalPoint={destination} />
         </StdcmCard>

@@ -21,7 +21,7 @@ const StdcmOrigin = ({ disabled = false, onItineraryChange }: StdcmItineraryProp
       className="extremity"
       disabled={disabled}
       tip="bottom"
-      testId="stdcm-card-origin"
+      testIdPrefix="stdcm-card-origin"
     >
       <StdcmOperationalPoint
         operationalPoint={origin.operationalPoint}
