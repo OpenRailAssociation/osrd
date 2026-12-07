@@ -41,7 +41,7 @@ import {
 import useOccupancyZoneDrop from '../../hooks/useOccupancyZoneDrop';
 import BoardWrapper from '../BoardWrapper';
 import SimulationResultsExport from './SimulationResultsExport';
-import SimulationResultsMap from './SimulationResultsMap';
+import SimulationResultsMap, { MAP_ID } from './SimulationResultsMap';
 
 // TODO: SimulationResults should be dropped and boards embedded directly inside ScenarioContent (see comments in #17091)
 export const HIDDEN_CHART_TOP_HEIGHT = 23;
@@ -108,8 +108,6 @@ const SimulationResults = ({
   );
 
   const [SDDHeight, setSDDHeight] = useState(SDD_INITIAL_HEIGHT);
-
-  const [mapCanvas, setMapCanvas] = useState<string>();
 
   const [trainScheduleProjections, setTrainScheduleProjections] = useState<TrainSpaceTimeData[]>(
     []
@@ -361,7 +359,7 @@ const SimulationResults = ({
                   simulation={simulationResults.simulation}
                   pathProperties={simulationResults.pathProperties}
                   rollingStock={simulationResults.rollingStock}
-                  mapCanvas={mapCanvas}
+                  mapId={MAP_ID}
                 />
               </div>
             )
@@ -427,7 +425,6 @@ const SimulationResults = ({
               simulationResults?.isValid ? simulationResults.pathProperties : undefined
             }
             pathfindingResults={simulationResults?.isValid ? simulationResults.path : undefined}
-            setMapCanvas={setMapCanvas}
           />
         </div>
       </BoardWrapper>

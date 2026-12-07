@@ -3,6 +3,7 @@ import { Download, File } from '@osrd-project/ui-icons';
 import { pdf } from '@react-pdf/renderer';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
+import html2canvas from 'html2canvas';
 
 import type {
   OperationalPointWithTimeAndSpeed,
@@ -27,8 +28,15 @@ const exportTrainPDF = async (
   rollingStock: LightRollingStockWithLiveries,
   operationalPoints: OperationalPointWithTimeAndSpeed[],
   t: TFunction<'stdcm'>,
-  mapCanvas?: string
+  mapId?: string
 ) => {
+  let mapCanvas: string | undefined;
+  if (mapId) {
+    const mapElement = document.getElementById(mapId)!;
+    const canvas = await html2canvas(mapElement);
+    mapCanvas = canvas.toDataURL();
+  }
+
   const doc = (
     <SimulationReportSheet
       path={path}
@@ -69,7 +77,7 @@ type SimulationResultsExportProps = {
   simulation: SimulationResponseSuccess;
   pathProperties: PathPropertiesFormatted;
   rollingStock: LightRollingStockWithLiveries;
-  mapCanvas?: string;
+  mapId?: string;
 };
 
 const SimulationResultsExport = ({
@@ -79,7 +87,7 @@ const SimulationResultsExport = ({
   simulation,
   pathProperties,
   rollingStock,
-  mapCanvas,
+  mapId,
 }: SimulationResultsExportProps) => {
   const { t } = useTranslation('operational-studies');
   const { t: tSimulationReportSheet } = useTranslation('stdcm');
@@ -98,7 +106,7 @@ const SimulationResultsExport = ({
             rollingStock,
             operationalPoints,
             tSimulationReportSheet,
-            mapCanvas
+            mapId
           )
         }
         variant="Quiet"
