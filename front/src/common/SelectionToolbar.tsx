@@ -13,7 +13,7 @@ type SelectionToolbarProps = {
   onDeselectAll: () => void;
   onDelete: () => void;
   item: 'project' | 'study' | 'scenario';
-  dataTestId: string;
+  testIdPrefix: string;
 };
 
 const SelectionToolbar = ({
@@ -21,7 +21,7 @@ const SelectionToolbar = ({
   onDeselectAll,
   onDelete,
   item,
-  dataTestId,
+  testIdPrefix,
 }: SelectionToolbarProps) => {
   const { t } = useTranslation('operational-studies');
   const { openModal } = useModal();
@@ -48,7 +48,7 @@ const SelectionToolbar = ({
         <span className="ml-2">{t('operational-studies-management.unselect-all')}</span>
       </button>
       <button
-        data-testid={dataTestId}
+        data-testid={testIdPrefix}
         className="btn btn-sm btn-danger"
         type="button"
         onClick={openDeleteItemsModal}

@@ -305,7 +305,7 @@ const CurveParamSelectors = ({
             selectNewItem: updateComfortLevelsList,
             disabled: !selectedTractionMode,
           }}
-          dataTestId="comfort-level-selector"
+          testIdPrefix="comfort-level-selector"
         />
       </div>
       <div className="selector-container">
@@ -325,7 +325,7 @@ const CurveParamSelectors = ({
             addNewItemButtonText: t('rollingStock.addNewTractionMode'),
             selectNewItem: updateTractionModesList,
           }}
-          dataTestId="traction-mode-selector"
+          testIdPrefix="traction-mode-selector"
         />
       </div>
       {selectedTractionMode && selectedTractionMode !== THERMAL_TRACTION_IDENTIFIER && (
@@ -349,7 +349,7 @@ const CurveParamSelectors = ({
                 options: compact(EP_BY_MODE[selectedTractionMode as keyof ElectricalProfileByMode]),
                 selectNewItem: updateElectricalProfilesList,
               }}
-              dataTestId="electrical-profile-selector"
+              testIdPrefix="electrical-profile-selector"
             />
           </div>
           <div className="selector-container">
@@ -373,7 +373,7 @@ const CurveParamSelectors = ({
                 selectNewItem: updatePowerRestrictionsList,
                 customOnClick: openPowerRestrictionGridModal,
               }}
-              dataTestId="power-restriction-selector"
+              testIdPrefix="power-restriction-selector"
             />
             {isWarningNb > 0 && (
               <div className="warning-message text-secondary">

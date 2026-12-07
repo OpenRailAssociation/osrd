@@ -285,12 +285,12 @@ const TimesStopsTable = ({
     info,
     showPolarity,
     editable,
-    dataTestId,
+    testIdPrefix,
   }: {
     info: CellContext<TimesStopsTableFeatures, TimesStopsRow, MarginValue | undefined>;
     showPolarity?: boolean;
     editable?: boolean;
-    dataTestId: string;
+    testIdPrefix: string;
   }) => {
     const { allRows } = info.table.options.meta!;
     const isLastRow = info.row.index === allRows.length - 1;
@@ -300,7 +300,7 @@ const TimesStopsTable = ({
     const marginValue = info.getValue() ?? null;
     return (
       <MarginCell
-        data-testid={dataTestId}
+        data-testid={testIdPrefix}
         marginValue={marginValue}
         showPolarity={showPolarity}
         editable={editable}
@@ -872,7 +872,7 @@ const TimesStopsTable = ({
           cell: (info) =>
             returnMarginCell({
               info,
-              dataTestId: 'computed-theoretical-margin',
+              testIdPrefix: 'computed-theoretical-margin',
             }),
           meta: {
             className: 'col-computed-theoretical-margin computed computed-margin',
@@ -882,7 +882,7 @@ const TimesStopsTable = ({
         columnHelper.accessor('realMargin', {
           header: () => t('realMargin'),
           cell: (info) =>
-            returnMarginCell({ info, dataTestId: 'real-margin', showPolarity: !isValid }),
+            returnMarginCell({ info, testIdPrefix: 'real-margin', showPolarity: !isValid }),
           meta: {
             className: 'col-real-margin computed computed-margin',
             title: t('realMargin'),
@@ -894,7 +894,7 @@ const TimesStopsTable = ({
             returnMarginCell({
               info,
               showPolarity: true,
-              dataTestId: 'margins-difference',
+              testIdPrefix: 'margins-difference',
             }),
           meta: {
             className: 'col-margins-difference computed computed-margin',

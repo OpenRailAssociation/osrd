@@ -335,7 +335,7 @@ const TimetableBoardWrapper = ({
   }, [handleCut]);
 
   return (
-    <BoardWrapper withFooter name={computedTrainLabel()} dataTestId="timetable-board-wrapper">
+    <BoardWrapper withFooter name={computedTrainLabel()} testIdPrefix="timetable-board-wrapper">
       <Timetable
         selectedTrainScheduleIds={selectedTrainScheduleIds}
         setSelectedTrainScheduleIds={setSelectedTrainScheduleIds}

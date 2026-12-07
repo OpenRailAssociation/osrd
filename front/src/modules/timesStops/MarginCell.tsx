@@ -81,7 +81,7 @@ const MarginCellEditable = ({
   isInherited = false,
   isFirstRow = false,
   onCommit,
-  'data-testid': dataTestId,
+  'data-testid': testIdPrefix,
 }: {
   initialValue: MarginValue | null;
   isInherited: boolean;
@@ -137,7 +137,7 @@ const MarginCellEditable = ({
           'hover-switch': !!raw && isInherited,
           inherited: isInherited,
         })}
-        data-testid={dataTestId}
+        data-testid={testIdPrefix}
         role="button"
         onClick={!isInherited ? () => startEditing() : undefined}
         tabIndex={0}
@@ -149,7 +149,7 @@ const MarginCellEditable = ({
   }
 
   return (
-    <div className="margin-cell edit" data-testid={dataTestId}>
+    <div className="margin-cell edit" data-testid={testIdPrefix}>
       {isEmpty && <CellPlaceholder onClick={() => inputRef.current?.focus()} />}
       <input
         type="text"
@@ -204,7 +204,7 @@ const MarginCellEditable = ({
 const MarginCellReadOnly = ({
   showPolarity = false,
   marginValue,
-  'data-testid': dataTestId,
+  'data-testid': testIdPrefix,
 }: {
   showPolarity?: boolean;
   marginValue: MarginValue | null;
@@ -220,7 +220,7 @@ const MarginCellReadOnly = ({
   const seconds = String(rounded % 60).padStart(2, '0');
 
   return (
-    <div className="mono margin-cell" data-testid={dataTestId}>
+    <div className="mono margin-cell" data-testid={testIdPrefix}>
       {showPolarity && <span>{!isZero && polarity}</span>}
       <span>{minutes}</span>
       <span className="unit-letter">m</span>
@@ -237,7 +237,7 @@ const MarginCell = ({
   isInherited = false,
   isFirstRow = false,
   onCommit,
-  'data-testid': dataTestId,
+  'data-testid': testIdPrefix,
 }: {
   marginValue: MarginValue | null;
   editable?: boolean;
@@ -253,13 +253,13 @@ const MarginCell = ({
       isInherited={isInherited}
       isFirstRow={isFirstRow}
       onCommit={onCommit}
-      data-testid={dataTestId}
+      data-testid={testIdPrefix}
     />
   ) : (
     <MarginCellReadOnly
       showPolarity={showPolarity}
       marginValue={marginValue}
-      data-testid={dataTestId}
+      data-testid={testIdPrefix}
     />
   );
 export default MarginCell;

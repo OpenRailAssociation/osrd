@@ -376,7 +376,7 @@ const StudyView = () => {
             onDeselectAll={() => setSelectedScenarioIds([])}
             onDelete={handleDeleteScenario}
             item="scenario"
-            dataTestId="delete-scenario-button"
+            testIdPrefix="delete-scenario-button"
           />
         )}
 

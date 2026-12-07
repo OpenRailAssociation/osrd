@@ -5,11 +5,11 @@ import cx from 'classnames';
 export type SwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
   label?: string;
   size?: 'xs' | 'sm' | 'md';
-  dataTestId?: string;
+  testIdPrefix?: string;
 };
 
 const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
-  ({ label, size, id: providedId, dataTestId, ...rest }, ref) => {
+  ({ label, size, id: providedId, testIdPrefix, ...rest }, ref) => {
     const generatedId = React.useId();
     const id = providedId ?? generatedId;
 
@@ -18,7 +18,7 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
         className={cx('ui-switch', { [`size-${size}`]: size, 'with-label': !!label })}
         htmlFor={id}
       >
-        <input ref={ref} id={id} type="checkbox" data-testid={dataTestId} {...rest} />
+        <input ref={ref} id={id} type="checkbox" data-testid={testIdPrefix} {...rest} />
         {label && <div className="label">{label}</div>}
       </label>
     );

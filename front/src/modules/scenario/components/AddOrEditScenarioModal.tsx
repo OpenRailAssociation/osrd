@@ -392,7 +392,7 @@ const AddOrEditScenarioModal = ({
             label={t('main.scenarioTags')}
             tokens={currentScenario.tags || []}
             onChange={(newTags) => handleScenarioInputChange('tags', newTags)}
-            dataTestId="scenarioTags"
+            testIdPrefix="scenarioTags"
             /* eslint-disable-next-line jsx-a11y/no-autofocus */
             autoFocus={fieldToFocus === 'tags'}
           />
@@ -450,7 +450,7 @@ const AddOrEditScenarioModal = ({
             {!editionMode && electricalProfilOptions.length > 1 && (
               <Select
                 id="electricalProfileSet"
-                dataTestId="electrical-profile-select"
+                testIdPrefix="electrical-profile-select"
                 label={t('main.electricalProfileSet')}
                 value={selectedValue}
                 options={electricalProfilOptions.map((e) => ({

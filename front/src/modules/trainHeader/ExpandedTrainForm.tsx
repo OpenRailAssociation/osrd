@@ -563,7 +563,7 @@ const ExpandedTrainForm = ({
         <div className="train-category">
           <Select
             id="train-header-category-select"
-            dataTestId="train-header-category-select"
+            testIdPrefix="train-header-category-select"
             label={t('manageTrainSchedule.trainHeader.form.trainCategory')}
             small
             placeholder={t('translation:rollingStock.categoriesOptions.none')}
@@ -586,7 +586,7 @@ const ExpandedTrainForm = ({
         <div className="train-composition-code">
           <Select
             id="train-header-composition-code-select"
-            dataTestId="train-header-composition-code-select"
+            testIdPrefix="train-header-composition-code-select"
             label={t('manageTrainSchedule.trainHeader.form.compositionCode')}
             small
             placeholder={t('manageTrainSchedule.noSpeedLimitByTag')}
@@ -600,7 +600,7 @@ const ExpandedTrainForm = ({
         <div className="train-recovery-margin">
           <Select
             id="train-header-recovery-margin-select"
-            dataTestId="train-header-recovery-margin-select"
+            testIdPrefix="train-header-recovery-margin-select"
             label={t('manageTrainSchedule.trainHeader.form.recoveryMargin')}
             small
             value={selectedConstraintDistributionOption}
@@ -615,7 +615,7 @@ const ExpandedTrainForm = ({
         <div className="train-comfort">
           <Select
             id="train-header-comfort-select"
-            dataTestId="train-header-comfort-select"
+            testIdPrefix="train-header-comfort-select"
             label={t('manageTrainSchedule.trainHeader.form.comfort')}
             small
             value={selectedComfortOption}
@@ -628,7 +628,7 @@ const ExpandedTrainForm = ({
         <div className="train-electric-profile loose-field">
           <Switch
             id="train-header-electric-profile-input"
-            dataTestId="train-header-electric-profile-checkbox"
+            testIdPrefix="train-header-electric-profile-checkbox"
             checked={fields.use_electrical_profiles ?? false}
             label={t('manageTrainSchedule.trainHeader.form.electricalProfiles')}
             onChange={(event) => {
@@ -639,7 +639,7 @@ const ExpandedTrainForm = ({
         <div className="train-tags">
           <TokenInput
             small
-            dataTestId="train-header-tags"
+            testIdPrefix="train-header-tags"
             label={t('manageTrainSchedule.trainHeader.form.tags')}
             tokens={fields.labels}
             onChange={(tokens) => {
@@ -663,11 +663,11 @@ const ExpandedTrainForm = ({
           message={t('manageTrainSchedule.trainHeader.pathChanged')}
           type="info"
           onClose={resetPathJustChanged}
-          dataTestId="train-header-path-changed-banner"
+          testIdPrefix="train-header-path-changed-banner"
         />
       )}
       {categoryWarning && (
-        <Banner message={categoryWarning} dataTestId="train-header-category-warning-banner" />
+        <Banner message={categoryWarning} testIdPrefix="train-header-category-warning-banner" />
       )}
     </div>
   );
