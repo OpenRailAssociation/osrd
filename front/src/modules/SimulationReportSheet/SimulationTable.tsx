@@ -13,8 +13,8 @@ import styles from './styles/SimulationReportStyleSheet';
 import type { SimulationTableRow } from './types';
 
 const forcedStopTypeIcons = {
-  GENERAL_STOP: generalStopIcon,
-  OVERTAKE: overtakeIcon,
+  INFRA_FORCED_STOP: generalStopIcon,
+  INFRA_OVERTAKE_STOP: overtakeIcon,
 };
 
 type SimulationTableProps = {

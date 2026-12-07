@@ -99,7 +99,7 @@ const StdcmResultsTable = ({
               {index + 1}
               {step.forcedStopType && (
                 <div className="forced-stop-icon">
-                  {step.forcedStopType === 'GENERAL_STOP' ? <GeneralStop /> : <Overtake />}
+                  {step.forcedStopType === 'INFRA_FORCED_STOP' ? <GeneralStop /> : <Overtake />}
                 </div>
               )}
               {step.isBackTrack && (

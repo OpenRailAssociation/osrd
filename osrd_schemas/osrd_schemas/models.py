@@ -2630,8 +2630,8 @@ class Endpoint(Enum):
 
 
 class ForcedStopType(Enum):
-    GENERAL_STOP = "GENERAL_STOP"
-    OVERTAKE = "OVERTAKE"
+    INFRA_FORCED_STOP = "INFRA_FORCED_STOP"
+    INFRA_OVERTAKE_STOP = "INFRA_OVERTAKE_STOP"
 
 
 class Identifier(RootModel[StrictStr]):
