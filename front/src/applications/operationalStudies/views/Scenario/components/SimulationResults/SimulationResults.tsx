@@ -247,7 +247,7 @@ const SimulationResults = ({
           items={[
             {
               title: t('simulationResults.manchetteSettings.waypointsVisibility'),
-              dataTestID: 'manchette-waypoints-visibility-button',
+              testIdPrefix: 'manchette-waypoints-visibility-button',
               icon: <Eye />,
               onClick: () => {
                 setWaypointsPanelIsOpen(true);

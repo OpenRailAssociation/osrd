@@ -105,7 +105,7 @@ const StdcmLoader = ({
         <h2>{t(loadingStatusLabelKey)}</h2>
         <div className="stdcm-loader__cancel-btn">
           <Button
-            dataTestID="cancel-simulation-button"
+            testIdPrefix="cancel-simulation-button"
             variant="Cancel"
             label={t('simulation.stopCalculation')}
             size="small"

@@ -10,7 +10,7 @@ export type OSRDMenuItem = {
   onMouseLeave?: () => void;
   disabled?: boolean;
   disabledMessage?: string;
-  dataTestID?: string;
+  testIdPrefix?: string;
   className?: string;
 };
 
@@ -31,7 +31,7 @@ const OSRDMenu = ({ menuRef, items, className }: OSRDMenuProps) => (
         onClick,
         onMouseEnter,
         onMouseLeave,
-        dataTestID,
+        testIdPrefix,
         className: itemClassName,
       }) => (
         <button
@@ -46,7 +46,7 @@ const OSRDMenu = ({ menuRef, items, className }: OSRDMenuProps) => (
           onClick={disabled ? undefined : onClick}
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
-          data-testid={dataTestID}
+          data-testid={testIdPrefix}
         >
           <span className="icon">{icon}</span>
           <span>{title}</span>

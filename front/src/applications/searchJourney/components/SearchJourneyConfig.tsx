@@ -55,7 +55,7 @@ const SearchJourneyConfig = () => {
         </StdcmCard>
         <div className="search-journey-launch-request">
           <Button
-            dataTestID="search-journey-launch-request-button"
+            testIdPrefix="search-journey-launch-request-button"
             label={t('search.button')}
             onClick={launchSearchJourneyRequest}
             isDisabled={!isFormComplete || isPending}

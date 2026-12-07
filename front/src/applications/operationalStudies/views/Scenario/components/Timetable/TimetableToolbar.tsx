@@ -204,7 +204,7 @@ const TimetableToolbar = ({
           <MenuTriggerButton
             buttonProps={{
               icon: <Download />,
-              dataTestID: 'scenarios-import-train-schedule-button',
+              testIdPrefix: 'scenarios-import-train-schedule-button',
               title: t('timetable.importTimetableNetworkGraphItem'),
               className: 'import-button',
             }}
@@ -213,13 +213,13 @@ const TimetableToolbar = ({
                 {
                   icon: <File />,
                   title: t('timetable.importTimetableNetworkGraphFromFile'),
-                  dataTestID: 'scenarios-import-timetable-by-file',
+                  testIdPrefix: 'scenarios-import-timetable-by-file',
                   onClick: () => openTimetableImportModal(),
                 },
                 {
                   icon: <Book />,
                   title: t('timetable.importTimetableNetworkGraphFromCatalog'),
-                  dataTestID: 'scenarios-import-timetable-by-catalog',
+                  testIdPrefix: 'scenarios-import-timetable-by-catalog',
                   onClick: () => setTrainScheduleSetsCatalogModalIsOpen(true),
                 },
               ],

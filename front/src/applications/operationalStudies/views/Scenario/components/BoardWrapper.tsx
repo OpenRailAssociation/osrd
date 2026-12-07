@@ -55,7 +55,7 @@ const BoardWrapper = ({
         </span>
         <MenuTriggerButton
           buttonProps={{
-            dataTestID: 'board-header-button',
+            testIdPrefix: 'board-header-button',
             disabled: items.length === 0,
           }}
           menuProps={{ items }}

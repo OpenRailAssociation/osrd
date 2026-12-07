@@ -90,7 +90,7 @@ const CollapsedTrainOverview = ({
           variant="Quiet"
           onClick={onItineraryOpened}
           size="small"
-          dataTestID="train-header-itinerary-button"
+          testIdPrefix="train-header-itinerary-button"
         />
       </div>
       <button

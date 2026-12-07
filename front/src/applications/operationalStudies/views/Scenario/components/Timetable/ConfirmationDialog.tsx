@@ -63,7 +63,7 @@ const ConfirmationDialog = ({
               onClick={handleConfirm}
               isLoading={loading}
               variant="Destructive"
-              dataTestID={submitDataTestID}
+              testIdPrefix={submitDataTestID}
             />
           </div>
         </>

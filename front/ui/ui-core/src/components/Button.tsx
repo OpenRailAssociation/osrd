@@ -13,7 +13,7 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick
   leadingIcon?: ReactNode;
   counter?: number | null;
   size?: ButtonSize;
-  dataTestID?: string;
+  testIdPrefix?: string;
   onClick: () => void;
 };
 
@@ -26,7 +26,7 @@ const Button = ({
   counter = null,
   size = 'large',
   onClick,
-  dataTestID,
+  testIdPrefix,
   ...btnAttrs
 }: ButtonProps) => {
   const handleClick = () => {
@@ -47,7 +47,7 @@ const Button = ({
           loading: isLoading,
         }
       )}
-      data-testid={dataTestID}
+      data-testid={testIdPrefix}
       onClick={handleClick}
       disabled={isDisabled || isLoading}
     >

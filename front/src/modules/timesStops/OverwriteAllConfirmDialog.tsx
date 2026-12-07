@@ -29,13 +29,13 @@ const OverwriteAllConfirmDialog = ({
           variant="Cancel"
           label={t('cancel')}
           onClick={onCancel}
-          dataTestID="overwrite-all-confirm-cancel-button"
+          testIdPrefix="overwrite-all-confirm-cancel-button"
         />
         <Button
           variant="Destructive"
           label={t('confirm')}
           onClick={onConfirm}
-          dataTestID="overwrite-all-confirm-confirm-button"
+          testIdPrefix="overwrite-all-confirm-confirm-button"
         />
       </div>
     ),

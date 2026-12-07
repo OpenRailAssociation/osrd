@@ -383,7 +383,7 @@ const StdcmConfig = ({
               />
             )}
             <Button
-              dataTestID="launch-simulation-button"
+              testIdPrefix="launch-simulation-button"
               className={cx({
                 'fade-out': !isDebugMode && !showBtnToLaunchSimulation,
               })}

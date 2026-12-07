@@ -85,7 +85,7 @@ const RoundTripsModalCard = ({
   const menuItems: Record<string, OSRDMenuItem> = useMemo(
     () => ({
       restore: {
-        dataTestID: 'round-trips-restore-menu-item',
+        testIdPrefix: 'round-trips-restore-menu-item',
         title: t('restore'),
         icon: <BsXCircleFill />,
         onClick: () => {
@@ -94,7 +94,7 @@ const RoundTripsModalCard = ({
         },
       },
       setOneWay: {
-        dataTestID: 'round-trips-set-one-way-menu-item',
+        testIdPrefix: 'round-trips-set-one-way-menu-item',
         title: t('setOneWay'),
         icon: <ArrowRight />,
         onClick: () => {
@@ -103,7 +103,7 @@ const RoundTripsModalCard = ({
         },
       },
       pickReturn: {
-        dataTestID: 'round-trips-pick-return-menu-item',
+        testIdPrefix: 'round-trips-pick-return-menu-item',
         title: t('pickReturn'),
         icon: <ArrowSwitch />,
         onClick: () => {

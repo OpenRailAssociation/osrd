@@ -56,7 +56,7 @@ const useWaypointMenu = (
 
   const menuItems: OSRDMenuItem[] = [
     {
-      dataTestID: 'hide-waypoint-menu-button',
+      testIdPrefix: 'hide-waypoint-menu-button',
       title: t('simulationResults.waypointMenu.hide'),
       icon: <EyeClosed />,
       disabled: filteredWaypoints ? filteredWaypoints.length <= 2 : false,
@@ -97,7 +97,7 @@ const useWaypointMenu = (
       const isDeployed = deployedWaypoints.has(activeWaypointId);
 
       menuItems.push({
-        dataTestID: 'occupancy-menu-button',
+        testIdPrefix: 'occupancy-menu-button',
         title: isDeployed
           ? t('simulationResults.waypointMenu.hideOccupancy')
           : t('simulationResults.waypointMenu.showOccupancy'),
