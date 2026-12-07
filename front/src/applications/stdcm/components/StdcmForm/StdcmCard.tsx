@@ -43,7 +43,10 @@ const StdcmCard = ({
         {title}
       </div>
     )}
-    <div data-testid={`${testIdPrefix}-card-body`} className={cx('stdcm-card__body', className)}>
+    <div
+      data-testid={testIdPrefix ? `${testIdPrefix}-card-body` : undefined}
+      className={cx('stdcm-card__body', className)}
+    >
       {children}
     </div>
   </div>
