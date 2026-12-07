@@ -271,4 +271,20 @@ mod tests {
         assert_eq!(Some(1234), op.uic);
         assert_eq!("TRI", op.main_code);
     }
+
+    #[test]
+    #[should_panic]
+    // When the OpenStreetMap geometry has bad geometries, it can generate invalid switches.
+    // We want to make sure that the app panics instead of generating such switches.
+    // It seems to mostly happens when objects are incorrect tagged as railway=rail.
+    fn panic_on_invalid_geometry() {
+        let output = tempfile::NamedTempFile::new().unwrap();
+
+        let _ = osm_to_railjson(
+            "src/tests/geometry_generating_invalid_switches.osm.pbf".into(),
+            output.path().into(),
+            false,
+            None,
+        );
+    }
 }
