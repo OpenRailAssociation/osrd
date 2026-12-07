@@ -6,6 +6,7 @@ use diesel::query_builder::AstPass;
 use diesel::query_builder::Query;
 use diesel::query_builder::QueryFragment;
 use diesel::query_builder::QueryId;
+use diesel::query_dsl::RunQueryDslSupport;
 use diesel::sql_types::BigInt;
 use diesel::sql_types::Untyped;
 use diesel_async::RunQueryDsl as _;
@@ -17,6 +18,8 @@ struct PaginatedQuery<Q> {
     limit: i64,
     offset: i64,
 }
+
+impl<Q> RunQueryDslSupport for PaginatedQuery<Q> {}
 
 #[derive(QueryableByName)]
 struct RowWithCount<T: QueryableByName<Pg>> {
