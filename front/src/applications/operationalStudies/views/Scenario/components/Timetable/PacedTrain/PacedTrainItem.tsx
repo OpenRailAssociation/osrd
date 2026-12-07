@@ -383,9 +383,9 @@ const PacedTrainItem = ({
             </div>
 
             {isOccurrencesListOpen ? (
-              <ChevronDown dataTestId="toggle-icon-close" className="toggle-icon center-icon" />
+              <ChevronDown testIdPrefix="toggle-icon-close" className="toggle-icon center-icon" />
             ) : (
-              <ChevronRight dataTestId="toggle-icon-open" className="toggle-icon center-icon" />
+              <ChevronRight testIdPrefix="toggle-icon-open" className="toggle-icon center-icon" />
             )}
           </div>
           <div

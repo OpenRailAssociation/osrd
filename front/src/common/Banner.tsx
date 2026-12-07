@@ -6,7 +6,7 @@ type BannerProps = {
   type?: BannerType;
   message?: string;
   onClose?: () => void;
-  dataTestId?: string;
+  testIdPrefix?: string;
 };
 
 const iconByType = {
@@ -15,11 +15,11 @@ const iconByType = {
   info: <Info variant="fill" size="lg" className="banner-icon info" />,
 };
 
-const Banner = ({ type = 'warning', message, onClose, dataTestId }: BannerProps) => {
+const Banner = ({ type = 'warning', message, onClose, testIdPrefix }: BannerProps) => {
   const icon = iconByType[type];
 
   return (
-    <div className={`banner ${type}`} data-testid={dataTestId}>
+    <div className={`banner ${type}`} data-testid={testIdPrefix}>
       {icon}
       <span className={`banner-text ${type}`}>{message}</span>
       {onClose && (
@@ -27,7 +27,7 @@ const Banner = ({ type = 'warning', message, onClose, dataTestId }: BannerProps)
           className={`banner-close-button ${type}`}
           onClick={onClose}
           type="button"
-          data-testid={dataTestId ? `${dataTestId}-close-button` : undefined}
+          data-testid={testIdPrefix ? `${testIdPrefix}-close-button` : undefined}
         >
           <X />
         </button>

@@ -155,7 +155,7 @@ const Selector = <
       selectNewItem: (arg: NonNullable<T>) => void;
       customOnClick?: () => void;
     };
-    dataTestId?: string;
+    testIdPrefix?: string;
   }>
 ) => {
   const {
@@ -169,13 +169,13 @@ const Selector = <
     onItemRemoved,
     extraColumn,
     selectNewItemButtonProps,
-    dataTestId,
+    testIdPrefix,
   } = props;
 
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
   return (
-    <div className="selector" data-testid={dataTestId}>
+    <div className="selector" data-testid={testIdPrefix}>
       <div className={`selector-title ${borderClass} pl-1 pb-1`}>
         <h2 className="mb-0 text-blue">{title}</h2>
       </div>

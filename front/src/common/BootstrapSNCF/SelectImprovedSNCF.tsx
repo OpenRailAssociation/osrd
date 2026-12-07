@@ -17,7 +17,7 @@ type SelectProps<T> = {
   withNewValueInput?: boolean;
   addButtonTitle?: string;
   bgWhite?: boolean;
-  dataTestId?: string;
+  testIdPrefix?: string;
   isOpened?: boolean;
   setSelectVisibility?: (arg: boolean) => void;
   noTogglingHeader?: boolean;
@@ -35,7 +35,7 @@ function SelectImproved<T extends string | SelectOptionObject>({
   withNewValueInput,
   addButtonTitle = 'Add',
   bgWhite,
-  dataTestId,
+  testIdPrefix,
   blockMenu = false,
   isOpened = false,
   setSelectVisibility,
@@ -145,7 +145,7 @@ function SelectImproved<T extends string | SelectOptionObject>({
     <div
       ref={dropdownRef}
       className={cx({ 'd-flex align-items-baseline': inline })}
-      data-testid={dataTestId}
+      data-testid={testIdPrefix}
     >
       {label && (
         <label htmlFor="select1" className={cx({ 'pr-2': inline })}>

@@ -24,7 +24,7 @@ type BoardWrapperProps = {
   items?: OSRDMenuItem[];
   withFooter?: boolean;
   footerClass?: string;
-  dataTestId?: string;
+  testIdPrefix?: string;
   resizable?: ResizableProps;
   ref?: React.Ref<HTMLDivElement>;
 };
@@ -37,7 +37,7 @@ const BoardWrapper = ({
   items = NO_ITEMS,
   withFooter = false,
   footerClass,
-  dataTestId,
+  testIdPrefix,
   customHeader,
   customFooter,
   resizable,
@@ -48,7 +48,7 @@ const BoardWrapper = ({
   }
 
   const boardContent = (
-    <div className="board-wrapper" data-testid={dataTestId} ref={ref}>
+    <div className="board-wrapper" data-testid={testIdPrefix} ref={ref}>
       <div className="board-header">
         <span className="board-header-name" data-testid="board-header-name" title={fullName}>
           {name}

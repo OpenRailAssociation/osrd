@@ -189,7 +189,7 @@ const ProjectListView = () => {
             onDeselectAll={() => setSelectedProjectIds([])}
             onDelete={handleDeleteProjects}
             item="project"
-            dataTestId="deleteProjects"
+            testIdPrefix="deleteProjects"
           />
         )}
 

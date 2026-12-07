@@ -11,7 +11,7 @@ export type SelectProps<T> = Omit<
   Omit<FieldWrapperProps, 'children'> & {
     options: Array<T>;
     value?: T;
-    dataTestId?: string;
+    testIdPrefix?: string;
     getOptionLabel: (option: T) => string;
     getOptionValue: (option: T) => string;
     onChange: (option?: T) => void;
@@ -35,7 +35,7 @@ const Select = <T,>({
   getOptionLabel,
   getOptionValue,
   onChange,
-  dataTestId,
+  testIdPrefix,
   ...props
 }: SelectProps<T>) => {
   const [selectedOption, setSelectedOption] = useState<T | undefined>(value);
@@ -67,7 +67,7 @@ const Select = <T,>({
     >
       <select
         id={id}
-        data-testid={dataTestId}
+        data-testid={testIdPrefix}
         className={cx('ui-select', statusWithMessage?.status, {
           'placeholder-selected': placeholder && !selectedOption,
           small,

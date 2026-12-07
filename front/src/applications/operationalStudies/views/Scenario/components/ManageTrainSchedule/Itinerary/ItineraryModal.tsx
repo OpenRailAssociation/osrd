@@ -843,21 +843,21 @@ const ItineraryModal = ({
             <Banner
               message={categoryWarning}
               onClose={resetCategoryWarning}
-              dataTestId="category-warning-banner"
+              testIdPrefix="category-warning-banner"
             />
           )}
           {rollingStockMessage && (
             <Banner
               type="info"
               message={rollingStockMessage}
-              dataTestId="rolling-stock-message-banner"
+              testIdPrefix="rolling-stock-message-banner"
             />
           )}
           {(hasInvalidPathStepDisplay || invalidTrackSteps.length > 0) && (
             <div key={`invalid-op-${bannerWiggle}`}>
               <Banner
                 type="info"
-                dataTestId="invalid-op-banner"
+                testIdPrefix="invalid-op-banner"
                 message={
                   invalidTrackSteps.length > 0
                     ? `${t('unknownTrack', {
@@ -873,7 +873,7 @@ const ItineraryModal = ({
               <Banner
                 type="info"
                 message={`${pathfindingError}. ${t('noComputation')}.`}
-                dataTestId="pathfinding-error-banner"
+                testIdPrefix="pathfinding-error-banner"
               />
             </div>
           )}
@@ -883,7 +883,7 @@ const ItineraryModal = ({
               <div key={`missing-step-${bannerWiggle}`}>
                 <Banner
                   type="error"
-                  dataTestId="missing-step-banner"
+                  testIdPrefix="missing-step-banner"
                   message={t(
                     locatedStepsCount === 0
                       ? 'alertMissingRequestedPoint'

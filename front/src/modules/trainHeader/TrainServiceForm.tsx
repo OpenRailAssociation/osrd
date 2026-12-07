@@ -151,7 +151,7 @@ export default function TrainServiceForm({
             <div className="train-schedule-kind">
               <Switch
                 id="train-header-schedule-kind-toggle"
-                dataTestId="train-header-schedule-kind-toggle"
+                testIdPrefix="train-header-schedule-kind-toggle"
                 checked={!fields.is_unique}
                 label={t('manageTrainSchedule.trainHeader.serviceModelTrain')}
                 size="sm"
@@ -166,7 +166,7 @@ export default function TrainServiceForm({
               <div className="train-service-interval" data-testid="train-header-service-cadence">
                 <DurationInput
                   id="train-header-service-interval-input"
-                  dataTestId="train-header-service-cadence"
+                  testIdPrefix="train-header-service-cadence"
                   small
                   units={['m']}
                   padChar="0"
@@ -188,7 +188,7 @@ export default function TrainServiceForm({
               <div className="train-service-window" data-testid="train-header-service-window">
                 <DurationInput
                   id="train-header-service-window-input"
-                  dataTestId="train-header-service-window"
+                  testIdPrefix="train-header-service-window"
                   small
                   units={['h', 'm']}
                   padChar="0"

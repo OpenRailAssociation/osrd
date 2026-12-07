@@ -6,7 +6,7 @@ type MapButtonProps = {
   icon: ReactNode;
   tooltip: string;
   extraClasses?: string;
-  dataTestId?: string;
+  testIdPrefix?: string;
 };
 
 const MapButton = ({
@@ -15,14 +15,14 @@ const MapButton = ({
   icon,
   tooltip,
   extraClasses = '',
-  dataTestId,
+  testIdPrefix,
 }: MapButtonProps) => (
   <button
     type="button"
     className={`${isNewButton ? 'new-btn-map' : 'btn-rounded btn-rounded-white'} ${extraClasses}`}
     onClick={onClick}
     title={tooltip}
-    data-testid={dataTestId}
+    data-testid={testIdPrefix}
   >
     <span className="sr-only">{tooltip}</span>
     {icon}

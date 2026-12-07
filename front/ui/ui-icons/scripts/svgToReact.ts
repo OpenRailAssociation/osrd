@@ -160,7 +160,7 @@ export default function svgToReact(
 
       return [
         `IconReplaceName${variant}Props`,
-        `interface IconReplaceName${variant}Props { size?: ${sizeStr}; variant?: "${variant}"; title?: string; iconColor?: string; className?: string; dataTestId?: string; };`,
+        `interface IconReplaceName${variant}Props { size?: ${sizeStr}; variant?: "${variant}"; title?: string; iconColor?: string; className?: string; testIdPrefix?: string; };`,
       ];
     });
     const iconPropsContent = definitions.map(([_, content]) => `${content}\n`).join('\n');

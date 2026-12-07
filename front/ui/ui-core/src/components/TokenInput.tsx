@@ -10,7 +10,7 @@ export type TokenInputProps = {
   onChange?: (tokens: string[]) => void;
   onBlur?: () => void;
   className?: string;
-  dataTestId?: string;
+  testIdPrefix?: string;
   autoFocus?: boolean;
 };
 
@@ -21,7 +21,7 @@ const TokenInput = ({
   onChange,
   onBlur,
   className,
-  dataTestId,
+  testIdPrefix,
   autoFocus,
 }: TokenInputProps) => {
   const [tokens, setTokens] = useState(initialTokens);
@@ -75,7 +75,7 @@ const TokenInput = ({
   };
 
   return (
-    <div className={cx('ui-token-input-wrapper', { small }, className)} data-testid={dataTestId}>
+    <div className={cx('ui-token-input-wrapper', { small }, className)} data-testid={testIdPrefix}>
       <label className="input-label">{label}</label>
       <div className="tokens-wrapper" onClick={focusInput}>
         {tokens.map((token, index) => (
@@ -83,13 +83,13 @@ const TokenInput = ({
             key={`${token}-${index}`}
             onClick={() => setSelectedToken(index)}
             className={cx('token-item-wrapper', { selected: selectedToken === index })}
-            data-testid={dataTestId ? `${dataTestId}-token` : undefined}
+            data-testid={testIdPrefix ? `${testIdPrefix}-token` : undefined}
           >
             <span className="token-label">{token}</span>
             <span
               className="token-close-btn"
               onClick={() => removeToken(index)}
-              data-testid={dataTestId ? `${dataTestId}-token-remove` : undefined}
+              data-testid={testIdPrefix ? `${testIdPrefix}-token-remove` : undefined}
             >
               <X size={small ? 'sm' : 'lg'} />
             </span>
@@ -103,7 +103,7 @@ const TokenInput = ({
           onBlur={onBlur}
           className="token-input"
           ref={inputRef}
-          data-testid={dataTestId ? `${dataTestId}-input` : undefined}
+          data-testid={testIdPrefix ? `${testIdPrefix}-input` : undefined}
           /* eslint-disable-next-line jsx-a11y/no-autofocus */
           autoFocus={autoFocus}
         />
