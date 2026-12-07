@@ -414,7 +414,7 @@ const StdcmResults = ({
                     <div className="get-simulation">
                       <div className="download-simulation" data-testid="download-simulation">
                         <Button
-                          dataTestID="download-simulation-button"
+                          testIdPrefix="download-simulation-button"
                           label={t('downloadSimulationSheet')}
                           onClick={downloadPdf}
                           isDisabled={areSegmentsLoading || pdfInstance.loading}
@@ -462,14 +462,14 @@ const StdcmResults = ({
                   {retainedSimulationIndex !== undefined && buttonsVisible && (
                     <div className="start-new-query">
                       <Button
-                        dataTestID="start-new-query-button"
+                        testIdPrefix="start-new-query-button"
                         variant="Primary"
                         label={t('startNewQuery')}
                         onClick={onStartNewQuery}
                       />
                       <Button
                         className="start-new-query-with-data"
-                        dataTestID="start-new-query-with-data-button"
+                        testIdPrefix="start-new-query-with-data-button"
                         variant="Normal"
                         label={t('startNewQueryFromCurrent')}
                         onClick={onStartNewQueryWithData}

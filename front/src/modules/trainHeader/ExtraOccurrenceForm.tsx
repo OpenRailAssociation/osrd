@@ -82,7 +82,7 @@ const ExtraOccurrenceForm = ({
       <div className="actions">
         <Button
           id={'train-add-extra-occurrence-time-add'}
-          dataTestID="train-header-extra-occurrence-add-button"
+          testIdPrefix="train-header-extra-occurrence-add-button"
           label={t('manageTrainSchedule.trainHeader.form.add')}
           size="small"
           onClick={onCreateAddedException}

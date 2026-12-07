@@ -213,14 +213,14 @@ const RoundTripsModal = ({
       </div>
       <div className="round-trips-modal-footer">
         <Button
-          dataTestID="round-trips-cancel-button"
+          testIdPrefix="round-trips-cancel-button"
           label={commonT('cancel')}
           variant="Cancel"
           size="medium"
           onClick={closeModal}
         />
         <Button
-          dataTestID="round-trips-save-button"
+          testIdPrefix="round-trips-save-button"
           label={commonT('saveEdits')}
           variant="Primary"
           size="medium"

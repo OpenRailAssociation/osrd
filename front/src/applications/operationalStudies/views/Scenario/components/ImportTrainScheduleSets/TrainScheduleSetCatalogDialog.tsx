@@ -106,7 +106,7 @@ const TrainScheduleSetCatalogDialog = ({
               isDisabled={loading}
               isLoading={isSubmitting}
               label={t('import')}
-              dataTestID="import-train-schedule-sets-button"
+              testIdPrefix="import-train-schedule-sets-button"
               onClick={submit}
             />
           </div>

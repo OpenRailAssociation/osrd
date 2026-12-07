@@ -132,7 +132,7 @@ const OccurrenceItem = ({
           closeMenu();
           await updateOccurrenceStatus(occurrence, 'disabled');
         },
-        dataTestID: 'occurrence-disable-button',
+        testIdPrefix: 'occurrence-disable-button',
       },
       enable: {
         title: t('occurrenceMenu.enable'),
@@ -141,7 +141,7 @@ const OccurrenceItem = ({
           closeMenu();
           await updateOccurrenceStatus(occurrence, 'enable');
         },
-        dataTestID: 'occurrence-enable-button',
+        testIdPrefix: 'occurrence-enable-button',
       },
       edit: {
         title: t('occurrenceMenu.edit'),
@@ -150,7 +150,7 @@ const OccurrenceItem = ({
           closeMenu();
           await editOccurrence(occurrence);
         },
-        dataTestID: 'occurrence-edit-button',
+        testIdPrefix: 'occurrence-edit-button',
       },
       restore: {
         title: t('occurrenceMenu.restore'),
@@ -160,7 +160,7 @@ const OccurrenceItem = ({
           // TODO: handle errors gracefully with a toast
           await resetOccurrenceExceptions(occurrence.id);
         },
-        dataTestID: 'occurrence-restore-button',
+        testIdPrefix: 'occurrence-restore-button',
       },
       project: {
         title: t('occurrenceMenu.project'),
@@ -169,7 +169,7 @@ const OccurrenceItem = ({
           selectOccurrenceForProjection(occurrence.id);
           closeMenu();
         },
-        dataTestID: 'occurrence-project-button',
+        testIdPrefix: 'occurrence-project-button',
       },
       delete: {
         title: t('occurrenceMenu.delete'),
@@ -179,7 +179,7 @@ const OccurrenceItem = ({
           // TODO: handle errors gracefully with a toast
           await deleteAddedException(occurrence.id);
         },
-        dataTestID: 'occurrence-delete-button',
+        testIdPrefix: 'occurrence-delete-button',
       },
     }),
     [

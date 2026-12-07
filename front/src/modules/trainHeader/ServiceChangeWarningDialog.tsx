@@ -30,13 +30,13 @@ export const ServiceChangeWarningDialog = ({
           variant="Cancel"
           label={t('cancel')}
           onClick={onCancel}
-          dataTestID="train-header-service-change-cancel-button"
+          testIdPrefix="train-header-service-change-cancel-button"
         />
         <Button
           variant="Destructive"
           label={t('confirm')}
           onClick={onConfirm}
-          dataTestID="train-header-service-change-confirm-button"
+          testIdPrefix="train-header-service-change-confirm-button"
         />
       </div>
     ),

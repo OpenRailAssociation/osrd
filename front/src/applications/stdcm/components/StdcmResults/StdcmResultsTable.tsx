@@ -189,7 +189,7 @@ const StdcmResultsTable = ({
       <div className={cx('results-buttons', { 'simulation-retained': isSimulationRetained })}>
         <div className="button-display-all-PR">
           <Button
-            dataTestID="all-vias-button"
+            testIdPrefix="all-vias-button"
             variant="Normal"
             label={
               showAllOP ? t('simulation.results.displayMain') : t('simulation.results.displayAll')
@@ -200,7 +200,7 @@ const StdcmResultsTable = ({
         <div className="button-get-simulation">
           {!isSimulationRetained ? (
             <Button
-              dataTestID="retain-simulation-button"
+              testIdPrefix="retain-simulation-button"
               label={t('simulation.results.retainThisSimulation')}
               onClick={onRetainSimulation}
             />

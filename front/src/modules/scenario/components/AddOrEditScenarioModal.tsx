@@ -305,7 +305,7 @@ const AddOrEditScenarioModal = ({
               type="button"
               size="medium"
               label={t('main.scenarioDeleteButton')}
-              dataTestID="delete-scenario"
+              testIdPrefix="delete-scenario"
               onClick={() => openDeleteItemsModal()}
             />
           ) : undefined}
@@ -315,7 +315,7 @@ const AddOrEditScenarioModal = ({
               type="reset"
               size="medium"
               label={t('main.scenarioCancel')}
-              dataTestID="cancel-scenario"
+              testIdPrefix="cancel-scenario"
               onClick={() => onCancel?.()}
             />
             {editionMode ? (
@@ -324,7 +324,7 @@ const AddOrEditScenarioModal = ({
                 form="form"
                 size="medium"
                 label={t('main.scenarioModificationTitle')}
-                dataTestID="update-scenario"
+                testIdPrefix="update-scenario"
                 onClick={noop}
               />
             ) : (
@@ -333,7 +333,7 @@ const AddOrEditScenarioModal = ({
                 form="form"
                 size="medium"
                 label={t('main.scenarioCreateButton')}
-                dataTestID="create-scenario"
+                testIdPrefix="create-scenario"
                 onClick={noop}
               />
             )}

@@ -217,7 +217,7 @@ export default function TrainServiceForm({
                     setExtraOccurrencesVisible(!extraOccurrencesVisible);
                   }}
                   size="small"
-                  dataTestID="train-header-extra-occurrences-toggle"
+                  testIdPrefix="train-header-extra-occurrences-toggle"
                 />
               </div>
             </>

@@ -9,7 +9,7 @@ import OSRDMenu from './OSRDMenu';
 
 export type ButtonProps = {
   icon?: React.ReactNode;
-  dataTestID?: string;
+  testIdPrefix?: string;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>;
 
 export type MenuProps = {
@@ -32,7 +32,7 @@ const MenuTriggerButton = ({ buttonProps, menuProps }: MenuTriggerButtonProps) =
     icon = <KebabHorizontal />,
     onClick,
     className: buttonClassName = '',
-    dataTestID,
+    testIdPrefix,
     ...restButtonProps
   } = buttonProps;
 
@@ -86,7 +86,7 @@ const MenuTriggerButton = ({ buttonProps, menuProps }: MenuTriggerButtonProps) =
         className={cx(buttonClassName ? buttonClassName : 'menu-trigger-button', {
           'menu-is-opened': isMenuOpen,
         })}
-        data-testid={dataTestID}
+        data-testid={testIdPrefix}
         {...restButtonProps}
       >
         {icon}

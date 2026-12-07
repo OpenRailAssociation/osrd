@@ -40,7 +40,7 @@ export default function ItineraryModalFooter({
         variant="Cancel"
         size="medium"
         onClick={onCancel}
-        dataTestID="close-itinerary-modal"
+        testIdPrefix="close-itinerary-modal"
       />
       {mode === 'new' ? (
         <div className="itinerary-modal-submit-buttons">
@@ -51,7 +51,7 @@ export default function ItineraryModalFooter({
               variant="Primary"
               size="large"
               onClick={() => handleSubmit('uniqueTrain')}
-              dataTestID="itinerary-modal-add-single-train-button"
+              testIdPrefix="itinerary-modal-add-single-train-button"
               isLoading={submittingType === 'uniqueTrain' && isWorking}
             />
           )}
@@ -61,7 +61,7 @@ export default function ItineraryModalFooter({
             variant="Primary"
             size="large"
             onClick={() => handleSubmit('pacedTrain')}
-            dataTestID="itinerary-modal-add-service-train-button"
+            testIdPrefix="itinerary-modal-add-service-train-button"
             isLoading={submittingType === 'pacedTrain' && isWorking}
           />
         </div>
@@ -86,7 +86,7 @@ export default function ItineraryModalFooter({
           variant="Primary"
           size="large"
           onClick={onSubmit}
-          dataTestID="itinerary-modal-edit-train-button"
+          testIdPrefix="itinerary-modal-edit-train-button"
           isLoading={isWorking}
         />
       )}

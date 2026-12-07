@@ -12,7 +12,7 @@ const SearchJourneyLoader = ({ cancelSearchJourneyRequest }: SearchJourneyLoader
     <div className="search-journey-loader">
       <h2>{t('search.pending')}</h2>
       <Button
-        dataTestID="search-journey-cancel-request-button"
+        testIdPrefix="search-journey-cancel-request-button"
         variant="Cancel"
         label={t('search.cancel')}
         size="small"
