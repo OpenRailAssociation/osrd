@@ -189,7 +189,7 @@ impl TrainsTrafficPool {
                     .get(&speed)
                     .cloned()
                     .unwrap_or_default();
-                rs_trains.intersection(&speed_trains).cloned().collect()
+                rs_trains.intersection(&speed_trains).copied().collect()
             }
             (None, None) => unreachable!("Should not be reachable, checked at the API level"),
         };

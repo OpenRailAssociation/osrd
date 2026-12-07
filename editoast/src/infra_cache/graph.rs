@@ -76,7 +76,7 @@ impl<'a> Graph<'a> {
     pub fn get_neighbor_groups(&'a self, track_endpoint: &'a TrackEndpoint) -> Vec<&'a Identifier> {
         self.links
             .get(&track_endpoint)
-            .map(|groups| groups.keys().cloned().collect())
+            .map(|groups| groups.keys().copied().collect())
             .unwrap_or_default()
     }
 
@@ -139,7 +139,7 @@ mod tests {
                 for group in [&link, &left, &right] {
                     let track_endpoint = create_track_endpoint(endpoint, track.to_string());
                     let branch = graph.get_neighbor(&track_endpoint, group);
-                    let expected_branch = res.get(&(&track_endpoint, group)).cloned();
+                    let expected_branch = res.get(&(&track_endpoint, group)).copied();
                     assert_eq!(expected_branch, branch);
                 }
             }
