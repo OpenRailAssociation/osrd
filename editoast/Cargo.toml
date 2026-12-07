@@ -123,11 +123,7 @@ linkme = "0.3.36"
 models = { path = "./models" }
 mvt = "0.15.0"
 native-tls = "0.2.18"
-object_store = { version = "0.14.0", features = [
-  "aws-base",
-  "reqwest",
-  "ring",
-] }
+object_store = { version = "0.14.0", features = ["aws-base", "reqwest"] }
 opentelemetry = { version = "0.33.1", default-features = false, features = [
   "trace",
 ] }
@@ -232,6 +228,7 @@ flate2.workspace = true
 futures.workspace = true
 futures-util.workspace = true
 geos.workspace = true
+hmac = "0.13"
 image = { version = "0.25.9", default-features = false, features = [
   "bmp",
   "gif",
@@ -266,6 +263,7 @@ serde_json.workspace = true
 serde_norway.workspace = true
 serde_with.workspace = true
 sha1.workspace = true
+sha2 = "0.11"
 strum.workspace = true
 thiserror.workspace = true
 tokio.workspace = true

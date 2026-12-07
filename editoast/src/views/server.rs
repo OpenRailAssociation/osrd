@@ -1,6 +1,7 @@
 pub mod middlewares;
 mod openapi;
 pub mod router;
+mod s3_crypto;
 
 pub use openapi::OpenApiRoot;
 
@@ -37,6 +38,7 @@ use tracing::info;
 use tracing::warn;
 use url::Url;
 
+use self::s3_crypto::S3CryptoProvider;
 use crate::generated_data::speed_limit_tags_config::SpeedLimitTagIds;
 use crate::infra_cache::InfraCache;
 use crate::views::service_router;
@@ -225,7 +227,9 @@ impl AppState {
 fn build_s3_client(optional_config: &Option<S3Config>) -> Option<Arc<AmazonS3>> {
     let config = optional_config.as_ref()?;
     let bucket = config.bucket_name.clone();
-    let mut builder = AmazonS3Builder::from_env().with_bucket_name(bucket);
+    let mut builder = AmazonS3Builder::from_env()
+        .with_bucket_name(bucket)
+        .with_crypto_provider(Arc::new(S3CryptoProvider));
     if let Some(region) = &config.region {
         builder = builder.with_region(region);
     }
