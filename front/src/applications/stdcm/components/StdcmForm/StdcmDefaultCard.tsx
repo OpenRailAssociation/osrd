@@ -7,7 +7,7 @@ type StdcmCardProps = {
   disabled?: boolean;
   onClick?: () => void;
   className?: string;
-  testId?: string;
+  testIdPrefix?: string;
   tooltip?: string;
 };
 const StdcmDefaultCard = ({
@@ -17,7 +17,7 @@ const StdcmDefaultCard = ({
   onClick,
   disabled = false,
   className = '',
-  testId = '',
+  testIdPrefix = '',
   tooltip,
 }: StdcmCardProps) => (
   <div title={tooltip} style={{ display: 'contents' }}>
@@ -27,7 +27,7 @@ const StdcmDefaultCard = ({
       disabled={disabled}
       onClick={onClick}
     >
-      <StdcmCard tip={tip} disabled={disabled} className={className} testId={testId}>
+      <StdcmCard tip={tip} disabled={disabled} className={className} testIdPrefix={testIdPrefix}>
         <span className="stdcm-default-card-icon">{Icon}</span>
         <span className="stdcm-default-card-text">{text}</span>
       </StdcmCard>

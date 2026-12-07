@@ -136,7 +136,7 @@ const ProjectListView = () => {
           })}
         >
           <AddNewCard
-            testId="add-project"
+            testIdPrefix="add-project"
             className="project-card empty"
             modalComponent={<AddOrEditProjectModal />}
             item="project"

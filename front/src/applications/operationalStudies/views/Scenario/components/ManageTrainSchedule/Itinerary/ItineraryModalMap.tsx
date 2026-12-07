@@ -404,7 +404,7 @@ const ItineraryModalMap = ({
               <PathStepMarker
                 key={step.key}
                 id={step.key}
-                testId="path-step-marker"
+                testIdPrefix="path-step-marker"
                 markerIndicator={(index + 1).toString()}
                 name={name}
                 coordinates={coordinates}

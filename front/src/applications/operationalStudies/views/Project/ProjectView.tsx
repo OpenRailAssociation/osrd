@@ -183,7 +183,7 @@ const ProjectView = () => {
           })}
         >
           <AddNewCard
-            testId="add-study-button"
+            testIdPrefix="add-study-button"
             className="study-card empty"
             modalComponent={<AddOrEditStudyModal />}
             item="study"

@@ -145,7 +145,7 @@ const DefaultBaseMap = ({
             {marker.coordinates ? (
               <PathStepMarker
                 id={marker.key}
-                testId={`${mapId}-marker-${marker.pointType}`}
+                testIdPrefix={`${mapId}-marker-${marker.pointType}`}
                 coordinates={marker.coordinates}
                 markerIndicator={`${index + 1}`}
                 name={marker.name}

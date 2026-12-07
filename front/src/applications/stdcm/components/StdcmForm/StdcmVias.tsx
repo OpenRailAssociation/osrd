@@ -222,7 +222,7 @@ const StdcmVias = ({
           >
             <StdcmDefaultCard
               className="add-via"
-              testId="add-via"
+              testIdPrefix="add-via"
               tip="bottom"
               text={t('trainPath.addVia')}
               Icon={<Location size="lg" variant="base" />}
@@ -232,7 +232,7 @@ const StdcmVias = ({
             {pathStep.stopType === StdcmStopTypes.SERVICE_STOP &&
               (!pathStep.consistChange ? (
                 <StdcmDefaultCard
-                  testId="edit-consist"
+                  testIdPrefix="edit-consist"
                   className="edit-consist"
                   disabled={hasConsistsErrors() || disabled}
                   tip="right"
@@ -281,7 +281,7 @@ const StdcmVias = ({
               tip="bottom"
               disabled={disabled}
               className="via"
-              testId="via"
+              testIdPrefix="via"
             >
               <StdcmOperationalPoint
                 operationalPoint={pathStep.operationalPoint}
@@ -305,7 +305,7 @@ const StdcmVias = ({
       })}
       <StdcmDefaultCard
         className="add-via"
-        testId="add-via"
+        testIdPrefix="add-via"
         tip="bottom"
         text={t('trainPath.addVia')}
         Icon={<Location size="lg" variant="base" />}

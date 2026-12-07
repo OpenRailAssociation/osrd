@@ -7,7 +7,7 @@ export type StdcmCardProps = {
   title?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
-  testId?: string;
+  testIdPrefix?: string;
 };
 
 const StdcmCard = ({
@@ -17,10 +17,10 @@ const StdcmCard = ({
   title,
   children,
   className = '',
-  testId,
+  testIdPrefix,
 }: StdcmCardProps) => (
   <div
-    data-testid={testId}
+    data-testid={testIdPrefix}
     className={cx(
       'stdcm-card',
       {
@@ -43,7 +43,7 @@ const StdcmCard = ({
         {title}
       </div>
     )}
-    <div data-testid={`${testId}-card-body`} className={cx('stdcm-card__body', className)}>
+    <div data-testid={`${testIdPrefix}-card-body`} className={cx('stdcm-card__body', className)}>
       {children}
     </div>
   </div>

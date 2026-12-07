@@ -192,7 +192,7 @@ const StudyView = () => {
           })}
         >
           <AddNewCard
-            testId="add-scenario-button"
+            testIdPrefix="add-scenario-button"
             className="scenario-card empty"
             item="scenario"
             onOpenModal={() => setOpenAddOrEditScenarioModal(true)}

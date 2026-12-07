@@ -22,7 +22,7 @@ const StdcmDestination = ({ disabled = false, onItineraryChange }: StdcmItinerar
       title={<StdcmCardMarkerIcon markerIndex={pathSteps.length} />}
       disabled={disabled}
       className="stdcm-card-destination extremity"
-      testId="stdcm-card-destination"
+      testIdPrefix="stdcm-card-destination"
     >
       <StdcmOperationalPoint
         operationalPoint={destination.operationalPoint}
