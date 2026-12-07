@@ -252,7 +252,7 @@ mod tests {
         let new_ct = String::from("I like trains");
         let (updated_docs, missing): (Vec<_>, _) = Document::changeset()
             .content_type(new_ct.clone())
-            .update_batch(&mut pool.get_ok(), ids.iter().cloned().take(2))
+            .update_batch(&mut pool.get_ok(), ids.iter().copied().take(2))
             .await
             .expect("Failed to update documents");
         assert_eq!(missing, HashSet::new());

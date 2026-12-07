@@ -279,7 +279,7 @@ impl CoreResponse for Bytes {
     type Response = Vec<u8>;
 
     fn from_bytes(bytes: &[u8]) -> Result<Self::Response, Error> {
-        Ok(Vec::from_iter(bytes.iter().cloned()))
+        Ok(bytes.to_vec())
     }
 }
 

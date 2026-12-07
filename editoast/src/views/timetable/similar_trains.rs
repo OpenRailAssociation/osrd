@@ -346,7 +346,7 @@ pub(in crate::views) async fn similar_trains(
     let response_items = trains
         .into_iter()
         .map(|((begin, end), trains)| {
-            let train_id = trains.intersection(&similar_trains).next().cloned();
+            let train_id = trains.intersection(&similar_trains).next().copied();
 
             SimilarTrainItem {
                 train: train_id.and_then(|train_id| {
