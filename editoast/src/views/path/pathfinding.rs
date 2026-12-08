@@ -298,7 +298,6 @@ pub enum PathfindingFailure {
         PathfindingError
     ),
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn post(
     State(AppState {
         db_pool,
@@ -310,7 +309,7 @@ pub(in crate::views) async fn post(
     Extension(core_client): Extension<CoreClient>,
     Path(infra_id): Path<i64>,
     Json(path_input): Json<PathfindingInput>,
-) -> Result<Json<PathfindingResult>, PathfindingError> {
+) -> std::result::Result<Json<PathfindingResult>, PathfindingError> {
     let conn = db_pool.get().await?;
     let infra = Infra::retrieve_or_fail(conn.clone(), infra_id, || {
         PathfindingError::from(InfraNotFound { infra_id })
