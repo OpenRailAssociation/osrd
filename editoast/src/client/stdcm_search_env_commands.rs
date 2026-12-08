@@ -672,11 +672,11 @@ mod tests {
             [
                 {
                     "id": "North_station",
-                    "stop_type" : "GENERAL_STOP"
+                    "stop_type" : "INFRA_FORCED_STOP"
                 },
                 {
                     "id": "South_station",
-                    "stop_type" : "OVERTAKE"
+                    "stop_type" : "INFRA_OVERTAKE_STOP"
                 }
             ]
         );

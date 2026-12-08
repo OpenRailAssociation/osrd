@@ -757,13 +757,7 @@ fun parseForcedOpStops(
                             ExplorerStep(
                                 locations = setOf(it),
                                 duration = FORCED_OP_STOP_DURATION.seconds,
-                                stepTypes =
-                                    when (forcedOpStop.stop_type) {
-                                        ForcedStopType.GENERAL_STOP ->
-                                            setOf(StepType.INFRA_FORCED_STOP)
-                                        ForcedStopType.OVERTAKE ->
-                                            setOf(StepType.INFRA_OVERTAKE_STOP)
-                                    },
+                                stepTypes = setOf(forcedOpStop.stop_type),
                             )
                         }
                 res.addAll(explorerStep)

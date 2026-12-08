@@ -153,7 +153,7 @@ describe('insertsMissingStopsInOperationalPointsWithTimes', () => {
 
   describe('with forced stops', () => {
     const trainLength = 0.05; // the train length is in meters, whereas the positions are in mm
-    const forcedOpStops: OperationalPointStop[] = [{ id: 'B', stop_type: 'GENERAL_STOP' }];
+    const forcedOpStops: OperationalPointStop[] = [{ id: 'B', stop_type: 'INFRA_FORCED_STOP' }];
 
     it('should edit stop duration of forced stop ops when the stop occurs within the train length after them', () => {
       const stopPositions = [90];

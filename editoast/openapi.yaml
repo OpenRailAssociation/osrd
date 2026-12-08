@@ -15018,8 +15018,8 @@ components:
     ForcedStopType:
       type: string
       enum:
-      - GENERAL_STOP
-      - OVERTAKE
+      - INFRA_FORCED_STOP
+      - INFRA_OVERTAKE_STOP
     GeoJson:
       oneOf:
       - oneOf:

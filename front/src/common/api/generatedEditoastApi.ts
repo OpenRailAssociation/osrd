@@ -4289,7 +4289,7 @@ export type PathfindingResult =
   | (PathfindingFailure & {
       status: "failure";
     });
-export type ForcedStopType = "GENERAL_STOP" | "OVERTAKE";
+export type ForcedStopType = "INFRA_FORCED_STOP" | "INFRA_OVERTAKE_STOP";
 export type OperationalPointStop = {
   id: string;
   stop_type: ForcedStopType;
