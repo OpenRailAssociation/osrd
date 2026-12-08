@@ -821,6 +821,7 @@ fn as_stdcm_last_reached_operational_point(
 
 #[cfg(test)]
 mod tests {
+    use approx::assert_relative_eq;
     use authz::InfraGrant;
     use authz::Role;
     use authz::RollingStockGrant;
@@ -1118,7 +1119,7 @@ mod tests {
 
         assert_eq!(physics_consist.mass, total_mass);
 
-        assert_eq!(physics_consist.inertia_coefficient, 1.075);
+        assert_relative_eq!(physics_consist.inertia_coefficient, 1.075);
 
         assert_eq!(
             physics_consist.rolling_resistance,
@@ -1439,7 +1440,7 @@ mod tests {
             .json();
 
         assert_eq!(stdcm_response.error_type, expected_error_type.to_string());
-        assert_eq!(
+        assert_relative_eq!(
             stdcm_response.context[expected_context_key]
                 .as_f64()
                 .unwrap(),

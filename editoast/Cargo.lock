@@ -3169,6 +3169,7 @@ dependencies = [
 name = "models"
 version = "0.1.0"
 dependencies = [
+ "approx",
  "base64 0.23.1",
  "common",
  "database",

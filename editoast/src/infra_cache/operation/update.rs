@@ -129,6 +129,7 @@ impl DataObject {
 
 #[cfg(test)]
 mod tests {
+    use approx::assert_relative_eq;
     use diesel::sql_query;
     use diesel::sql_types::Double;
     use diesel::sql_types::Text;
@@ -225,7 +226,7 @@ mod tests {
             ))
             .get_result::<Value>(db_pool.get_ok().write().await.deref_mut()).await.unwrap();
 
-        assert_eq!(updated_length.val, 80.0);
+        assert_relative_eq!(updated_length.val, 80.0);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -280,7 +281,7 @@ mod tests {
             ))
             .get_result::<Value>(db_pool.get_ok().write().await.deref_mut()).await.unwrap();
 
-        assert_eq!(updated_length.val, 15.0);
+        assert_relative_eq!(updated_length.val, 15.0);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -347,7 +348,7 @@ mod tests {
             ))
             .get_result::<Value>(db_pool.get_ok().write().await.deref_mut()).await.unwrap();
 
-        assert_eq!(updated_speed.val, 80.0);
+        assert_relative_eq!(updated_speed.val, 80.0);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]

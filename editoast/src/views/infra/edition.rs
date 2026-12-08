@@ -964,6 +964,7 @@ enum EditionError {
 
 #[cfg(test)]
 pub mod tests {
+    use approx::assert_relative_eq;
     use authz::InfraGrant;
     use authz::Role;
     use authz::identity::User;
@@ -1237,7 +1238,7 @@ pub mod tests {
         .unwrap();
 
         // Check that the updated track has the new length
-        assert_eq!(1234.0, result[0].get_data()["length"]);
+        assert_relative_eq!(1234.0, result[0].get_data()["length"].as_f64().unwrap());
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -1295,7 +1296,7 @@ pub mod tests {
             .get_objects(conn, ObjectType::TrackSection, &vec!["TA0".to_string()])
             .await
             .unwrap();
-        assert_eq!(2000.0, res[0].railjson.as_object().unwrap()["length"]);
+        assert_relative_eq!(2000.0, res[0].railjson["length"].as_f64().unwrap());
     }
 
     #[rstest::rstest]
@@ -1337,7 +1338,7 @@ pub mod tests {
             .collect();
 
         assert_eq!(parts_on_track.len(), 1);
-        assert_eq!(parts_on_track[0].position, expected_position);
+        assert_relative_eq!(parts_on_track[0].position, expected_position);
     }
 
     #[rstest::rstest]
@@ -1371,7 +1372,7 @@ pub mod tests {
             .unwrap();
         let detector = infra_cache.get_detector(detector_id).unwrap();
         assert_eq!(detector.track.as_str(), expected_track_id);
-        assert_eq!(detector.position, expected_position);
+        assert_relative_eq!(detector.position, expected_position);
     }
 
     #[rstest::rstest]
@@ -1407,7 +1408,7 @@ pub mod tests {
             .unwrap();
         let buffer_stop = infra_cache.get_buffer_stop(buffer_stop_id).unwrap();
         assert_eq!(buffer_stop.track.as_str(), expected_track_id);
-        assert_eq!(buffer_stop.position, expected_position);
+        assert_relative_eq!(buffer_stop.position, expected_position);
     }
 
     #[rstest::rstest]
@@ -1441,7 +1442,7 @@ pub mod tests {
             .unwrap();
         let signal = infra_cache.get_signal(signal_id).unwrap();
         assert_eq!(signal.track.as_str(), expected_track_id);
-        assert_eq!(signal.position, expected_position);
+        assert_relative_eq!(signal.position, expected_position);
     }
 
     #[rstest::rstest]
@@ -1482,6 +1483,6 @@ pub mod tests {
             .collect();
 
         assert_eq!(parts_on_track.len(), 1);
-        assert_eq!(parts_on_track[0].position, expected_position);
+        assert_relative_eq!(parts_on_track[0].position, expected_position);
     }
 }

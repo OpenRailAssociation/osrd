@@ -508,6 +508,7 @@ mod tests {
 
     use super::OccurrenceId;
     use super::TrainSchedule;
+    use approx::assert_relative_eq;
     use database::DbConnectionPool;
     use pretty_assertions::assert_eq;
     use rstest::rstest;
@@ -741,7 +742,7 @@ mod tests {
             paced_train_exception.comfort,
             exception.change_groups.rolling_stock.unwrap().comfort
         );
-        assert_eq!(
+        assert_relative_eq!(
             paced_train_exception.initial_speed,
             exception.change_groups.initial_speed.unwrap().value
         );
