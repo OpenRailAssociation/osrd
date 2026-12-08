@@ -63,7 +63,7 @@ pub fn create_tracing_subscriber<T: SpanExporter + 'static>(
         None => None,
         Some(telemetry) => {
             let resource = Resource::builder()
-                .with_service_name(telemetry.service_name.clone())
+                .with_service_name(telemetry.service_name)
                 .build();
 
             let otlp_tracer =

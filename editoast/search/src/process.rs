@@ -240,7 +240,7 @@ pub fn create_processing_context() -> QueryContext {
     );
     context.def_function_1::<dsl::Nullable<dsl::Ersatz<dsl::Float>>, dsl::Sql<dsl::String>>(
         "to_string",
-        to_string.clone(),
+        to_string,
     );
     context.def_function_1::<dsl::Ersatz<dsl::String>, dsl::Sql<dsl::DateTime>>(
         "datetime",

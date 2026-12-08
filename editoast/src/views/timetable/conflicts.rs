@@ -243,7 +243,7 @@ pub(super) fn build_cyclic_occurrence_requirements(
     let period_ms = timetable_period.as_millis() as u64;
 
     vec![(
-        train_id.clone(),
+        train_id,
         TrainRequirements {
             spacing_requirements: split_spacing(period_ms, &spacing_requirements),
             routing_requirements: split_routing(period_ms, &routing_requirements),

@@ -296,7 +296,7 @@ where
             rev.entry(input).or_default().insert(train);
         }
         Self {
-            core_env: core_env.clone(),
+            core_env,
             pathfinding_inputs: Arc::new(inputs),
             rev,
         }

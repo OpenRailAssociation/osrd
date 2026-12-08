@@ -189,7 +189,7 @@ pub(crate) fn track_sections(edges: &[Edge]) -> Vec<TrackSection> {
             TrackSection {
                 id: e.id.as_str().into(),
                 length: e.length(),
-                geo: geo.clone(),
+                geo,
                 extensions: TrackSectionExtensions {
                     sncf: Some(TrackSectionSncfExtension {
                         line_code: 0,

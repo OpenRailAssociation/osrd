@@ -250,8 +250,8 @@ impl TestAppBuilder {
         }
 
         let app_state = AppState {
-            db_pool: db_pool_v2.clone(),
-            core_client: core_client.clone(),
+            db_pool: db_pool_v2,
+            core_client,
             valkey_client: valkey,
             openfga,
             infra_caches,

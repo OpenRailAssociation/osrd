@@ -852,11 +852,8 @@ mod tests {
         .into();
 
         let paced_train = create_paced_train();
-        let exceptions: Vec<schemas::TrainScheduleException> = vec![
-            exception_1.clone(),
-            exception_2.clone(),
-            exception_3.clone(),
-        ];
+        let exceptions: Vec<schemas::TrainScheduleException> =
+            vec![exception_1, exception_2, exception_3];
 
         let occurrences: Vec<_> = paced_train.iter_occurrences(&exceptions).collect();
 

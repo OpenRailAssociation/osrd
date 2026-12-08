@@ -5087,7 +5087,7 @@ mod tests {
             ),
         };
         let train_schedule = schemas::TrainOccurrence {
-            path: vec![path_item.clone()],
+            path: vec![path_item],
             schedule: vec![ScheduleItem {
                 at: "item_1".into(),
                 arrival: Some(PositiveDuration::try_from(SignedDuration::from_secs(100)).unwrap()),
@@ -5129,7 +5129,7 @@ mod tests {
         let train_schedule = schemas::TrainOccurrence {
             path: vec![
                 PathItem::new_operational_point("Mid_West_station"),
-                path_item.clone(),
+                path_item,
             ],
             schedule: vec![ScheduleItem {
                 at: "item_1".into(),

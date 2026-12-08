@@ -339,7 +339,7 @@ async fn pathfinding_blocks_batch(
             .or_default()
             .push(index);
         path_request_map
-            .entry(pathfinding_hash.clone())
+            .entry(pathfinding_hash)
             .or_insert(path_input.clone());
     }
 

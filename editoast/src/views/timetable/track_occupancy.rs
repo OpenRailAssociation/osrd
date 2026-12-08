@@ -522,7 +522,7 @@ pub mod tests {
         };
 
         let pathfinding = if has_pathfinding {
-            make_pathfinding_success(track_section.clone(), path_item_positions)
+            make_pathfinding_success(track_section, path_item_positions)
         } else {
             PathfindingResult::Failure(PathfindingFailure::PathfindingNotFound(
                 PathfindingNotFound::NotFoundInBlocks {
@@ -773,7 +773,7 @@ pub mod tests {
         };
 
         let simulation = make_simulation_success(vec![0, 2000, 5000]);
-        let pathfinding = make_pathfinding_success(track_section.clone(), path_item_positions);
+        let pathfinding = make_pathfinding_success(track_section, path_item_positions);
         let results = find_track_occupancy_for_operational_point(
             op_id,
             &operational_point_track_offsets,
