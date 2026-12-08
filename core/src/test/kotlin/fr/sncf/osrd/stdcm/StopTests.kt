@@ -3,6 +3,7 @@ package fr.sncf.osrd.stdcm
 import com.google.common.collect.ImmutableMultimap
 import fr.sncf.osrd.api.StepType
 import fr.sncf.osrd.envelope_sim.allowances.AllowanceValue
+import fr.sncf.osrd.path.interfaces.TrainPath
 import fr.sncf.osrd.railjson.schema.schedule.RJSTrainStop.RJSReceptionSignal.SHORT_SLIP_STOP
 import fr.sncf.osrd.sim_infra.api.Block
 import fr.sncf.osrd.sim_infra.api.BlockId
@@ -72,7 +73,7 @@ class StopTests {
         Assertions.assertEquals(
             listOf(
                 TrainStop(expectedOffset, 10000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP)),
-                getStopDestination(200.0),
+                newStopDestination(Offset(200.0.meters)),
             ),
             resSuccess.stepResults.filter { it.isStop },
         )
@@ -172,7 +173,7 @@ class StopTests {
             resSuccess,
             listOf(
                 TrainStop(100.0, 10000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP)),
-                getStopDestination(200.0),
+                newStopDestination(Offset(200.0.meters)),
             ),
         )
     }
@@ -208,7 +209,7 @@ class StopTests {
             resSuccess,
             listOf(
                 TrainStop(100.0, 10000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP)),
-                getStopDestination(200.0),
+                newStopDestination(Offset(200.0.meters)),
             ),
         )
     }
@@ -344,7 +345,7 @@ class StopTests {
             resSuccess,
             listOf(
                 TrainStop(50.0, 10000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP)),
-                getStopDestination(201.0),
+                newStopDestination(Offset(201.0.meters)),
             ),
         )
         occupancyTest(resSuccess, occupancy)
@@ -410,7 +411,7 @@ class StopTests {
         val expectedStops =
             listOf(
                 TrainStop(51.0, 1000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP)),
-                getStopDestination(1102.0),
+                newStopDestination(Offset(1102.0.meters)),
             )
         checkStop(res.withAllowance!! as STDCMCompleteResult, expectedStops)
         checkStop(res.withoutAllowance!! as STDCMCompleteResult, expectedStops)
@@ -490,7 +491,7 @@ class StopTests {
         val expectedStops =
             listOf(
                 TrainStop(51.0, 1000.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP)),
-                getStopDestination(2002.0),
+                newStopDestination(Offset(2002.0.meters)),
             )
         checkStop(res.withAllowance!! as STDCMCompleteResult, expectedStops)
         checkStop(res.withoutAllowance!! as STDCMCompleteResult, expectedStops)
@@ -1099,8 +1100,8 @@ class StopTests {
             )
         }
 
-        fun getStopDestination(position: Double): TrainStop {
-            return TrainStop(position, 0.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP))
+        fun newStopDestination(position: Offset<TrainPath>): TrainStop {
+            return TrainStop(position.meters, 0.0, SHORT_SLIP_STOP, setOf(StepType.INPUT_STOP))
         }
     }
 }

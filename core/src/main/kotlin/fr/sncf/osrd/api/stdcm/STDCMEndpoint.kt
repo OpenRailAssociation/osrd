@@ -24,6 +24,7 @@ import fr.sncf.osrd.envelope_sim.allowances.AllowanceValue
 import fr.sncf.osrd.envelope_sim.allowances.AllowanceValue.Percentage
 import fr.sncf.osrd.envelope_sim.allowances.AllowanceValue.TimePerDistance
 import fr.sncf.osrd.envelope_sim_infra.computeMRSP
+import fr.sncf.osrd.path.interfaces.PhysicsPath
 import fr.sncf.osrd.path.interfaces.hasDuplicateTracks
 import fr.sncf.osrd.pathfinding.Pathfinding
 import fr.sncf.osrd.railjson.schema.common.graph.EdgeDirection
@@ -360,6 +361,10 @@ class STDCMEndpoint(
             comfort: Comfort,
         ): SimulationSuccess {
             val scheduleItems = parseSimulationScheduleItems(path.stepResults).toMutableList()
+            val inpuStepOffsets: List<Offset<PhysicsPath>> =
+                path.stepResults
+                    .filter { stop -> stop.stepTypes.any { it.isInput } }
+                    .map { Offset(it.position.meters) }
             val reportTrain =
                 runScheduleMetadataExtractor(
                     path.envelope,
@@ -367,6 +372,7 @@ class STDCMEndpoint(
                     infra,
                     path.rollingStocks as DistanceRangeMap<PhysicsRollingStock>,
                     scheduleItems,
+                    inpuStepOffsets,
                     true,
                 )
 
@@ -699,9 +705,8 @@ fun parseMarginValue(margin: MarginValue): AllowanceValue? {
 private fun parseSimulationScheduleItems(
     trainSteps: List<TrainStop>,
 ): List<SimulationScheduleItem> {
-    val trainInputSteps = trainSteps.filter { stop -> stop.stepTypes.any { it.isInput } }
     return dedupScheduleItems(
-        trainInputSteps.map {
+        trainSteps.map {
             val duration = if (it.duration > 0.0) it.duration.seconds else null
             val stopDetails =
                 if (duration != null) StopDetails(duration, it.receptionSignal, false) else null

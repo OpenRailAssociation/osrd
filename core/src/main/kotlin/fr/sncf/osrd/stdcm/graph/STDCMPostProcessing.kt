@@ -69,6 +69,7 @@ class STDCMPostProcessing(private val graph: STDCMGraph) {
                 updatedTimeData,
             )
         val seenInputSteps = lastExplorer.getStepTracker().getSeenInputSteps()
+        val seenSteps = lastExplorer.getStepTracker().getSeenSteps().toList()
         val res =
             STDCMCompleteResult(
                 trainPath,
@@ -81,7 +82,7 @@ class STDCMPostProcessing(private val graph: STDCMGraph) {
                     as DistanceRangeMap<RollingStock>,
                 routes,
                 updatedTimeData.departureTime,
-                makePathSteps(stops, seenInputSteps),
+                makePathSteps(seenSteps, updatedTimeData),
                 withAllowance.engineeringAllowanceRanges,
             )
         return if (res.envelope.totalTime > maxRunTime) {
@@ -228,21 +229,8 @@ class STDCMPostProcessing(private val graph: STDCMGraph) {
         return res
     }
 
-    /** Builds the list of user's waypoints */
-    private fun makeWaypoints(
-        inputSteps: List<LocatedStep>,
-    ): List<TrainStop> {
-        val res = ArrayList<TrainStop>()
-        for (step in inputSteps) {
-            res.add(
-                TrainStop(step.travelledPathOffset.meters, 0.0, OPEN, step.originalStep.stepTypes),
-            )
-        }
-        return res
-    }
-
-    /** Sorts the stops on the path. When stops overlap, the user-defined one is kept. */
-    private fun sortAndMergeStopsDuplicates(stops: List<TrainStop>): List<TrainStop> {
+    /** Sorts the steps on the path. When steps overlap, the user-defined one is kept. */
+    private fun sortAndMergeStepsDuplicates(stops: List<TrainStop>): List<TrainStop> {
         val sorted = stops.sortedBy { st: TrainStop -> st.position }
         val res = ArrayList<TrainStop>()
         var last: TrainStop? = null
@@ -257,27 +245,32 @@ class STDCMPostProcessing(private val graph: STDCMGraph) {
         return res
     }
 
-    /**
-     * Make the path's ordered list of steps, in order. Both user-defined stops, steps and forced
-     * stops.
-     */
+    /** Make the path's ordered list of steps. Both user-defined stops, steps and forced stops. */
     private fun makePathSteps(
-        stops: List<TrainStop>,
-        inputSteps: List<LocatedStep>,
+        seenSteps: List<LocatedStep>,
+        timeData: TimeData,
     ): List<TrainStop> {
-        val mutStops = stops.toMutableList()
-        val mutInputSteps = inputSteps.toMutableList()
-        for (stop in stops) {
-            mutInputSteps.remove(
-                mutInputSteps.find {
-                    stop.stepTypes == it.originalStep.stepTypes &&
-                        stop.position == it.travelledPathOffset.meters &&
-                        stop.duration == it.originalStep.duration
-                },
-            )
+        var stopIndex = 0
+        val steps = seenSteps.map { step ->
+            if (step.originalStep.isStop) {
+                TrainStop(
+                    step.travelledPathOffset.meters,
+                    timeData.stopTimeData[stopIndex++].currentDuration,
+                    // TODO: forward and use receptionSignal param from request
+                    if (isTimeStrictlyPositive(step.originalStep.duration!!)) SHORT_SLIP_STOP
+                    else OPEN,
+                    step.originalStep.stepTypes,
+                )
+            } else {
+                TrainStop(
+                    step.travelledPathOffset.meters,
+                    0.0,
+                    OPEN,
+                    step.originalStep.stepTypes,
+                )
+            }
         }
-        mutStops.addAll(makeWaypoints(mutInputSteps))
-        return sortAndMergeStopsDuplicates(mutStops)
+        return sortAndMergeStepsDuplicates(steps)
     }
 }
 

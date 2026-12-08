@@ -60,6 +60,7 @@ fun runScheduleMetadataExtractor(
     fullInfra: FullInfra,
     rollingStocks: DistanceRangeMap<PhysicsRollingStock>,
     schedule: List<SimulationScheduleItem>,
+    inputStepOffsets: List<Offset<PhysicsPath>>,
     avoidSignalPropagation: Boolean,
     context: EnvelopeSimContext? = null,
 ): CompleteReportTrain {
@@ -163,9 +164,11 @@ fun runScheduleMetadataExtractor(
         )
     // Remove the short stop at the end of schedule that was added to avoid signal propagation
     if (avoidSignalPropagation) {
+        assert(mutSchedule.last().stopDetails!!.duration == SIGNAL_PROPAGATION_STOP_DURATION)
         mutSchedule.removeLast()
     }
-    val reportTrain = makeSimpleReportTrain(envelope, trainPath, rollingStocks, mutSchedule)
+    val reportTrain =
+        makeSimpleReportTrain(envelope, trainPath, rollingStocks, mutSchedule, inputStepOffsets)
     return CompleteReportTrain(
         reportTrain.positions,
         reportTrain.times,
@@ -268,6 +271,7 @@ fun makeSimpleReportTrain(
     trainPath: TrainPath,
     rollingStocks: DistanceRangeMap<PhysicsRollingStock>,
     schedule: List<SimulationScheduleItem>,
+    inputStepOffsets: List<Offset<PhysicsPath>>,
 ): ReportTrain {
     // Compute energy consumed
     require(arePositionsEqual(rollingStocks.upperBound().meters, envelope.endPos))
@@ -288,22 +292,25 @@ fun makeSimpleReportTrain(
             }
     val envelopeStopWrapper = EnvelopeStopWrapper(envelope, stops)
 
-    val pathItemTimes = schedule.mapIndexed { i: Int, item: SimulationScheduleItem ->
-        var time =
-            TimeDelta.fromSeconds(
-                envelopeStopWrapper.interpolateArrivalAt(item.pathOffset.meters),
-            )
-        var i = i
-        while (i > 0 && schedule[i - 1].pathOffset == item.pathOffset) {
-            time += (schedule[i - 1].stopDetails?.duration ?: Duration.ZERO)
-            i--
-        }
-        val departureTimeFromOp =
-            TimeDelta.fromSeconds(
-                envelopeStopWrapper.interpolateDepartureFrom(item.pathOffset.meters),
-            )
-        min(time, departureTimeFromOp)
-    }
+    val pathItemTimes =
+        schedule
+            .filter { inputStepOffsets.contains(it.pathOffset) }
+            .mapIndexed { i: Int, item: SimulationScheduleItem ->
+                var time =
+                    TimeDelta.fromSeconds(
+                        envelopeStopWrapper.interpolateArrivalAt(item.pathOffset.meters),
+                    )
+                var i = i
+                while (i > 0 && schedule[i - 1].pathOffset == item.pathOffset) {
+                    time += (schedule[i - 1].stopDetails?.duration ?: Duration.ZERO)
+                    i--
+                }
+                val departureTimeFromOp =
+                    TimeDelta.fromSeconds(
+                        envelopeStopWrapper.interpolateDepartureFrom(item.pathOffset.meters),
+                    )
+                min(time, departureTimeFromOp)
+            }
 
     // Iterate over the points and simplify the results
     val points = envelopeStopWrapper.iteratePoints()
