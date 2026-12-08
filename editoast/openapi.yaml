@@ -53,7 +53,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -118,7 +118,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -172,7 +172,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -248,10 +248,10 @@ paths:
                 oneOf:
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -303,7 +303,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -362,7 +362,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -442,7 +442,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -496,7 +496,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -579,7 +579,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -666,10 +666,10 @@ paths:
                 oneOf:
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -793,10 +793,10 @@ paths:
                 oneOf:
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -895,7 +895,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -945,7 +945,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -1076,10 +1076,10 @@ paths:
                 oneOf:
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -1159,7 +1159,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -1231,7 +1231,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -1283,7 +1283,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -1346,7 +1346,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -1398,7 +1398,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -1459,7 +1459,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -1517,7 +1517,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -1570,7 +1570,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -1620,7 +1620,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -1679,7 +1679,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -1736,7 +1736,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -1786,7 +1786,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -1856,7 +1856,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -1899,7 +1899,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -1970,7 +1970,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -2027,7 +2027,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -2092,7 +2092,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -2160,7 +2160,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -2207,7 +2207,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -2255,7 +2255,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -2314,7 +2314,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -2384,7 +2384,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -2435,7 +2435,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -2512,7 +2512,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -2566,7 +2566,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -2616,7 +2616,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -2672,7 +2672,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -2749,7 +2749,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -2873,7 +2873,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -2932,7 +2932,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -2976,7 +2976,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -3052,7 +3052,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -3120,7 +3120,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -3183,7 +3183,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -3246,11 +3246,11 @@ paths:
                 oneOf:
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
                   - $ref: '#/components/schemas/editoast.core'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -3320,7 +3320,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -3383,11 +3383,11 @@ paths:
                 oneOf:
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
                   - $ref: '#/components/schemas/editoast.core'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -3437,7 +3437,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -3522,7 +3522,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -3611,7 +3611,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -3691,7 +3691,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -3744,7 +3744,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -3803,7 +3803,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -3853,7 +3853,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -3897,7 +3897,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -3958,7 +3958,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -4064,7 +4064,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -4152,13 +4152,13 @@ paths:
               schema:
                 oneOf:
                 - oneOf:
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
                   - $ref: '#/components/schemas/editoast.valkey.internal'
                   - $ref: '#/components/schemas/editoast.valkey.pool'
                   - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -4317,7 +4317,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -4388,7 +4388,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -4438,7 +4438,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -4489,7 +4489,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -4557,7 +4557,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -4606,7 +4606,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -4657,7 +4657,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -4713,7 +4713,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -4759,7 +4759,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -4827,7 +4827,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -4876,7 +4876,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -4927,7 +4927,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -4983,7 +4983,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5029,7 +5029,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5112,7 +5112,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5161,7 +5161,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5213,7 +5213,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5260,7 +5260,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5318,7 +5318,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5374,7 +5374,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5424,7 +5424,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5470,7 +5470,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5521,7 +5521,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5577,7 +5577,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5627,7 +5627,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5681,7 +5681,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5734,7 +5734,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5783,7 +5783,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5837,7 +5837,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5891,7 +5891,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -5978,7 +5978,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -6027,7 +6027,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -6078,7 +6078,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -6124,7 +6124,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -6180,7 +6180,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -6232,7 +6232,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -6313,7 +6313,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -6425,7 +6425,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -6479,7 +6479,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -6524,7 +6524,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -6638,7 +6638,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -6689,7 +6689,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -6752,7 +6752,7 @@ paths:
                   - $ref: '#/components/schemas/editoast.stdcm_debug.json_parse'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -6801,7 +6801,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -6853,7 +6853,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -6927,7 +6927,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -6980,7 +6980,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -7057,10 +7057,10 @@ paths:
                 oneOf:
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -7115,7 +7115,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -7168,7 +7168,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -7259,7 +7259,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -7308,7 +7308,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -7359,7 +7359,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -7405,7 +7405,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -7462,7 +7462,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -7525,7 +7525,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -7587,7 +7587,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -7638,7 +7638,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -7735,7 +7735,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -7819,7 +7819,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -7868,7 +7868,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -7915,7 +7915,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -7958,7 +7958,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -8015,7 +8015,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -8085,7 +8085,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -8152,7 +8152,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -8241,7 +8241,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -8331,7 +8331,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -8413,7 +8413,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -8604,7 +8604,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -8694,7 +8694,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -8786,7 +8786,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -8871,7 +8871,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -8937,7 +8937,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -9011,7 +9011,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -9073,7 +9073,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -9127,7 +9127,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -9199,7 +9199,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -9258,7 +9258,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -9314,7 +9314,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -9381,7 +9381,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -9439,7 +9439,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -9528,7 +9528,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -9590,7 +9590,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -9665,7 +9665,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -9717,7 +9717,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -9774,7 +9774,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -9836,7 +9836,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -9888,7 +9888,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -9949,7 +9949,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -10017,7 +10017,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -10075,7 +10075,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -10156,7 +10156,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -10211,7 +10211,7 @@ paths:
                 - $ref: '#/components/schemas/editoast.database.internal'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -10270,7 +10270,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -10330,7 +10330,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -10398,7 +10398,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -10548,7 +10548,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -10623,7 +10623,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -10783,7 +10783,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -10835,7 +10835,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -10893,7 +10893,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -10963,7 +10963,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -11039,7 +11039,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -11108,7 +11108,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -11149,7 +11149,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -11215,7 +11215,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -11261,7 +11261,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -11320,7 +11320,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -11393,7 +11393,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -11449,7 +11449,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -11491,7 +11491,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -11583,7 +11583,7 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -11654,10 +11654,10 @@ paths:
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
                   - $ref: '#/components/schemas/editoast.core'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
                 - oneOf:
                   - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.authorization.open_fga'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
@@ -22783,30 +22783,6 @@ components:
       - LOADING
       - READY
       - ERROR
-    editoast.authorization.open_fga:
-      type: object
-      title: EditoastAuthorizationOpenFga
-      description: 'openfga error: {0}'
-      required:
-      - type
-      - status
-      - message
-      - context
-      properties:
-        context:
-          type: object
-          title: EditoastAuthorizationOpenFgaContext
-        message:
-          type: string
-        status:
-          type: integer
-          format: int32
-          enum:
-          - 500
-        type:
-          type: string
-          enum:
-          - editoast:authorization:open_fga
     editoast.authorizer.forbidden:
       type: object
       title: EditoastAuthorizerForbidden
@@ -23305,6 +23281,30 @@ components:
           type: string
           enum:
           - editoast:middleware:unauthenticated
+    editoast.openfga:
+      type: object
+      title: EditoastOpenfga
+      description: 'openfga error: {0}'
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastOpenfgaContext
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 500
+        type:
+          type: string
+          enum:
+          - editoast:openfga
     editoast.round_trips.duplicate_train_ids:
       type: object
       title: EditoastRoundTripsDuplicateTrainIds

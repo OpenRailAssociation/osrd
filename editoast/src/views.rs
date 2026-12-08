@@ -554,7 +554,7 @@ struct CoreError(#[from] core_client::Error);
 
 #[derive(Debug, thiserror::Error, ViewError)]
 #[error("openfga error: {0}")]
-#[view_error(status = INTERNAL_SERVER_ERROR, path = authorization::OpenFga)]
+#[view_error(status = INTERNAL_SERVER_ERROR, path = openfga)] // prevents snake case underscore
 struct OpenFgaError(#[from] ::authz::authorizers::Error);
 
 impl From<::authz::v2::OpenFgaError> for OpenFgaError {
