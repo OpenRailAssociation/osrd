@@ -1,6 +1,9 @@
 import type { Position } from 'geojson';
 
-import type { CorePropertyGeometryProjection, GeoJsonMultiLineString } from 'common/api/osrdEditoastApi';
+import type {
+  CorePropertyGeometryProjection,
+  GeoJsonMultiLineString,
+} from 'common/api/osrdEditoastApi';
 import { convertGeomTopoTrackOffset, getPointOnTracksCoordinates } from 'utils/geometry';
 
 /**
@@ -18,7 +21,7 @@ const getPointOnPathCoordinates = (
     'topo_to_geom'
   );
 
-  return getPointOnTracksCoordinates(geometry, geometricOffset, positionOnPath)!
+  return getPointOnTracksCoordinates(geometry, geometricOffset, positionOnPath)!;
 };
 
 export default getPointOnPathCoordinates;

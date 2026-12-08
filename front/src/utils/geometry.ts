@@ -13,7 +13,11 @@ import type {
 } from 'geojson';
 import { minBy } from 'lodash';
 
-import type { CorePropertyGeometryProjection, GeoJsonLineString, GeoJsonMultiLineString } from 'common/api/osrdEditoastApi';
+import type {
+  CorePropertyGeometryProjection,
+  GeoJsonLineString,
+  GeoJsonMultiLineString,
+} from 'common/api/osrdEditoastApi';
 
 export function getTangent(
   tangentPoint: Position,

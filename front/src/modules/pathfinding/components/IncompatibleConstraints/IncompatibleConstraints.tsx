@@ -3,8 +3,9 @@ import { useEffect, useMemo, useState, useCallback } from 'react';
 import { Info } from '@osrd-project/ui-icons';
 import bbox from '@turf/bbox';
 import { featureCollection, lineString } from '@turf/helpers';
+import { length } from '@turf/length';
 import lineSliceAlong from '@turf/line-slice-along';
-import type { LineString } from 'geojson';
+import type { FeatureCollection, LineString } from 'geojson';
 import { isArray } from 'lodash';
 import { useTranslation } from 'react-i18next';
 import { useMap, type MapLayerMouseEvent } from 'react-map-gl/maplibre';
@@ -143,6 +144,24 @@ const IncompatibleConstraints = ({
     [geometry]
   );
 
+  const getSlicedLineStrings = (start: number, end: number) => {
+    let totalLength = 0;
+    const slicedLineStrings = lineStrings.map((ls) => {
+      const lineStringLength = length(ls, {
+        units: 'millimeters',
+      });
+
+      const lineStringStart = Math.max(0, start - totalLength);
+      const lineStringEnd = Math.min(lineStringLength, end - totalLength);
+      totalLength += lineStringLength;
+
+      return lineSliceAlong(ls, lineStringStart, lineStringEnd, {
+        units: 'millimeters',
+      });
+    });
+    return featureCollection(slicedLineStrings);
+  };
+
   // When pathProperties changes
   //  => reset state
   useEffect(() => {
@@ -178,15 +197,7 @@ const IncompatibleConstraints = ({
             start,
             end,
             value: 'value' in e ? e.value : undefined,
-            bbox: bbox(
-              featureCollection(
-                lineStrings.map((ls) =>
-                  lineSliceAlong(ls, start, end, {
-                    units: 'millimeters',
-                  })
-                )
-              )
-            ) as [number, number, number, number],
+            bbox: bbox(getSlicedLineStrings(start, end)) as [number, number, number, number],
           };
         })
       )
@@ -203,11 +214,13 @@ const IncompatibleConstraints = ({
     [constraints, filtersConstraintState]
   );
 
-  const filteredFeatureCollections = useMemo(() => {
+  const filteredFeatureCollections = useMemo<
+    FeatureCollection<LineString, { ids: string[]; types?: string[] }>[]
+  >(() => {
     if (!geometry || filteredConstraints.length === 0)
       return [featureCollection<LineString, { ids: string[] }>([])];
     return lineStrings.map((ls) => getSegmentsConstraints(ls.geometry, filteredConstraints));
-  }, [geometry, filteredConstraints]);
+  }, [geometry, filteredConstraints, lineStrings]);
 
   if (total === 0) return null;
   return (
