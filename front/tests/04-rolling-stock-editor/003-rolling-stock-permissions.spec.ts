@@ -20,12 +20,12 @@ import {
 } from '../assets/constants/stdcm/stdcm-const';
 import test from '../page-object-fixture';
 import { generateUniqueName } from '../utils';
-import { deleteApiRequest } from '../utils/api-utils';
 import { readJsonFile } from '../utils/file-utils';
 import { getInfra, waitForInfraStateToBeCached } from '../utils/infra-utils';
 import { addGrants } from '../utils/permission-utils';
 import { forceDeleteRollingStock } from '../utils/rolling-stock-utils';
 import { createScenarioOwnedBy } from '../utils/setup-utils';
+import { deleteProjectById } from '../utils/teardown-utils';
 
 const rollingStockJson = readJsonFile<object>(
   './tests/assets/rolling-stock/fast_rolling_stock.json'
@@ -62,7 +62,7 @@ test.describe('Rolling stock permissions', { tag: ['@rs-editor', '@permissions']
 
   test.afterEach(async () => {
     await Promise.all([
-      ...createdProjectIds.map((id) => deleteApiRequest(`/api/projects/${id}`)),
+      ...createdProjectIds.map(deleteProjectById),
       ...createdRollingStockIds.map((id) => forceDeleteRollingStock(id)),
     ]);
   });
