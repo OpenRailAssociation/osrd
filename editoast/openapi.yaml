@@ -16723,6 +16723,7 @@ components:
           minimum: 100
         type:
           type: string
+      deprecated: true
     Intersection:
       type: object
       description: Represent the intersection between a track range and a path, relative to the beginning of the path

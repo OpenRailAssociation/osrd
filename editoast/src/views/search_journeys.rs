@@ -24,6 +24,7 @@ use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
 use crate::error::Result;
 use crate::views::AuthorizationError;
@@ -187,6 +188,7 @@ pub(in crate::views) async fn search_journeys(
                     })?;
                 }
 
+                #[expect(deprecated, reason = "ViewError migration is ongoing")]
                 Ok::<_, InternalError>(train_schedules)
             }
             .instrument(span),

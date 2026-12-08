@@ -318,6 +318,7 @@ fn find_track_occupancy_for_operational_point_with_context<'a>(
 
 #[cfg(test)]
 pub mod tests {
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     use crate::error::InternalError;
     use crate::views::path::pathfinding::PathfindingFailure;
     use crate::views::timetable::simulation::SimulationResponseSuccess;
@@ -511,6 +512,7 @@ pub mod tests {
         let simulation = if has_simulation {
             make_simulation_success(vec![0, expected_time, 5000])
         } else {
+            #[expect(deprecated, reason = "ViewError migration is ongoing")]
             simulation::Response::SimulationFailed {
                 core_error: InternalError {
                     status: StatusCode::INTERNAL_SERVER_ERROR,

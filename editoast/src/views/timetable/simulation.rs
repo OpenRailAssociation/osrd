@@ -44,6 +44,7 @@ use tracing::info;
 use unit_system::units;
 use utoipa::ToSchema;
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
 use crate::error::Result;
 use crate::views::path::operational_point_cache::OperationalPointCache;
@@ -222,6 +223,7 @@ pub enum Response {
         pathfinding_failed: PathfindingFailure,
     },
     SimulationFailed {
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         core_error: InternalError,
     },
 }
@@ -600,6 +602,7 @@ pub async fn consist_train_simulation_batch<T: TrainScheduleLike>(
             }
 
             Err(core_error) => {
+                #[expect(deprecated, reason = "ViewError migration is ongoing")]
                 let error: InternalError = core_error.into();
                 train_indexes.iter().for_each(|index| {
                     simulation_results[*index] =

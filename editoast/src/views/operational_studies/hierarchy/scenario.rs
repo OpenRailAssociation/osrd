@@ -28,6 +28,7 @@ use super::project::ProjectError;
 use super::study::StudyError;
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
 use crate::error::Result;
 use crate::views::AuthorizationError;
@@ -219,6 +220,7 @@ pub(in crate::views) async fn create(
             }
 
             let details = ScenarioWithDetails::from_scenario(scenario, &mut conn).await?;
+            #[expect(deprecated, reason = "ViewError migration is ongoing")]
             Ok::<_, InternalError>(details)
         },
     )
@@ -356,6 +358,7 @@ pub(in crate::views) async fn patch(
                 .await?;
 
             let details = ScenarioWithDetails::from_scenario(scenario, &mut conn).await?;
+            #[expect(deprecated, reason = "ViewError migration is ongoing")]
             Ok::<_, InternalError>(details)
         },
     )
@@ -402,6 +405,7 @@ pub(in crate::views) async fn get(
             })
             .await?;
 
+            #[expect(deprecated, reason = "ViewError migration is ongoing")]
             Ok::<_, InternalError>((
                 ScenarioWithDetails::from_scenario(scenario, &mut conn).await?,
                 project,
@@ -474,6 +478,7 @@ pub(in crate::views) async fn list(
         .into_iter()
         .zip(std::iter::repeat(&db_pool).map(|p| p.get()))
         .map(|(scenario, conn)| async {
+            #[expect(deprecated, reason = "ViewError migration is ongoing")]
             ScenarioWithDetails::from_scenario(scenario, &mut conn.await?)
                 .await
                 .map_err(InternalError::from)

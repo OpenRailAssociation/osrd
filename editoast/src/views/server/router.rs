@@ -191,6 +191,7 @@ async fn verify_role(
         }
         State::Authenticated { .. } => {
             tracing::Span::current().record("decision", "deny");
+            #[expect(deprecated, reason = "ViewError migration is ongoing")]
             crate::error::InternalError::from(AuthorizationError::Forbidden).into_response()
         }
     }

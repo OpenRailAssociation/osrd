@@ -60,6 +60,7 @@ use utoipa::ToSchema;
 
 use super::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::EditoastError as _;
 use crate::error::Result;
 use crate::views::AuthorizationError;
@@ -543,6 +544,7 @@ pub(in crate::views) async fn simulation_summary(
                         });
                     SummaryResponse::from_simulation_output(simulation_output, train_occurrence)
                 }
+                #[expect(deprecated, reason = "ViewError migration is ongoing")]
                 Err(error) => SummaryResponse::SimulationFailed {
                     error_type: error.get_type().to_owned(),
                 },
@@ -2250,6 +2252,7 @@ pub(in crate::views) async fn move_train_schedules_to_another_train_schedule_set
             )
             .await?;
 
+            #[expect(deprecated, reason = "ViewError migration is ongoing")]
             Ok::<_, crate::error::InternalError>(())
         })
         .await?;
@@ -2308,6 +2311,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     use crate::error::InternalError;
 
     use crate::fixtures::create_fast_rolling_stock;
@@ -2604,13 +2608,15 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn get_not_found_train_schedule() {
         let app = test_app!().skip_authz().build();
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(&format!("/train_schedules/{}", 0))
             .await
             .assert_status_not_found()
             .json();
 
-        assert_eq!(&response.error_type, "editoast:train_schedule:NotFound")
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.error_type, "editoast:train_schedule:NotFound");
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -2747,6 +2753,7 @@ mod tests {
             .with_roles([authz::Role::OperationalStudies])
             .create()
             .await;
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(
                 format!(
@@ -2760,10 +2767,11 @@ mod tests {
             .assert_status_not_found()
             .json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             &response.error_type,
             "editoast:train_schedule:ExceptionNotFound"
-        )
+        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -2873,6 +2881,7 @@ mod tests {
             .expect("Fail to update exception");
 
         // WHEN
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(
                 format!(
@@ -2887,7 +2896,8 @@ mod tests {
             .json();
 
         // THEN
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             &response.error_type,
             "editoast:train_schedule:RollingStockNotFound"
         );
@@ -2908,6 +2918,7 @@ mod tests {
             .with_roles([authz::Role::OperationalStudies])
             .create()
             .await;
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(format!("/train_schedules/{}/simulation/?infra_id={}", 0, infra_id).as_str())
             .by_user(&user.info)
@@ -2915,7 +2926,8 @@ mod tests {
             .assert_status_not_found()
             .json();
 
-        assert_eq!(&response.error_type, "editoast:train_schedule:NotFound")
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.error_type, "editoast:train_schedule:NotFound");
     }
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn paced_train_simulation_with_privilege_and_no_roles() {
@@ -3644,6 +3656,7 @@ mod tests {
             .with_roles([authz::Role::OperationalStudies])
             .create()
             .await;
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .post("/train_schedules/simulation_summary")
             .json(&json!({
@@ -3656,10 +3669,11 @@ mod tests {
             .assert_status_not_found()
             .json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             &response.error_type,
             "editoast:train_schedule:BatchNotFound"
-        )
+        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -3671,6 +3685,7 @@ mod tests {
             create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
         let user_no_grant = app.user("user", "User").create().await;
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(&format!(
                 "/train_schedules/{}/path?infra_id={}",
@@ -3681,10 +3696,11 @@ mod tests {
             .assert_status_not_found()
             .json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             &response.error_type,
             "editoast:train_schedule:InfraNotFound"
-        )
+        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -3698,6 +3714,7 @@ mod tests {
             .create()
             .await;
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(&format!(
                 "/train_schedules/{}/path?infra_id={}",
@@ -3708,7 +3725,8 @@ mod tests {
             .assert_status_not_found()
             .json();
 
-        assert_eq!(&response.error_type, "editoast:train_schedule:NotFound");
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.error_type, "editoast:train_schedule:NotFound");
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -3719,6 +3737,7 @@ mod tests {
         let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
         let paced_train =
             create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(
                 format!(
@@ -3731,10 +3750,11 @@ mod tests {
             .assert_status_not_found()
             .json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             &response.error_type,
             "editoast:train_schedule:ExceptionNotFound"
-        )
+        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -3955,6 +3975,7 @@ mod tests {
             .create()
             .await;
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(&format!(
                 "/train_schedules/{}/path?infra_id={}&begin_index={}&end_index={}",
@@ -3965,10 +3986,11 @@ mod tests {
             .assert_status_bad_request()
             .json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             &response.error_type,
             "editoast:train_schedule:InvalidPathPortion"
-        )
+        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -4980,6 +5002,7 @@ mod tests {
         let hourly_train_schedule_set =
             create_hourly_train_schedule_set(&mut db_pool.get_ok()).await;
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .patch("/train_schedules/move")
             .json(&MoveTrainSchedulesForm {
@@ -4991,7 +5014,8 @@ mod tests {
             .json();
 
         // Only paced train schedules can be in an hourly train schedule set
-        assert_eq!(&response.error_type, "editoast:ModelError");
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.error_type, "editoast:ModelError");
         let train_schedule = models::TrainSchedule::retrieve(db_pool.get_ok(), train_schedule.id)
             .await
             .expect("Failed to retrieve train schedule")
