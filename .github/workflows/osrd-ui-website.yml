@@ -39,7 +39,7 @@ jobs:
 
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: "26"
+          node-version-file: "front/.nvmrc"
           package-manager-cache: false
 
       - name: Build
