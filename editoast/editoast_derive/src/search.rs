@@ -251,7 +251,6 @@ pub fn expand_search(input: &DeriveInput) -> Result<TokenStream> {
         .data
         .take_struct()
         .expect("search derive macro only works on named structs")
-        .into_iter()
     {
         let name = prop
             .ident_string()

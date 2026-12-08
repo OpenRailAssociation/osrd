@@ -230,7 +230,7 @@ pub(super) async fn compute_occupancy_blocks<T: TrainScheduleLike>(
     valkey_conn.json_set_bulk(occupancy_blocks.clone()).await?;
 
     // 6. Build block occupancy response
-    for (hash, occupancy_blocks) in occupancy_blocks.into_iter() {
+    for (hash, occupancy_blocks) in occupancy_blocks {
         let indexes = &train_hashes_to_idx[&hash];
         let occupancy_blocks = Arc::new(occupancy_blocks);
         for index in indexes {
