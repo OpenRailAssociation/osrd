@@ -438,11 +438,10 @@ pub(in crate::views) async fn conflicts(
                     .map(async move |()| rolling_stock.name)
                 }))
                 .await?;
-            #[expect(deprecated, reason = "ViewError migration is ongoing")]
             let authorized_rolling_stock_names: HashSet<String> = v2::Access::access_all(accesses)
                 .await?
                 .into_iter()
-                .filter_map(Result::ok)
+                .filter_map(std::result::Result::ok)
                 .collect();
 
             train_schedules_with_exceptions
