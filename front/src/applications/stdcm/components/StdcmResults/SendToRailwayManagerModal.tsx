@@ -34,6 +34,7 @@ import {
 import { useInfraID } from 'common/osrdContext';
 import {
   createSimilarTrainPayload,
+  getStopDurationAtPosition,
   getStopDurationTime,
   transformStepsToApiFormat,
   validateTolerance,
@@ -109,6 +110,8 @@ function simulatedStepsFromPathProperties(
     }
     return {
       op_id: op.id,
+      local_track: op.part.local_track_name,
+      stop_duration: getStopDurationAtPosition(op.position, simulation.final_output)?.ms,
       path_item_time: interp(op.position),
       path_item_position: op.position,
       matching_requested_step_index: matchingStep?.matching_requested_step_index,
