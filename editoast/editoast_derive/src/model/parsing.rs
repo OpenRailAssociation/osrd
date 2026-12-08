@@ -148,7 +148,7 @@ impl ModelConfig {
             .cloned()
             .map(|id| Identifier::new(id, &fields))
             .collect();
-        let preferred_typed_identifier = Identifier::new(preferred_identifier.clone(), &fields);
+        let preferred_typed_identifier = Identifier::new(preferred_identifier, &fields);
         let primary_typed_identifier = Identifier::new(primary_field, &fields);
 
         let impl_plan = options.impl_plan;

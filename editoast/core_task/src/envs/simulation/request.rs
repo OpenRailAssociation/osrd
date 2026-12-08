@@ -180,7 +180,7 @@ mod tests {
         let path_success = core_client::pathfinding::PathfindingResult {
             path: path.clone(),
             length: 100,
-            path_item_positions: path_item_positions.clone(),
+            path_item_positions,
             backtrack_path_items: Some(vec![]),
         };
 
@@ -282,7 +282,7 @@ mod tests {
         let path_success = core_client::pathfinding::PathfindingResult {
             path: path.clone(),
             length: 100,
-            path_item_positions: path_item_positions.clone(),
+            path_item_positions,
             backtrack_path_items: Some(vec![]),
         };
 

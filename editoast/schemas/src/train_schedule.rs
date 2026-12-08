@@ -377,7 +377,7 @@ mod tests {
             location,
         };
         let train_schedule = TrainOccurrence {
-            path: vec![path_item.clone(), path_item.clone()],
+            path: vec![path_item.clone(), path_item],
             ..Default::default()
         };
         let invalid_str = to_string(&train_schedule).unwrap();
@@ -435,7 +435,7 @@ mod tests {
             location,
         };
         let train_schedule = TrainOccurrence {
-            path: vec![path_item.clone(), path_item.clone()],
+            path: vec![path_item.clone(), path_item],
             schedule: vec![
                 ScheduleItem {
                     at: "a".into(),
@@ -473,7 +473,7 @@ mod tests {
             location,
         };
         let train_schedule = TrainOccurrence {
-            path: vec![path_item.clone(), path_item.clone()],
+            path: vec![path_item.clone(), path_item],
             schedule: vec![ScheduleItem {
                 at: "a".into(),
                 arrival: Some(SignedDuration::from_mins(5).try_into().unwrap()),

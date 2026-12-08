@@ -288,7 +288,7 @@ pub mod tests {
                     .expect("Date should be valid"),
                 rolling_stock: "RS_V2".to_string(),
                 speed_limit_tag: "MA100".to_string(),
-                train: PastTrain::new(2, operational_points.clone()),
+                train: PastTrain::new(2, operational_points),
             })
             .expect("Train OUTDATED should be imported");
 

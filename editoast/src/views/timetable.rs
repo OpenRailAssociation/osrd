@@ -799,11 +799,8 @@ fn build_trains_requirements(
                 }) => Some(final_output),
                 _ => None,
             }?;
-            let train_requirements = make_requirements_absolute(
-                start_time,
-                spacing_requirements.clone(),
-                routing_requirements.clone(),
-            );
+            let train_requirements =
+                make_requirements_absolute(start_time, spacing_requirements, routing_requirements);
             Some(TrainRequirementsById {
                 train_id: train_id.to_string(),
                 spacing_requirements: train_requirements.spacing_requirements,
@@ -1398,7 +1395,7 @@ pub(in crate::views) fn simulation_empty_response(
                 times: vec![0, 30_000, 100_000],
                 speeds: vec![],
                 energy_consumption: 0.0,
-                path_item_times: path_item_times.clone(),
+                path_item_times,
                 driver_actions: Default::default(),
             },
             signal_critical_positions: vec![],

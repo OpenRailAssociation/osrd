@@ -168,7 +168,7 @@ impl Graph {
                     detector_directions.get(&detector.id) == Some(&Direction::StopToStart)
                 })
             }) {
-                self.add_directed_edge(v.clone(), u.clone(), EdgeType::Track, track.length);
+                self.add_directed_edge(v, u, EdgeType::Track, track.length);
             }
         }
     }
@@ -233,7 +233,7 @@ impl Graph {
         );
 
         self.add_directed_edge(
-            d.clone(),
+            d,
             to.clone(),
             EdgeType::FromDetector(detector_direction),
             edge_length - dist_to_detector,
@@ -613,8 +613,8 @@ mod tests {
         // Graph construction
         let mut g = Graph::default();
         g.add_symmetrical_edge(start.clone(), switch.clone(), EdgeType::Track, 1.0);
-        g.add_symmetrical_edge(switch.clone(), end1.clone(), EdgeType::Track, 10.0);
-        g.add_symmetrical_edge(switch.clone(), end2.clone(), EdgeType::Track, 20.0);
+        g.add_symmetrical_edge(switch.clone(), end1, EdgeType::Track, 10.0);
+        g.add_symmetrical_edge(switch, end2, EdgeType::Track, 20.0);
 
         // Routes
         let routes = g.one_to_all_routes(start.clone(), None);

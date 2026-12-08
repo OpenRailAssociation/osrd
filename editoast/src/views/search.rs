@@ -410,7 +410,7 @@ pub(in crate::views) async fn search(
 
     let mut query = sql_query(sql).into_boxed();
     for string in bindings {
-        query = query.bind::<Text, _>(string.to_owned());
+        query = query.bind::<Text, _>(string);
     }
 
     if cfg!(debug_assertions) && dry {

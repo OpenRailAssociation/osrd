@@ -105,7 +105,7 @@ pub fn check_overlapping(infra_cache: &InfraCache, _: &Graph) -> Vec<InfraError>
                 overlapping_cat.insert((electrification.get_id().clone(), overlap.clone()));
             }
 
-            range_map.insert(range.clone(), electrification.get_id().to_string());
+            range_map.insert(range, electrification.get_id().to_string());
         }
     }
 

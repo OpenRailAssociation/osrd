@@ -1110,7 +1110,7 @@ mod tests {
             total_mass: Some(total_mass),
             speed_limit_tag: None,
             loading_gauge_type: Some(rolling_stock.loading_gauge),
-            towed_rolling_stock: Some(towed_rolling_stock.clone()),
+            towed_rolling_stock: Some(towed_rolling_stock),
             traction_engine: rolling_stock,
         };
 

@@ -1059,7 +1059,7 @@ mod tests {
         };
 
         let space_time_curves = compute_space_time_curves(&project_path_input, &path_projection);
-        assert_eq!(space_time_curves.clone().len(), 1);
+        assert_eq!(space_time_curves.len(), 1);
         let curve = &space_time_curves[0];
         assert_eq!(curve.times.len(), curve.positions.len());
         assert_eq!(
@@ -1094,7 +1094,7 @@ mod tests {
         };
 
         let space_time_curves = compute_space_time_curves(&project_path_input, &path_projection);
-        assert_eq!(space_time_curves.clone().len(), 1);
+        assert_eq!(space_time_curves.len(), 1);
         let curve = &space_time_curves[0];
         assert_eq!(curve.positions, positions);
         assert_eq!(curve.times, times);
@@ -1132,7 +1132,7 @@ mod tests {
         };
 
         let space_time_curves = compute_space_time_curves(&project_path_input, &path_projection);
-        assert_eq!(space_time_curves.clone().len(), 3);
+        assert_eq!(space_time_curves.len(), 3);
         let curve = &space_time_curves[0];
         assert_eq!(curve.positions, vec![50_000, 150_000, 250_000, 300_000]);
         assert_eq!(curve.times, vec![0, 10, 20, 25]);

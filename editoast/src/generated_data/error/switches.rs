@@ -58,11 +58,8 @@ pub fn check_invalid_ref_switch_type(
 ) -> Vec<InfraError> {
     let switch = switch.unwrap_switch();
     let switch_type = switch.switch_type.clone();
-    if !infra_cache
-        .switch_types()
-        .contains_key(&switch_type.clone())
-    {
-        let obj_ref = ObjectRef::new(ObjectType::SwitchType, switch_type.clone());
+    if !infra_cache.switch_types().contains_key(&switch_type) {
+        let obj_ref = ObjectRef::new(ObjectType::SwitchType, switch_type);
         vec![InfraError::new_invalid_reference(
             switch,
             "switch_type",
