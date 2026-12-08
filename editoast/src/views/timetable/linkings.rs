@@ -425,6 +425,7 @@ mod tests {
     use serde_json::json;
     use unit_system::units::millisecond;
 
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     use crate::error::InternalError;
     use crate::fixtures::create_hourly_timetable_with_train_schedule_set;
     use crate::fixtures::create_simple_paced_train;
@@ -668,6 +669,7 @@ mod tests {
                 .expect("Failed to create a linking");
         }
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .post(format!("/timetable/{}/train_schedule_linkings", timetable.id).as_str())
             .json(&json!(vec![LinkingCreateForm {
@@ -688,7 +690,8 @@ mod tests {
             .assert_status(expected_status)
             .json();
 
-        assert_eq!(&response.error_type, expected_error_type);
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.error_type, expected_error_type);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -768,6 +771,7 @@ mod tests {
             .await
             .expect("Failed to create a linking");
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .post("/train_schedules/linkings/delete")
             .json(&json!(vec![linking.id, linking.id + 1]))
@@ -776,10 +780,12 @@ mod tests {
             .assert_status(StatusCode::NOT_FOUND)
             .json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             &response.error_type,
             "editoast:train_schedule_linking:not_found_in_batch"
         );
-        assert_eq!(&response.context["count"], 1);
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.context["count"], 1);
     }
 }

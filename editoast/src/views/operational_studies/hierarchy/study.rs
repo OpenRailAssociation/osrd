@@ -23,6 +23,7 @@ use super::OperationalStudiesOrderingParam;
 use super::project::ProjectError;
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
 use crate::error::Result;
 use crate::views::AuthorizationError;
@@ -186,6 +187,7 @@ pub(in crate::views) async fn create(
         data.project_id,
         async move |mut conn, _project| {
             let study = data.into_study_changeset().create(&mut conn).await?;
+            #[expect(deprecated, reason = "ViewError migration is ongoing")]
             Ok::<_, InternalError>(study)
         },
     )
@@ -275,6 +277,7 @@ pub(in crate::views) async fn get(
             .await?;
 
             let study_scenarios = StudyWithScenarioCount::try_fetch(conn, study).await?;
+            #[expect(deprecated, reason = "ViewError migration is ongoing")]
             Ok::<_, InternalError>((study_scenarios, project))
         })
         .await?;
@@ -377,6 +380,7 @@ pub(in crate::views) async fn patch(
                 .update_or_fail(&mut conn, study_id, || StudyError::NotFound { study_id })
                 .await?;
             let study_scenarios = StudyWithScenarioCount::try_fetch(conn, study).await?;
+            #[expect(deprecated, reason = "ViewError migration is ongoing")]
             Ok::<_, InternalError>(study_scenarios)
         },
     )

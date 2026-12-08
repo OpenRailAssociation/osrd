@@ -340,6 +340,7 @@ mod tests {
 
     use super::LightRollingStockWithLiveries;
     use super::LightRollingStockWithLiveriesCountList;
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     use crate::error::InternalError;
     use crate::fixtures::create_fast_rolling_stock;
     use crate::views::test_app;
@@ -567,6 +568,7 @@ mod tests {
                 .await
                 .expect("Failed to create rolling stock");
 
+                #[expect(deprecated, reason = "ViewError migration is ongoing")]
                 Ok::<_, InternalError>(rs)
             });
 

@@ -789,6 +789,7 @@ pub(in crate::views) async fn resource_granted_users(
     let subjects_id = subjects_grant.keys().copied().collect_vec();
 
     // Query subject details from the database
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     let (mut users, mut groups) = db_pool
         .get()
         .await?
@@ -1598,6 +1599,7 @@ mod tests {
     use std::collections::HashSet;
 
     use super::*;
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     use crate::error::InternalError;
     use crate::fixtures::create_empty_infra;
     use crate::fixtures::create_fast_rolling_stock;
@@ -2131,6 +2133,7 @@ mod tests {
         let infra_id_larger = i64::MAX - 1;
         let rolling_stock_id = i64::MAX;
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .post("/authz/grants")
             .by_user(owner.as_ref())
@@ -2169,11 +2172,13 @@ mod tests {
         // Check that:
         // - The infra resource has the highest priority.
         // - The lowest identifier value of a resource type is returned in priority.
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             response.context["resource_id"],
             serde_json::Value::from(infra_id_smaller)
         );
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .post("/authz/grants")
             .by_user(owner.as_ref())
@@ -2198,7 +2203,8 @@ mod tests {
             .json();
 
         // Check that rolling stocks are prioritized over projects:
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             response.context["resource_id"],
             serde_json::Value::from(rolling_stock_id)
         );

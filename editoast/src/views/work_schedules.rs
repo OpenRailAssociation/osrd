@@ -501,6 +501,7 @@ pub mod tests {
             .await
             .expect("Failed to create work schedule group");
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let work_schedule_response = app
             .post("/work_schedules")
             .json(&json!({
@@ -517,7 +518,8 @@ pub mod tests {
             .assert_status_bad_request()
             .json::<crate::error::InternalError>();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             &work_schedule_response.error_type,
             "editoast:work_schedule:NameAlreadyUsed"
         );

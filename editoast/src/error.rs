@@ -1,3 +1,5 @@
+#![expect(deprecated, reason = "ViewError migration is ongoing")]
+
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
@@ -24,6 +26,7 @@ use utoipa::ToSchema;
 pub type Result<T, E = InternalError> = StdResult<T, E>;
 
 /// Trait for all errors that can be returned by editoast
+#[deprecated(note = "use ViewError")]
 pub trait EditoastError: Error + Send + Sync {
     fn get_status(&self) -> StatusCode;
 
@@ -48,6 +51,7 @@ pub(crate) fn default_status_code() -> StatusCode {
     StatusCode::INTERNAL_SERVER_ERROR
 }
 
+#[deprecated(note = "use ViewError")]
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq)]
 pub struct InternalError {
     #[serde(with = "StatusCodeRemoteDef", default = "default_status_code")]

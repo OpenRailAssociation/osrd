@@ -148,6 +148,7 @@ pub(in crate::views) async fn authentication_validation_middleware(
             let conn = db_pool.get().await?;
             conn.transaction(async |conn| {
                 let user = models::User::retrieve_by_identity(identity, conn.clone()).await?;
+                #[expect(deprecated, reason = "ViewError migration is ongoing")]
                 Ok::<_, crate::error::InternalError>(if let Some(user) = user {
                     warn_on_name_mismatch(&user, identity, name);
                     zip_roles(user)
@@ -180,6 +181,7 @@ pub(in crate::views) async fn authentication_validation_middleware(
                 if let Some(impersonated) = impersonated {
                     Ok(zip_roles(impersonated))
                 } else {
+                    #[expect(deprecated, reason = "ViewError migration is ongoing")]
                     Err::<_, crate::error::InternalError>(
                         AuthorizationError::ImpersonatedUserNotFound {
                             identity: impersonated_identity.to_owned(),

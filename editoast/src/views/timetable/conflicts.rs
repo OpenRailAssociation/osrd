@@ -841,6 +841,7 @@ fn get_linking_requirements(
 
 #[cfg(test)]
 mod tests {
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     use crate::error::InternalError;
     use crate::fixtures::create_fast_rolling_stock;
     use crate::fixtures::create_hourly_timetable_with_train_schedule_set;
@@ -1100,6 +1101,7 @@ mod tests {
                 .expect("Failed to create paced train");
         }
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(
                 format!(
@@ -1112,7 +1114,8 @@ mod tests {
             .await
             .assert_status(StatusCode::UNPROCESSABLE_ENTITY)
             .json();
-        assert_eq!(response.error_type, "editoast:timetable:InvalidPeriod");
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(response.error_type, "editoast:timetable:InvalidPeriod");
     }
 
     /// Only the trains and the exceptions whose rolling stock the user can read are simulated

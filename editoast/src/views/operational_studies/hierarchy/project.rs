@@ -1,6 +1,7 @@
 use super::OperationalStudiesOrderingParam;
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
 use crate::error::Result;
 use crate::views::AuthorizationError;
@@ -230,6 +231,7 @@ pub(in crate::views) async fn list(
         .into_iter()
         .zip(db_pool.iter_conn())
         .map(|(project, conn)| async move {
+            #[expect(deprecated, reason = "ViewError migration is ongoing")]
             ProjectWithStudyCount::try_fetch(conn.await?, project)
                 .await
                 .map_err(InternalError::from)

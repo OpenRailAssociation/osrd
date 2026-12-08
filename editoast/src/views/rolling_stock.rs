@@ -49,6 +49,7 @@ use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
 use crate::error::Result;
 use crate::views::AuthorizationError;
@@ -351,6 +352,7 @@ pub(in crate::views) async fn update(
     )
     .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
     .await?;
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     let new_rolling_stock = db_pool
         .get()
         .await?
@@ -824,6 +826,7 @@ pub mod tests {
     use uuid::Uuid;
 
     use super::*;
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     use crate::error::InternalError;
     use crate::fixtures::create_fast_rolling_stock;
     use crate::fixtures::create_project;
@@ -950,13 +953,15 @@ pub mod tests {
         let _ = create_fast_rolling_stock(&mut db_pool.get_ok(), rs_name).await;
         let new_fast_rolling_stock_form = fast_rolling_stock_form(rs_name);
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .rolling_stock_create_request(&new_fast_rolling_stock_form)
             .await
             .assert_status_bad_request()
             .json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             response.error_type,
             "editoast:rollingstocks:NameAlreadyUsed"
         );
@@ -1205,9 +1210,11 @@ pub mod tests {
             .await;
 
         // THEN
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = raw_response.assert_status_bad_request().json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             response.error_type,
             "editoast:rollingstocks:BasePowerClassEmpty"
         );
@@ -1705,9 +1712,11 @@ pub mod tests {
             .await;
 
         // THEN
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = raw_response.assert_status_bad_request().json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             response.error_type,
             "editoast:rollingstocks:NameAlreadyUsed"
         );
@@ -1749,8 +1758,10 @@ pub mod tests {
             .await;
 
         // THEN
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = raw_response.assert_status_conflict().json();
-        assert_eq!(response.error_type, "editoast:rollingstocks:IsLocked");
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(response.error_type, "editoast:rollingstocks:IsLocked");
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -2016,9 +2027,11 @@ pub mod tests {
             .await;
 
         // THEN
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = raw_response.assert_status_conflict().json();
 
-        assert_eq!(response.error_type, "editoast:rollingstocks:IsLocked");
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(response.error_type, "editoast:rollingstocks:IsLocked");
 
         let rolling_stock_exists =
             RollingStock::exists(&mut db_pool.get_ok(), locked_fast_rolling_stock.id)
@@ -2220,8 +2233,10 @@ pub mod tests {
             .await;
 
         // THEN
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = raw_response.assert_status_conflict().json();
-        assert_eq!(response.error_type, "editoast:rollingstocks:IsUsed");
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(response.error_type, "editoast:rollingstocks:IsUsed");
 
         let rolling_stock_exists =
             RollingStock::exists(&mut db_pool.get_ok(), fast_rolling_stock.id)

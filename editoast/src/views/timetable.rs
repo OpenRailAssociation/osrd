@@ -2,7 +2,9 @@ pub mod conflicts;
 pub mod linkings;
 mod occupancy_blocks;
 pub mod similar_trains;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub mod simulation;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub mod stdcm;
 mod track_occupancy;
 pub mod train_schedule;
@@ -994,6 +996,7 @@ pub(in crate::views) async fn get_local_track_names(
             })
             .collect();
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         Ok::<_, crate::error::InternalError>(Json(result))
     })
     .await
@@ -1432,6 +1435,7 @@ mod tests {
     use unit_system::units;
 
     use super::*;
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     use crate::error::InternalError;
     use crate::fixtures::create_catalog_entry_with_name;
     use crate::fixtures::create_hourly_timetable;
@@ -1528,13 +1532,15 @@ mod tests {
         };
         form["catalog_entry_id"] = json!(catalog_entry_id);
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .post("/timetable")
             .json(&form)
             .await
             .assert_status(StatusCode::UNPROCESSABLE_ENTITY)
             .json();
-        assert_eq!(&response.error_type, expected_error_type);
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.error_type, expected_error_type);
     }
 
     #[rstest]
@@ -1798,12 +1804,14 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn get_not_found_timetable_train_schedules() {
         let app = test_app!().skip_authz().build();
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(format!("/timetable/{}/train_schedules", 0).as_str())
             .await
             .assert_status_not_found()
             .json();
-        assert_eq!(&response.error_type, "editoast:timetable:NotFound")
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.error_type, "editoast:timetable:NotFound");
     }
 
     /// Build a train schedule
@@ -1861,6 +1869,7 @@ mod tests {
 
         let timetable_id = timetable.setup(&mut pool.get_ok()).await;
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .post(format!("/timetable/{timetable_id}/train_schedules").as_str())
             .json(&train_schedules)
@@ -1868,7 +1877,8 @@ mod tests {
             .assert_status(expected_status)
             .json();
 
-        assert_eq!(&response.error_type, expected_error)
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.error_type, expected_error);
     }
 
     #[rstest]
@@ -2344,6 +2354,7 @@ mod tests {
             train_schedule_set_ids: HashSet::from([train_schedule_set_id]),
         };
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .post(format!("/timetable/{}/train_schedule_sets", hourly_timetable.id).as_str())
             .json(&train_schedule_set_form)
@@ -2351,7 +2362,8 @@ mod tests {
             .assert_status_internal_server_error()
             .json();
 
-        assert_eq!(&response.error_type, "editoast:ModelError")
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.error_type, "editoast:ModelError");
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -2668,6 +2680,7 @@ mod tests {
         let outer_timetable_id = outer.setup(&mut conn).await;
         let inner_timetable_id = inner.setup(&mut conn).await;
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .put(format!("/timetable/{outer_timetable_id}/inners").as_str())
             .json(&TimetableInheritanceForm {
@@ -2676,7 +2689,8 @@ mod tests {
             .await
             .assert_status(expected_status)
             .json();
-        assert_eq!(&response.error_type, expected_error_type);
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.error_type, expected_error_type);
 
         let included_timetables = Timetable::list_inners_timetables_batch(
             &mut app.db_pool().get_ok(),

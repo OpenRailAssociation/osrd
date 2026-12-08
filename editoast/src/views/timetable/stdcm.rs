@@ -3,6 +3,7 @@ pub(crate) mod request;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
 use crate::error::Result;
 use crate::views::AuthorizationError;
@@ -116,6 +117,7 @@ pub(in crate::views) enum StdcmResponse {
         error: simulation::Response,
     },
     InternalError {
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         error: InternalError,
     },
 }
@@ -847,6 +849,7 @@ mod tests {
     use unit_system::units::*;
     use uuid::Uuid;
 
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     use crate::error::InternalError;
     use crate::fixtures::create_fast_rolling_stock;
     use crate::fixtures::create_rolling_stock_with_energy_sources;
@@ -1431,6 +1434,7 @@ mod tests {
             None,
         ));
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let stdcm_response: InternalError = app
             .post(format!("/timetable/{}/stdcm?infra={}", timetable.id, small_infra.id).as_str())
             .by_user(user.as_ref())
@@ -1439,8 +1443,10 @@ mod tests {
             .assert_status_bad_request()
             .json();
 
-        assert_eq!(stdcm_response.error_type, expected_error_type.to_string());
-        assert_relative_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(stdcm_response.error_type, expected_error_type.to_string());
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_relative_eq!(
             stdcm_response.context[expected_context_key]
                 .as_f64()
                 .unwrap(),
