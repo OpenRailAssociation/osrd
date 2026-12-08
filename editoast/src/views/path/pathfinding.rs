@@ -399,7 +399,7 @@ async fn pathfinding_blocks_batch(
     let mut to_cache = vec![];
     let mut pathfinding_requests = vec![];
     let mut to_compute_hashes = vec![];
-    for (hash, pathfinding_result) in pathfinding_cached_results.into_iter() {
+    for (hash, pathfinding_result) in pathfinding_cached_results {
         if let Some(result) = pathfinding_result {
             hash_to_path_indexes[hash]
                 .iter()

@@ -132,7 +132,7 @@ fn add_tags_to_feature(
             feature.add_tag_string(&tag_name, &serde_json::to_string(&json_values).unwrap())
         }
         JsonValue::Object(map_values) => {
-            for (key, value) in map_values.into_iter() {
+            for (key, value) in map_values {
                 add_tags_to_feature(
                     feature,
                     value,
@@ -167,7 +167,7 @@ pub fn create_and_fill_mvt_tile<T: AsRef<str>>(
         return tile;
     }
     let mut mvt_layer = tile.create_layer(layer_name.as_ref());
-    for record in records.into_iter() {
+    for record in records {
         let mut feature = mvt_layer.into_feature(record.as_geom_data());
         add_tags_to_feature(&mut feature, record.data, String::new());
         mvt_layer = feature.into_layer();

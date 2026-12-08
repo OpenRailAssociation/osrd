@@ -434,7 +434,7 @@ pub async fn compute_projected_train_paths<T: TrainScheduleLike>(
     valkey_conn.json_set_bulk(space_time_curves.clone()).await?;
 
     // 6. Build the projection response
-    for (hash, space_time_curve) in space_time_curves.into_iter() {
+    for (hash, space_time_curve) in space_time_curves {
         let indexes = &train_hashes_to_idx[&hash];
         let space_time_curve = Arc::new(space_time_curve);
         for index in indexes {

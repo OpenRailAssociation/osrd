@@ -573,7 +573,7 @@ impl<'a> UserBuilder<'a> {
 
             let system = SystemAuthorizer::new_infallible(&app.app_state.openfga);
             let subject = authz::Subject::user(user.id);
-            for (infra_id, grant) in infras_grant.into_iter() {
+            for (infra_id, grant) in infras_grant {
                 v2::infra_set_grant(subject, authz::Infra(infra_id), grant)
                     .authorize(&system)
                     .await
@@ -581,12 +581,12 @@ impl<'a> UserBuilder<'a> {
                     .unwrap_authorized()
                     .await;
             }
-            for (rolling_stock_id, grant) in rolling_stock_grants.into_iter() {
+            for (rolling_stock_id, grant) in rolling_stock_grants {
                 app.openfga()
                     .rolling_stock_set_grant(RollingStock(rolling_stock_id), subject, grant)
                     .await;
             }
-            for (project_id, grant) in project_grants.into_iter() {
+            for (project_id, grant) in project_grants {
                 debug_assert!(matches!(grant, ProjectGrant::Owner));
                 app.openfga()
                     .project_set_grant(subject, authz::Project(project_id))
@@ -691,7 +691,7 @@ impl<'a> GroupBuilder<'a> {
 
             let system = SystemAuthorizer::new_infallible(&app.app_state.openfga);
             let subject = authz::Subject::Group(group_auth);
-            for (infra_id, grant) in infras_grant.into_iter() {
+            for (infra_id, grant) in infras_grant {
                 v2::infra_set_grant(subject, authz::Infra(infra_id), grant)
                     .authorize(&system)
                     .await
@@ -699,12 +699,12 @@ impl<'a> GroupBuilder<'a> {
                     .unwrap_authorized()
                     .await;
             }
-            for (rolling_stock_id, grant) in rolling_stock_grants.into_iter() {
+            for (rolling_stock_id, grant) in rolling_stock_grants {
                 app.openfga()
                     .rolling_stock_set_grant(RollingStock(rolling_stock_id), subject, grant)
                     .await;
             }
-            for (project_id, grant) in project_grants.into_iter() {
+            for (project_id, grant) in project_grants {
                 debug_assert!(matches!(grant, ProjectGrant::Owner));
                 app.openfga()
                     .project_set_grant(subject, authz::Project(project_id))
