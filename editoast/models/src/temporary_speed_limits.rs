@@ -1,5 +1,5 @@
-use crate::Timestamp;
 use editoast_derive::Model;
+use jiff::Timestamp;
 use schemas::infra::DirectionalTrackRange;
 use serde::Serialize;
 

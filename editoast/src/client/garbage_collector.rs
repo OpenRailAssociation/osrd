@@ -1,8 +1,7 @@
 use database::DbConnectionPool;
+use models::TrainScheduleSet;
 use models::timetable::Timetable;
 use std::sync::Arc;
-
-use models::TrainScheduleSet;
 
 use crate::client::OpenfgaConfig;
 use fga::client::UntypedTuple;
@@ -247,6 +246,7 @@ mod tests {
     use crate::fixtures::create_timetable;
     use crate::fixtures::create_train_schedule_set;
     use jiff::SignedDuration;
+    use jiff::Timestamp;
     use models::SearchJourneyEnvironment;
     use models::search_journey_environment::fixtures::search_journey_env_fixtures;
     use models::stdcm_search_environment::StdcmSearchEnvironment;
@@ -269,10 +269,10 @@ mod tests {
             .work_schedule_group_id(Some(work_schedule_group.id))
             .temporary_speed_limit_group_id(Some(temp_speed_limit_group.id))
             .timetable_id(stdcm_timetable.id)
-            .search_window_begin(models::Timestamp::now())
-            .search_window_end((jiff::Timestamp::now() + SignedDuration::from_hours(1)).into())
-            .enabled_from(models::Timestamp::now())
-            .enabled_until((jiff::Timestamp::now() + SignedDuration::from_hours(1)).into())
+            .search_window_begin(Timestamp::now())
+            .search_window_end(Timestamp::now() + SignedDuration::from_hours(1))
+            .enabled_from(Timestamp::now())
+            .enabled_until(Timestamp::now() + SignedDuration::from_hours(1))
             .create(conn)
             .await
             .expect("Failed to create StdcmSearchEnvironment");

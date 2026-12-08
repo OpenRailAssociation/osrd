@@ -22,7 +22,6 @@ futures-util.workspace = true
 geos.workspace = true
 itertools.workspace = true
 jiff.workspace = true
-jiff-diesel.workspace = true
 mvt.workspace = true
 opentelemetry-semantic-conventions.workspace = true
 phf.workspace = true

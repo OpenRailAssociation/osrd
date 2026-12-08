@@ -25,7 +25,6 @@ use tracing::debug;
 use tracing::error;
 use uuid::Uuid;
 
-use crate::Timestamp;
 use crate::infra_objects::get_geometry_layer_table;
 use crate::infra_objects::get_table;
 use crate::prelude::*;
@@ -33,6 +32,7 @@ use crate::railjson::RailJsonError;
 use crate::railjson::persist_railjson;
 use database::DbConnection;
 use database::tables::infra::dsl;
+use jiff::Timestamp;
 pub use object_queryable::ObjectQueryable;
 use schemas::infra::RAILJSON_VERSION;
 use schemas::infra::RailJson;

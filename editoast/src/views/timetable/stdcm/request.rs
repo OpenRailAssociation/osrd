@@ -243,8 +243,8 @@ impl Request {
             .await?
             .into_iter()
             .filter(|speed_limit| {
-                !(end_date_time <= speed_limit.start_date_time.into()
-                    || speed_limit.end_date_time <= start_date_time.into())
+                !(end_date_time <= speed_limit.start_date_time
+                    || speed_limit.end_date_time <= start_date_time)
             })
             .map(into_core_temporary_speed_limit)
             .collect();

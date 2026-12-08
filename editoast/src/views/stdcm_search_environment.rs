@@ -153,10 +153,10 @@ impl From<StdcmSearchEnvironmentCreateForm>
             .work_schedule_group_id(form.work_schedule_group_id)
             .temporary_speed_limit_group_id(form.temporary_speed_limit_group_id)
             .timetable_id(form.timetable_id)
-            .search_window_begin(form.search_window_begin.into())
-            .search_window_end(form.search_window_end.into())
-            .enabled_from(form.enabled_from.into())
-            .enabled_until(form.enabled_until.into())
+            .search_window_begin(form.search_window_begin)
+            .search_window_end(form.search_window_end)
+            .enabled_from(form.enabled_from)
+            .enabled_until(form.enabled_until)
             .allowed_tracks(form.allowed_tracks)
             .operational_points(form.operational_points.unwrap_or_default())
             .operational_points_id_filtered(form.operational_points_id_filtered.unwrap_or_default())
@@ -186,10 +186,10 @@ impl From<models::stdcm_search_environment::StdcmSearchEnvironment>
             work_schedule_group_id: from.work_schedule_group_id,
             temporary_speed_limit_group_id: from.temporary_speed_limit_group_id,
             timetable_id: from.timetable_id,
-            search_window_begin: from.search_window_begin.into(),
-            search_window_end: from.search_window_end.into(),
-            enabled_from: from.enabled_from.into(),
-            enabled_until: from.enabled_until.into(),
+            search_window_begin: from.search_window_begin,
+            search_window_end: from.search_window_end,
+            enabled_from: from.enabled_from,
+            enabled_until: from.enabled_until,
             allowed_tracks: from.allowed_tracks,
             forced_op_stops: from.forced_op_stops,
             operational_points: if !from.operational_points.is_empty() {
@@ -514,18 +514,18 @@ pub mod tests {
             .work_schedule_group_id(Some(work_schedule_group.id))
             .temporary_speed_limit_group_id(Some(temporary_speed_limit_group.id))
             .timetable_id(timetable.id)
-            .search_window_begin(Timestamp::from_str("2024-01-01T00:00:00Z").unwrap().into())
-            .search_window_end(Timestamp::from_str("2024-01-15T00:00:00Z").unwrap().into())
-            .enabled_from(enabled_from.into())
-            .enabled_until(enabled_until.into());
+            .search_window_begin(Timestamp::from_str("2024-01-01T00:00:00Z").unwrap())
+            .search_window_end(Timestamp::from_str("2024-01-15T00:00:00Z").unwrap())
+            .enabled_from(enabled_from)
+            .enabled_until(enabled_until);
         let too_old = best_env
             .clone()
-            .enabled_from((enabled_from - SignedDuration::from_hours(3 * 24)).into())
-            .enabled_until((enabled_until - SignedDuration::from_hours(3 * 24)).into());
+            .enabled_from(enabled_from - SignedDuration::from_hours(3 * 24))
+            .enabled_until(enabled_until - SignedDuration::from_hours(3 * 24));
         let too_young = best_env
             .clone()
-            .enabled_from((enabled_from + SignedDuration::from_hours(3 * 24)).into())
-            .enabled_until((enabled_until + SignedDuration::from_hours(3 * 24)).into());
+            .enabled_from(enabled_from + SignedDuration::from_hours(3 * 24))
+            .enabled_until(enabled_until + SignedDuration::from_hours(3 * 24));
 
         for env in [best_env, too_old, too_young] {
             env.create(&mut pool.get_ok())
@@ -582,10 +582,10 @@ pub mod tests {
             .work_schedule_group_id(Some(work_schedule_group.id))
             .temporary_speed_limit_group_id(Some(temporary_speed_limit_group.id))
             .timetable_id(timetable.id)
-            .search_window_begin(Timestamp::from_str("2024-01-02T00:00:00Z").unwrap().into())
-            .search_window_end(Timestamp::from_str("2024-01-15T00:00:00Z").unwrap().into())
-            .enabled_from(Timestamp::from_str("2024-01-01T00:00:00Z").unwrap().into())
-            .enabled_until(Timestamp::from_str("2024-01-01T23:59:59Z").unwrap().into())
+            .search_window_begin(Timestamp::from_str("2024-01-02T00:00:00Z").unwrap())
+            .search_window_end(Timestamp::from_str("2024-01-15T00:00:00Z").unwrap())
+            .enabled_from(Timestamp::from_str("2024-01-01T00:00:00Z").unwrap())
+            .enabled_until(Timestamp::from_str("2024-01-01T23:59:59Z").unwrap())
             .create(&mut pool.get_ok())
             .await
             .expect("Failed to create stdcm search environment");
@@ -624,10 +624,10 @@ pub mod tests {
             .work_schedule_group_id(Some(work_schedule_group.id))
             .temporary_speed_limit_group_id(Some(temporary_speed_limit_group.id))
             .timetable_id(timetable.id)
-            .search_window_begin(Timestamp::from_str("2024-01-02T00:00:00Z").unwrap().into())
-            .search_window_end(Timestamp::from_str("2024-01-15T00:00:00Z").unwrap().into())
-            .enabled_from(Timestamp::from_str("2024-01-01T00:00:00Z").unwrap().into())
-            .enabled_until(Timestamp::from_str("2024-01-01T23:59:59Z").unwrap().into())
+            .search_window_begin(Timestamp::from_str("2024-01-02T00:00:00Z").unwrap())
+            .search_window_end(Timestamp::from_str("2024-01-15T00:00:00Z").unwrap())
+            .enabled_from(Timestamp::from_str("2024-01-01T00:00:00Z").unwrap())
+            .enabled_until(Timestamp::from_str("2024-01-01T23:59:59Z").unwrap())
             .create(&mut pool.get_ok())
             .await
             .expect("Failed to create stdcm search environment");

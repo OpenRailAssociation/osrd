@@ -26,8 +26,8 @@ use schemas::primitives::OSRDObject;
 use schemas::rolling_stock::SubCategoryColor;
 
 use crate::infra_cache::operation::create::apply_create_operation;
+use jiff::Timestamp;
 use models::Infra;
-use models::Timestamp;
 use models::TrainScheduleSet;
 use models::TrainScheduleSetWithTimetable;
 
