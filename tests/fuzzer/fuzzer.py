@@ -416,8 +416,6 @@ def _make_stdcm_payload(
     """
 
     steps = [_convert_stop_stdcm(stop) for stop in path]
-    for idx in [0, -1]:
-        steps[idx]["pathfinding_item"]["can_backtrack"] = False
 
     res = {
         "start_time": datetime.datetime.fromtimestamp(
