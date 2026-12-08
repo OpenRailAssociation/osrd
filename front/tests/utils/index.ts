@@ -54,7 +54,7 @@ export const generateUniqueName = (baseName: string): string => {
   return `${baseName}-${uuidSegment}`;
 };
 
-export type ExpectedListing = { listed: string[]; notListed: string[] };
+export type ExpectedListing = { listed: string[]; notListed?: string[] };
 
 // The item text is its name, optionally followed by ` - <details>`
 export const filterItemsByName = (items: Locator, name: string): Locator =>
@@ -63,7 +63,7 @@ export const filterItemsByName = (items: Locator, name: string): Locator =>
 // Pass at least one listed item, so that the list is loaded before checking the missing ones
 export async function expectListedItems(
   itemByName: (name: string) => Locator,
-  { listed, notListed }: ExpectedListing
+  { listed, notListed = [] }: ExpectedListing
 ) {
   for (const name of listed) {
     await expect(itemByName(name)).toBeVisible();

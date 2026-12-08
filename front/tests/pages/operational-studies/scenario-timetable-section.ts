@@ -478,6 +478,10 @@ class ScenarioTimetableSection extends OpSimulationResultPage {
     await expect(this.trainScheduleInvalidReasonByName(trainName)).toHaveCount(0);
   }
 
+  async verifyTrainIsInvalidByName(trainName: string, expectedReason: string) {
+    await expect(this.trainScheduleInvalidReasonByName(trainName)).toHaveText(expectedReason);
+  }
+
   async verifyInvalidReasons(expectedReason: string[]): Promise<void> {
     await expect(this.invalidTrainSchedulesReasons.first()).toBeVisible();
     await expect(this.invalidTrainSchedulesReasons).toHaveText(expectedReason);

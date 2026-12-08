@@ -21,6 +21,8 @@ const buildE2EUser = (label: string, roles: Role[], groups?: string[]): E2EUser 
 });
 
 export const E2E_USERS = {
+  projectOwner: buildE2EUser('Project Owner', ['OperationalStudies']),
+  projectMember: buildE2EUser('Project Member', ['OperationalStudies']),
   projectOutsider: buildE2EUser('Project Outsider', ['OperationalStudies']),
   stdcmOnly: buildE2EUser('Stdcm Only', ['Stdcm']),
   noRole: buildE2EUser('No Role', []),
@@ -187,3 +189,15 @@ export const EDITED_SIGNAL = {
   initialLabel: 'SI0',
   editedLabel: 'SI0-e2e',
 };
+
+const {
+  main: {
+    timetable: { invalid: invalidTrainReasons },
+  },
+} = readJsonFile<{
+  main: { timetable: { invalid: Record<string, string> } };
+}>('public/locales/fr/operational-studies.json');
+
+export const UNAUTHORIZED_ROLLING_STOCK_REASON = invalidTrainReasons.unauthorized_rolling_stock;
+
+export const PROJECT_MEMBER_TRAIN_NAME = 'Project member train';
