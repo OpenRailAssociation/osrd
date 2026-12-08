@@ -18,6 +18,7 @@ use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::DatabaseError;
 use crate::views::operational_studies::hierarchy::scenario::ScenarioIdParam;
@@ -158,6 +159,7 @@ pub(in crate::views) struct ListMacroNodesQueryParams {
         (status = 200, body = MacroNodeListResponse, description = "List of macro nodes for the requested scenario"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Query(ListMacroNodesQueryParams { scenario_id }): Query<ListMacroNodesQueryParams>,
@@ -194,6 +196,7 @@ pub(in crate::views) async fn list(
         (status = 201, body = MacroNodeBatchResponse, description = "Macro nodes created"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn create(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Json(MacroNodeBatchForm {
@@ -268,7 +271,7 @@ pub(in crate::views) async fn match_macro_nodes(
     Json(MatchMacroNodesForm {
         operational_point_references,
     }): Json<MatchMacroNodesForm>,
-) -> Result<Json<MatchMacroNodesResponse>, MatchMacroNodesError> {
+) -> std::result::Result<Json<MatchMacroNodesResponse>, MatchMacroNodesError> {
     let mut conn = db_pool.get().await?;
     let scenario = Scenario::retrieve_or_fail(conn.clone(), scenario_id, || {
         MatchMacroNodesError::ScenarioNotFound { scenario_id }
@@ -334,6 +337,7 @@ pub(in crate::views) async fn match_macro_nodes(
         (status = 200, body = MacroNodeResponse, description = "The requested Macro node"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(MacroNodeIdParam { node_id }): Path<MacroNodeIdParam>,
@@ -359,6 +363,7 @@ pub(in crate::views) async fn get(
         (status = 200, body = MacroNodeResponse, description = "The updated macro node"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn update(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(MacroNodeIdParam { node_id }): Path<MacroNodeIdParam>,
@@ -405,6 +410,7 @@ pub(in crate::views) async fn update(
         (status = 204, description = "The macro node was deleted successfully"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delete(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(MacroNodeIdParam { node_id }): Path<MacroNodeIdParam>,

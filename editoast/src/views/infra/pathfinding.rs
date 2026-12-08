@@ -18,6 +18,7 @@ use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::infra_cache::Graph;
 use crate::infra_cache::InfraCache;
@@ -86,6 +87,7 @@ pub(in crate::views) struct QueryParam {
         (status = 200, description = "A list of shortest paths between starting and ending track locations", body = Vec<PathfindingOutput>)
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn pathfinding_view(
     State(AppState {
         db_pool,

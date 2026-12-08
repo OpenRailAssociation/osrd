@@ -1,5 +1,6 @@
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::infra_cache::Graph;
 use crate::infra_cache::InfraCache;
@@ -123,6 +124,7 @@ impl From<Sign> for DirectedLocation {
 /// be reached from an entry before reaching an exit.
 /// To prevent a missing exit to cause the graph traversal to never stop exploring, the exploration
 /// stops when a maximum distance is reached and no exit has been found.
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delimited_area(
     State(AppState {
         infra_caches,

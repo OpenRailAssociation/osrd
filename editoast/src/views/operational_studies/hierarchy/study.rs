@@ -25,6 +25,7 @@ use crate::AppState;
 use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::pagination::PaginatedList as _;
@@ -43,7 +44,7 @@ fn validate_study_dates(
     start: Option<CivilDate>,
     expected_end: Option<CivilDate>,
     actual_end: Option<CivilDate>,
-) -> Result<(), &'static str> {
+) -> std::result::Result<(), &'static str> {
     if let Some((start, expected_end)) = start.zip(expected_end)
         && start > expected_end
     {
@@ -133,7 +134,7 @@ pub(in crate::views) struct StudyCreateForm {
 }
 
 impl<'de> Deserialize<'de> for StudyCreateForm {
-    fn deserialize<D>(deserializer: D) -> Result<StudyCreateForm, D::Error>
+    fn deserialize<D>(deserializer: D) -> std::result::Result<StudyCreateForm, D::Error>
     where
         D: serde::Deserializer<'de>,
     {
@@ -178,6 +179,7 @@ impl StudyCreateForm {
         (status = 201, body = StudyWithScenarioCount, description = "The created study"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn create(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Json(data): Json<StudyCreateForm>,
@@ -218,6 +220,7 @@ pub(in crate::views) struct StudyIdParam {
         (status = 204, description = "The study was deleted successfully"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delete(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(StudyIdParam { study_id }): Path<StudyIdParam>,
@@ -254,6 +257,7 @@ pub(in crate::views) async fn delete(
         (status = 200, body = StudyResponse, description = "The requested study"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get(
     State(AppState {
         db_pool, openfga, ..
@@ -319,7 +323,7 @@ pub(in crate::views) struct StudyPatchForm {
 }
 
 impl<'de> Deserialize<'de> for StudyPatchForm {
-    fn deserialize<D>(deserializer: D) -> Result<StudyPatchForm, D::Error>
+    fn deserialize<D>(deserializer: D) -> std::result::Result<StudyPatchForm, D::Error>
     where
         D: serde::Deserializer<'de>,
     {
@@ -335,6 +339,7 @@ impl<'de> Deserialize<'de> for StudyPatchForm {
 }
 
 impl StudyPatchForm {
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     pub fn into_study_changeset(self) -> Result<Changeset<Study>> {
         let study_changeset = Study::changeset()
             .flat_name(self.name)
@@ -366,6 +371,7 @@ impl StudyPatchForm {
         (status = 200, body = StudyWithScenarioCount, description = "The updated study"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn patch(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(StudyIdParam { study_id }): Path<StudyIdParam>,
@@ -399,6 +405,7 @@ pub struct StudyWithScenarioCount {
 }
 
 impl StudyWithScenarioCount {
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     pub async fn try_fetch(conn: DbConnection, study: Study) -> Result<Self> {
         let scenarios_count = study
             .scenarios_count(conn)
@@ -436,6 +443,7 @@ pub(in crate::views) struct ListStudiesQueryParams {
         (status = 200, body = inline(StudyListResponse), description = "The list of studies"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list(
     State(AppState {
         db_pool, openfga, ..

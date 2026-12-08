@@ -243,6 +243,7 @@ use strum::FromRepr;
 use utoipa::ToSchema;
 
 use crate::AppState;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::pagination::PaginationQueryParams;
@@ -363,6 +364,7 @@ struct SearchDBResult {
         (status = 200, body = Vec<SearchResultItem>, description = "The search results"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn search(
     State(AppState {
         db_pool, openfga, ..
@@ -431,6 +433,7 @@ pub(in crate::views) async fn search(
 ///
 /// The filtering happens after the query: the number of results of a page is bounded,
 /// unlike the number of projects or infras a user can access.
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 async fn filter_authorized_results(
     results: Vec<JsonValue>,
     object: &SearchObjectType,

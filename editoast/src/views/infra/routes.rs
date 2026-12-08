@@ -15,6 +15,7 @@ use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::infra_cache::Graph;
 use crate::infra_cache::InfraCache;
@@ -58,6 +59,7 @@ pub(in crate::views) struct RoutesResponse {
         (status = 200, body = inline(RoutesResponse), description = "All routes that starting and ending by the given waypoint")
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_routes_from_waypoint(
     Path(path): Path<RoutesFromWaypointParams>,
     State(AppState {
@@ -138,6 +140,7 @@ pub(in crate::views) struct RoutesFromNodesPositions {
         )
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_routes_track_ranges(
     State(AppState {
         db_pool,
@@ -208,6 +211,7 @@ pub(in crate::views) async fn get_routes_track_ranges(
         (status = 200, body = inline(RoutesFromNodesPositions), description = "A list of route IDs along with available positions for each specified node")
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_routes_nodes(
     State(AppState {
         db_pool,

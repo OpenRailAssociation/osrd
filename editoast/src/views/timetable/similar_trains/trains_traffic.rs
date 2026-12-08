@@ -1,3 +1,4 @@
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::timetable::similar_trains::OperationalPoint;
 use crate::views::timetable::similar_trains::PastTrain;
@@ -118,6 +119,7 @@ impl TrainsTrafficPool {
     }
 
     /// Add a train traffic
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     pub fn add_train_traffic(&mut self, train_data: TrainTraffic) -> Result<()> {
         // Only import train that have a valid start date
         if train_data.start_time > self.traffic_valid_from {

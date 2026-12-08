@@ -31,6 +31,7 @@ use super::RollingStockIdParam;
 use super::RollingStockKey;
 use super::RollingStockNameParam;
 use crate::AppState;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::pagination::PaginatedList as _;
@@ -51,6 +52,7 @@ pub(in crate::views) struct LightRollingStockWithLiveries {
 }
 
 impl LightRollingStockWithLiveries {
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     async fn try_fetch(conn: &mut DbConnection, light_rolling_stock: RollingStock) -> Result<Self> {
         let light_rolling_stock_id = light_rolling_stock.id;
         let liveries = RollingStockLivery::list(
@@ -88,6 +90,7 @@ pub(in crate::views) struct LightRollingStockWithLiveriesCountList {
         (status = 200, body = inline(LightRollingStockWithLiveriesCountList)),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list(
     State(AppState {
         db_pool, openfga, ..
@@ -153,6 +156,7 @@ pub(in crate::views) async fn list(
         (status = 200, body = LightRollingStockWithLiveries, description = "The rolling stock with their simplified effort curves"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get(
     State(AppState {
         openfga, db_pool, ..
@@ -189,6 +193,7 @@ pub(in crate::views) async fn get(
         (status = 200, body = LightRollingStockWithLiveries, description = "The rolling stock with their simplified effort curves"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_by_name(
     State(AppState {
         openfga, db_pool, ..

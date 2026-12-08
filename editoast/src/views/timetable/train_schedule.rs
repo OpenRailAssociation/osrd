@@ -62,6 +62,7 @@ use super::AppState;
 use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::EditoastError as _;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::infra::InfraIdQueryParam;
@@ -174,6 +175,7 @@ pub(in crate::views) struct TrainScheduleIdParam {
         (status = 200, body = TrainScheduleResponse, description = "The requested train schedule")
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_by_id(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(TrainScheduleIdParam {
@@ -207,6 +209,7 @@ pub(in crate::views) async fn get_by_id(
         (status = 204, description = "The paced train has been updated")
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn update_train_schedule(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(TrainScheduleIdParam {
@@ -263,6 +266,7 @@ pub(in crate::views) struct TrainScheduleIds {
         (status = 204, description = "All train schedules have been deleted")
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delete(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Json(TrainScheduleIds {
@@ -338,6 +342,7 @@ struct SimulationContext {
         (status = 200, description = "Associate each train schedule id with its simulation summaries", body = HashMap<i64, TrainScheduleSummaryResponse>),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn simulation_summary(
     State(AppState {
         db_pool,
@@ -645,6 +650,7 @@ pub(in crate::views) struct PathPortionQueryParam {
         (status = 400, description = "Invalid path portion queried")
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_path(
     State(AppState {
         db_pool,
@@ -803,6 +809,7 @@ pub struct ElectricalProfileSetIdQueryParam {
         (status = 200, description = "Simulation Output", body = simulation::Response),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn simulation(
     State(AppState {
         valkey_client,
@@ -957,6 +964,7 @@ pub(in crate::views) async fn simulation(
     ),
 )]
 // TODO test the endpoint
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn etcs_braking_curves(
     State(AppState {
         config,
@@ -1130,6 +1138,7 @@ pub struct ProjectPathTrainScheduleResult {
     responses(
         (status = 200, description = "Project Path Output", body = HashMap<i64, ProjectPathTrainScheduleResult>)),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn project_path(
     State(AppState {
         db_pool,
@@ -1311,6 +1320,7 @@ pub(in crate::views) async fn project_path(
         (status = 200, description = "Project train schedules on a list of operational points.", body = HashMap<i64,ProjectPathTrainScheduleResult>),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn project_path_op(
     State(AppState {
         db_pool,
@@ -1548,6 +1558,7 @@ pub struct OccupancyBlocksTrainScheduleResult {
         (status = 200, body = HashMap<i64, OccupancyBlocksTrainScheduleResult>),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn occupancy_blocks(
     State(AppState {
         db_pool,
@@ -1653,7 +1664,7 @@ pub(in crate::views) async fn occupancy_blocks(
             let Ok(authorized_rs) = authz::v2::Access::access_all(accesses)
                 .await?
                 .into_iter()
-                .collect::<Result<Vec<_>, Infallible>>();
+                .collect::<std::result::Result<Vec<_>, Infallible>>();
             authorized_rs.into_iter().flatten().collect::<HashSet<_>>()
         }
     };
@@ -1812,6 +1823,7 @@ pub(in crate::views) struct TrackSectionOccupancy {
          body = inline(Vec<TrackSectionOccupancy>)),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn track_occupancy(
     State(AppState {
         config,
@@ -1995,6 +2007,7 @@ struct TrackOccupancySimulationParams<'a> {
     app_version: Option<&'a str>,
 }
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 async fn find_track_occupancy_for_known_operational_point_with_simulation(
     train_ids: Vec<OccurrenceId>,
     train_occurrences: Vec<schemas::TrainOccurrence>,
@@ -2175,6 +2188,7 @@ pub(in crate::views) struct MoveTrainSchedulesForm {
         (status = 204, description = "The train schedule set is updated with the train schedules"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn move_train_schedules_to_another_train_schedule_set(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Json(MoveTrainSchedulesForm {

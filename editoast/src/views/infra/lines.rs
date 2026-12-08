@@ -11,6 +11,7 @@ use thiserror::Error;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::infra::InfraApiError;
@@ -39,6 +40,7 @@ enum LinesErrors {
         (status = 200, body = BoundingBox, description = "The BBox of the line"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_line_bbox(
     Path((infra_id, line_code)): Path<(i64, i64)>,
     State(AppState {

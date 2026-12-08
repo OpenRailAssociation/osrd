@@ -42,6 +42,7 @@ use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizerError;
 use crate::views::CoreError;
@@ -297,6 +298,7 @@ pub enum PathfindingFailure {
         PathfindingError
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn post(
     State(AppState {
         db_pool,
@@ -335,6 +337,7 @@ pub(in crate::views) async fn post(
 }
 
 /// Pathfinding batch computation given a list of path inputs
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 async fn pathfinding_blocks_batch(
     conn: DbConnection,
     valkey_conn: &mut cache::Connection,
@@ -500,6 +503,7 @@ pub struct TrainScheduleWithConsist<T: TrainScheduleLike> {
 }
 
 /// Compute a path given a batch of trainschedule and an infrastructure.
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub async fn pathfinding_from_train_batch<T: TrainScheduleLike>(
     conn: DbConnection,
     valkey: &mut cache::Connection,

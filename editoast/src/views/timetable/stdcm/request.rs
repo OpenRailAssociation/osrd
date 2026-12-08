@@ -20,6 +20,7 @@ use unit_system::quantities;
 use unit_system::units;
 use utoipa::ToSchema;
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::path::operational_point_cache::OperationalPointCache;
 use crate::views::path::pathfinding::PathfindingFailure;
@@ -221,6 +222,7 @@ impl Request {
     }
 
     /// Return the list of speed limits that are active at any point in a given time range
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     pub(super) async fn get_temporary_speed_limits(
         &self,
         conn: &mut DbConnection,
@@ -249,6 +251,7 @@ impl Request {
         Ok(applicable_speed_limits)
     }
 
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     pub(super) async fn get_stdcm_path_items(
         &self,
         conn: DbConnection,
@@ -299,7 +302,7 @@ impl Request {
     pub(super) async fn get_work_schedules(
         &self,
         conn: &mut DbConnection,
-    ) -> Result<Vec<WorkSchedule>, <WorkSchedule as List>::Error> {
+    ) -> std::result::Result<Vec<WorkSchedule>, <WorkSchedule as List>::Error> {
         if self.work_schedule_group_id.is_none() {
             return Ok(vec![]);
         }
@@ -313,6 +316,7 @@ impl Request {
 }
 
 impl ConsistConfiguration {
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     pub(super) async fn get_towed_rolling_stock(
         &self,
         conn: &mut DbConnection,
@@ -332,6 +336,7 @@ impl ConsistConfiguration {
         Ok(Some(towed_rolling_stock))
     }
 
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     pub(super) fn validate_consist<RR: RollingResistance>(
         &self,
         traction_engine: &RollingStock<RR>,
@@ -343,6 +348,7 @@ impl ConsistConfiguration {
         Ok(())
     }
 
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     fn validate_consist_mass<RR: RollingResistance>(
         &self,
         traction_engine: &RollingStock<RR>,
@@ -368,6 +374,7 @@ impl ConsistConfiguration {
         Ok(())
     }
 
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     fn validate_consist_length<RR: RollingResistance>(
         &self,
         traction_engine: &RollingStock<RR>,
@@ -390,6 +397,7 @@ impl ConsistConfiguration {
         Ok(())
     }
 
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     fn validate_consist_max_speed<RR: RollingResistance>(
         &self,
         traction_engine: &RollingStock<RR>,
@@ -419,7 +427,7 @@ impl ConsistConfiguration {
 }
 
 impl<'de> Deserialize<'de> for Request {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
     where
         D: Deserializer<'de>,
     {
@@ -454,7 +462,7 @@ impl<'de> Deserialize<'de> for Request {
 }
 
 impl Serialize for Request {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
     where
         S: Serializer,
     {

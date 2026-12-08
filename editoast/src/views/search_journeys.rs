@@ -26,6 +26,7 @@ use crate::AppState;
 use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::path::operational_point_cache::OperationalPointCache;
@@ -154,6 +155,7 @@ struct PathIndexedConnection {
         (status = 200, description = "A list of journey proposals that match the input search query", body = JourneyProposals),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn search_journeys(
     State(AppState {
         db_pool, openfga, ..
@@ -206,6 +208,7 @@ pub(in crate::views) async fn search_journeys(
     .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
     .await?;
 
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     let train_schedules: Vec<_> = JoinSetStream::new(train_schedule_futs)
         // Converts `Result<Result<_, InternalError>, JoinError>` into `Result<_, InternalError>`
         .map(|fut| fut?)

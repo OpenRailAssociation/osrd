@@ -46,6 +46,7 @@ use utoipa::ToSchema;
 
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::path::operational_point_cache::OperationalPointCache;
 use crate::views::path::pathfinding::PathfindingFailure;
@@ -372,6 +373,7 @@ impl From<PathfindingFailure> for SummaryResponse {
 ///
 /// Note: The order of the returned simulations is the same as the order of the train schedules.
 // TODO: `too_many_arguments` can probably be removed (but might need some refacto)
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub async fn train_simulation_ordered_batch<T: TrainScheduleLike + Clone>(
     conn: &mut DbConnection,
     valkey_client: Arc<cache::Client>,
@@ -479,6 +481,7 @@ pub async fn train_simulation_ordered_batch<T: TrainScheduleLike + Clone>(
 }
 
 #[tracing::instrument(skip_all, fields(nb_trains = train_schedules_with_consists.len()))]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub async fn consist_train_simulation_batch<T: TrainScheduleLike>(
     conn: &mut DbConnection,
     valkey_client: Arc<cache::Client>,
@@ -657,7 +660,7 @@ pub fn build_simulation_train(
     train_occurrence: &schemas::TrainOccurrence,
     physics_consist_parameters: &PhysicsConsistParameters,
     operational_point_cache: &OperationalPointCache,
-) -> Result<SimulationTrain, PathfindingFailure> {
+) -> std::result::Result<SimulationTrain, PathfindingFailure> {
     let schemas::TrainOccurrence {
         train_name: _,
         labels: _,

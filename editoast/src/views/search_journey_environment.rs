@@ -12,6 +12,7 @@ use serde::Serialize;
 use std::sync::Arc;
 use utoipa::ToSchema;
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 
 #[derive(Serialize, Deserialize, ToSchema)]
@@ -40,6 +41,7 @@ impl From<SearchJourneyEnvironmentWithTimetables> for SearchJourneyEnvironmentRe
         (status = 204, description = "No search environment exists")
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn retrieve_latest(
     State(db_pool): State<Arc<DbConnectionPool>>,
 ) -> Result<Response> {

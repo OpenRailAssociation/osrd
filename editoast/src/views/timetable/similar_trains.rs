@@ -61,7 +61,7 @@ struct RollingStockCharacteristics {
 }
 
 impl<'de> Deserialize<'de> for RollingStockCharacteristics {
-    fn deserialize<D>(deserializer: D) -> std::result::Result<RollingStockCharacteristics, D::Error>
+    fn deserialize<D>(deserializer: D) -> Result<RollingStockCharacteristics, D::Error>
     where
         D: serde::Deserializer<'de>,
     {
@@ -79,7 +79,7 @@ impl<'de> Deserialize<'de> for RollingStockCharacteristics {
 
 #[cfg(test)]
 impl Serialize for RollingStockCharacteristics {
-    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: serde::Serializer,
     {

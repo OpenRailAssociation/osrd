@@ -27,6 +27,7 @@ use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::infra::InfraIdQueryParam;
@@ -80,6 +81,7 @@ pub struct Conflict {
 impl Conflict {
     /// This function processes train ids from Core Response
     ///  and maps them to either a `train_schedule_id` or a `paced_train_occurrence_id` based on the provided key mapping.
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     pub(super) fn from_core_response(
         conflict: CoreConflict,
         trains_map: &HashMap<Uuid, OccurrenceId>,
@@ -103,7 +105,7 @@ impl Conflict {
                     train_id: id.clone(),
                 })
             })
-            .collect::<Result<Vec<_>, _>>()?;
+            .collect::<std::result::Result<Vec<_>, _>>()?;
 
         Ok(Self {
             train_ids,
@@ -118,6 +120,7 @@ impl Conflict {
 
 type Interval = (u64, u64);
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn retrieve_trains(
     mut conn: DbConnection,
     timetable_id: i64,
@@ -337,6 +340,7 @@ fn split_routing(period: u64, requirements: &[RoutingRequirement]) -> Vec<Routin
         (status = 200, description = "List of conflicts", body = Vec<Conflict>),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn conflicts(
     State(AppState {
         config,
@@ -434,6 +438,7 @@ pub(in crate::views) async fn conflicts(
                     .map(async move |()| rolling_stock.name)
                 }))
                 .await?;
+            #[expect(deprecated, reason = "ViewError migration is ongoing")]
             let authorized_rolling_stock_names: HashSet<String> = v2::Access::access_all(accesses)
                 .await?
                 .into_iter()
@@ -617,6 +622,7 @@ pub(in crate::views) async fn conflicts(
         .fetch(&core_client, Headers::default())
         .await?;
     let conflicts = conflict_detection_response.conflicts;
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     let conflicts_response: Result<Vec<Conflict>> = conflicts
         .into_iter()
         .map(|response| Conflict::from_core_response(response, &trains_ids_map))
