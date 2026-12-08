@@ -5,6 +5,7 @@ use axum::response::IntoResponse;
 use database::DbConnectionPool;
 use derive_more::From;
 use editoast_derive::ViewError;
+use jiff::Timestamp;
 use models::prelude::*;
 use schemas::infra::DirectionalTrackRange;
 use serde::Deserialize;
@@ -25,8 +26,8 @@ use models::temporary_speed_limits;
 #[serde(remote = "Self")]
 #[cfg_attr(test, derive(Serialize))]
 struct TemporarySpeedLimitItemForm {
-    start_date_time: jiff::Timestamp,
-    end_date_time: jiff::Timestamp,
+    start_date_time: Timestamp,
+    end_date_time: Timestamp,
     track_ranges: Vec<DirectionalTrackRange>,
     speed_limit: f64,
     obj_id: String,
@@ -51,8 +52,8 @@ impl TemporarySpeedLimitItemForm {
         temporary_speed_limit_group_id: i64,
     ) -> Changeset<TemporarySpeedLimit> {
         TemporarySpeedLimit::changeset()
-            .start_date_time(self.start_date_time.into())
-            .end_date_time(self.end_date_time.into())
+            .start_date_time(self.start_date_time)
+            .end_date_time(self.end_date_time)
             .track_ranges(self.track_ranges)
             .speed_limit(self.speed_limit)
             .obj_id(self.obj_id)
@@ -130,7 +131,7 @@ pub(in crate::views) async fn create_temporary_speed_limit_group(
     // Create the speed limits group
     let TemporarySpeedLimitGroup { id: group_id, .. } = TemporarySpeedLimitGroup::changeset()
         .name(speed_limit_group_name.clone())
-        .creation_date(models::Timestamp::now())
+        .creation_date(Timestamp::now())
         .create(conn)
         .await
         .map_err(TemporarySpeedLimitError::from)?;

@@ -4,11 +4,11 @@ use serde::Deserialize;
 use serde::Serialize;
 use utoipa::ToSchema;
 
-use crate::CivilDate;
-use crate::Timestamp;
 use crate::prelude::*;
 use crate::project::Project;
 use crate::tags::Tags;
+use jiff::Timestamp;
+use jiff::civil::Date;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Model, ToSchema)]
 #[model(table = database::tables::study)]
@@ -21,12 +21,9 @@ pub struct Study {
     pub service_code: Option<String>,
     pub creation_date: Timestamp,
     pub last_modification: Timestamp,
-    #[schema(value_type=Option<jiff::Date>)]
-    pub start_date: Option<CivilDate>,
-    #[schema(value_type=Option<jiff::Date>)]
-    pub expected_end_date: Option<CivilDate>,
-    #[schema(value_type=Option<jiff::Date>)]
-    pub actual_end_date: Option<CivilDate>,
+    pub start_date: Option<Date>,
+    pub expected_end_date: Option<Date>,
+    pub actual_end_date: Option<Date>,
     pub budget: Option<i32>,
     #[model(remote = "Vec<Option<String>>")]
     pub tags: Tags,

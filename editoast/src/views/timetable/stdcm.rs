@@ -87,15 +87,15 @@ use utoipa::ToSchema;
 pub struct StdcmLastReachedOperationalPoint {
     #[schema(value_type = GeoJsonPoint)]
     pub geographic: Geometry,
-    pub arrival_time: jiff::Timestamp,
+    pub arrival_time: Timestamp,
     pub operational_point: OperationalPoint,
 }
 
 /// Represents one conflicting work schedule in a partial pathfinding result
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, ToSchema)]
 pub struct StdcmConflictingWorkSchedule {
-    pub start_date_time: jiff::Timestamp,
-    pub end_date_time: jiff::Timestamp,
+    pub start_date_time: Timestamp,
+    pub end_date_time: Timestamp,
     pub last_op: OperationalPoint,
 }
 
@@ -106,7 +106,7 @@ pub(in crate::views) enum StdcmResponse {
     Success {
         simulation: SimulationResponseSuccess,
         pathfinding_result: PathfindingResult,
-        departure_time: jiff::Timestamp,
+        departure_time: Timestamp,
     },
     PathNotFound {
         most_blocking_work_schedules: Vec<StdcmConflictingWorkSchedule>,
@@ -494,11 +494,7 @@ pub(in crate::views) async fn stdcm(
         work_schedules: work_schedules
             .iter()
             .filter_map(|ws| {
-                as_core_work_schedule(
-                    ws,
-                    earliest_departure_time.into(),
-                    latest_simulation_end.into(),
-                )
+                as_core_work_schedule(ws, earliest_departure_time, latest_simulation_end)
             })
             .collect(),
     };
@@ -657,8 +653,8 @@ async fn enrich_conflicting_work_schedules(
         );
         let op: OperationalPoint = fetch_operational_point(infra, conn, &last_op_id).await;
         enriched.push(StdcmConflictingWorkSchedule {
-            start_date_time: ws.start_date_time.into(),
-            end_date_time: ws.end_date_time.into(),
+            start_date_time: ws.start_date_time,
+            end_date_time: ws.end_date_time,
             last_op: op,
         });
     }
@@ -784,8 +780,8 @@ fn build_single_margin(margin: Option<MarginValue>) -> Margins {
 /// Convert a WorkSchedule to a core_client WorkSchedule
 pub fn as_core_work_schedule(
     work_schedule: &WorkSchedule,
-    earliest_departure_time: models::Timestamp,
-    latest_simulation_end: models::Timestamp,
+    earliest_departure_time: Timestamp,
+    latest_simulation_end: Timestamp,
 ) -> Option<core_client::stdcm::WorkSchedule> {
     if work_schedule.end_date_time <= earliest_departure_time
         || work_schedule.start_date_time >= latest_simulation_end
@@ -795,8 +791,8 @@ pub fn as_core_work_schedule(
 
     Some(core_client::stdcm::WorkSchedule {
         obj_id: work_schedule.obj_id.clone(),
-        start_time: jiff::Timestamp::from(work_schedule.start_date_time).as_millisecond() as u64,
-        end_time: jiff::Timestamp::from(work_schedule.end_date_time).as_millisecond() as u64,
+        start_time: work_schedule.start_date_time.as_millisecond() as u64,
+        end_time: work_schedule.end_date_time.as_millisecond() as u64,
         track_ranges: work_schedule
             .track_ranges
             .iter()
@@ -1066,8 +1062,8 @@ mod tests {
             .into_iter()
             .map(|obj_id| {
                 WorkSchedule::changeset()
-                    .start_date_time(start_date_time.into())
-                    .end_date_time(end_date_time.into())
+                    .start_date_time(start_date_time)
+                    .end_date_time(end_date_time)
                     .track_ranges(track_ranges.clone())
                     .obj_id(obj_id)
                     .work_schedule_type(models::work_schedules::WorkScheduleType::Track)
@@ -1519,16 +1515,16 @@ mod tests {
             .iter()
             .zip(vec![new_ses_op(), new_ss_op()])
             .map(|(ws, op)| StdcmConflictingWorkSchedule {
-                start_date_time: ws.start_date_time.into(),
-                end_date_time: ws.end_date_time.into(),
+                start_date_time: ws.start_date_time,
+                end_date_time: ws.end_date_time,
                 last_op: op,
             })
             .collect();
         let stdm_nearest_blocking_work_schedules = nearest_to_destination_work_schedules
             .iter()
             .map(|ws| StdcmConflictingWorkSchedule {
-                start_date_time: ws.start_date_time.into(),
-                end_date_time: ws.end_date_time.into(),
+                start_date_time: ws.start_date_time,
+                end_date_time: ws.end_date_time,
                 last_op: new_ses_op(),
             })
             .collect();
@@ -1706,16 +1702,16 @@ mod tests {
             .iter()
             .zip(vec![new_ss_op(), new_ses_op()])
             .map(|(ws, op)| StdcmConflictingWorkSchedule {
-                start_date_time: ws.start_date_time.into(),
-                end_date_time: ws.end_date_time.into(),
+                start_date_time: ws.start_date_time,
+                end_date_time: ws.end_date_time,
                 last_op: op,
             })
             .collect();
         let stdcm_nearest_blocking_work_schedules = nearest_to_destination_work_schedules
             .iter()
             .map(|ws| StdcmConflictingWorkSchedule {
-                start_date_time: ws.start_date_time.into(),
-                end_date_time: ws.end_date_time.into(),
+                start_date_time: ws.start_date_time,
+                end_date_time: ws.end_date_time,
                 last_op: new_ss_op(),
             })
             .collect();
@@ -1780,8 +1776,8 @@ mod tests {
         use models::WorkSchedule;
         let work_schedules = [WorkSchedule {
             id: rand::random::<i64>(),
-            start_date_time: Timestamp::from_str(ws_start_time).unwrap().into(),
-            end_date_time: Timestamp::from_str(ws_end_time).unwrap().into(),
+            start_date_time: Timestamp::from_str(ws_start_time).unwrap(),
+            end_date_time: Timestamp::from_str(ws_end_time).unwrap(),
             ..Default::default()
         }];
         let start_time = Timestamp::from_str("2024-03-14T08:00:00Z").unwrap();
@@ -1790,9 +1786,7 @@ mod tests {
         // WHEN
         let filtered: Vec<_> = work_schedules
             .iter()
-            .filter_map(|ws| {
-                as_core_work_schedule(ws, start_time.into(), latest_simulation_end.into())
-            })
+            .filter_map(|ws| as_core_work_schedule(ws, start_time, latest_simulation_end))
             .collect();
 
         // THEN

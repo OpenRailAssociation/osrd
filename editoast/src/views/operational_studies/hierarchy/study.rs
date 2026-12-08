@@ -31,8 +31,8 @@ use crate::views::AuthorizationError;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
-use models::CivilDate;
-use models::Timestamp;
+use jiff::Timestamp;
+use jiff::civil::Date;
 use models::prelude::*;
 use models::project::Error as ProjectModelError;
 use models::project::Project;
@@ -41,9 +41,9 @@ use models::study::Study;
 use models::tags::Tags;
 
 fn validate_study_dates(
-    start: Option<CivilDate>,
-    expected_end: Option<CivilDate>,
-    actual_end: Option<CivilDate>,
+    start: Option<Date>,
+    expected_end: Option<Date>,
+    actual_end: Option<Date>,
 ) -> std::result::Result<(), &'static str> {
     if let Some((start, expected_end)) = start.zip(expected_end)
         && start > expected_end
@@ -117,12 +117,9 @@ impl StudyResponse {
 pub(in crate::views) struct StudyCreateForm {
     pub name: String,
     pub description: Option<String>,
-    #[schema(value_type=Option<jiff::Date>)]
-    pub start_date: Option<CivilDate>,
-    #[schema(value_type=Option<jiff::Date>)]
-    pub expected_end_date: Option<CivilDate>,
-    #[schema(value_type=Option<jiff::Date>)]
-    pub actual_end_date: Option<CivilDate>,
+    pub start_date: Option<Date>,
+    pub expected_end_date: Option<Date>,
+    pub actual_end_date: Option<Date>,
     pub business_code: Option<String>,
     pub service_code: Option<String>,
     pub budget: Option<i32>,
@@ -302,14 +299,11 @@ pub(in crate::views) struct StudyPatchForm {
     #[serde(default, with = "double_option")]
     pub description: Option<Option<String>>,
     #[serde(default, with = "double_option")]
-    #[schema(value_type=Option<Option<jiff::Date>>)]
-    pub start_date: Option<Option<CivilDate>>,
+    pub start_date: Option<Option<Date>>,
     #[serde(default, with = "double_option")]
-    #[schema(value_type=Option<Option<jiff::Date>>)]
-    pub expected_end_date: Option<Option<CivilDate>>,
+    pub expected_end_date: Option<Option<Date>>,
     #[serde(default, with = "double_option")]
-    #[schema(value_type=Option<Option<jiff::Date>>)]
-    pub actual_end_date: Option<Option<CivilDate>>,
+    pub actual_end_date: Option<Option<Date>>,
     #[serde(default, with = "double_option")]
     pub business_code: Option<Option<String>>,
     #[serde(default, with = "double_option")]

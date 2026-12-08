@@ -2820,16 +2820,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "jiff-diesel"
-version = "1.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3b4cc52e771f0889a15a3d886eb131afa1aed9e94d43af2347900bfd25d75ab8"
-dependencies = [
- "diesel",
- "jiff",
-]
-
-[[package]]
 name = "jiff-static"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3164,7 +3154,6 @@ dependencies = [
  "geos",
  "itertools 0.15.0",
  "jiff",
- "jiff-diesel",
  "models",
  "mvt",
  "opentelemetry-semantic-conventions",

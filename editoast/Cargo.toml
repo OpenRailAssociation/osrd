@@ -98,6 +98,7 @@ derive_more = { version = "2.1.1", features = [
 ] }
 diesel = { version = "2.4.1", default-features = false, features = [
   "32-column-tables",
+  "jiff",
   "postgres",
   "serde_json",
   "uuid",
@@ -122,7 +123,6 @@ http = "1.4"
 indexmap = "2.13"
 itertools = "0.15.0"
 jiff = { version = "1.1.0", default-features = false, features = ["serde"] }
-jiff-diesel = { version = "1.0.1", features = ["postgres"] }
 lapin = { version = "4.7.4", default-features = false, features = ["tokio"] }
 linkme = "0.3.36"
 models = { path = "./models" }

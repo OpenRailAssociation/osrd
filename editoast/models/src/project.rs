@@ -4,10 +4,10 @@ use serde::Deserialize;
 use serde::Serialize;
 use utoipa::ToSchema;
 
-use crate::Timestamp;
 use crate::document::Document;
 use crate::prelude::*;
 use crate::tags::Tags;
+use jiff::Timestamp;
 
 #[derive(Clone, Debug, Serialize, Deserialize, Model, ToSchema, PartialEq)]
 #[model(table = database::tables::project)]
