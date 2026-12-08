@@ -147,7 +147,7 @@ test.describe('Infrastructure permissions', { tag: ['@infra-editor', '@permissio
     });
 
     await test.step('Check the new train is valid and its simulation results are displayed', async () => {
-      await scenarioTimetableSection.verifyUniqueTrainIsValid();
+      await scenarioTimetableSection.verifyTrainIsValidByName(RESTRICTED_READER_TRAIN_NAME);
       await scenarioTimetableSection.selectUniqueTrainModel();
       await opSimulationResultPage.verifySimulationResultsVisibility();
     });

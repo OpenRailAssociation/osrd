@@ -1,5 +1,6 @@
 import { type Locator, type Page, expect } from '@playwright/test';
 
+import { filterItemsByName } from '../../utils';
 import { readJsonFile } from '../../utils/file-utils';
 import { waitForInfraStateToBeCached } from '../../utils/infra-utils';
 import type {
@@ -48,7 +49,9 @@ class ScenarioTimetableSection extends OpSimulationResultPage {
   private readonly trainScheduleArrivalTime: Locator;
   private readonly trainScheduleArrivalTimeLoader: Locator;
   private readonly invalidTrainSchedulesReasons: Locator;
-  private readonly trainScheduleInvalidReason: (index: number) => Locator;
+  private readonly trainScheduleArrivalTimeByName: (trainName: string) => Locator;
+  private readonly trainScheduleArrivalTimeLoaderByName: (trainName: string) => Locator;
+  private readonly trainScheduleInvalidReasonByName: (trainName: string) => Locator;
   private readonly unselectTrainSchedulesButton: Locator;
   readonly exportTrainScheduleButton: Locator;
   private readonly trainName: Locator;
@@ -95,11 +98,17 @@ class ScenarioTimetableSection extends OpSimulationResultPage {
     this.trainScheduleArrivalTime = page.getByTestId('train-schedule-arrival-time');
     this.trainScheduleArrivalTimeLoader = page.getByTestId('arrival-time-loader');
     this.invalidTrainSchedulesReasons = this.trainSchedules.getByTestId('invalid-reason');
-    this.trainScheduleInvalidReason = (index) =>
-      this.trainSchedules.nth(index).getByTestId('invalid-reason');
     this.exportTrainScheduleButton = page.getByTestId('export-selection-button');
     this.unselectTrainSchedulesButton = page.getByTestId('scenarios-unselect-all-button');
     this.trainName = page.getByTestId('train-name');
+    const trainScheduleByName = (trainName: string) =>
+      this.trainSchedules.filter({ has: filterItemsByName(this.trainName, trainName) });
+    this.trainScheduleArrivalTimeByName = (trainName) =>
+      trainScheduleByName(trainName).getByTestId('train-schedule-arrival-time');
+    this.trainScheduleArrivalTimeLoaderByName = (trainName) =>
+      trainScheduleByName(trainName).getByTestId('arrival-time-loader');
+    this.trainScheduleInvalidReasonByName = (trainName) =>
+      trainScheduleByName(trainName).getByTestId('invalid-reason');
     this.itineraryModal = page.getByTestId('itinerary-modal');
     this.addTrainScheduleButton = page.getByTestId('scenarios-add-train-schedule-button');
   }
@@ -376,12 +385,6 @@ class ScenarioTimetableSection extends OpSimulationResultPage {
       .toBe(expectedArrivalTime);
   }
 
-  async verifyUniqueTrainIsValid(index = 0) {
-    await expect(this.trainScheduleArrivalTime.nth(index)).toBeVisible();
-    await expect(this.trainScheduleArrivalTimeLoader).toBeHidden();
-    await expect(this.trainScheduleInvalidReason(index)).toHaveCount(0);
-  }
-
   async verifyTrainScheduleDepartureTime(expectedDepartureTime: string, index = 0) {
     await expect(this.trainScheduleDepartureTime.nth(index)).toHaveText(expectedDepartureTime);
   }
@@ -467,6 +470,12 @@ class ScenarioTimetableSection extends OpSimulationResultPage {
     const trainSchedule = this.trainSchedules.first();
     await expect(trainSchedule).toBeVisible();
     await expect(trainSchedule).toHaveClass(/selected/);
+  }
+
+  async verifyTrainIsValidByName(trainName: string) {
+    await expect(this.trainScheduleArrivalTimeByName(trainName)).toBeVisible();
+    await expect(this.trainScheduleArrivalTimeLoaderByName(trainName)).toBeHidden();
+    await expect(this.trainScheduleInvalidReasonByName(trainName)).toHaveCount(0);
   }
 
   async verifyInvalidReasons(expectedReason: string[]): Promise<void> {
