@@ -5,6 +5,7 @@ use crate::AppState;
 use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::authz::retrieve_user_groups;
@@ -263,6 +264,7 @@ impl axum::response::IntoResponse for StdcmProgressionStream {
     clippy::too_many_arguments,
     reason = "by design of the function: 1 to 1 mapping of the API"
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn stdcm(
     State(AppState {
         config,
@@ -670,6 +672,7 @@ struct VirtualTrainRun {
 
 impl VirtualTrainRun {
     // TODO: `too_many_arguments` can probably be removed (but might need some refacto)
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     async fn simulate_consists_sequence(
         db_pool: Arc<DbConnectionPool>,
         valkey_client: Arc<cache::Client>,

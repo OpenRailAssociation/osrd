@@ -1,4 +1,5 @@
 use super::pagination::PaginatedList as _;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
@@ -133,6 +134,7 @@ pub(in crate::views) struct WorkScheduleCreateResponse {
         (status = 201, body = inline(WorkScheduleCreateResponse), description = "The id of the created work schedule group"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn create(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Json(WorkScheduleCreateForm {
@@ -205,6 +207,7 @@ pub(in crate::views) struct WorkScheduleProjection {
         ),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn project_path(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Json(WorkScheduleProjectForm {
@@ -272,6 +275,7 @@ pub(in crate::views) struct WorkScheduleGroupCreateResponse {
         (status = 200, body = inline(WorkScheduleGroupCreateResponse), description = "The id of the created work schedule group"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn create_group(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Json(WorkScheduleGroupCreateForm {
@@ -304,6 +308,7 @@ pub(in crate::views) async fn create_group(
         (status = 404, description = "The work schedule group does not exist"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delete_group(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(WorkScheduleGroupIdParam { id: group_id }): Path<WorkScheduleGroupIdParam>,
@@ -325,6 +330,7 @@ pub(in crate::views) async fn delete_group(
         (status = 200, body = Vec<i64>, description = "The existing work schedule group ids"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list_groups(
     State(db_pool): State<Arc<DbConnectionPool>>,
 ) -> Result<Json<Vec<i64>>> {
@@ -351,6 +357,7 @@ pub(in crate::views) async fn list_groups(
         (status = 404, description = "Work schedule group not found"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn put_in_group(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(WorkScheduleGroupIdParam { id: group_id }): Path<WorkScheduleGroupIdParam>,
@@ -399,6 +406,7 @@ pub(in crate::views) struct GroupContentResponse {
         (status = 404, description = "Work schedule group not found"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_group(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(WorkScheduleGroupIdParam { id: group_id }): Path<WorkScheduleGroupIdParam>,

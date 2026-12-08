@@ -30,6 +30,7 @@ use crate::AppState;
 use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::pagination::PaginatedList as _;
@@ -134,7 +135,7 @@ impl ScenarioWithDetails {
     pub async fn from_scenario(
         scenario: Scenario,
         conn: &mut DbConnection,
-    ) -> Result<Self, ScenarioError> {
+    ) -> std::result::Result<Self, ScenarioError> {
         let timetable_summaries = TimetableSummary::from_scenario(&scenario, conn).await?;
 
         Ok(Self {
@@ -184,6 +185,7 @@ impl ScenarioResponse {
         (status = 201, body = ScenarioWithDetails, description = "The created scenario"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn create(
     State(AppState {
         db_pool, openfga, ..
@@ -240,6 +242,7 @@ pub(in crate::views) async fn create(
         (status = 204, description = "The scenario was deleted successfully"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delete(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(ScenarioIdParam { scenario_id }): Path<ScenarioIdParam>,
@@ -305,6 +308,7 @@ impl ScenarioPatchForm {
         (status = 200, body = ScenarioWithDetails, description = "The scenario was updated successfully"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn patch(
     State(AppState {
         db_pool, openfga, ..
@@ -378,6 +382,7 @@ pub(in crate::views) async fn patch(
         (status = 200, body = ScenarioResponse, description = "The requested scenario"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get(
     State(AppState {
         db_pool, openfga, ..
@@ -447,6 +452,7 @@ pub(in crate::views) struct ListScenariosQueryParams {
         (status = 404, description = "Project or study doesn't exist")
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list(
     State(AppState {
         db_pool, openfga, ..

@@ -43,6 +43,7 @@ use super::pagination::PaginationStats;
 use crate::AppState;
 use crate::Arc;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::generated_data::InfraGeneratedData as _;
 use crate::generated_data::operational_point::OperationalPointLayer;
@@ -119,6 +120,7 @@ pub(in crate::views) struct RefreshResponse {
         (status = 404, description = "Invalid infra ID query parameters"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn refresh(
     State(AppState {
         db_pool,
@@ -191,6 +193,7 @@ pub(in crate::views) struct InfraListResponse {
         (status = 200, description = "All infras, paginated", body = inline(InfraListResponse))
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list(
     State(AppState {
         db_pool, openfga, ..
@@ -249,6 +252,7 @@ pub(in crate::views) struct InfraIdParam {
         (status = 404, description = "Infra ID not found"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get(
     State(AppState {
         db_pool, openfga, ..
@@ -296,6 +300,7 @@ impl InfraCreateForm {
         (status = 201, description = "The created infra", body = Infra),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn create(
     State(AppState {
         db_pool, openfga, ..
@@ -340,6 +345,7 @@ pub(in crate::views) struct CloneQuery {
         (status = 404, description = "Infra ID not found"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn clone(
     Extension(authn_state): Extension<authentication::State>,
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
@@ -394,6 +400,7 @@ pub(in crate::views) async fn clone(
         (status = 404, description = "Infra ID not found"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delete(
     State(AppState {
         db_pool, openfga, ..
@@ -436,6 +443,7 @@ impl InfraPatchForm {
         (status = 404, description = "Infra ID not found"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn put(
     Extension(authn_state): Extension<authentication::State>,
     State(AppState {
@@ -469,6 +477,7 @@ pub(in crate::views) async fn put(
         (status = 404, description = "Infra ID not found"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn bbox(
     Extension(authn_state): Extension<authentication::State>,
     State(AppState {
@@ -500,6 +509,7 @@ pub(in crate::views) async fn bbox(
         (status = 404, description = "The infra was not found"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_switch_types(
     State(AppState {
         db_pool, openfga, ..
@@ -548,6 +558,7 @@ pub(in crate::views) async fn get_switch_types(
         (status = 404, description = "The infra was not found"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_speed_limit_tags(
     Extension(authn_state): Extension<authentication::State>,
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
@@ -595,6 +606,7 @@ pub(in crate::views) struct GetVoltagesQueryParams {
         (status = 404, description = "The infra was not found",),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_voltages(
     Extension(authn_state): Extension<authentication::State>,
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
@@ -629,6 +641,7 @@ pub(in crate::views) async fn get_voltages(
         (status = 404, description = "The infra was not found",),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_all_voltages(
     State(db_pool): State<Arc<DbConnectionPool>>,
 ) -> Result<Json<Vec<String>>> {
@@ -636,6 +649,7 @@ pub(in crate::views) async fn get_all_voltages(
     Ok(Json(voltages.into_iter().map(|el| el.voltage).collect()))
 }
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 async fn set_locked(mut conn: DbConnection, infra_id: i64, locked: bool) -> Result<()> {
     let mut infra = Infra::retrieve_or_fail(conn.clone(), infra_id, || InfraApiError::NotFound {
         infra_id,
@@ -658,6 +672,7 @@ async fn set_locked(mut conn: DbConnection, infra_id: i64, locked: bool) -> Resu
         (status = 404, description = "The infra was not found",),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn lock(
     Extension(authn_state): Extension<authentication::State>,
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
@@ -684,6 +699,7 @@ pub(in crate::views) async fn lock(
         (status = 404, description = "The infra was not found",),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn unlock(
     Extension(authn_state): Extension<authentication::State>,
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
@@ -758,6 +774,7 @@ operational point that it matches on a given infrastructure.
 ", body = inline(MatchOperationalPointsResponse))
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn match_operational_points(
     State(AppState {
         db_pool, openfga, ..
@@ -847,6 +864,7 @@ fn build_related_operational_point(
     }
 }
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 async fn populate_op_geo(
     conn: &mut DbConnection,
     infra_id: i64,

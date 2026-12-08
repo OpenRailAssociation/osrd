@@ -3,6 +3,7 @@ use crate::AppState;
 use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::pagination::PaginatedList as _;
@@ -99,6 +100,7 @@ impl ProjectCreateForm {
     }
 }
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 async fn check_image_content(conn: &mut DbConnection, document_key: i64) -> Result<()> {
     let doc = Document::retrieve_or_fail(conn.clone(), document_key, || {
         ProjectError::ImageNotFound { document_key }
@@ -124,7 +126,10 @@ pub struct ProjectWithStudyCount {
 }
 
 impl ProjectWithStudyCount {
-    async fn try_fetch(conn: DbConnection, project: Project) -> Result<Self, models::Error> {
+    async fn try_fetch(
+        conn: DbConnection,
+        project: Project,
+    ) -> std::result::Result<Self, models::Error> {
         let studies_count = project.studies_count(conn).await?;
         Ok(Self {
             project,
@@ -143,6 +148,7 @@ impl ProjectWithStudyCount {
         (status = 201, body = ProjectWithStudyCount, description = "The created project"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn create(
     State(AppState {
         db_pool, openfga, ..
@@ -192,6 +198,7 @@ pub(in crate::views) struct ProjectWithStudyCountList {
         (status = 200, body = inline(ProjectWithStudyCountList), description = "The list of projects"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list(
     State(AppState {
         db_pool, openfga, ..
@@ -258,6 +265,7 @@ pub(in crate::views) struct ProjectIdParam {
         (status = 200, body = ProjectWithStudyCount, description = "The requested project"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get(
     State(AppState {
         db_pool, openfga, ..
@@ -288,6 +296,7 @@ pub(in crate::views) async fn get(
         (status = 204, description = "The project was deleted successfully"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delete(
     Path(project_id): Path<i64>,
     State(db_pool): State<Arc<DbConnectionPool>>,
@@ -359,6 +368,7 @@ impl ProjectPatchForm {
         (status = 200, body = ProjectWithStudyCount, description = "The updated project"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn patch(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(project_id): Path<i64>,

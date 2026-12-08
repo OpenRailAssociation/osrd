@@ -12,6 +12,7 @@ use thiserror::Error;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::infra_cache::InfraCache;
 use crate::views::AuthorizationError;
@@ -62,6 +63,7 @@ pub(in crate::views) struct InfraAttachedParams {
         ),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn attached(
     Path(InfraAttachedParams { infra_id, track_id }): Path<InfraAttachedParams>,
     State(AppState {

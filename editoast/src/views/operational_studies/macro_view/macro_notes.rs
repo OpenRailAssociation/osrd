@@ -16,6 +16,7 @@ use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
@@ -142,6 +143,7 @@ pub(in crate::views) struct ListMacroNotesQueryParams {
         (status = 200, body = MacroNoteListResponse, description = "List of macro notes for the requested scenario"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Query(ListMacroNotesQueryParams { scenario_id }): Query<ListMacroNotesQueryParams>,
@@ -174,6 +176,7 @@ pub(in crate::views) async fn list(
         (status = 201, body = MacroNoteBatchResponse, description = "Macro notes created"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn create(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Json(MacroNoteBatchForm {
@@ -217,6 +220,7 @@ pub(in crate::views) async fn create(
         (status = 200, body = MacroNoteResponse, description = "The requested macro note"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(MacroNoteIdParam { note_id }): Path<MacroNoteIdParam>,
@@ -242,6 +246,7 @@ pub(in crate::views) async fn get(
         (status = 200, body = MacroNoteResponse, description = "The updated macro note"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn update(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(MacroNoteIdParam { note_id }): Path<MacroNoteIdParam>,
@@ -288,6 +293,7 @@ pub(in crate::views) async fn update(
         (status = 204, description = "The macro note was deleted successfully"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delete(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(MacroNoteIdParam { note_id }): Path<MacroNoteIdParam>,

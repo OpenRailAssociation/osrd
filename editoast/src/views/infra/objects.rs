@@ -15,6 +15,7 @@ use super::InfraApiError;
 use super::InfraIdParam;
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use models::Infra;
@@ -59,6 +60,7 @@ pub(in crate::views) struct NullableInfraObject(Option<ObjectQueryable>);
         (status = 404, description = "Infra ID invalid")
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_objects(
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
     Path(object_type_param): Path<ObjectTypeParam>,
@@ -120,6 +122,7 @@ pub(in crate::views) struct ListObjectsResponse {
         (status = 200, description = "The list of objects", body = inline(ListObjectsResponse)),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list_objects_ids(
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
     Path(ObjectTypeParam { object_type }): Path<ObjectTypeParam>,

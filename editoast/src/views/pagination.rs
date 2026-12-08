@@ -4,7 +4,6 @@ use serde::Serialize;
 
 use utoipa::ToSchema;
 
-use crate::error::Result;
 use models::prelude::*;
 
 /// Statistics about a paginated editoast response

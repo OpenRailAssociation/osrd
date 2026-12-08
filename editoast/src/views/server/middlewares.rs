@@ -14,11 +14,13 @@ use models::authn::user::AddIdentitiesError;
 
 use crate::AppState;
 use crate::authentication::AuthenticationParameters;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::FeatureFlag;
 
 #[tracing::instrument(skip_all, fields(authn))]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn authentication_extraction_middleware(
     State(AppState { .. }): State<AppState>,
     mut req: Request,
@@ -84,6 +86,7 @@ pub(in crate::views) async fn authentication_extraction_middleware(
 /// - the impersonated user must already exist in the database, we do not create it if it does not
 /// - push the roles of the origin user in the request extensions
 #[tracing::instrument(skip_all, fields(user.id, user.name, user.roles, authz.state))]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn authentication_validation_middleware(
     Extension(authn): Extension<crate::authentication::Mode>,
     State(AppState {
@@ -108,6 +111,7 @@ pub(in crate::views) async fn authentication_validation_middleware(
         (Some(user), ::authz::v2::subject_roles(subject))
     }
 
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     async fn register_origin_user(
         conn: database::DbConnection,
         (identity, name): (&str, &str),
@@ -128,6 +132,7 @@ pub(in crate::views) async fn authentication_validation_middleware(
         Ok((Some(user), ::authz::v2::Protected::default())) // new users cannot have roles
     }
 
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     async fn check_impersonation_privilege(
         openfga: &fga::Client,
         user: &models::User,
@@ -225,6 +230,7 @@ pub(in crate::views) async fn authentication_validation_middleware(
 }
 
 #[tracing::instrument(level = "debug", skip_all, fields(feature_flags))]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn feature_flags_extraction_middleware(
     mut req: Request,
     next: Next,
@@ -242,6 +248,7 @@ pub(in crate::views) async fn feature_flags_extraction_middleware(
     Ok(next.run(req).await)
 }
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn core_client_building_middleware(
     Extension(feature_flags): Extension<HashSet<FeatureFlag>>,
     State(AppState { core_client, .. }): State<AppState>,

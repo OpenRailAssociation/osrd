@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 use std::sync::Arc;
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::DatabaseError;
 use crate::views::OpenFgaError;
@@ -121,6 +122,7 @@ pub(in crate::views) struct WhoamiResponse {
         body = inline(WhoamiResponse),
     ))
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn whoami(
     Extension(authn_state): Extension<crate::authentication::State>,
     Extension(user): Extension<Option<models::User>>,
@@ -150,6 +152,7 @@ pub(in crate::views) async fn whoami(
         body = inline(Vec<Group>),
     ))
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn user_groups(
     Extension(authn_state): Extension<crate::authentication::State>,
     State(AppState {
@@ -165,6 +168,7 @@ pub(in crate::views) async fn user_groups(
 }
 
 /// Returns the groups the user belongs to
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn retrieve_user_groups(
     user: authz::User,
     authn_state: &crate::authentication::State,
@@ -243,6 +247,7 @@ pub(in crate::views) struct GroupInfo {
         body = inline(Vec<UserInfo>),
     ))
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn users_info(
     State(AppState {
         openfga, db_pool, ..
@@ -374,6 +379,7 @@ pub(in crate::views) struct ResourcePrivileges {
         body = inline(HashMap<ResourceType, Vec<ResourcePrivileges>>)
     )),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn user_privileges(
     State(AppState {
         db_pool, openfga, ..
@@ -558,6 +564,7 @@ pub(in crate::views) struct UserResourceGrant {
         body = inline(HashMap<ResourceType, Vec<UserResourceGrant>>)
     )),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn user_grants(
     State(AppState {
         db_pool, openfga, ..
@@ -679,6 +686,7 @@ pub(in crate::views) struct ResourceGrantedUserQueryParam {
         (status = 200, description = "List of users and groups that have a grant on the resource.", body = inline(Vec<SubjectGrant>)),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn resource_granted_users(
     Extension(authn_state): Extension<crate::authentication::State>,
     State(AppState {
@@ -886,6 +894,7 @@ pub(in crate::views) enum BodyUpdateGrants {
         (status = 204, description = "Successful revoking"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn update_grants(
     State(AppState {
         db_pool, openfga, ..
@@ -1004,7 +1013,7 @@ impl GrantBody {
     fn into_protected(
         self,
         subjects: &HashMap<i64, authz::Subject>,
-    ) -> Result<authz::v2::Protected<()>, AuthzError> {
+    ) -> std::result::Result<authz::v2::Protected<()>, AuthzError> {
         let Self {
             resource_type,
             resource_id,
@@ -1038,7 +1047,7 @@ impl RevokeBody {
     fn into_protected(
         self,
         subjects: &HashMap<i64, authz::Subject>,
-    ) -> Result<authz::v2::Protected<bool>, AuthzError> {
+    ) -> std::result::Result<authz::v2::Protected<bool>, AuthzError> {
         let Self {
             resource_type,
             resource_id,
@@ -1068,6 +1077,7 @@ impl RevokeBody {
         body = inline(Vec<Group>),
     ))
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list_groups(
     State(db_pool): State<Arc<DbConnectionPool>>,
 ) -> Result<Json<Vec<Group>>> {
@@ -1153,7 +1163,7 @@ pub(in crate::views) async fn create_user(
         groups,
         roles,
     }): Json<CreateUserForm>,
-) -> Result<(StatusCode, Json<UserInfo>), CreateUserError> {
+) -> std::result::Result<(StatusCode, Json<UserInfo>), CreateUserError> {
     let mut conn = db_pool.get().await.map_err(DatabaseError::from)?;
 
     if identities.is_empty() {
@@ -1241,7 +1251,7 @@ pub(in crate::views) async fn create_group(
         db_pool, openfga, ..
     }): State<AppState>,
     Json(CreateGroupForm { name, roles }): Json<CreateGroupForm>,
-) -> Result<(StatusCode, Json<GroupInfo>), CreateGroupError> {
+) -> std::result::Result<(StatusCode, Json<GroupInfo>), CreateGroupError> {
     let conn = db_pool.get().await?;
     let group_info = conn
         .transaction::<_, CreateGroupError, _, _>(async |conn| {
@@ -1285,7 +1295,7 @@ pub(in crate::views) enum DeleteGroupError {
 pub(in crate::views) async fn delete_group(
     State(AppState { db_pool, .. }): State<AppState>,
     Path(GroupIdParam { group_id }): Path<GroupIdParam>,
-) -> Result<impl IntoResponse, DeleteGroupError> {
+) -> std::result::Result<impl IntoResponse, DeleteGroupError> {
     let mut conn = db_pool.get().await?;
     if models::Group::delete_static(&mut conn, group_id).await? {
         Ok(StatusCode::NO_CONTENT)
@@ -1324,7 +1334,7 @@ pub(in crate::views) async fn list_users(
     State(AppState {
         db_pool, openfga, ..
     }): State<AppState>,
-) -> Result<Json<Vec<FullUserInfo>>, ListUsersError> {
+) -> std::result::Result<Json<Vec<FullUserInfo>>, ListUsersError> {
     let user_with_identities = UserWithIdentities::stream(db_pool.get().await?)
         .await?
         .try_collect::<Vec<_>>()
@@ -1426,7 +1436,7 @@ pub(in crate::views) struct UserIdParam {
 pub(in crate::views) async fn delete_user(
     State(AppState { db_pool, .. }): State<AppState>,
     Path(UserIdParam { user_id }): Path<UserIdParam>,
-) -> Result<impl IntoResponse, DeleteUserError> {
+) -> std::result::Result<impl IntoResponse, DeleteUserError> {
     let mut conn = db_pool.get().await?;
     if User::delete_static(&mut conn, user_id).await? {
         Ok(StatusCode::NO_CONTENT)
@@ -1499,7 +1509,7 @@ pub(in crate::views) async fn update_user(
         groups,
         roles,
     }): Json<CreateUserForm>,
-) -> Result<(StatusCode, Json<UserInfo>), UpdateUserError> {
+) -> std::result::Result<(StatusCode, Json<UserInfo>), UpdateUserError> {
     if identities.is_empty() {
         return Err(UpdateUserError::NoIdentityProvided);
     }

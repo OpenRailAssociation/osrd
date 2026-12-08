@@ -82,6 +82,7 @@ use super::pagination::PaginationStats;
 use super::path::pathfinding::PathfindingResult;
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::path::operational_point_cache::OperationalPointCache;
@@ -227,6 +228,7 @@ impl TimetableForm {
         (status = 201, description = "The created timetable", body = TimetableResult),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn post(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Json(timetable_form): Json<TimetableForm>,
@@ -304,6 +306,7 @@ impl TimetablePatchForm {
         (status = 200, description = "The updated timetable", body = TimetableResult),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn patch(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(TimetableIdParam { id }): Path<TimetableIdParam>,
@@ -339,6 +342,7 @@ pub(in crate::views) async fn patch(
         (status = 404, description = "Timetable not found"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delete(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(TimetableIdParam { id: timetable_id }): Path<TimetableIdParam>,
@@ -370,6 +374,7 @@ pub(in crate::views) struct TimetableResponse {
         (status = 404, description = "Timetable not found"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_by_id(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(TimetableIdParam { id: timetable_id }): Path<TimetableIdParam>,
@@ -424,6 +429,7 @@ pub(in crate::views) struct ListTimetablesResponse {
         (status = 200, description = "List of timetables", body = ListTimetablesResponse),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Query(TimetableQueryParams {
@@ -497,6 +503,7 @@ pub(in crate::views) struct TrainScheduleIdParam {
         (status = 404, description = "Timetable or train schedule not found"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_train_schedule_by_id(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(TimetableIdParam { id: timetable_id }): Path<TimetableIdParam>,
@@ -553,6 +560,7 @@ pub(in crate::views) struct ListTrainSchedulesResponse {
         (status = 404, description = "Timetable not found"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_train_schedules(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(TimetableIdParam { id: timetable_id }): Path<TimetableIdParam>,
@@ -619,6 +627,7 @@ pub(in crate::views) async fn get_train_schedules(
         (status = 201, description = "The created train schedules", body = Vec<TrainScheduleResponse>)
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn create_train_schedules(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(TimetableIdParam { id: timetable_id }): Path<TimetableIdParam>,
@@ -691,6 +700,7 @@ pub struct ElectricalProfileSetIdQueryParam {
     ),
 )]
 // TODO test the endpoint
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn requirements(
     State(AppState {
         db_pool,
@@ -870,6 +880,7 @@ pub(in crate::views) struct LocalTrackNamesForm {
         (status = 200, description = "For each requested operational point reference, returns under its client-provided key the set of local track names found in the timetable's train schedules path step inputs", body = inline(HashMap<String, HashSet<String>>)),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_local_track_names(
     State(AppState {
         db_pool, openfga, ..
@@ -1222,6 +1233,7 @@ pub(in crate::views) struct TimetableInheritanceForm {
         (status = 204, description = "The inner timetables have been included in the outer timetable"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn set_inner_timetables(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(TimetableIdParam {
@@ -1291,6 +1303,7 @@ pub(in crate::views) async fn set_inner_timetables(
         (status = 204, description = "The train schedule set has been linked to the timetable"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn set_included_train_schedule_sets(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(TimetableIdParam { id: timetable_id }): Path<TimetableIdParam>,
@@ -1329,6 +1342,7 @@ pub(in crate::views) async fn set_included_train_schedule_sets(
         (status = 200, description = "list of train_schedule_sets linked to a timetable", body = inline(Vec<TrainScheduleSetWithTimetable>)),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_train_schedule_sets_from_timetable(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(TimetableIdParam { id: timetable_id }): Path<TimetableIdParam>,

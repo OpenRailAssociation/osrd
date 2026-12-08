@@ -20,6 +20,7 @@ use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::generated_data::InfraGeneratedData as _;
 use crate::infra_cache::InfraCache;
@@ -42,6 +43,7 @@ use schemas::primitives::ObjectType;
         (status = 404, description = "The infra was not found"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_railjson(
     Path(infra): Path<InfraIdParam>,
     State(AppState {
@@ -64,6 +66,7 @@ pub(in crate::views) async fn get_railjson(
         .map(|(object_type, conn_future)| async move {
             let conn = &mut conn_future.await?;
             let railjson_data = Infra::get_railjson(conn, infra_id, &object_type).await?;
+            #[expect(deprecated, reason = "ViewError migration is ongoing")]
             let result: Result<_> = Ok((object_type, railjson_data));
             result
         })
@@ -179,6 +182,7 @@ impl From<models::railjson::RailJsonError> for RailJsonError {
         (status = 404, description = "The infra was not found"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn post_railjson(
     State(AppState {
         db_pool,

@@ -23,6 +23,7 @@ use std::result::Result as StdResult;
 use tracing::error;
 use utoipa::ToSchema;
 
+#[deprecated(note = "use ViewError")]
 pub type Result<T, E = InternalError> = StdResult<T, E>;
 
 /// Trait for all errors that can be returned by editoast

@@ -16,6 +16,7 @@ use tracing::error;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::generated_data::generate_infra_errors;
 use crate::generated_data::infra_error::InfraError;
@@ -89,6 +90,7 @@ pub enum OrderedOperation {
         (status = 200, description = "The list of suggested operations", body = Vec<Operation>)
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list_auto_fixes(
     Path(infra_id): Path<i64>,
     State(AppState {
@@ -142,6 +144,7 @@ pub(in crate::views) async fn list_auto_fixes(
     Err(AutoFixesEditoastError::MaximumIterationReached.into())
 }
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 fn fix_infra(
     infra_cache: &mut InfraCache,
     infra_errors: Vec<InfraError>,

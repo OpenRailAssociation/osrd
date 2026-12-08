@@ -1,6 +1,7 @@
 use deadpool_redis::redis::AsyncCommands as _;
 use models::map::MAP_LAYER_NAMES;
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 
 pub fn get_layer_cache_prefix(
@@ -43,6 +44,7 @@ pub fn get_cache_tile_key(view_prefix: &str, (x, y, z): (u64, u64, u64)) -> Stri
 /// * `app_version` - Application version for cache key generation
 ///
 /// Returns the number of deleted keys
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 async fn invalidate_full_layer_cache(
     valkey: &mut cache::Connection,
     infra_id: i64,
@@ -68,6 +70,7 @@ async fn invalidate_full_layer_cache(
 /// * `app_version` - Application version for cache key generation
 ///
 /// Panics if fail
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub async fn invalidate_all(
     valkey: &mut cache::Connection,
     infra_id: i64,
