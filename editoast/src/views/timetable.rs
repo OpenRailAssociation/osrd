@@ -1411,6 +1411,7 @@ pub(in crate::views) fn simulation_empty_response(
 mod tests {
     use std::collections::HashMap;
 
+    use approx::assert_relative_eq;
     use axum::http::StatusCode;
     use core_client::simulation::RoutingZoneRequirement;
     use database::DbConnection;
@@ -2088,10 +2089,10 @@ mod tests {
     fn physics_consist_compute_inertia_coefficient() {
         let mut physics_consist = create_physics_consist();
 
-        approx::assert_relative_eq!(physics_consist.compute_inertia_coefficient(), 1.065);
+        assert_relative_eq!(physics_consist.compute_inertia_coefficient(), 1.065);
 
         physics_consist.towed_rolling_stock = None;
-        assert_eq!(physics_consist.compute_inertia_coefficient(), 1.10,);
+        assert_relative_eq!(physics_consist.compute_inertia_coefficient(), 1.10);
     }
 
     #[test]

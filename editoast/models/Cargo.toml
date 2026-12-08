@@ -43,6 +43,7 @@ utoipa.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+approx.workspace = true
 # The feature 'testing' is needed for all of the doc-tests
 database = { path = "../database", features = ["testing"] }
 models = { path = "./", features = ["testing"] }
