@@ -3421,11 +3421,11 @@ export type EditoastDatabaseInternal = {
   status: 500;
   type: "editoast:database:internal";
 };
-export type EditoastAuthorizationOpenFga = {
+export type EditoastOpenfga = {
   context: object;
   message: string;
   status: 500;
-  type: "editoast:authorization:open_fga";
+  type: "editoast:openfga";
 };
 export type EditoastDatabaseUnavailable = {
   context: object;

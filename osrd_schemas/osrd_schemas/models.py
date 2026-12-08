@@ -4035,19 +4035,6 @@ class WorkerStatus(Enum):
     ERROR = "ERROR"
 
 
-class EditoastAuthorizationOpenFga(BaseModel):
-    """
-    openfga error: {0}
-    """
-
-    context: Annotated[
-        dict[str, Any], Field(title="EditoastAuthorizationOpenFgaContext")
-    ]
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:authorization:open_fga"] = "editoast:authorization:open_fga"
-
-
 class EditoastAuthorizerForbidden(BaseModel):
     """
     Forbidden (403) — user has insufficient privileges
@@ -4340,6 +4327,17 @@ class EditoastMiddlewareUnauthenticated(BaseModel):
     type: Literal["editoast:middleware:unauthenticated"] = (
         "editoast:middleware:unauthenticated"
     )
+
+
+class EditoastOpenfga(BaseModel):
+    """
+    openfga error: {0}
+    """
+
+    context: Annotated[dict[str, Any], Field(title="EditoastOpenfgaContext")]
+    message: StrictStr
+    status: Literal[500] = 500
+    type: Literal["editoast:openfga"] = "editoast:openfga"
 
 
 class EditoastRoundTripsDuplicateTrainIds(BaseModel):
