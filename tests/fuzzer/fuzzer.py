@@ -655,7 +655,7 @@ def _reset_timetable(
             "name": None,
             "published": False,
             "description": "",
-            "timetable_type": "CALENDAR",
+            "type": "CALENDAR",
         },
     )
     train_schedule_set_id = r.json()["id"]
