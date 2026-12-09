@@ -127,8 +127,7 @@ export default function useScenarioTrainScheduleSet(
 
   const [createCatalogEntryMutation] = osrdEditoastApi.endpoints.postCatalogEntries.useMutation();
 
-  const [createTrainScheduleSetMutation] =
-    osrdEditoastApi.endpoints.postTrainScheduleSets.useMutation();
+  const [createTrainScheduleSetMutation] = osrdEditoastApi.endpoints.postTimetable.useMutation();
 
   const [updateTrainScheduleSetMutation] =
     osrdEditoastApi.endpoints.patchTimetableById.useMutation();
@@ -159,8 +158,9 @@ export default function useScenarioTrainScheduleSet(
       }
 
       const newTss = await createTrainScheduleSetMutation({
-        trainScheduleSetForm: {
+        timetableForm: {
           ...trainScheduleSetData,
+          is_train_schedule_set: true,
           catalog_entry_id: catalogEntryId,
           type: timetableType,
         },
@@ -173,7 +173,7 @@ export default function useScenarioTrainScheduleSet(
         body: {
           inner_timetable_ids: [
             ...(trainScheduleSets?.map((tss) => tss.timetable_id) ?? []),
-            newTss.timetable_id,
+            newTss.id,
           ],
         },
       }).unwrap();
@@ -256,7 +256,7 @@ export default function useScenarioTrainScheduleSet(
       // create a copy of the published train schedule set as unpublished
       const { id: _id, ...tssWithoutId } = trainScheduleSet;
       const newTss = await createTrainScheduleSetMutation({
-        trainScheduleSetForm: { ...tssWithoutId, published: false },
+        timetableForm: { ...tssWithoutId, published: false },
       }).unwrap();
 
       // link the new tss to the timetable and unlink the old published one
@@ -267,7 +267,7 @@ export default function useScenarioTrainScheduleSet(
             ...(trainScheduleSets
               ?.filter((tss) => tss.timetable_id !== trainScheduleSet.timetable_id)
               .map((tss) => tss.timetable_id) ?? []),
-            newTss.timetable_id,
+            newTss.id,
           ],
         },
       }).unwrap();
@@ -278,11 +278,7 @@ export default function useScenarioTrainScheduleSet(
       );
 
       // create the trains and attach them to the new local tss
-      const createdTrains = await copyTrainSchedules(
-        dispatch,
-        newTss.timetable_id,
-        sourceTrainSchedules
-      );
+      const createdTrains = await copyTrainSchedules(dispatch, newTss.id, sourceTrainSchedules);
 
       upsertTrainSchedules(createdTrains);
     },
@@ -365,7 +361,8 @@ export default function useScenarioTrainScheduleSet(
           }).unwrap();
 
           const newTss = await createTrainScheduleSetMutation({
-            trainScheduleSetForm: {
+            timetableForm: {
+              is_train_schedule_set: true,
               name: item.trainScheduleSet.name,
               catalog_entry_id: item.trainScheduleSet.catalog_entry_id,
               published: false,
@@ -374,13 +371,9 @@ export default function useScenarioTrainScheduleSet(
             },
           }).unwrap();
 
-          newIds.push(newTss.timetable_id);
+          newIds.push(newTss.id);
 
-          const createdTrains = await copyTrainSchedules(
-            dispatch,
-            newTss.timetable_id,
-            sourceTrainSchedules
-          );
+          const createdTrains = await copyTrainSchedules(dispatch, newTss.id, sourceTrainSchedules);
 
           allTrainsToUpsert.push(...createdTrains);
         }

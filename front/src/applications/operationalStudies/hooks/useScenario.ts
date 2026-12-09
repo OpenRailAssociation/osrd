@@ -58,7 +58,7 @@ const useScenario = () => {
           }
         : skipToken
     );
-  const [postTrainScheduleSets] = osrdEditoastApi.endpoints.postTrainScheduleSets.useMutation();
+  const [postTimetable] = osrdEditoastApi.endpoints.postTimetable.useMutation();
   const [linkTrainscheduleSetToTimetable] =
     osrdEditoastApi.endpoints.putTimetableByIdInners.useMutation();
 
@@ -96,8 +96,9 @@ const useScenario = () => {
       setSandboxIdByTimetableId((prev) => ({ ...prev, [timetableId]: id }));
 
     const checkAndCreateSandbox = async (timetableId: number, type: TimetableType) => {
-      const sandbox = await postTrainScheduleSets({
-        trainScheduleSetForm: {
+      const sandbox = await postTimetable({
+        timetableForm: {
+          is_train_schedule_set: true,
           name: null, // sandbox never has a name
           description: '',
           published: false,
@@ -105,11 +106,11 @@ const useScenario = () => {
         },
       }).unwrap();
 
-      saveSandboxId(timetableId, sandbox.timetable_id);
+      saveSandboxId(timetableId, sandbox.id);
 
       await linkTrainscheduleSetToTimetable({
         id: timetableId,
-        body: { inner_timetable_ids: [sandbox.timetable_id] },
+        body: { inner_timetable_ids: [sandbox.id] },
       }).unwrap();
     };
 
