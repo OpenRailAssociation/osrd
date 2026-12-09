@@ -3,25 +3,29 @@ import { INFRA_EDITOR_URL, MAP_URL } from '../assets/constants/homepage-const';
 import {
   E2E_GROUP,
   E2E_USERS,
+  type E2EUser,
   EDITED_SIGNAL,
   GRANT_LABELS,
   INFRA_PERMISSIONS,
   PERMISSION_DENIED_TOAST_TITLE,
   RESTRICTED_READER_TRAIN_NAME,
+  REVOKE_LAST_OWNER_ERROR,
   SAVE_SUCCESS_TOAST_TITLE,
+  SHAREABLE_GRANT_LABELS,
 } from '../assets/constants/permission-const';
 import { electricRollingStockName, infrastructureName } from '../assets/constants/project-const';
 import test from '../page-object-fixture';
+import type HomePage from '../pages/home-page';
 import type InfraEditorPage from '../pages/infra-editor/infra-editor-page';
 import type InfraSelectorModal from '../pages/infra-editor/infra-selector-modal';
 import { generateUniqueName } from '../utils';
 import {
   cloneTestInfra,
-  deleteInfraIfExists,
+  deleteInfra,
   findInfraByName,
   getInfraCloneName,
 } from '../utils/infra-utils';
-import { addGrants } from '../utils/permission-utils';
+import { addGrants, revokeAdminGrant } from '../utils/permission-utils';
 import { createScenarioOwnedBy } from '../utils/setup-utils';
 import { deleteProjectById } from '../utils/teardown-utils';
 
@@ -64,6 +68,16 @@ test.describe('Infrastructure permissions', { tag: ['@infra-editor', '@permissio
     });
   }
 
+  async function openInfraGrants(
+    homePage: HomePage,
+    infraSelectorModal: InfraSelectorModal,
+    user: E2EUser,
+    grantLabel: string
+  ) {
+    await homePage.impersonateUser(user);
+    await infraSelectorModal.openInfraGrantsDetails(INFRA_EDITOR_URL, infraName, grantLabel);
+  }
+
   test.beforeEach(async () => {
     createdProjectIds = [];
     createdInfraIds = [];
@@ -87,7 +101,9 @@ test.describe('Infrastructure permissions', { tag: ['@infra-editor', '@permissio
     await Promise.all(createdProjectIds.map(deleteProjectById));
     const clonedInfras = await Promise.all(clonedInfraNames.map(findInfraByName));
     const clonedInfraIds = clonedInfras.flatMap((infra) => (infra ? [infra.id] : []));
-    await Promise.all([...createdInfraIds, ...clonedInfraIds].map(deleteInfraIfExists));
+    await Promise.all(
+      [...createdInfraIds, ...clonedInfraIds].map((id) => deleteInfra(id, { ignoreNotFound: true }))
+    );
   });
 
   /** *************** Test 1 **************** */
@@ -278,6 +294,180 @@ test.describe('Infrastructure permissions', { tag: ['@infra-editor', '@permissio
     await test.step('Adding a WRITER grant to its group raises the group member to write access', async () => {
       await addGrants('infra', infraId, [{ subject: E2E_GROUP, grant: 'WRITER' }]);
       await checkWriterAccess(infraEditorPage, infraSelectorModal, infraName);
+    });
+  });
+
+  /** *************** Test 9 **************** */
+  test('An owner raises a READER to WRITER, who can then edit the infra', async ({
+    homePage,
+    infraSelectorModal,
+  }) => {
+    await test.step('Owner changes the Reader grant from read to write', async () => {
+      await openInfraGrants(homePage, infraSelectorModal, E2E_USERS.owner, GRANT_LABELS.full);
+      await infraSelectorModal.changeSubjectGrant(E2E_USERS.reader.name, GRANT_LABELS.write);
+    });
+
+    await test.step('Reader can now rename and lock the infra', async () => {
+      await homePage.switchUser(E2E_USERS.reader);
+      await infraSelectorModal.openSelectorAndCheckPermissions(
+        INFRA_EDITOR_URL,
+        infraName,
+        INFRA_PERMISSIONS.writer
+      );
+    });
+  });
+
+  /** *************** Test 10 **************** */
+  test('An owner revokes a WRITER, who then no longer finds the infra', async ({
+    homePage,
+    infraSelectorModal,
+  }) => {
+    await test.step('Owner sets the Writer grant to no access', async () => {
+      await openInfraGrants(homePage, infraSelectorModal, E2E_USERS.owner, GRANT_LABELS.full);
+      await infraSelectorModal.changeSubjectGrant(E2E_USERS.writer.name, GRANT_LABELS.none);
+    });
+
+    await test.step('Writer no longer finds the infra', async () => {
+      await homePage.switchUser(E2E_USERS.writer);
+      await infraSelectorModal.openInfraSelector(INFRA_EDITOR_URL);
+      await infraSelectorModal.searchInfraAndCheckResults('', {
+        listed: [infrastructureName],
+        notListed: [infraName],
+      });
+    });
+  });
+
+  /** *************** Test 11 **************** */
+  test('An owner gives full access to a WRITER, then takes it back', async ({
+    homePage,
+    infraSelectorModal,
+  }) => {
+    await test.step('Owner gives full access to Writer, then sets it back to write', async () => {
+      await openInfraGrants(homePage, infraSelectorModal, E2E_USERS.owner, GRANT_LABELS.full);
+      await infraSelectorModal.changeSubjectGrant(E2E_USERS.writer.name, GRANT_LABELS.full);
+      await infraSelectorModal.changeSubjectGrant(E2E_USERS.writer.name, GRANT_LABELS.write);
+    });
+
+    await test.step('Writer has write access again, without delete', async () => {
+      await homePage.switchUser(E2E_USERS.writer);
+      await infraSelectorModal.openSelectorAndCheckPermissions(
+        INFRA_EDITOR_URL,
+        infraName,
+        INFRA_PERMISSIONS.writer
+      );
+    });
+  });
+
+  /** *************** Test 12 **************** */
+  test('An owner who gave full access to a WRITER can revoke its own access', async ({
+    homePage,
+    infraSelectorModal,
+  }) => {
+    await revokeAdminGrant('infra', infraId);
+
+    await test.step('Owner gives full access to Writer, then revokes its own access', async () => {
+      await openInfraGrants(homePage, infraSelectorModal, E2E_USERS.owner, GRANT_LABELS.full);
+      await infraSelectorModal.changeSubjectGrant(E2E_USERS.writer.name, GRANT_LABELS.full);
+      await infraSelectorModal.changeSubjectGrant(E2E_USERS.owner.name, GRANT_LABELS.none);
+    });
+
+    await test.step('Writer is still an owner of the infra', async () => {
+      await homePage.switchUser(E2E_USERS.writer);
+      await infraSelectorModal.openSelectorAndCheckPermissions(
+        INFRA_EDITOR_URL,
+        infraName,
+        INFRA_PERMISSIONS.owner
+      );
+    });
+  });
+
+  /** *************** Test 13 **************** */
+  test('The only owner cannot revoke its own access', async ({ homePage, infraSelectorModal }) => {
+    await revokeAdminGrant('infra', infraId);
+    await openInfraGrants(homePage, infraSelectorModal, E2E_USERS.owner, GRANT_LABELS.full);
+
+    await test.step('Revoking its own access is refused', async () => {
+      await infraSelectorModal.expectSubjectGrantChangeRefused(
+        E2E_USERS.owner.name,
+        GRANT_LABELS.none,
+        REVOKE_LAST_OWNER_ERROR
+      );
+    });
+
+    await test.step('After reload, Owner still has full access', async () => {
+      await infraSelectorModal.openSelectorAndCheckPermissions(
+        INFRA_EDITOR_URL,
+        infraName,
+        INFRA_PERMISSIONS.owner
+      );
+    });
+  });
+
+  /** *************** Test 14 **************** */
+  test('A WRITER can raise grants up to write, and no longer once demoted to READER', async ({
+    homePage,
+    infraSelectorModal,
+  }) => {
+    await openInfraGrants(homePage, infraSelectorModal, E2E_USERS.writer, GRANT_LABELS.write);
+
+    await test.step('Writer cannot change the Owner grant nor its own, nor revoke or give full access', async () => {
+      await infraSelectorModal.expectSubjectGrantOptions(E2E_USERS.owner.name, {
+        options: [GRANT_LABELS.full],
+        editable: false,
+      });
+      await infraSelectorModal.expectSubjectGrantOptions(E2E_USERS.writer.name, {
+        options: [GRANT_LABELS.write],
+        editable: false,
+      });
+      await infraSelectorModal.expectSubjectGrantOptions(E2E_USERS.reader.name, {
+        options: [GRANT_LABELS.read, GRANT_LABELS.write],
+        editable: true,
+      });
+      await infraSelectorModal.expectSubjectGrantOptions(E2E_USERS.limited.name, {
+        options: SHAREABLE_GRANT_LABELS.writer,
+        editable: true,
+      });
+      await infraSelectorModal.expectAddSubjectGrantOptions(SHAREABLE_GRANT_LABELS.writer);
+    });
+
+    await test.step('Writer raises Reader to write', async () => {
+      await infraSelectorModal.changeSubjectGrant(E2E_USERS.reader.name, GRANT_LABELS.write);
+    });
+
+    await addGrants('infra', infraId, [{ subject: E2E_USERS.writer, grant: 'READER' }]);
+
+    await test.step('Once demoted to READER, it can only raise grants up to read', async () => {
+      await infraSelectorModal.openInfraGrantsDetails(
+        INFRA_EDITOR_URL,
+        infraName,
+        GRANT_LABELS.read
+      );
+      await infraSelectorModal.expectSubjectGrantOptions(E2E_USERS.reader.name, {
+        options: [GRANT_LABELS.write],
+        editable: false,
+      });
+      await infraSelectorModal.expectSubjectGrantOptions(E2E_USERS.writer.name, {
+        options: [GRANT_LABELS.read],
+        editable: false,
+      });
+      await infraSelectorModal.expectSubjectGrantOptions(E2E_USERS.limited.name, {
+        options: SHAREABLE_GRANT_LABELS.reader,
+        editable: true,
+      });
+      await infraSelectorModal.expectAddSubjectGrantOptions(SHAREABLE_GRANT_LABELS.reader);
+    });
+  });
+
+  /** *************** Test 15 **************** */
+  test('Access given to a group is listed as the group, not as its members', async ({
+    homePage,
+    infraSelectorModal,
+  }) => {
+    await openInfraGrants(homePage, infraSelectorModal, E2E_USERS.owner, GRANT_LABELS.full);
+    await infraSelectorModal.addGrantToSubject(E2E_GROUP, GRANT_LABELS.read);
+    await infraSelectorModal.expectGrantSubjects({
+      listed: [E2E_GROUP],
+      notListed: [E2E_USERS.groupMember.name],
     });
   });
 });

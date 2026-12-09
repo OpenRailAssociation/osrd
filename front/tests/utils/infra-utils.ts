@@ -96,14 +96,13 @@ export async function cloneTestInfra(name: string): Promise<number> {
 
 export const getInfraCloneName = (infraName: string) => `${infraName}_copy`;
 
-export async function deleteInfra(infraId: number): Promise<void> {
-  await deleteApiRequest(`/api/infra/${infraId}`, `Failed to delete the infrastructure ${infraId}`);
-}
-
-export async function deleteInfraIfExists(infraId: number): Promise<void> {
+export async function deleteInfra(
+  infraId: number,
+  { ignoreNotFound = false }: { ignoreNotFound?: boolean } = {}
+): Promise<void> {
   await deleteApiRequest(
     `/api/infra/${infraId}`,
     `Failed to delete the infrastructure ${infraId}`,
-    true
+    ignoreNotFound
   );
 }

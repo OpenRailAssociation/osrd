@@ -4,10 +4,13 @@ import { ROCKET_SEARCH_INPUT } from '../02-operational-studies/itineraryModal/it
 import {
   E2E_GROUP,
   E2E_USERS,
+  type E2EUser,
   EDITED_ROLLING_STOCK,
   GRANT_LABELS,
   RESTRICTED_READER_TRAIN_NAME,
+  REVOKE_LAST_OWNER_ERROR,
   ROLLING_STOCK_PERMISSIONS,
+  SHAREABLE_GRANT_LABELS,
 } from '../assets/constants/permission-const';
 import {
   CI_SUGGESTIONS,
@@ -19,6 +22,8 @@ import {
   STDCM_URL,
 } from '../assets/constants/stdcm/stdcm-const';
 import test from '../page-object-fixture';
+import type HomePage from '../pages/home-page';
+import type RollingStockEditorPage from '../pages/rolling-stock/rolling-stock-editor-page';
 import { generateUniqueName } from '../utils';
 import { readJsonFile } from '../utils/file-utils';
 import { getInfra, waitForInfraStateToBeCached } from '../utils/infra-utils';
@@ -35,6 +40,16 @@ test.describe('Rolling stock permissions', { tag: ['@rs-editor', '@permissions']
   let rollingStock: RollingStock;
   let createdRollingStockIds: number[];
   let createdProjectIds: number[];
+
+  async function openRollingStockGrants(
+    homePage: HomePage,
+    rollingStockEditorPage: RollingStockEditorPage,
+    user: E2EUser
+  ) {
+    await homePage.impersonateUser(user);
+    await rollingStockEditorPage.openRollingStockEditorAndSelectRollingStock(rollingStock.name);
+    await rollingStockEditorPage.openGrantsDetails();
+  }
 
   test.beforeEach(async ({ homePage, rollingStockEditorPage }) => {
     createdRollingStockIds = [];
@@ -282,6 +297,165 @@ test.describe('Rolling stock permissions', { tag: ['@rs-editor', '@permissions']
       await addGrants('rolling_stock', rollingStock.id, [{ subject: E2E_GROUP, grant: 'WRITER' }]);
       await rollingStockEditorPage.openRollingStockEditorAndSelectRollingStock(rollingStock.name);
       await rollingStockEditorPage.expectRollingStockPermissions(ROLLING_STOCK_PERMISSIONS.writer);
+    });
+  });
+
+  /** *************** Test 8 **************** */
+  test('An owner raises a READER to WRITER, who can then edit the rolling stock', async ({
+    homePage,
+    rollingStockEditorPage,
+  }) => {
+    await test.step('Owner changes the Reader grant from read to write', async () => {
+      await openRollingStockGrants(homePage, rollingStockEditorPage, E2E_USERS.owner);
+      await rollingStockEditorPage.changeSubjectGrant(E2E_USERS.reader.name, GRANT_LABELS.write);
+    });
+
+    await test.step('Reader can now edit the rolling stock', async () => {
+      await homePage.switchUser(E2E_USERS.reader);
+      await rollingStockEditorPage.openRollingStockEditorAndSelectRollingStock(rollingStock.name);
+      await rollingStockEditorPage.expectRollingStockPermissions(ROLLING_STOCK_PERMISSIONS.writer);
+    });
+  });
+
+  /** *************** Test 9 **************** */
+  test('An owner revokes a WRITER, who then no longer finds the rolling stock', async ({
+    homePage,
+    rollingStockEditorPage,
+  }) => {
+    await test.step('Owner sets the Writer grant to no access', async () => {
+      await openRollingStockGrants(homePage, rollingStockEditorPage, E2E_USERS.owner);
+      await rollingStockEditorPage.changeSubjectGrant(E2E_USERS.writer.name, GRANT_LABELS.none);
+    });
+
+    await test.step('Writer no longer finds the rolling stock', async () => {
+      await homePage.switchUser(E2E_USERS.writer);
+      await rollingStockEditorPage.navigateToRollingStockPage();
+      await rollingStockEditorPage.searchRollingStock(rollingStock.name, false);
+    });
+  });
+
+  /** *************** Test 10 **************** */
+  test('An owner gives full access to a WRITER, then takes it back', async ({
+    homePage,
+    rollingStockEditorPage,
+  }) => {
+    await test.step('Owner gives full access to Writer, then sets it back to write', async () => {
+      await openRollingStockGrants(homePage, rollingStockEditorPage, E2E_USERS.owner);
+      await rollingStockEditorPage.changeSubjectGrant(E2E_USERS.writer.name, GRANT_LABELS.full);
+      await rollingStockEditorPage.changeSubjectGrant(E2E_USERS.writer.name, GRANT_LABELS.write);
+    });
+
+    await test.step('Writer has write access again, without delete', async () => {
+      await homePage.switchUser(E2E_USERS.writer);
+      await rollingStockEditorPage.openRollingStockEditorAndSelectRollingStock(rollingStock.name);
+      await rollingStockEditorPage.expectRollingStockPermissions(ROLLING_STOCK_PERMISSIONS.writer);
+    });
+  });
+
+  /** *************** Test 11 **************** */
+  test('An owner who gave full access to a WRITER can revoke its own access', async ({
+    homePage,
+    rollingStockEditorPage,
+  }) => {
+    await test.step('Owner gives full access to Writer, then revokes its own access', async () => {
+      await openRollingStockGrants(homePage, rollingStockEditorPage, E2E_USERS.owner);
+      await rollingStockEditorPage.changeSubjectGrant(E2E_USERS.writer.name, GRANT_LABELS.full);
+      await rollingStockEditorPage.changeSubjectGrant(E2E_USERS.owner.name, GRANT_LABELS.none);
+    });
+
+    await test.step('Writer is still an owner of the rolling stock', async () => {
+      await homePage.switchUser(E2E_USERS.writer);
+      await rollingStockEditorPage.openRollingStockEditorAndSelectRollingStock(rollingStock.name);
+      await rollingStockEditorPage.expectRollingStockPermissions(ROLLING_STOCK_PERMISSIONS.owner);
+    });
+  });
+
+  /** *************** Test 12 **************** */
+  test('The only owner cannot revoke its own access', async ({
+    homePage,
+    rollingStockEditorPage,
+  }) => {
+    await openRollingStockGrants(homePage, rollingStockEditorPage, E2E_USERS.owner);
+
+    await test.step('Revoking its own access is refused', async () => {
+      await rollingStockEditorPage.expectSubjectGrantChangeRefused(
+        E2E_USERS.owner.name,
+        GRANT_LABELS.none,
+        REVOKE_LAST_OWNER_ERROR
+      );
+    });
+
+    await test.step('After reload, Owner still has full access', async () => {
+      await rollingStockEditorPage.openRollingStockEditorAndSelectRollingStock(rollingStock.name);
+      await rollingStockEditorPage.expectRollingStockPermissions(ROLLING_STOCK_PERMISSIONS.owner);
+    });
+  });
+
+  /** *************** Test 13 **************** */
+  test('A WRITER can raise grants up to write, and no longer once demoted to READER', async ({
+    homePage,
+    rollingStockEditorPage,
+  }) => {
+    await openRollingStockGrants(homePage, rollingStockEditorPage, E2E_USERS.writer);
+
+    await test.step('Writer cannot change the Owner grant nor its own, nor revoke or give full access', async () => {
+      await rollingStockEditorPage.expectSubjectGrantOptions(E2E_USERS.owner.name, {
+        options: [GRANT_LABELS.full],
+        editable: false,
+      });
+      await rollingStockEditorPage.expectSubjectGrantOptions(E2E_USERS.writer.name, {
+        options: [GRANT_LABELS.write],
+        editable: false,
+      });
+      await rollingStockEditorPage.expectSubjectGrantOptions(E2E_USERS.reader.name, {
+        options: [GRANT_LABELS.read, GRANT_LABELS.write],
+        editable: true,
+      });
+      await rollingStockEditorPage.expectSubjectGrantOptions(E2E_USERS.limited.name, {
+        options: SHAREABLE_GRANT_LABELS.writer,
+        editable: true,
+      });
+      await rollingStockEditorPage.expectAddSubjectGrantOptions(SHAREABLE_GRANT_LABELS.writer);
+    });
+
+    await test.step('Writer raises Reader to write', async () => {
+      await rollingStockEditorPage.changeSubjectGrant(E2E_USERS.reader.name, GRANT_LABELS.write);
+    });
+
+    await addGrants('rolling_stock', rollingStock.id, [
+      { subject: E2E_USERS.writer, grant: 'READER' },
+    ]);
+
+    await test.step('Once demoted to READER, it can only raise grants up to read', async () => {
+      await rollingStockEditorPage.openRollingStockEditorAndSelectRollingStock(rollingStock.name);
+      await rollingStockEditorPage.expectUserGrantAndDetailsButton(GRANT_LABELS.read);
+      await rollingStockEditorPage.openGrantsDetails();
+      await rollingStockEditorPage.expectSubjectGrantOptions(E2E_USERS.reader.name, {
+        options: [GRANT_LABELS.write],
+        editable: false,
+      });
+      await rollingStockEditorPage.expectSubjectGrantOptions(E2E_USERS.writer.name, {
+        options: [GRANT_LABELS.read],
+        editable: false,
+      });
+      await rollingStockEditorPage.expectSubjectGrantOptions(E2E_USERS.limited.name, {
+        options: SHAREABLE_GRANT_LABELS.reader,
+        editable: true,
+      });
+      await rollingStockEditorPage.expectAddSubjectGrantOptions(SHAREABLE_GRANT_LABELS.reader);
+    });
+  });
+
+  /** *************** Test 14 **************** */
+  test('Access given to a group is listed as the group, not as its members', async ({
+    homePage,
+    rollingStockEditorPage,
+  }) => {
+    await openRollingStockGrants(homePage, rollingStockEditorPage, E2E_USERS.owner);
+    await rollingStockEditorPage.addGrantToSubject(E2E_GROUP, GRANT_LABELS.read);
+    await rollingStockEditorPage.expectGrantSubjects({
+      listed: [E2E_GROUP],
+      notListed: [E2E_USERS.groupMember.name],
     });
   });
 });

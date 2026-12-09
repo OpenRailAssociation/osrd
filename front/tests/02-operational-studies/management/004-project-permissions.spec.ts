@@ -3,9 +3,9 @@ import type { RollingStock, TrainSchedule } from 'common/api/osrdEditoastApi';
 import {
   E2E_GROUP,
   E2E_USERS,
-  type E2EUser,
   GRANT_LABELS,
   PROJECT_MEMBER_TRAIN_NAME,
+  REVOKE_LAST_OWNER_ERROR,
   UNAUTHORIZED_ROLLING_STOCK_REASON,
 } from '../../assets/constants/permission-const';
 import { electricRollingStockName } from '../../assets/constants/project-const';
@@ -16,7 +16,6 @@ import {
   STUDY_URLS,
 } from '../../assets/operation-studies/study-const';
 import test from '../../page-object-fixture';
-import type HomePage from '../../pages/home-page';
 import type ProjectPage from '../../pages/operational-studies/project-page';
 import type ScenarioPage from '../../pages/operational-studies/scenario-page';
 import type StudyPage from '../../pages/operational-studies/study-page';
@@ -30,7 +29,7 @@ import {
   getInfra,
   waitForInfraStateToBeCached,
 } from '../../utils/infra-utils';
-import { addGrants } from '../../utils/permission-utils';
+import { addGrants, revokeAdminGrant } from '../../utils/permission-utils';
 import { forceDeleteRollingStock } from '../../utils/rolling-stock-utils';
 import createScenario from '../../utils/scenario';
 import sendTrains from '../../utils/send-trains';
@@ -92,13 +91,16 @@ test.describe(
       });
     }
 
-    async function switchUser(homePage: HomePage, user: E2EUser) {
-      await homePage.stopImpersonation();
-      await homePage.impersonateUser(user);
-    }
-
     const giveFullAccessToProjectMember = (ids: number | number[]) =>
       addGrants('project', ids, [{ subject: E2E_USERS.projectMember, grant: 'OWNER' }]);
+
+    async function createKeptProjectAndGiveAccessToProjectMember(): Promise<string> {
+      const keptProjectName = generateUniqueName('project-permissions-kept');
+      const keptProjectId = (await createProject(keptProjectName)).id;
+      createdProjectIds.push(keptProjectId);
+      await giveFullAccessToProjectMember([projectId, keptProjectId]);
+      return keptProjectName;
+    }
 
     test.beforeAll(async () => {
       infraId = (await getInfra()).id;
@@ -136,7 +138,7 @@ test.describe(
       await page.close();
       await Promise.all(createdProjectIds.map(deleteProjectById));
       await Promise.all([
-        ...clonedInfraIds.map(deleteInfra),
+        ...clonedInfraIds.map((id) => deleteInfra(id)),
         ...createdRollingStockIds.map(forceDeleteRollingStock),
       ]);
     });
@@ -158,11 +160,12 @@ test.describe(
         await homePage.impersonateUser(E2E_USERS.projectOwner);
         await page.goto(projectUrl);
         await projectPage.expectUserGrantAndDetailsButton(GRANT_LABELS.full);
+        await projectPage.openGrantsDetails();
         await projectPage.addGrantToSubject(E2E_USERS.projectMember.name, GRANT_LABELS.full);
       });
 
       await test.step('Project Member opens the project, the study and the scenario', async () => {
-        await switchUser(homePage, E2E_USERS.projectMember);
+        await homePage.switchUser(E2E_USERS.projectMember);
         await openScenarioFromProjectList(projectPage, studyPage, scenarioPage);
       });
 
@@ -196,7 +199,7 @@ test.describe(
       });
 
       await test.step('Project Owner sees the edited and the created studies', async () => {
-        await switchUser(homePage, E2E_USERS.projectOwner);
+        await homePage.switchUser(E2E_USERS.projectOwner);
         await page.goto(projectUrl);
         await studyPage.verifyStudyVisibility(editedStudyName);
         await studyPage.verifyStudyVisibility(createdStudyName);
@@ -315,10 +318,7 @@ test.describe(
 
     /** *************** Test 5 **************** */
     test('A project member can delete the project', async ({ page, homePage, projectPage }) => {
-      const keptProjectName = generateUniqueName('project-permissions-kept');
-      const keptProjectId = (await createProject(keptProjectName)).id;
-      createdProjectIds.push(keptProjectId);
-      await giveFullAccessToProjectMember([projectId, keptProjectId]);
+      const keptProjectName = await createKeptProjectAndGiveAccessToProjectMember();
       await homePage.impersonateUser(E2E_USERS.projectMember);
 
       await test.step('Project Member deletes the project', async () => {
@@ -428,6 +428,68 @@ test.describe(
         await scenarioTimetableSection.verifyTrainIsValidByName(
           ALLOWED_ROLLING_STOCK_TRAIN.train_name
         );
+      });
+    });
+
+    /** *************** Test 10 **************** */
+    test('A project owner revokes another owner, but not itself once it is the last owner', async ({
+      page,
+      homePage,
+      projectPage,
+    }) => {
+      let keptProjectName = '';
+
+      await test.step('Make Project Owner and Project Member the only owners of the project', async () => {
+        keptProjectName = await createKeptProjectAndGiveAccessToProjectMember();
+        await revokeAdminGrant('project', projectId);
+      });
+
+      await test.step('Project Owner revokes Project Member', async () => {
+        await homePage.impersonateUser(E2E_USERS.projectOwner);
+        await page.goto(projectUrl);
+        await projectPage.openGrantsDetails();
+        await projectPage.changeSubjectGrant(E2E_USERS.projectMember.name, GRANT_LABELS.none);
+      });
+
+      await test.step('Project Owner, now the last owner, cannot revoke its own access', async () => {
+        await projectPage.expectSubjectGrantChangeRefused(
+          E2E_USERS.projectOwner.name,
+          GRANT_LABELS.none,
+          REVOKE_LAST_OWNER_ERROR
+        );
+        await page.goto(projectUrl);
+        await projectPage.expectUserGrantAndDetailsButton(GRANT_LABELS.full);
+      });
+
+      await test.step('Project Member no longer sees the project', async () => {
+        await homePage.switchUser(E2E_USERS.projectMember);
+        await projectPage.openProjectListAndCheckProjects({
+          listed: [keptProjectName],
+          notListed: [projectName],
+        });
+      });
+    });
+
+    /** *************** Test 11 **************** */
+    test('An admin revokes a project member, who then no longer sees the project', async ({
+      page,
+      homePage,
+      projectPage,
+    }) => {
+      const keptProjectName = await createKeptProjectAndGiveAccessToProjectMember();
+
+      await test.step('Admin revokes Project Member', async () => {
+        await page.goto(projectUrl);
+        await projectPage.openGrantsDetails();
+        await projectPage.changeSubjectGrant(E2E_USERS.projectMember.name, GRANT_LABELS.none);
+      });
+
+      await test.step('Project Member no longer sees the project', async () => {
+        await homePage.impersonateUser(E2E_USERS.projectMember);
+        await projectPage.openProjectListAndCheckProjects({
+          listed: [keptProjectName],
+          notListed: [projectName],
+        });
       });
     });
   }
