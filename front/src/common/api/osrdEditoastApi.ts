@@ -463,9 +463,6 @@ const osrdEditoastApi = generatedEditoastApi
           })),
         ],
       },
-      postTrainScheduleSets: {
-        invalidatesTags: () => [{ type: 'train_schedule_set', id: 'LIST' }],
-      },
     },
   });
 
