@@ -474,9 +474,10 @@ pub(crate) mod test_data {
 
     impl SimulationEnv<usize> {
         pub(crate) fn cache_key(&self, id: usize) -> String {
-            let path = match serde_json::from_value(path(id, 4)) {
-                Ok(core_client::pathfinding::PathfindingCoreResult::Success(path)) => path,
-                _ => unreachable!("invalid test setup"),
+            let Ok(core_client::pathfinding::PathfindingCoreResult::Success(path)) =
+                serde_json::from_value(path(id, 4))
+            else {
+                unreachable!("invalid test setup")
             };
             let key = self
                 .inputs

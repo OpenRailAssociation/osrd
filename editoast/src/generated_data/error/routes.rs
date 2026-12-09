@@ -144,9 +144,8 @@ fn check_path(
 ) -> (Vec<InfraError>, Context) {
     let route = route.unwrap_route();
 
-    let route_path = match infra_cache.compute_track_ranges_on_route(route, graph) {
-        Some(path) => path,
-        None => return (vec![InfraError::new_invalid_path(route)], context),
+    let Some(route_path) = infra_cache.compute_track_ranges_on_route(route, graph) else {
+        return (vec![InfraError::new_invalid_path(route)], context);
     };
 
     // Add tracks on the route to the context
