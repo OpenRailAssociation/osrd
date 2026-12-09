@@ -283,7 +283,7 @@ fun measureTimeAndMaxMemory(block: () -> Unit): Pair<Double, Long> {
         val used = total - free
         val mb = 2.0.pow(20.0)
         val usedMB = (used / mb).toLong()
-        if (used > maxMemory) {
+        if (usedMB > maxMemory) {
             maxMemory = usedMB
         }
     }
