@@ -456,7 +456,7 @@ class ScenarioTimetableSection extends OpSimulationResultPage {
     const [firstPart, secondPart] =
       translations.timetable.trainSchedulesSelectionDeletedCount_other.split('{{count}}');
     const expectedDeleteToast = `${firstPart}${trainSchedulesCount}${secondPart}`;
-    await this.checkToastTitle(expectedDeleteToast);
+    await this.expectToastTitle(expectedDeleteToast);
 
     await this.closeToastNotification();
   }

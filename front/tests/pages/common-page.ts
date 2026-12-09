@@ -71,26 +71,12 @@ class CommonPage {
     await this.tagField.press('Enter');
   }
 
-  // Verify the text of all toast notification titles
-  async checkToastTitle(expectedText: string | RegExp): Promise<void> {
-    const toastTitles = await this.toastTitle.all();
-    await Promise.all(
-      toastTitles.map(async (toastTitle) => {
-        try {
-          await expect(toastTitle).toHaveText(expectedText);
-        } catch {
-          logger.warn('The toast disappeared before the title could be verified');
-        }
-      })
-    );
-  }
-
-  async expectToastTitle(expectedText: string): Promise<void> {
+  async expectToastTitle(expectedText: string | RegExp): Promise<void> {
     await expect(this.toastTitle.filter({ hasText: expectedText }).first()).toBeVisible();
   }
 
   async checkToastHasBeenLaunched(translation: string) {
-    await this.checkToastTitle(translation);
+    await this.expectToastTitle(translation);
     await this.closeToastNotification();
   }
 

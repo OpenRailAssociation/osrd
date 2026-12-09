@@ -355,7 +355,7 @@ class PacedTrainSection extends ScenarioTimetableSection {
     // Translation has format 'The service {{name}} has been deleted';
     const [firstPart, secondPart] = translations.timetable.pacedTrainDeleted.split('{{name}}');
     const expectedDeleteToast = `${firstPart}${duplicatedPacedTrainName}${secondPart}`;
-    await this.checkToastTitle(expectedDeleteToast);
+    await this.expectToastTitle(expectedDeleteToast);
   }
 
   async checkExceptionTooltip(
