@@ -78,7 +78,11 @@ const GrantsManagerSubject = ({
       </span>
       <span className="subject-grant">
         {status.type === 'loading' && <ThreeDots />}
-        {status.type === 'error' && <span className="text-danger">{status.message}</span>}
+        {status.type === 'error' && (
+          <span className="text-danger" data-testid="grant-manager-subject-error">
+            {status.message}
+          </span>
+        )}
         {status.type === 'success' && <Check className="text-success" />}
         <Select
           id={`${subject.id}-${subject.name}`}
