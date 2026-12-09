@@ -29,7 +29,7 @@ internal constructor(
 ) {
     /**
      * Returns one value per "opening" (interval between two unavailable times). Always returns the
-     * shortest delay to add to enter this opening.
+     * shortest delay to add to enter this opening, mapped to the block availability at that time.
      */
     fun minimumDelaysPerOpening(
         infraExplorerWithNewEnvelope: InfraExplorerWithEnvelope,
@@ -37,10 +37,10 @@ internal constructor(
         envelope: Envelope,
         startOffset: Offset<Block>,
         prevNode: STDCMNode,
-    ): NavigableSet<Double> {
+    ): NavigableMap<Double, BlockAvailabilityInterface.Available> {
         val startTime = timeData.earliestReachableTime
         val maximumDelay = computeMaximumDelay(timeData)
-        val res = TreeSet<Double>()
+        val res = TreeMap<Double, BlockAvailabilityInterface.Available>()
         val endOffset = startOffset + fromMeters(envelope.endPos)
         var time = startTime
         var prevConflict: BlockAvailabilityInterface.Unavailable? = null
@@ -52,7 +52,7 @@ internal constructor(
                 when (availability) {
                     is BlockAvailabilityInterface.Available -> {
                         if (availability.maximumDelay >= internalMargin) {
-                            res.add(time - startTime)
+                            res[time - startTime] = availability
                             prevConflict?.causes?.forEach { cause ->
                                 failureRegister?.conflictCallback(
                                     prevNode,
@@ -93,41 +93,15 @@ internal constructor(
         return max(0.0, min(maxDelayForMaxRunTime, maxDelayWithLocalConflict))
     }
 
-    /** Returns the start time of the next occupancy for the block */
-    fun findNextOccupancy(
-        infraExplorer: InfraExplorerWithEnvelope,
-        time: Double,
-        startOffset: Offset<Block>,
-        envelope: Envelope,
-    ): Double {
-        val endOffset = startOffset + fromMeters(envelope.endPos)
-        val availability = getLastBlockAvailability(infraExplorer, startOffset, endOffset, time)
-        assert(availability.javaClass == BlockAvailabilityInterface.Available::class.java)
-        return (availability as BlockAvailabilityInterface.Available).timeOfNextConflict
-    }
-
     /**
-     * Returns by how much we can shift this envelope (in time) before causing a conflict.
+     * Returns by how much we can shift the envelope (in time) before causing a conflict, given the
+     * block availability at the envelope start time.
      *
      * e.g. if the train takes 42s to go through the block, enters the block at t=10s, and we need
      * to leave the block at t=60s, this will return 8s.
      */
-    fun findMaximumAddedDelay(
-        infraExplorerWithNewEnvelope: InfraExplorerWithEnvelope,
-        startTime: Double,
-        startOffset: Offset<Block>,
-        envelope: Envelope,
-    ): Double {
-        val endOffset = startOffset + fromMeters(envelope.endPos)
-        val availability =
-            getLastBlockAvailability(
-                infraExplorerWithNewEnvelope,
-                startOffset,
-                endOffset,
-                startTime,
-            )
-        assert(availability is BlockAvailabilityInterface.Available)
-        return (availability as BlockAvailabilityInterface.Available).maximumDelay - internalMargin
+    fun getMaximumAddedDelay(availability: BlockAvailabilityInterface.Available): Double {
+        return availability.maximumDelay - internalMargin
     }
 
     /**

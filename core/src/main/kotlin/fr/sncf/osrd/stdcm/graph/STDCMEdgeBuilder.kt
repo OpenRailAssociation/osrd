@@ -8,6 +8,7 @@ import fr.sncf.osrd.stdcm.preprocessing.interfaces.BlockAvailabilityInterface
 import fr.sncf.osrd.utils.units.Distance.Companion.fromMeters
 import fr.sncf.osrd.utils.units.Length
 import fr.sncf.osrd.utils.units.Offset
+import java.util.NavigableMap
 import kotlin.math.min
 
 /** This class handles the creation of new edges, handling the many optional parameters. */
@@ -59,7 +60,9 @@ internal constructor(
                 listOf()
             } else {
                 val delays = getDelaysPerOpening()
-                val edges = delays.mapNotNull { delayNeeded -> makeSingleEdge(delayNeeded) }
+                val edges = delays.mapNotNull { (delayNeeded, availability) ->
+                    makeSingleEdge(delayNeeded, availability)
+                }
                 edges
             }
         } catch (_: BlockAvailabilityInterface.NotEnoughLookaheadError) {
@@ -80,14 +83,11 @@ internal constructor(
         if (getEnvelope() == null) return null
         // We look for the last possible delay that would start before the expected time of next
         // occupancy
-        val delay =
-            getDelaysPerOpening()
-                .stream()
-                .filter { x: Double ->
-                    prevNode.timeData.earliestReachableTime + x <= timeNextOccupancy
-                }
-                .max { obj: Double, anotherDouble: Double? -> obj.compareTo(anotherDouble!!) }
-        return delay.map { delayNeeded: Double -> makeSingleEdge(delayNeeded) }.orElse(null)
+        val opening =
+            getDelaysPerOpening().entries.lastOrNull { (delay, _) ->
+                prevNode.timeData.earliestReachableTime + delay <= timeNextOccupancy
+            } ?: return null
+        return makeSingleEdge(opening.key, opening.value)
     }
 
     /** Returns the envelope to be used for the new edges */
@@ -145,7 +145,7 @@ internal constructor(
      * Returns the set of delays to use to reach each opening. If the flag `forceMaxDelay` is set,
      * returns the maximum delay that can be used without allowance.
      */
-    private fun getDelaysPerOpening(): Set<Double> {
+    private fun getDelaysPerOpening(): NavigableMap<Double, BlockAvailabilityInterface.Available> {
         return graph.delayManager.minimumDelaysPerOpening(
             getExplorerWithNewEnvelope()!!,
             prevNode.timeData,
@@ -165,8 +165,14 @@ internal constructor(
             ?.duration
     }
 
-    /** Creates a single STDCM edge, adding the given amount of delay */
-    private fun makeSingleEdge(delayNeeded: Double): STDCMEdge? {
+    /**
+     * Creates a single STDCM edge, adding the given amount of delay. `availability` is the block
+     * availability when entering the block with that delay.
+     */
+    private fun makeSingleEdge(
+        delayNeeded: Double,
+        availability: BlockAvailabilityInterface.Available,
+    ): STDCMEdge? {
         if (java.lang.Double.isInfinite(delayNeeded)) return null
         val actualStartTime = prevNode.timeData.earliestReachableTime + delayNeeded
 
@@ -189,12 +195,7 @@ internal constructor(
             maximumDelay =
                 min(
                     prevNode.timeData.maxDepartureDelayingWithoutConflict - delayNeeded,
-                    graph.delayManager.findMaximumAddedDelay(
-                        getExplorerWithNewEnvelope()!!,
-                        prevNode.timeData.earliestReachableTime + delayNeeded,
-                        startOffset,
-                        envelope!!,
-                    ),
+                    graph.delayManager.getMaximumAddedDelay(availability),
                 )
         }
         val endStopDuration = getEndOfEdgeStopDuration()
@@ -213,13 +214,7 @@ internal constructor(
                 prevNode.timeData.shifted(
                     timeShift = delayNeeded,
                     delayAddedToLastDeparture = departureTimeShift,
-                    timeOfNextConflictAtLocation =
-                        graph.delayManager.findNextOccupancy(
-                            getExplorerWithNewEnvelope()!!,
-                            prevNode.timeData.earliestReachableTime + delayNeeded,
-                            startOffset,
-                            envelope!!,
-                        ),
+                    timeOfNextConflictAtLocation = availability.timeOfNextConflict,
                     maxDepartureDelayingWithoutConflict = maximumDelay,
                 ),
                 infraExplorer,
