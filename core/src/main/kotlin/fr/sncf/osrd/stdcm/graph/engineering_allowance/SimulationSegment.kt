@@ -95,18 +95,25 @@ fun generatePreviousSimulationSegments(
                         (currentEdgeSnapshot.infraExplorer.getCurrentRollingStock() as RollingStock)
                             .constGamma,
                     computeAccelSequenceFromEndSpeed = { endSpeed ->
-                        val pathProperties =
-                            currentEdgeSnapshot.infraExplorer.getCurrentEdgePathProperties(
-                                offset =
-                                    currentEdgeSnapshot.envelopeStartOffset + segmentStartOffset,
-                                length = segmentEndOffset - segmentStartOffset,
+                        val explorer = currentEdgeSnapshot.infraExplorer
+                        val offset = currentEdgeSnapshot.envelopeStartOffset + segmentStartOffset
+                        val segmentLength = segmentEndOffset - segmentStartOffset
+                        val key =
+                            AccelerationCacheKey(
+                                currentEdgeSnapshot.block,
+                                offset,
+                                segmentLength,
+                                explorer.getStepTracker().getCurrentReachedInputStepIndex(),
+                                endSpeed,
                             )
-                        computeAcceleration(
-                            pathProperties,
-                            endSpeed,
-                            graph!!,
-                            currentEdgeSnapshot.infraExplorer.getCurrentRollingStock(),
-                        )
+                        graph!!.allowanceManager.getCachedAcceleration(key) {
+                            computeAcceleration(
+                                explorer.getCurrentEdgePathProperties(offset, segmentLength),
+                                endSpeed,
+                                graph,
+                                explorer.getCurrentRollingStock(),
+                            )
+                        }
                     },
                 ),
             )

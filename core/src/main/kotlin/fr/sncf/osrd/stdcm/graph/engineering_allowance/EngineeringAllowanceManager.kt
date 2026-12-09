@@ -1,9 +1,12 @@
 package fr.sncf.osrd.stdcm.graph.engineering_allowance
 
+import fr.sncf.osrd.sim_infra.api.Block
+import fr.sncf.osrd.sim_infra.api.BlockId
 import fr.sncf.osrd.stdcm.graph.STDCMGraph
 import fr.sncf.osrd.stdcm.graph.STDCMNode
 import fr.sncf.osrd.utils.cacheable
 import fr.sncf.osrd.utils.units.Distance
+import fr.sncf.osrd.utils.units.Offset
 import fr.sncf.osrd.utils.units.meters
 import kotlin.math.*
 
@@ -16,6 +19,23 @@ class EngineeringAllowanceManager(private val graph: STDCMGraph?) {
     // Account for the approximations made during const deceleration,
     // not to be too optimistic in allowance opportunities
     private val constDecelerationScaling = 0.9
+
+    /**
+     * Results of the acceleration simulations used to evaluate allowance opportunities. The same
+     * segments are evaluated with the same end speed for many nodes (at different times), and the
+     * simulation is expensive. The step index identifies the rolling stock.
+     */
+    private val accelerationCache = HashMap<AccelerationCacheKey, SummarizedSimulationResult?>()
+
+    fun getCachedAcceleration(
+        key: AccelerationCacheKey,
+        compute: () -> SummarizedSimulationResult?,
+    ): SummarizedSimulationResult? {
+        if (accelerationCache.containsKey(key)) return accelerationCache[key]
+        val res = compute()
+        accelerationCache[key] = res
+        return res
+    }
 
     /**
      * Check whether an engineering allowance can be used in this context to be at the expected
@@ -229,3 +249,11 @@ class EngineeringAllowanceManager(private val graph: STDCMGraph?) {
         }
     }
 }
+
+data class AccelerationCacheKey(
+    val block: BlockId,
+    val offset: Offset<Block>,
+    val length: Distance,
+    val stepIndex: Int,
+    val endSpeed: Double,
+)
