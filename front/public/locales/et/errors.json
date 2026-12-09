@@ -1,1 +1,361 @@
-{}
+{
+  "401": "Autentimata kasutaja",
+  "403": "Juurdepääs keelatud",
+  "404": "Ressurssi ei leitud",
+  "500": "Serveri vead",
+  "502": "Serveri vead",
+  "503": "Serveri vead",
+  "504": "Server ei vastanud.",
+  "core": {
+    "assert_error": "Kontrolltingimuse viga asukohas {{file_location}}: {{assert_message}}",
+    "missing_last_stdcm_stop": "STDCM-päringud, mis ei lõpe peatusega, ei ole praegu toetatud"
+  },
+  "default": "Ilmnes viga.",
+  "editoast": {
+    "DatabaseAccessError": "Kriitiline andmebaasile juurdepääsu viga",
+    "JoinError": {
+      "cancelled": "Toiming katkestatud",
+      "panic": "Kriitiline programmi viga (panic)",
+      "unhandled_add_case_here": "Ootamatu JoinErrori juhtum"
+    },
+    "app_health": {
+      "Core": "Core'i töös ilmnes viga",
+      "Database": "Andmebaasi töös ilmnes viga",
+      "Openfga": "OpenFGA töös ilmnes viga",
+      "Timeout": "Teenus ei vastanud ettenähtud aja jooksul",
+      "Valkey": "Valkey töös ilmnes viga"
+    },
+    "attached": {
+      "TrackNotFound": "Teed {{track_id}} ei leitud"
+    },
+    "authorization": {
+      "DbError": "Kriitiline andmebaasile juurdepääsu viga",
+      "Forbidden": "Juurdepääs keelatud",
+      "ForbiddenImpersonation": "Teise kasutajana tegutsemine on keelatud",
+      "ForbiddenRevokeLastOwner": "Viimase omaniku õigusi ei saa eemaldada",
+      "ImpersonatedUserNotFound": "Tundmatu kasutaja, kellena soovitakse tegutseda",
+      "OpenFga": "Autentimise või autoriseerimise sisemine viga, proovige uuesti või pöörduge toe poole",
+      "Unauthenticated": "Autentimata kasutaja"
+    },
+    "authz": {
+      "Authorizer": "Sisemine viga",
+      "Authz": "Autentimise või autoriseerimise sisemine viga, proovige uuesti või pöörduge toe poole",
+      "Database": "Sisemine viga (andmebaas)",
+      "Driver": "Autentimise või autoriseerimise sisemine viga, proovige uuesti või pöörduge toe poole",
+      "GrantsApiMisuse": "API ebaõige kasutamine",
+      "IncompatibleGrant": "Juurdepääsuõigus ei ühildu antud ressursitüübiga",
+      "NoSuchUser": "Tundmatu kasutaja",
+      "UnknownIdentities": "Tundmatud identiteedid '{{identities}}'",
+      "UnknownResource": "Tundmatu ressurss",
+      "UnknownResourceType": "Tundmatu ressursitüüp",
+      "UnknownSubject": "Tundmatu subjekt",
+      "UnknownUser": "Tundmatu kasutaja '{{id}}'",
+      "identity_already_exists": "Kasutaja identiteet '{{identity}}' on juba olemas",
+      "no_identity_provided": "Kasutajal peab olema vähemalt üks identiteet"
+    },
+    "authz_legacy": {
+      "Openfga": "Sisemine viga",
+      "Storage": "Sisemine viga",
+      "UnknownResource": "Tundmatu ressurss",
+      "UnknownSubject": "Tundmatu subjekt",
+      "UnknownUser": "Tundmatu kasutaja '{{id}}'"
+    },
+    "auto_fixes": {
+      "ConflictingFixesOnSameObject": "Sama objekti vastuolulised parandused samas parandustsüklis",
+      "FixTrialFailure": "Paranduste rakendamise katse ebaõnnestus",
+      "MaximumIterationReached": "Saavutati taristu parandustsüklite suurim lubatud arv, ilma et kõik võimalikud parandused oleks esitatud",
+      "MissingErrorObject": "Veaga seotud objekti ei leitud"
+    },
+    "cache_operation": {
+      "DuplicateIdsProvided": "{{obj_type}} {{obj_id}}: duplikaat on juba olemas",
+      "ObjectNotFound": "Objekti {{obj_type}} {{obj_id}} ei leitud taristu vahemälust"
+    },
+    "catalog_entry": {
+      "not_found": "Kataloogikirjet '{{catalog_entry_id}}' ei leitud"
+    },
+    "core": {
+      "pathfinding": {
+        "ZeroLengthPath": "Teekonna pikkus ei tohi olla null."
+      }
+    },
+    "coreclient": {
+      "BrokenPipe": "Core'i ühendus katkes (broken pipe). Proovige uuesti.",
+      "CannotExtractResponseBody": "Core'i vastuse sisu ei õnnestunud eraldada: {{msg}}",
+      "CoreResponseFormatError": "Core'i vastust ei õnnestunud töödelda: {{msg}}",
+      "MqClientError": "Core: MQ-kliendi viga",
+      "UnparsableErrorOutput": "Core tagastas tundmatus vormingus vea"
+    },
+    "create_user": {
+      "identity_already_exists": "Üks esitatud identiteetidest on juba seotud teise kasutajaga.",
+      "no_identity_provided": "Kasutajal peab olema vähemalt üks identiteet"
+    },
+    "database": {
+      "internal": "Sisemine viga (andmebaas)"
+    },
+    "delimited_area": {
+      "InvalidLocations": "Mõned asukohad on vigased"
+    },
+    "document": {
+      "not_found": "Dokumenti '{{document_key}}' ei leitud"
+    },
+    "electrical_profiles": {
+      "not_found": "Elektriprofiilide komplekti '{{electrical_profile_set_id}}' ei leitud"
+    },
+    "file_not_found": "Faili '{{file}}' ei leitud",
+    "geometry": {
+      "UnexpectedGeometry": "Oodati geomeetriat {{expected}}, kuid saadi {{actual}}"
+    },
+    "group": {
+      "not_found": "Rühma {{group_id}} pole olemas."
+    },
+    "infra": {
+      "Database": "Sisemine viga",
+      "NotFound": "Taristut '{{infra_id}}' ei leitud",
+      "edition": {
+        "InfraIsLocked": "Taristu on lukustatud",
+        "SplitTrackSectionBadOffset": "Teelõigu '{{tracksection_id}}' jagamiskaugus taristus '{{infra_id}}' on vigane. See peab olema vahemikus 0 kuni {{tracksection_length}} meetrit."
+      },
+      "errors": {
+        "WrongErrorTypeProvided": "Esitati vale veatüüp"
+      },
+      "lines": {
+        "LineNotFound": "Liini koodiga {{line_code}} ei leitud"
+      },
+      "not_found": "Taristut '{{infra_id}}' ei leitud",
+      "objects": {
+        "DuplicateIdsProvided": "Esitati korduvad objektide tunnused"
+      },
+      "pathfinding": {
+        "EndingTrackLocationNotFound": "Lõpp-punkti asukohta teel ei leitud",
+        "InvalidNumberOfPaths": "Teekonna otsing ei saa tagastada 5 teekonda (oodatud: [1-5])",
+        "StartingTrackLocationNotFound": "Alguspunkti asukohta teel ei leitud"
+      }
+    },
+    "infra_cache": {
+      "ObjectNotFound": "Objekti {{obj_type}} '{{obj_id}}' ei leitud taristu vahemälust"
+    },
+    "infra_state": {
+      "FetchError": "Taristu laadimisoleku pärimisel ilmnes viga"
+    },
+    "layers": {
+      "layer_not_found": "Kihti {{layer_name}} ei leitud.",
+      "view_not_found": "Vaadet {{view_name}} ei leitud."
+    },
+    "level_crossing": {
+      "Database": "Sisemine viga (andmebaas)",
+      "InfraNotFound": "Taristut '{{infra_id}}' ei leitud.",
+      "LevelCrossingBatchNotFound": "'{{count}}' raudteeülesõidukohta ei leitud.",
+      "TimetableNotFound": "Liiklusgraafikut '{{timetable_id}}' ei leitud.",
+      "TrainBatchNotFound": "'{{count}}' rongisarja ei leitud.",
+      "UnsupportedTimetableType": "Tunnipõhised liiklusgraafikud ei ole toetatud."
+    },
+    "macro_node": {
+      "Database": "Sisemine viga",
+      "NotFound": "Sõlme {{node_id}} ei leitud.",
+      "ScenarioNotFound": "Stsenaariumi '{{scenario_id}}' ei leitud"
+    },
+    "macro_note": {
+      "Database": "Sisemine viga (andmebaas)",
+      "NotFound": "Märkust '{{note_id}}' ei leitud.",
+      "ScenarioNotFound": "Stsenaariumi '{{scenario_id}}' ei leitud",
+      "WrongScenario": "Märkus '{note_id}' ei kuulu stsenaariumi '{scenario_id}' juurde"
+    },
+    "match_macro_nodes": {
+      "scenario_not_found": "Stsenaariumi '{{scenario_id}}' ei leitud"
+    },
+    "model": {
+      "ModelError": "Sisemine viga (andmebaasipäring)"
+    },
+    "operation": {
+      "EmptyId": "Tühi tunnus ei ole lubatud",
+      "InvalidPatch": "JSON Patchi viga",
+      "ModifyId": "Uuendamistoiming püüab muuta objekti tunnust, mis ei ole lubatud",
+      "ObjectNotFound": "Objekti '{{obj_id}}' ei leitud taristust '{{infra_id}}'"
+    },
+    "operationalPointProjection": {
+      "InvalidNumberOfDistances": "Oodati {{expected}} kaugust, kuid leiti {{found}}",
+      "InvalidNumberOfRefs": "Oodati vähemalt kaht viidet käituspunktidele"
+    },
+    "postgres": {
+      "Host": "Vigane host '{{hostname}}'",
+      "Password": "Vigane parool",
+      "Port": "Vigane port '{{port}}'",
+      "Username": "Vigane kasutajanimi"
+    },
+    "project": {
+      "Database": "Sisemine viga",
+      "ImageError": "Esitatud pilt ei ole kehtiv",
+      "ImageNotFound": "Pildidokumenti '{{document_key}}' ei leitud",
+      "NotFound": "Projekti '{{project_id}}' ei leitud"
+    },
+    "railjson": {
+      "UnsupportedVersion": "RailJSON-i versioon ei ole toetatud"
+    },
+    "rollingstocks": {
+      "BasePowerClassEmpty": "Baasvõimsusklass on tühi sõne",
+      "CannotCreateCompoundImage": "Eraldi pilti ei õnnestunud koondpildile kopeerida",
+      "CannotReadImage": "Eraldi pilti ei õnnestunud lugeda",
+      "Database": "Sisemine viga (andmebaas)",
+      "IsLocked": "Veerem '{{rolling_stock_id}}' on lukustatud",
+      "IsUsed": "Veerem '{{rolling_stock_id}}' on kasutusel",
+      "KeyNotFound": "Veeremit '{{rolling_stock_key.key}}' ei leitud",
+      "LiveryMultipartError": "Veeremi väliskujunduse üleslaadimisel esitati vigane mitmeosaline päring",
+      "NameAlreadyUsed": "Nimi '{{name}}' on juba kasutusel"
+    },
+    "round_trips": {
+      "duplicate_train_ids": "Päringu sisu sisaldab korduvaid rongide tunnuseid, mis ei ole lubatud"
+    },
+    "scenario": {
+      "Database": "Sisemine viga (andmebaas)",
+      "InfraNotFound": "Taristut '{{infra_id}}' ei leitud",
+      "NotFound": "Stsenaariumi ei leitud",
+      "StudyNotFound": "Uuringut '{{study_id}}' ei leitud"
+    },
+    "search": {
+      "ArgMissing": "Puudub eeldatud tüüpi {{expected}} argument asukohal {{arg_pos}}",
+      "ArgTypeMismatch": "Oodati tüüpi {{expected}} argumenti asukohal {{arg_pos}}, kuid saadi {{actual}}",
+      "EmptyArray": "Tühjad massiivid ei ole süntaktiliselt lubatud",
+      "IntegerConversion": "Teisendamine tüüpi i64 ebaõnnestus",
+      "InvalidColumnName": "Vigane veeru nimi",
+      "InvalidFunctionIdentifier": "Funktsiooni tunnus peab olema sõne",
+      "InvalidSyntax": "Vigane süntaks",
+      "ObjectType": "Objekti tüüp on vigane",
+      "QueryAst": "Oodati tõeväärtust tagastavat päringut",
+      "RuntimeTypeCheckFail": "Oodati tüüpi {{expected}}, kuid saadi väärtus '{{value}}' tüübiga {{actual}}",
+      "SearchEngineError": "Otsingumootori sisemine viga",
+      "UndefinedFunction": "Määratlemata funktsioon",
+      "UndefinedOverload": "Sobiv ülekoormus puudub",
+      "UnexpectedArg": "Leiti ootamatut tüüpi argument",
+      "UnexpectedColumn": "Ootamatu veerg",
+      "UnexpectedErsatz": "Oodati tüüpi {{expected}} väärtust, kuid saadi asendusväärtus '{{value}}'",
+      "VariadicArgTypeMismatch": "Oodati muutuva arvu argumentide tüüpi {{expected}}, kuid saadi {{actual}}"
+    },
+    "search_journeys": {
+      "Database": "andmebaasiviga",
+      "InfraNotFound": "Taristut '{{infra_id}}' pole olemas",
+      "InvalidInput": "vigane sisend: {{message}}"
+    },
+    "single_simulation": {
+      "ElectricalProfileSetNotFound": "Elektriprofiilide komplekti '{{electrical_profile_set_id}}' ei leitud",
+      "PathNotFound": "Teekonda '{{path_id}}' ei leitud",
+      "RollingStockNotFound": "Veeremit '{{rolling_stock_id}}' ei leitud",
+      "WrongCoreResponseFormat": "Core tagastas vales vormingus vastuse"
+    },
+    "stdcm": {
+      "BatchRollingStockNotFound": "Veeremeid '{{ids}}' ei leitud",
+      "Database": "Sisemine viga (andmebaas)",
+      "InfraNotFound": "Taristut '{{infra_id}}' pole olemas",
+      "InvalidConsistLength": "Vigane rongi koosseisu pikkus {{provided_consist_length}}: see peab olema suurem kui '{{expected_min}}'",
+      "InvalidConsistMass": "Vigane rongi koosseisu mass {{provided_consist_mass}}: see peab olema suurem kui '{{expected_min}}'",
+      "InvalidConsistMaxSpeed": "Rongi koosseisu vigane suurim kiirus {{provided_consist_max_speed}}: see peab olema positiivne ja väiksem kui '{{expected_max}}'",
+      "InvalidPathItems": "Vigased teekonnapunktid {{items}}",
+      "TimetableNotFound": "Liiklusgraafikut '{{timetable_id}}' pole olemas",
+      "TowedRollingStockNotFound": "Veetavat veeremit {towed_rolling_stock_id} pole olemas",
+      "TrainSimulationFail": "Rongi simulatsioon ebaõnnestus"
+    },
+    "stdcm_debug": {
+      "json_parse": "JSON-faili töötlemisel ilmnes viga",
+      "s3": "S3 andmete laadimisel ilmnes viga",
+      "s3_not_configured": "Editoast ei ole seadistatud S3-le juurdepääsuks"
+    },
+    "stdcm_request": {
+      "forbidden": "Juurdepääs keelatud",
+      "malformed_parameters": "Päringu parameetrites on vigane lehitsemiskursor",
+      "not_user": "Päringuparameetrid by=group ja by=user nõuavad autenditud kasutajat"
+    },
+    "stdcm_request_delete": {
+      "not_found": "STDCM-päringut '{{id}}' ei leitud"
+    },
+    "stdcm_request_post": {
+      "not_user": "Päringu loomine nõuab autenditud kasutajat"
+    },
+    "stdcm_search_env": {
+      "not_found": "STDCM-i otsingukeskkonda '{{env_id}}' ei leitud"
+    },
+    "study": {
+      "Database": "Sisemine viga (andmebaas)",
+      "NotFound": "Uuringut '{{study_id}}' ei leitud",
+      "ProjectNotFound": "Projekti '{{project_id}}' ei leitud",
+      "StartDateAfterEndDate": "Uuringu alguskuupäev peab olema enne lõppkuupäeva"
+    },
+    "sub_categories": {
+      "code_already_used": "Alamkategooria kood '{{code}}' on juba kasutusel",
+      "not_found": "Alamkategooriat '{{code}}' ei leitud"
+    },
+    "temporary_speed_limit": {
+      "name_already_used": "Ajutiste kiiruspiirangute rühm nimega '{{name}}' on juba olemas"
+    },
+    "timetable": {
+      "BatchNotFound": "Liiklusgraafikuid '{{timetable_ids}}' ei leitud",
+      "BatchTrainScheduleSetNotFound": "'{{count}}' rongipaketti ei leitud",
+      "Database": "Sisemine viga (andmebaas)",
+      "InfraNotFound": "Taristut '{{infra_id}}' pole olemas",
+      "InfraNotLoaded": "Taristu '{{infra_id}}' ei ole laaditud",
+      "InvalidInners": "Liiklusgraafikuid '{{inner_ids}}' ei saa lisada liiklusgraafikusse '{{outer_id}}': liiklusgraafik saab sisaldada ainult sama tüüpi rongipakette",
+      "InvalidOuter": "Liiklusgraafik '{{timetable_id}}' on rongipakett: see ei saa sisaldada teisi liiklusgraafikuid",
+      "InvalidPaceInHourlyTimetable": "Rongide sõiduplaane indeksitega '{{indices}}' ei saa lisada tunnipõhisesse liiklusgraafikusse '{{timetable_id}}': need peavad olema rongisarjad, mille algusaeg on vahemikus [0, intervall) ja intervall vahemikus (0, kordusperiood]",
+      "InvalidPeriod": "Tunnipõhise liiklusgraafiku periood peab olema alla 24 tunni",
+      "InvalidType": "Kataloogikirje saamiseks peab liiklusgraafik olema rongipakett",
+      "MissingCatalogEntry": "Avaldamiseks peab liiklusgraafikul olema kataloogikirje",
+      "MissingName": "Kataloogikirje saamiseks peab liiklusgraafikul olema nimi",
+      "NotFound": "Liiklusgraafikut '{{timetable_id}}' ei leitud",
+      "ParseError": "Rongi tunnuse töötlemine ebaõnnestus: '{{train_id}}'",
+      "Timeout": "Päring aegus",
+      "TrainScheduleNotFound": "Rongi sõiduplaani '{{id}}' ei leitud",
+      "TrainScheduleSetsNotFound": "Rongipakette '{{ids}}' ei leitud",
+      "not_found": "Liiklusgraafikut '{{timetable_id}}' ei leitud",
+      "similar_trains": {
+        "empty_trains_traffic": "Rongiliikluse andmed on tühjad",
+        "rolling_stock_not_found": "Veeremit '{{rolling_stock_name}}' pole olemas",
+        "speed_limit_not_found": "Kiiruspiirangu märgendit '{{speed_limit_tag}}' pole olemas"
+      }
+    },
+    "towed_rolling_stocks": {
+      "id_not_found": "Veetavat veeremit '{{towed_rolling_stock_id}}' ei leitud",
+      "is_locked": "Veetav veerem '{{towed_rolling_stock_id}}' on lukustatud"
+    },
+    "train_schedule": {
+      "BatchNotFound": "'{{count}}' rongi sõiduplaani ei leitud",
+      "Database": "Sisemine viga (andmebaas)",
+      "ExceptionNotFound": "Erandit '{{exception_id}}' ei leitud",
+      "InfraNotFound": "Taristut '{{infra_id}}' ei leitud",
+      "InvalidPathPortion": "Vigane teekonna osa: algusindeks '{{begin}}' ja lõppindeks '{{end}}' ei vasta teekonnapunktide arvule ('{{path_items_count}}')",
+      "NotFound": "Rongi sõiduplaani '{{train_schedule_id}}' ei leitud",
+      "PathfindingFailed": "Rongi sõiduplaani '{{train_schedule_id}}' teekonna otsing ebaõnnestus",
+      "RollingStockNotFound": "Veeremit '{{rolling_stock_name}}' ei leitud",
+      "SimulationFailed": "Rongi sõiduplaani '{{train_schedule_id}}' simulatsioon ebaõnnestus",
+      "TrainScheduleSetNotFound": "Rongipaketti '{{train_schedule_set_id}}' ei leitud"
+    },
+    "train_schedule_exception": {
+      "batch_not_found": "'{{count}}' rongi sõiduplaani erandit ei leitud",
+      "invalid_occurrence_index": "Rongikorra indeks '{{occurrence_index}}' ei kehti rongi sõiduplaanile '{{train_schedule_id}}', mille kordusperiood on '{{time_window}}' ja intervall '{{interval}}'",
+      "not_found": "Rongi sõiduplaani erandit '{{exception_id}}' ei leitud",
+      "not_paced_train": "Rongi sõiduplaan '{{train_schedule_id}}' ei kuulu rongisarjale",
+      "occurrence_index_already_used": "Rongikorra indeks '{{occurrence_index}}' on sama rongi sõiduplaani teise erandi jaoks juba kasutusel",
+      "train_schedule_not_found": "Rongi sõiduplaani '{{train_schedule_id}}' ei leitud"
+    },
+    "train_schedule_linking": {
+      "different_paced_train_time_windows": "Rongide sõiduplaanidel '{{source_train_schedule_id}}' ja '{{target_train_schedule_id}}' on erinevad kordusperioodid, mistõttu ei saa neid tunnipõhises liiklusgraafikus siduda",
+      "not_found_in_batch": "{{count}} seost ei leitud",
+      "request_incompatible_with_timetable_type": "Liiklusgraafik {{timetable_id}} on tüüpi {{timetable_type}}, mistõttu ei saa sellel olla rongikordi tunnusega train_schedule_instance_index.",
+      "source_already_used": "Rongikord {{occurrence}} on juba kasutusel lähtena.",
+      "target_already_used": "Rongikord {{occurrence}} on juba kasutusel sihtkohana.",
+      "train_schedules_not_found": "Mõnda rongi sõiduplaani ei leitud."
+    },
+    "train_schedule_set": {
+      "not_found": "Rongipaketti '{{train_schedule_set_id}}' ei leitud"
+    },
+    "url": {
+      "InvalidUrl": "Vigane URL '{{url}}'"
+    },
+    "valkey": {
+      "Url": "Vigane URL '{{url}}'"
+    },
+    "work_schedule": {
+      "Database": "Sisemine viga (andmebaas)",
+      "NameAlreadyUsed": "Töögraafikute rühm nimega '{{name}}' on juba olemas",
+      "WorkScheduleGroupNotFound": "Töögraafikute rühma tunnusega '{{id}}' pole olemas"
+    }
+  },
+  "pageNotFound": "Otsitavat lehte ei ole olemas."
+}
