@@ -125,15 +125,7 @@ data class STDCMEdge(
      * new total departure time shift into account.
      */
     private fun getPreviousPlannedNodeRelativeTimeDiff(): Double? {
-        var currentEdge: STDCMEdge? = this
-        while (currentEdge != null) {
-            val previousPlannedNode = currentEdge.previousNode
-            if (previousPlannedNode.plannedTimingData != null) {
-                return previousPlannedNode.getRelativeTimeDiff(timeData)
-            }
-            currentEdge = previousPlannedNode.previousEdge
-        }
-        return null
+        return previousNode.lastPlannedNode?.getRelativeTimeDiff(timeData)
     }
 
     /**

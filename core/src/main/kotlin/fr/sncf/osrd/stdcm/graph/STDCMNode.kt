@@ -38,6 +38,10 @@ data class STDCMNode(
     val graph: STDCMGraph?,
 ) : Comparable<STDCMNode> {
 
+    // Last node with planned timing data on the path up to this one (included)
+    val lastPlannedNode: STDCMNode? =
+        if (plannedTimingData != null) this else previousEdge?.previousNode?.lastPlannedNode
+
     // Map of the possible end edge speeds to their corresponding edges that lead to this node
     val cachedPrevEdges = HashMap<Double, SoftReference<STDCMEdge>>()
 
