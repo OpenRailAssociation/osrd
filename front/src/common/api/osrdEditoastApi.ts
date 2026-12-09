@@ -14,10 +14,12 @@ import {
   generatedEditoastApi,
   type CatalogEntry,
   type CoreEtcsBrakingCurvesResponse,
+  type GetTimetableApiArg,
   type GetLightRollingStockApiResponse,
   type GetSpritesSignalingSystemsApiResponse,
   type MacroNodeResponse,
   type OperationalPointReference,
+  type TimetableResponse,
   type TrainScheduleResponse,
   type PathfindingResult,
   type PostInfraRailjsonApiArg,
@@ -68,6 +70,34 @@ const compressedQuery = async <Response>(
 const osrdEditoastApi = generatedEditoastApi
   .injectEndpoints({
     endpoints: (builder) => ({
+      getAllTimetables: builder.query<
+        TimetableResponse[],
+        Omit<GetTimetableApiArg, 'page' | 'pageSize'>
+      >({
+        queryFn: async (args, { dispatch }) => {
+          const pageSize = 200;
+          let page = 1;
+          let reachEnd = false;
+          const result: TimetableResponse[] = [];
+          while (!reachEnd) {
+            const data = await dispatch(
+              osrdEditoastApi.endpoints.getTimetable.initiate(
+                {
+                  ...args,
+                  pageSize,
+                  page,
+                },
+                { subscribe: false }
+              )
+            ).unwrap();
+            result.push(...data.results);
+            reachEnd = isNil(data.next);
+            page += 1;
+          }
+          return { data: result };
+        },
+        providesTags: ['timetable'],
+      }),
       getAllTimetableByIdTrainSchedules: builder.query<
         TrainScheduleResponse[],
         { timetableId: number }
@@ -308,7 +338,7 @@ const osrdEditoastApi = generatedEditoastApi
         invalidatesTags: ['timetable', 'scenarios'],
       },
       postTimetableByIdTrainSchedules: {
-        invalidatesTags: ['train_schedule_set', 'scenarios', 'timetable'],
+        invalidatesTags: ['scenarios', 'timetable'],
       },
       getTimetableByIdTrainSchedules: {
         providesTags: ['timetable', 'train_schedule', 'train_schedule_exceptions'],
@@ -439,29 +469,9 @@ const osrdEditoastApi = generatedEditoastApi
           )[args.searchPayload.object] ?? [],
       },
 
-      // Train schedule sets handling
-      getTimetableByIdTrainScheduleSets: {
-        providesTags: (result) => [
-          'timetable',
-          { type: 'train_schedule_set', id: 'LIST' },
-          ...(result || []).map(({ id }) => ({
-            type: 'train_schedule_set' as const,
-            id,
-          })),
-        ],
-      },
+      // Inner timetables handling
       putTimetableByIdInners: {
-        invalidatesTags: () => [{ type: 'train_schedule_set', id: 'LIST' }, 'timetable'],
-      },
-      getTrainScheduleSets: {
-        providesTags: (result) => [
-          'timetable',
-          { type: 'train_schedule_set', id: 'LIST' },
-          ...(result || []).map(({ id }) => ({
-            type: 'train_schedule_set' as const,
-            id,
-          })),
-        ],
+        invalidatesTags: ['timetable'],
       },
     },
   });

@@ -4,16 +4,16 @@ import { TriangleRight, TriangleDown } from '@osrd-project/ui-icons';
 import { sortBy } from 'lodash';
 import { useTranslation } from 'react-i18next';
 
-import type { TrainScheduleSet } from 'common/api/osrdEditoastApi';
 import Collapsable from 'common/Collapsable';
 
+import type { TrainScheduleSetTimetable } from '../Timetable/utils';
 import TrainScheduleSetMenuItem from './TrainScheduleSetMenuItem';
 import type { CartManagement, CatalogById, TrainScheduleSetById } from './types';
 
 type TrainScheduleSetCatalogProps = CartManagement & {
   catalog: CatalogById;
   trainScheduleSets: TrainScheduleSetById;
-  disabledTrainScheduleSets: Set<TrainScheduleSet['id']>;
+  disabledTrainScheduleSets: Set<TrainScheduleSetTimetable['id']>;
 };
 
 const TrainScheduleSetsCatalog = ({
