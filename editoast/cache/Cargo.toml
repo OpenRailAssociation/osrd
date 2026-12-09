@@ -8,7 +8,7 @@ edition.workspace = true
 mock = ["redis-test"]
 
 [dependencies]
-deadpool-redis.workspace = true
+deadpool-redis = { workspace = true, features = ["rt_tokio_1"] }
 futures.workspace = true
 itertools.workspace = true
 rand.workspace = true

@@ -10,8 +10,8 @@ use diesel::sql_types::BigInt;
 use diesel_async::RunQueryDsl;
 
 use super::GeneratedData;
-use crate::infra_cache::InfraCache;
-use crate::infra_cache::operation::CacheOperation;
+use infra_cache::InfraCache;
+use infra_cache::operation::CacheOperation;
 
 pub struct NeutralSectionLayer;
 

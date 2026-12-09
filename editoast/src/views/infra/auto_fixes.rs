@@ -20,16 +20,16 @@ use crate::authentication;
 use crate::error::Result;
 use crate::generated_data::generate_infra_errors;
 use crate::generated_data::infra_error::InfraError;
-use crate::infra_cache::InfraCache;
-use crate::infra_cache::ObjectCache;
-use crate::infra_cache::operation::CacheOperation;
-use crate::infra_cache::operation::DeleteOperation;
-use crate::infra_cache::operation::Operation;
-use crate::infra_cache::operation::UpdateOperation;
-use crate::infra_cache::operation::patch_infra_object;
 use crate::views::AuthorizationError;
 use crate::views::infra::InfraApiError;
 use crate::views::infra::InfraIdParam;
+use infra_cache::InfraCache;
+use infra_cache::ObjectCache;
+use infra_cache::operation::CacheOperation;
+use infra_cache::operation::DeleteOperation;
+use infra_cache::operation::Operation;
+use infra_cache::operation::UpdateOperation;
+use infra_cache::operation::patch_infra_object;
 use models::Infra;
 use models::prelude::*;
 use schemas::infra::InfraObject;
@@ -336,7 +336,7 @@ pub enum AutoFixesEditoastError {
     MaximumIterationReached,
     #[error("Failed trying to apply fixes")]
     #[editoast_error(status = 500)]
-    FixTrialFailure(#[source] crate::infra_cache::CacheOperationError),
+    FixTrialFailure(#[source] infra_cache::CacheOperationError),
     #[error("Conflicting fixes for the same object on the same fix-iteration")]
     #[editoast_error(status = 500)]
     ConflictingFixesOnSameObject {
@@ -345,7 +345,7 @@ pub enum AutoFixesEditoastError {
     },
     #[error("Failed to find the error's object")]
     #[editoast_error(status = 500)]
-    MissingErrorObject(#[source] crate::infra_cache::CacheOperationError),
+    MissingErrorObject(#[source] infra_cache::CacheOperationError),
 }
 
 #[cfg(test)]
@@ -362,17 +362,17 @@ mod tests {
     use crate::fixtures::create_small_infra;
     use crate::generated_data::InfraGeneratedData as _;
     use crate::generated_data::infra_error::InfraErrorType;
-    use crate::infra_cache::CacheOperationError;
-    use crate::infra_cache::object_cache::BufferStopCache;
-    use crate::infra_cache::object_cache::DetectorCache;
-    use crate::infra_cache::object_cache::SignalCache;
-    use crate::infra_cache::operation::DeleteOperation;
-    use crate::infra_cache::operation::Operation;
-    use crate::infra_cache::operation::create::apply_create_operation;
     use crate::views::infra::errors::query_errors;
     use crate::views::test_app;
     use crate::views::test_app::TestApp;
     use crate::views::test_app::TestRequestExt as _;
+    use infra_cache::CacheOperationError;
+    use infra_cache::object_cache::BufferStopCache;
+    use infra_cache::object_cache::DetectorCache;
+    use infra_cache::object_cache::SignalCache;
+    use infra_cache::operation::DeleteOperation;
+    use infra_cache::operation::Operation;
+    use infra_cache::operation::create::apply_create_operation;
     use schemas::infra::ApplicableDirectionsTrackRange;
     use schemas::infra::Detector;
     use schemas::infra::Electrification;

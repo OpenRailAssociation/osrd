@@ -17,6 +17,7 @@ members = [
   "fga",
   "fga_derive",
   "fga_migrations",
+  "infra_cache",
   "models",
   "osm_to_railjson",
   "profile_connection_scan",
@@ -121,8 +122,12 @@ geos = { version = "11.1.1", features = ["json"] }
 hostname = "0.4.2"
 http = "1.4"
 indexmap = "2.13"
+infra_cache = { path = "./infra_cache" }
 itertools = "0.15.0"
 jiff = { version = "1.1.0", default-features = false, features = ["serde"] }
+json-patch = { version = "5.0.0", default-features = false, features = [
+  "utoipa",
+] }
 lapin = { version = "4.7.4", default-features = false, features = ["tokio"] }
 linkme = "0.3.36"
 models = { path = "./models" }
@@ -239,12 +244,11 @@ image = { version = "0.25.9", default-features = false, features = [
   "tiff",
   "webp",
 ] }
+infra_cache.workspace = true
 inventory = "0.3"
 itertools.workspace = true
 jiff.workspace = true
-json-patch = { version = "5.0.0", default-features = false, features = [
-  "utoipa",
-] }
+json-patch.workspace = true
 linkme.workspace = true
 models.workspace = true
 object_store.workspace = true
@@ -298,6 +302,7 @@ axum-test = { version = "21.0", default-features = false }
 core_client = { workspace = true }
 database = { workspace = true, features = ["testing"] }
 fga = { path = "./fga", features = ["test_utilities"] }
+infra_cache = { workspace = true, features = ["fixtures"] }
 models = { workspace = true, features = ["testing"] }
 pretty_assertions.workspace = true
 proptest.workspace = true

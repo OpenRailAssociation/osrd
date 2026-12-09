@@ -37,10 +37,10 @@ use tracing::warn;
 
 use super::GeneratedData;
 use crate::generated_data::infra_error::InfraError;
-use crate::infra_cache::Graph;
-use crate::infra_cache::InfraCache;
-use crate::infra_cache::ObjectCache;
-use crate::infra_cache::operation::CacheOperation;
+use infra_cache::Graph;
+use infra_cache::InfraCache;
+use infra_cache::ObjectCache;
+use infra_cache::operation::CacheOperation;
 
 /// Empty context used when no context is needed
 #[derive(Debug, Default)]
@@ -449,7 +449,7 @@ mod tests {
     use crate::generated_data::error::level_crossings;
     use crate::generated_data::infra_error::InfraError;
     use crate::generated_data::infra_error::InfraErrorType::InvalidReference;
-    use crate::infra_cache::InfraCache;
+    use infra_cache::InfraCache;
     use schemas::primitives::ObjectRef;
     use schemas::primitives::ObjectType;
 

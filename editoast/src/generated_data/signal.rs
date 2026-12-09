@@ -18,9 +18,9 @@ use super::utils::InvolvedObjects;
 use crate::diesel::ExpressionMethods as _;
 use crate::generated_data::sprite_config::SpriteConfig;
 use crate::generated_data::sprite_config::SpriteConfigs;
-use crate::infra_cache::InfraCache;
-use crate::infra_cache::object_cache::SignalCache;
-use crate::infra_cache::operation::CacheOperation;
+use infra_cache::InfraCache;
+use infra_cache::object_cache::SignalCache;
+use infra_cache::operation::CacheOperation;
 
 pub struct SignalLayer;
 

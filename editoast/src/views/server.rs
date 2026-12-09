@@ -38,9 +38,9 @@ use tracing::warn;
 use url::Url;
 
 use crate::generated_data::speed_limit_tags_config::SpeedLimitTagIds;
-use crate::infra_cache::InfraCache;
 use crate::views::service_router;
 use crate::views::timetable;
+use infra_cache::InfraCache;
 
 #[derive(Clone)]
 pub struct CoreConfig {

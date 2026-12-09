@@ -1,5 +1,5 @@
-use crate::infra_cache::Cache;
-use crate::infra_cache::ObjectCache;
+use crate::Cache;
+use crate::ObjectCache;
 use schemas::infra::Route;
 
 impl Cache for Route {
@@ -18,8 +18,8 @@ impl Cache for Route {
 mod tests {
     use schemas::infra::SwitchDirection;
 
-    use crate::infra_cache::Graph;
-    use crate::infra_cache::InfraCache;
+    use crate::Graph;
+    use crate::InfraCache;
 
     #[test]
     fn compute_track_ranges_1() {

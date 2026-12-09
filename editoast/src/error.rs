@@ -322,7 +322,7 @@ inventory::submit! {
     ErrorDefinition::new("editoast:cache_operation:DuplicateIdsProvided","DuplicateIdsProvided","CacheOperationError",404_u16,"{\"obj_id\":\"String\",\"obj_type\":\"String\"}")
 }
 
-impl EditoastError for crate::infra_cache::CacheOperationError {
+impl EditoastError for infra_cache::CacheOperationError {
     fn get_status(&self) -> axum::http::StatusCode {
         match self {
             Self::ObjectNotFound { .. } => axum::http::StatusCode::try_from(404)
@@ -380,7 +380,7 @@ inventory::submit! {
 inventory::submit! {
     ErrorDefinition::new("editoast:operation:InvalidPatch","InvalidPatch","OperationError",400_u16,"{\"error\":\"String\"}")
 }
-impl crate::error::EditoastError for crate::infra_cache::operation::OperationError {
+impl crate::error::EditoastError for infra_cache::operation::OperationError {
     fn get_status(&self) -> axum::http::StatusCode {
         match self {
             Self::ObjectNotFound { .. } => axum::http::StatusCode::try_from(404)

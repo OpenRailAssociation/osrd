@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
-use crate::infra_cache::InfraCache;
-use crate::infra_cache::ObjectCache;
-use crate::infra_cache::operation::CacheOperation;
+use infra_cache::InfraCache;
+use infra_cache::ObjectCache;
+use infra_cache::operation::CacheOperation;
 use schemas::primitives::OSRDIdentified as _;
 use schemas::primitives::OSRDObject as _;
 use schemas::primitives::ObjectType;
@@ -63,11 +63,11 @@ mod tests {
     use std::collections::HashSet;
 
     use super::InvolvedObjects;
-    use crate::infra_cache::InfraCache;
-    use crate::infra_cache::ObjectCache;
-    use crate::infra_cache::object_cache::DetectorCache;
-    use crate::infra_cache::object_cache::TrackSectionCache;
-    use crate::infra_cache::operation::CacheOperation;
+    use infra_cache::InfraCache;
+    use infra_cache::ObjectCache;
+    use infra_cache::object_cache::DetectorCache;
+    use infra_cache::object_cache::TrackSectionCache;
+    use infra_cache::operation::CacheOperation;
     use schemas::primitives::ObjectRef;
     use schemas::primitives::ObjectType;
 

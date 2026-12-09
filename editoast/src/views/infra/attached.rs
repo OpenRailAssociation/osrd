@@ -14,9 +14,9 @@ use crate::AppState;
 use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
-use crate::infra_cache::InfraCache;
 use crate::views::AuthorizationError;
 use crate::views::infra::InfraApiError;
+use infra_cache::InfraCache;
 use models::Infra;
 use models::prelude::*;
 use schemas::primitives::ObjectType;
@@ -124,10 +124,10 @@ pub(in crate::views) async fn attached(
 mod tests {
     use std::collections::HashMap;
 
-    use crate::infra_cache::operation::create::apply_create_operation;
     use crate::views::test_app;
     use crate::views::test_app::TestRequestExt as _;
     use authz::InfraGrant;
+    use infra_cache::operation::create::apply_create_operation;
     use models::Infra;
     use models::prelude::*;
     use schemas::infra::Detector;

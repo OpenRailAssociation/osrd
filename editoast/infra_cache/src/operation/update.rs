@@ -1,7 +1,6 @@
 use std::ops::DerefMut as _;
 
 use database::DbConnection;
-use diesel::QueryableByName;
 use diesel::result::Error as DieselError;
 use diesel::sql_query;
 use diesel::sql_types::BigInt;
@@ -86,7 +85,7 @@ impl UpdateOperation {
     }
 }
 
-#[derive(QueryableByName)]
+#[derive(diesel::QueryableByName)]
 struct DataObject {
     #[diesel(sql_type = Jsonb)]
     data: Value,
@@ -152,8 +151,8 @@ mod tests {
     use std::ops::DerefMut as _;
 
     use super::UpdateOperation;
-    use crate::infra_cache::operation::OperationError;
-    use crate::infra_cache::operation::create::apply_create_operation;
+    use crate::operation::OperationError;
+    use crate::operation::create::apply_create_operation;
     use database::DbConnectionPool;
     use schemas::infra::TrackSection;
     use schemas::primitives::OSRDIdentified as _;
@@ -183,13 +182,13 @@ mod tests {
         railjson_object
     }
 
-    #[derive(QueryableByName)]
+    #[derive(diesel::QueryableByName)]
     struct Value {
         #[diesel(sql_type = Double)]
         val: f64,
     }
 
-    #[derive(QueryableByName)]
+    #[derive(diesel::QueryableByName)]
     struct Label {
         #[diesel(sql_type = Text)]
         label: String,
