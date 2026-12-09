@@ -287,6 +287,9 @@ url.workspace = true
 utoipa.workspace = true
 uuid.workspace = true
 
+[build-dependencies]
+serde_norway.workspace = true
+
 [dev-dependencies]
 approx.workspace = true
 authz = { workspace = true }
