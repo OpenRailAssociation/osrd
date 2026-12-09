@@ -4711,6 +4711,7 @@ name = "schemas"
 version = "0.1.0"
 dependencies = [
  "common",
+ "derive_more",
  "diesel",
  "editoast_derive",
  "educe 0.8.2",
