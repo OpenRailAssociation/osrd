@@ -68,41 +68,36 @@ mod tests {
     use super::check_empty;
     use super::check_lc_parts;
     use crate::infra_cache::Graph;
+    use crate::infra_cache::InfraCache;
+    use crate::infra_cache::ObjectCache;
     use crate::infra_cache::object_cache::LevelCrossingCache;
-    use crate::infra_cache::tests::create_level_crossing_cache;
-    use crate::infra_cache::tests::create_small_infra_cache;
     use schemas::primitives::ObjectRef;
     use schemas::primitives::ObjectType;
 
     #[test]
     fn empty() {
-        let mut infra_cache = create_small_infra_cache();
+        let mut infra_cache = InfraCache::small();
         let level_crossing = LevelCrossingCache {
             obj_id: "LC_error".into(),
             parts: vec![],
         };
         infra_cache.add(&level_crossing).unwrap();
-        let errors = check_empty(
-            &level_crossing.clone().into(),
-            &infra_cache,
-            &Graph::load(&infra_cache),
-        );
+        let level_crossing = &infra_cache.level_crossings()["LC_error"];
+        let errors = check_empty(level_crossing, &infra_cache, &Graph::load(&infra_cache));
 
         assert_eq!(1, errors.len());
-        let infra_error = InfraError::new_empty_object(&level_crossing, "parts");
+        let infra_error = InfraError::new_empty_object(level_crossing, "parts");
         assert_eq!(infra_error, errors[0]);
     }
 
     #[test]
     fn invalid_ref() {
-        let mut infra_cache = create_small_infra_cache();
-        let level_crossing = create_level_crossing_cache("LC_error", "E", 250.);
-        infra_cache.add(&level_crossing).unwrap();
-        let errors = check_lc_parts(
-            &level_crossing.clone().into(),
-            &infra_cache,
-            &Graph::load(&infra_cache),
-        );
+        let mut infra_cache = InfraCache::small();
+        let level_crossing: ObjectCache = infra_cache
+            .add_level_crossing("LC_error", "E", 250.)
+            .clone()
+            .into();
+        let errors = check_lc_parts(&level_crossing, &infra_cache, &Graph::load(&infra_cache));
         assert_eq!(1, errors.len());
         let obj_ref = ObjectRef::new(ObjectType::TrackSection, "E");
         let infra_error =
@@ -112,14 +107,12 @@ mod tests {
 
     #[test]
     fn invalid_parts_position() {
-        let mut infra_cache = create_small_infra_cache();
-        let level_crossing = create_level_crossing_cache("LC_error", "A", 530.);
-        infra_cache.add(&level_crossing).unwrap();
-        let errors = check_lc_parts(
-            &level_crossing.clone().into(),
-            &infra_cache,
-            &Graph::load(&infra_cache),
-        );
+        let mut infra_cache = InfraCache::small();
+        let level_crossing: ObjectCache = infra_cache
+            .add_level_crossing("LC_error", "A", 530.)
+            .clone()
+            .into();
+        let errors = check_lc_parts(&level_crossing, &infra_cache, &Graph::load(&infra_cache));
         assert_eq!(1, errors.len());
         let obj_ref = ObjectRef::new(ObjectType::TrackSection, "A");
         let infra_error = InfraError::new_out_of_range(

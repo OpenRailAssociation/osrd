@@ -19,11 +19,11 @@ mod tests {
     use schemas::infra::SwitchDirection;
 
     use crate::infra_cache::Graph;
-    use crate::infra_cache::tests::create_small_infra_cache;
+    use crate::infra_cache::InfraCache;
 
     #[test]
     fn compute_track_ranges_1() {
-        let infra_cache = create_small_infra_cache();
+        let infra_cache = InfraCache::small();
         let graph = Graph::load(&infra_cache);
         let r1 = infra_cache.routes().get("R1").unwrap().unwrap_route();
         let path = infra_cache
@@ -46,7 +46,7 @@ mod tests {
 
     #[test]
     fn compute_track_ranges_2() {
-        let infra_cache = create_small_infra_cache();
+        let infra_cache = InfraCache::small();
         let graph = Graph::load(&infra_cache);
         let r1 = infra_cache.routes().get("R2").unwrap().unwrap_route();
         let path = infra_cache
