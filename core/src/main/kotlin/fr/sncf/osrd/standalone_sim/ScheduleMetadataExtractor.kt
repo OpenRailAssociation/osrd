@@ -60,11 +60,12 @@ fun runScheduleMetadataExtractor(
     fullInfra: FullInfra,
     rollingStocks: DistanceRangeMap<PhysicsRollingStock>,
     schedule: List<SimulationScheduleItem>,
-    inputStepOffsets: List<Offset<PhysicsPath>>,
+    scheduleInputStepOffsets: List<Offset<PhysicsPath>>,
     avoidSignalPropagation: Boolean,
     context: EnvelopeSimContext? = null,
 ): CompleteReportTrain {
     assert(envelope.continuous)
+    assert(schedule.map { it.pathOffset }.containsAll(scheduleInputStepOffsets))
 
     val mutSchedule = schedule.toMutableList()
     // Add a short stop at the end to avoid signal propagation
@@ -168,7 +169,13 @@ fun runScheduleMetadataExtractor(
         mutSchedule.removeLast()
     }
     val reportTrain =
-        makeSimpleReportTrain(envelope, trainPath, rollingStocks, mutSchedule, inputStepOffsets)
+        makeSimpleReportTrain(
+            envelope,
+            trainPath,
+            rollingStocks,
+            mutSchedule,
+            scheduleInputStepOffsets,
+        )
     return CompleteReportTrain(
         reportTrain.positions,
         reportTrain.times,

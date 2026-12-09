@@ -24,7 +24,6 @@ import fr.sncf.osrd.envelope_sim.allowances.AllowanceValue
 import fr.sncf.osrd.envelope_sim.allowances.AllowanceValue.Percentage
 import fr.sncf.osrd.envelope_sim.allowances.AllowanceValue.TimePerDistance
 import fr.sncf.osrd.envelope_sim_infra.computeMRSP
-import fr.sncf.osrd.path.interfaces.PhysicsPath
 import fr.sncf.osrd.path.interfaces.hasDuplicateTracks
 import fr.sncf.osrd.pathfinding.Pathfinding
 import fr.sncf.osrd.railjson.schema.common.graph.EdgeDirection
@@ -361,10 +360,6 @@ class STDCMEndpoint(
             comfort: Comfort,
         ): SimulationSuccess {
             val scheduleItems = parseSimulationScheduleItems(path.stepResults).toMutableList()
-            val inpuStepOffsets: List<Offset<PhysicsPath>> =
-                path.stepResults
-                    .filter { stop -> stop.stepTypes.any { it.isInput } }
-                    .map { Offset(it.position.meters) }
             val reportTrain =
                 runScheduleMetadataExtractor(
                     path.envelope,
@@ -372,7 +367,7 @@ class STDCMEndpoint(
                     infra,
                     path.rollingStocks as DistanceRangeMap<PhysicsRollingStock>,
                     scheduleItems,
-                    inpuStepOffsets,
+                    path.pathItemOffsets,
                     true,
                 )
 

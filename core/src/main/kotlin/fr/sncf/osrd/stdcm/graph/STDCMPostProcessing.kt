@@ -13,7 +13,6 @@ import fr.sncf.osrd.stdcm.preprocessing.interfaces.BlockAvailabilityInterface
 import fr.sncf.osrd.train.RollingStock
 import fr.sncf.osrd.train.TrainStop
 import fr.sncf.osrd.utils.DistanceRangeMap
-import fr.sncf.osrd.utils.arePositionsEqual
 import fr.sncf.osrd.utils.isTimeStrictlyPositive
 import fr.sncf.osrd.utils.toGeoPoint
 import fr.sncf.osrd.utils.units.meters
@@ -82,7 +81,7 @@ class STDCMPostProcessing(private val graph: STDCMGraph) {
                     as DistanceRangeMap<RollingStock>,
                 routes,
                 updatedTimeData.departureTime,
-                makePathSteps(seenSteps, updatedTimeData),
+                makePathSteps(stops, seenSteps),
                 withAllowance.engineeringAllowanceRanges,
             )
         return if (res.envelope.totalTime > maxRunTime) {
@@ -229,38 +228,32 @@ class STDCMPostProcessing(private val graph: STDCMGraph) {
         return res
     }
 
-    /** Sorts the steps on the path. When steps overlap, the user-defined one is kept. */
-    private fun sortAndMergeStepsDuplicates(stops: List<TrainStop>): List<TrainStop> {
-        val sorted = stops.sortedBy { st: TrainStop -> st.position }
-        val res = ArrayList<TrainStop>()
-        var last: TrainStop? = null
-        for (stop in sorted) {
-            if (last != null && arePositionsEqual(last.position, stop.position))
-                last.position = stop.position
-            else {
-                last = stop
-                res.add(last)
-            }
-        }
-        return res
-    }
-
     /** Make the path's ordered list of steps. Both user-defined stops, steps and forced stops. */
     private fun makePathSteps(
+        stops: List<TrainStop>,
         seenSteps: List<LocatedStep>,
-        timeData: TimeData,
     ): List<TrainStop> {
-        var stopIndex = 0
-        val steps = seenSteps.map { step ->
-            if (step.originalStep.isStop) {
-                TrainStop(
-                    step.travelledPathOffset.meters,
-                    timeData.stopTimeData[stopIndex++].currentDuration,
-                    // TODO: forward and use receptionSignal param from request
-                    if (isTimeStrictlyPositive(step.originalStep.duration!!)) SHORT_SLIP_STOP
-                    else OPEN,
-                    step.originalStep.stepTypes,
-                )
+        // Assert that seen steps has the same size as stops without the destination stop
+        assert(seenSteps.filter { it.originalStep.isStop }.size - 1 == stops.size)
+        // Assert that seen steps contains all the stops
+        assert(
+            seenSteps
+                .filter { it.originalStep.isStop }
+                .map {
+                    Pair(
+                        it.originalStep.stepTypes,
+                        it.travelledPathOffset.meters,
+                    )
+                }
+                .containsAll(stops.map { Pair(it.stepTypes, it.position) }),
+        )
+
+        return seenSteps.map { step ->
+            if (step.originalStep.isStop && step != seenSteps.last()) {
+                stops.find {
+                    it.stepTypes == step.originalStep.stepTypes &&
+                        it.position == step.travelledPathOffset.meters
+                }!!
             } else {
                 TrainStop(
                     step.travelledPathOffset.meters,
@@ -270,7 +263,6 @@ class STDCMPostProcessing(private val graph: STDCMGraph) {
                 )
             }
         }
-        return sortAndMergeStepsDuplicates(steps)
     }
 }
 
