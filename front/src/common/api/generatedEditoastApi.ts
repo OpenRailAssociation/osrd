@@ -5893,8 +5893,10 @@ export type EditoastTrainScheduleExceptionOccurrenceIndexAlreadyUsed = {
 };
 export type EditoastTrainScheduleExceptionInvalidOccurrenceIndex = {
   context: {
+    /** Duration in ISO 8601 format (e.g. PT2H for 2 hours) */
     interval: string;
     occurrence_index: number;
+    /** Duration in ISO 8601 format (e.g. PT2H for 2 hours) */
     time_window: string;
     train_schedule_id: number;
   };

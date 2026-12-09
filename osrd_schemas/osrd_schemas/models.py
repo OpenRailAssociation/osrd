@@ -4700,9 +4700,15 @@ class EditoastTrainScheduleExceptionBatchNotFound(BaseModel):
 
 
 class EditoastTrainScheduleExceptionInvalidOccurrenceIndexContext(BaseModel):
-    interval: StrictStr
+    interval: Annotated[timedelta, Field(examples=["PT2H"])]
+    """
+    Duration in ISO 8601 format (e.g. PT2H for 2 hours)
+    """
     occurrence_index: StrictInt
-    time_window: StrictStr
+    time_window: Annotated[timedelta, Field(examples=["PT2H"])]
+    """
+    Duration in ISO 8601 format (e.g. PT2H for 2 hours)
+    """
     train_schedule_id: StrictInt
 
 

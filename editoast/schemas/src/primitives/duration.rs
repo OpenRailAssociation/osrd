@@ -248,6 +248,12 @@ impl<'de> Deserialize<'de> for StrictlyPositiveDuration {
     }
 }
 
+impl std::fmt::Display for StrictlyPositiveDuration {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
 impl TryFrom<JiffDuration> for StrictlyPositiveDuration {
     type Error = PositiveDurationError;
     /// Create StrictlyPositiveDuration from `jiff::SignedDuration`

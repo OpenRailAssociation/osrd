@@ -15,7 +15,7 @@ use models::timetable::Timetable;
 use models::train_schedule_exception::TrainScheduleExceptionChangeset;
 use schemas::TrainScheduleException;
 use schemas::TrainScheduleExceptionChangeGroups;
-use schemas::primitives::duration::pg_interval_to_jiff_duration;
+use schemas::primitives::StrictlyPositiveDuration;
 use serde::Deserialize;
 use serde::Serialize;
 use thiserror::Error;
@@ -45,8 +45,8 @@ pub(in crate::views) enum TrainScheduleExceptionError {
     InvalidOccurrenceIndex {
         train_schedule_id: i64,
         occurrence_index: i64,
-        time_window: String,
-        interval: String,
+        time_window: StrictlyPositiveDuration,
+        interval: StrictlyPositiveDuration,
     },
     #[error("Train schedule '{train_schedule_id}', could not be found")]
     #[view_error(status = NOT_FOUND, context)]
@@ -151,11 +151,11 @@ pub(in crate::views) async fn create_train_schedule_exception(
     )
     .await?;
 
-    if train_schedule.pace().is_none() {
+    let Some((time_window, interval)) = train_schedule.pace() else {
         return Err(TrainScheduleExceptionError::NotPacedTrain {
             train_schedule_id: train_schedule_exception_form.train_schedule_id,
         });
-    }
+    };
 
     if let Some(occurrence_index) = train_schedule_exception_form.occurrence_index
         && !train_schedule.is_exception_occurrence_index_valid(occurrence_index)
@@ -163,14 +163,8 @@ pub(in crate::views) async fn create_train_schedule_exception(
         return Err(TrainScheduleExceptionError::InvalidOccurrenceIndex {
             train_schedule_id: train_schedule_exception_form.train_schedule_id,
             occurrence_index,
-            time_window: train_schedule
-                .time_window
-                .map(|t| pg_interval_to_jiff_duration(t).to_string())
-                .unwrap_or_else(|| "None".to_string()),
-            interval: train_schedule
-                .interval
-                .map(|i| pg_interval_to_jiff_duration(i).to_string())
-                .unwrap_or_else(|| "None".to_string()),
+            time_window: time_window.try_into().unwrap(),
+            interval: interval.try_into().unwrap(),
         });
     }
 
@@ -268,11 +262,11 @@ pub(in crate::views) async fn update(
     )
     .await?;
 
-    if train_schedule.pace().is_none() {
+    let Some((time_window, interval)) = train_schedule.pace() else {
         return Err(UpdateTrainScheduleExceptionError::from(
             TrainScheduleExceptionError::NotPacedTrain { train_schedule_id },
         ));
-    }
+    };
 
     if let Some(occurrence_index) = train_schedule_exception_form.occurrence_index
         && !train_schedule.is_exception_occurrence_index_valid(occurrence_index)
@@ -281,14 +275,8 @@ pub(in crate::views) async fn update(
             TrainScheduleExceptionError::InvalidOccurrenceIndex {
                 train_schedule_id: train_schedule_exception_form.train_schedule_id,
                 occurrence_index,
-                time_window: train_schedule
-                    .time_window
-                    .map(|t| pg_interval_to_jiff_duration(t).to_string())
-                    .unwrap_or_else(|| "None".to_string()),
-                interval: train_schedule
-                    .interval
-                    .map(|i| pg_interval_to_jiff_duration(i).to_string())
-                    .unwrap_or_else(|| "None".to_string()),
+                time_window: time_window.try_into().unwrap(),
+                interval: interval.try_into().unwrap(),
             },
         ));
     }

@@ -23651,11 +23651,19 @@ components:
           properties:
             interval:
               type: string
+              format: duration
+              description: Duration in ISO 8601 format (e.g. PT2H for 2 hours)
+              examples:
+              - PT2H
             occurrence_index:
               type: integer
               format: int64
             time_window:
               type: string
+              format: duration
+              description: Duration in ISO 8601 format (e.g. PT2H for 2 hours)
+              examples:
+              - PT2H
             train_schedule_id:
               type: integer
               format: int64
