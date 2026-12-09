@@ -5,6 +5,7 @@ import com.google.common.collect.RangeSet
 import com.google.common.collect.TreeRangeSet
 import fr.sncf.osrd.api.stdcm.RequirementsWithMetadata
 import fr.sncf.osrd.conflicts.*
+import fr.sncf.osrd.envelope.EnvelopeTimeInterpolate
 import fr.sncf.osrd.envelope_utils.DoubleBinarySearch
 import fr.sncf.osrd.path.interfaces.PhysicsPath
 import fr.sncf.osrd.sim_infra.api.ZoneId
@@ -13,6 +14,7 @@ import fr.sncf.osrd.stdcm.infra_exploration.InfraExplorerWithEnvelope
 import fr.sncf.osrd.stdcm.infra_exploration.LocatedStep
 import fr.sncf.osrd.stdcm.preprocessing.interfaces.BlockAvailabilityInterface
 import fr.sncf.osrd.utils.units.Distance
+import fr.sncf.osrd.utils.units.Length
 import fr.sncf.osrd.utils.units.Offset
 import fr.sncf.osrd.utils.units.meters
 import java.util.*
@@ -35,7 +37,7 @@ class BlockAvailability(
     ): BlockAvailabilityInterface.Availability {
         var timeShift = 0.0
         val conflictCauses = mutableListOf<BlockAvailabilityInterface.ConflictCause>()
-        var firstConflictOffset: Offset<PhysicsPath>? = null
+        var firstConflictOffset: Lazy<Offset<PhysicsPath>>? = null
         while (timeShift.isFinite()) {
             val shiftedStartTime = startTime + timeShift
             val pathStartTime =
@@ -62,7 +64,7 @@ class BlockAvailability(
                     ) { // Availability is available due to adding a delay: timeShift
                         return BlockAvailabilityInterface.Unavailable(
                             timeShift,
-                            firstConflictOffset ?: startOffset,
+                            firstConflictOffset ?: lazyOf(startOffset),
                             conflictCauses,
                         )
                     }
@@ -74,14 +76,15 @@ class BlockAvailability(
                     conflictCauses.addAll(availability.causes)
 
                     // Only update the conflict offset if it hasn't been set
-                    firstConflictOffset = firstConflictOffset ?: availability.firstConflictOffset
+                    firstConflictOffset =
+                        firstConflictOffset ?: availability.lazyFirstConflictOffset
                 }
             }
         }
         // No available solution with a finite delay was found
         return BlockAvailabilityInterface.Unavailable(
             Double.POSITIVE_INFINITY,
-            firstConflictOffset ?: startOffset,
+            firstConflictOffset ?: lazyOf(startOffset),
             conflictCauses,
         )
     }
@@ -261,11 +264,17 @@ class BlockAvailability(
                 )
             }
             is ConflictResponse -> {
+                // Only used in post-processing, evaluated lazily
+                val envelope = infraExplorer.getFullEnvelope()
+                val simulatedLength = infraExplorer.getSimulatedLength()
                 val firstConflictOffset =
-                    getEnvelopeOffsetFromTime(
-                        infraExplorer,
-                        conflictProperties.firstConflictTime - pathStartTime,
-                    )
+                    lazy(LazyThreadSafetyMode.NONE) {
+                        getEnvelopeOffsetFromTime(
+                            envelope,
+                            simulatedLength,
+                            conflictProperties.firstConflictTime - pathStartTime,
+                        )
+                    }
                 val causedBy =
                     requirementsWithMetadata
                         ?.metadata[conflictProperties.conflictingZone]
@@ -325,12 +334,12 @@ class BlockAvailability(
      * Turns a time into an offset on an envelope with a binary search. Can be optimized if needed.
      */
     private fun getEnvelopeOffsetFromTime(
-        explorer: InfraExplorerWithEnvelope,
+        envelope: EnvelopeTimeInterpolate,
+        simulatedLength: Length<PhysicsPath>,
         time: Double,
     ): Offset<PhysicsPath> {
         if (time < 0.0) return Offset(0.meters)
-        val envelope = explorer.getFullEnvelope()
-        if (time > envelope.totalTime) return explorer.getSimulatedLength()
+        if (time > envelope.totalTime) return simulatedLength
         val search = DoubleBinarySearch(envelope.beginPos, envelope.endPos, time, 2.0, false)
 
         // The iteration limit avoids infinite loops when accessing times when the train is stopped

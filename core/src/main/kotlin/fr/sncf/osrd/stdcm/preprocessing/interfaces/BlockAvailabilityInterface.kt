@@ -4,6 +4,7 @@ import fr.sncf.osrd.conflicts.RequirementId
 import fr.sncf.osrd.path.interfaces.PhysicsPath
 import fr.sncf.osrd.stdcm.infra_exploration.InfraExplorerWithEnvelope
 import fr.sncf.osrd.utils.units.Offset
+import java.util.Objects
 
 /** Abstract interface used to request the availability of path sections */
 interface BlockAvailabilityInterface {
@@ -62,9 +63,27 @@ interface BlockAvailabilityInterface {
     ) : Availability()
 
     /** The requested section isn't available yet */
-    data class Unavailable(
+    class Unavailable(
         /** Minimum delay to add to the departure time to avoid any conflict */
         val duration: Double,
+        /**
+         * Lazy value of `firstConflictOffset`: it's expensive to compute, and only used in
+         * post-processing.
+         */
+        val lazyFirstConflictOffset: Lazy<Offset<PhysicsPath>>,
+        /**
+         * Describes the causes for this conflict. [Unavailable] describes how much delay we need to
+         * add to reach a conflict-free opening: there may be more than one other train or work
+         * schedule per instance.
+         */
+        val causes: List<ConflictCause>,
+    ) : Availability() {
+        constructor(
+            duration: Double,
+            firstConflictOffset: Offset<PhysicsPath>,
+            causes: List<ConflictCause>,
+        ) : this(duration, lazyOf(firstConflictOffset), causes)
+
         /**
          * Exact offset of the first conflict encountered. It's always an offset that delimits an
          * unavailable section.
@@ -72,14 +91,25 @@ interface BlockAvailabilityInterface {
          * It's either the offset where we start using a resource before it's available, or the
          * offset where the train would have released a resource it has kept for too long.
          */
-        val firstConflictOffset: Offset<PhysicsPath>,
-        /**
-         * Describes the causes for this conflict. [Unavailable] describes how much delay we need to
-         * add to reach a conflict-free opening: there may be more than one other train or work
-         * schedule per instance.
-         */
-        val causes: List<ConflictCause>,
-    ) : Availability()
+        val firstConflictOffset: Offset<PhysicsPath>
+            get() = lazyFirstConflictOffset.value
+
+        override fun equals(other: Any?): Boolean {
+            return other is Unavailable &&
+                duration == other.duration &&
+                firstConflictOffset == other.firstConflictOffset &&
+                causes == other.causes
+        }
+
+        override fun hashCode(): Int {
+            return Objects.hash(duration, firstConflictOffset, causes)
+        }
+
+        override fun toString(): String {
+            return "Unavailable(duration=$duration, firstConflictOffset=$firstConflictOffset, " +
+                "causes=$causes)"
+        }
+    }
 
     data class ConflictCause(
         /** Describes the actual conflicting object. */
