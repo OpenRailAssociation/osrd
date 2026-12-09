@@ -428,7 +428,7 @@ mod tests {
     use super::compute_path;
     use crate::fixtures::create_empty_infra;
     use crate::infra_cache::Graph;
-    use crate::infra_cache::tests::create_small_infra_cache;
+    use crate::infra_cache::InfraCache;
     use crate::views::infra::pathfinding::InfraPathfindingInput;
     use crate::views::infra::pathfinding::PathfindingTrackLocationInput;
     use crate::views::test_app;
@@ -453,7 +453,7 @@ mod tests {
 
     #[test]
     fn compute_path_works() {
-        let infra_cache = create_small_infra_cache();
+        let infra_cache = InfraCache::small();
         let graph = Graph::load(&infra_cache);
         let input = InfraPathfindingInput {
             starting: PathfindingTrackLocationInput {
@@ -493,7 +493,7 @@ mod tests {
 
     #[test]
     fn compute_path_opposite_direction() {
-        let infra_cache = create_small_infra_cache();
+        let infra_cache = InfraCache::small();
         let graph = Graph::load(&infra_cache);
         let input = InfraPathfindingInput {
             starting: PathfindingTrackLocationInput {
