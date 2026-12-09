@@ -107,6 +107,13 @@ class InfraSelectorModal extends CommonPage {
     }
   }
 
+  async openInfraGrantsDetails(appUrl: string, infraName: string, grantLabel: string) {
+    await this.openInfraSelector(appUrl);
+    await this.searchInfra(infraName);
+    await this.expectUserGrantAndDetailsButton(grantLabel, this.selectModeItem(infraName));
+    await this.openGrantsDetails(this.selectModeItem(infraName));
+  }
+
   async exportInfraAndCheckDownload(infraName: string, infraId: number) {
     const download = await triggerFileDownload(this.page, this.exportButton(infraName));
     assertSuggestedFilename(download, `${infraName}.id${infraId}.railjson.json`);

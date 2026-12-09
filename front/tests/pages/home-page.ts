@@ -64,6 +64,12 @@ class HomePage extends CommonPage {
     await expect(this.stopImpersonationButton).toBeHidden();
   }
 
+  async switchUser(user: E2EUser): Promise<void> {
+    await this.goToHomePage();
+    await this.stopImpersonation();
+    await this.impersonateUser(user);
+  }
+
   async expectTileDisabled(tile: Locator): Promise<void> {
     await expect(tile).toHaveAttribute('aria-disabled', 'true');
     await expect(tile.locator(this.notAuthorizedWarning)).toBeAttached();

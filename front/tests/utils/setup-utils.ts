@@ -260,6 +260,7 @@ export async function createDataForTests(): Promise<void> {
         { subject: E2E_USERS.limited, grant: 'RESTRICTED_READER' },
         { subject: E2E_USERS.stranger, grant: 'RESTRICTED_READER' },
         { subject: E2E_USERS.reader, grant: 'RESTRICTED_READER' },
+        { subject: E2E_USERS.writer, grant: 'RESTRICTED_READER' },
       ]),
       addGrants('rolling_stock', allRollingStockIds, [
         { subject: E2E_USERS.stdcmOnly, grant: 'READER' },

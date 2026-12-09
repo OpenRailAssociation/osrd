@@ -28,7 +28,9 @@ class CommonPage {
   private readonly grantSubjectSearchItem: (scope: Page | Locator, subjectName: string) => Locator;
   private readonly addGrantSubjectGrantSelect: (scope: Page | Locator) => Locator;
   private readonly addGrantSubjectSubmitButton: (scope: Page | Locator) => Locator;
+  private readonly grantSubject: (scope: Page | Locator, subjectName: string) => Locator;
   private readonly grantSubjectGrantSelect: (scope: Page | Locator, subjectName: string) => Locator;
+  private readonly grantSubjectError: (scope: Page | Locator, subjectName: string) => Locator;
   protected readonly uploadFileDropzone: Locator;
   protected readonly uploadFileSubmitButton: Locator;
 
@@ -53,13 +55,14 @@ class CommonPage {
       scope.getByTestId('grant-manager-add-subject-grant-select');
     this.addGrantSubjectSubmitButton = (scope) =>
       scope.getByTestId('grant-manager-add-subject-submit');
+    this.grantSubject = (scope, subjectName) =>
+      scope.getByTestId('grant-manager-subject').filter({
+        has: filterItemsByName(scope.getByTestId('grant-manager-subject-name'), subjectName),
+      });
     this.grantSubjectGrantSelect = (scope, subjectName) =>
-      scope
-        .getByTestId('grant-manager-subject')
-        .filter({
-          has: filterItemsByName(scope.getByTestId('grant-manager-subject-name'), subjectName),
-        })
-        .getByTestId('grant-manager-subject-grant-select');
+      this.grantSubject(scope, subjectName).getByTestId('grant-manager-subject-grant-select');
+    this.grantSubjectError = (scope, subjectName) =>
+      this.grantSubject(scope, subjectName).getByTestId('grant-manager-subject-error');
     this.uploadFileDropzone = page.getByTestId('upload-file-modal-dropzone');
     this.uploadFileSubmitButton = page.getByTestId('upload-file-modal-download-button');
   }
@@ -111,12 +114,16 @@ class CommonPage {
     await expect(this.grantDetailsButton(scope)).toBeVisible();
   }
 
+  async openGrantsDetails(scope: Page | Locator = this.page) {
+    await this.grantDetailsButton(scope).click();
+    await expect(this.addGrantSubjectButton(scope)).toBeVisible();
+  }
+
   async addGrantToSubject(
     subjectName: string,
     grantLabel: string,
     scope: Page | Locator = this.page
   ) {
-    await this.grantDetailsButton(scope).click();
     await this.addGrantSubjectButton(scope).click();
     await this.grantSubjectSearchInput(scope).fill(subjectName);
     await this.grantSubjectSearchItem(scope, subjectName).click();
@@ -125,6 +132,54 @@ class CommonPage {
     });
     await this.addGrantSubjectSubmitButton(scope).click();
     await expect(this.grantSubjectGrantSelect(scope, subjectName)).toHaveValue(grantValue);
+  }
+
+  async changeSubjectGrant(
+    subjectName: string,
+    grantLabel: string,
+    scope: Page | Locator = this.page
+  ) {
+    const grantsResponse = waitForApiResponse(this.page, '/api/authz/grants', 'POST');
+    const [grantValue] = await this.grantSubjectGrantSelect(scope, subjectName).selectOption({
+      label: grantLabel,
+    });
+    await grantsResponse;
+    if (grantValue) {
+      await expect(this.grantSubjectGrantSelect(scope, subjectName)).toHaveValue(grantValue);
+    } else {
+      await expect(this.grantSubject(scope, subjectName)).toHaveCount(0);
+    }
+  }
+
+  async expectSubjectGrantChangeRefused(
+    subjectName: string,
+    grantLabel: string,
+    errorMessage: string,
+    scope: Page | Locator = this.page
+  ) {
+    await this.grantSubjectGrantSelect(scope, subjectName).selectOption({ label: grantLabel });
+    await expect(this.grantSubjectError(scope, subjectName)).toHaveText(errorMessage);
+  }
+
+  async expectSubjectGrantOptions(
+    subjectName: string,
+    { options, editable }: { options: string[]; editable: boolean },
+    scope: Page | Locator = this.page
+  ) {
+    const grantSelect = this.grantSubjectGrantSelect(scope, subjectName);
+    await expect(grantSelect).toBeEnabled({ enabled: editable });
+    await expect(grantSelect).toHaveText(options.join(''));
+  }
+
+  async expectAddSubjectGrantOptions(options: string[], scope: Page | Locator = this.page) {
+    await this.addGrantSubjectButton(scope).click();
+    await expect(this.addGrantSubjectGrantSelect(scope)).toHaveText(options.join(''));
+    await this.addGrantSubjectButton(scope).click();
+    await expect(this.addGrantSubjectGrantSelect(scope)).toBeHidden();
+  }
+
+  async expectGrantSubjects(listing: ExpectedListing, scope: Page | Locator = this.page) {
+    await expectListedItems((name) => this.grantSubject(scope, name), listing);
   }
 
   /**

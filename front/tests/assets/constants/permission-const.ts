@@ -26,7 +26,7 @@ export const E2E_USERS = {
   projectOutsider: buildE2EUser('Project Outsider', ['OperationalStudies']),
   stdcmOnly: buildE2EUser('Stdcm Only', ['Stdcm']),
   noRole: buildE2EUser('No Role', []),
-  owner: buildE2EUser('Owner', ALL_ROLES),
+  owner: buildE2EUser('Resource Owner', ALL_ROLES),
   writer: buildE2EUser('Writer', ALL_ROLES),
   reader: buildE2EUser('Reader', ALL_ROLES),
   limited: buildE2EUser('Limited', ALL_ROLES),
@@ -49,10 +49,16 @@ export const PERMISSION_DENIED_TOAST_TITLE = permission;
 export const SAVE_SUCCESS_TOAST_TITLE = save.title;
 
 export const GRANT_LABELS = {
+  none: grants.none,
   restrictedRead: grants.restricted_read,
   read: grants.read,
   write: grants.edit,
   full: grants.full,
+};
+
+export const SHAREABLE_GRANT_LABELS = {
+  reader: [GRANT_LABELS.restrictedRead, GRANT_LABELS.read],
+  writer: [GRANT_LABELS.restrictedRead, GRANT_LABELS.read, GRANT_LABELS.write],
 };
 
 export const getUserGrantText = (grantLabel: string) => yourGrant.replace('{{grant}}', grantLabel);
@@ -199,5 +205,15 @@ const {
 }>('public/locales/fr/operational-studies.json');
 
 export const UNAUTHORIZED_ROLLING_STOCK_REASON = invalidTrainReasons.unauthorized_rolling_stock;
+
+const {
+  editoast: {
+    authorization: { ForbiddenRevokeLastOwner },
+  },
+} = readJsonFile<{
+  editoast: { authorization: { ForbiddenRevokeLastOwner: string } };
+}>('public/locales/fr/errors.json');
+
+export const REVOKE_LAST_OWNER_ERROR = ForbiddenRevokeLastOwner;
 
 export const PROJECT_MEMBER_TRAIN_NAME = 'Project member train';

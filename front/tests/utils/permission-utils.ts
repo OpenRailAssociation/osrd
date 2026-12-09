@@ -1,5 +1,6 @@
 import type {
   GetAuthzGroupsApiResponse,
+  GetAuthzMeApiResponse,
   GetAuthzUsersApiResponse,
   GrantBody,
   PostAuthzUsersApiArg,
@@ -23,6 +24,8 @@ import {
 } from './api-utils';
 
 const ALL_E2E_USERS = Object.values(E2E_USERS);
+
+const RENAMED_E2E_USER_IDENTITIES = ['e2e/owner'];
 
 type SubjectGrant = {
   /** An e2e user, or the name of a group */
@@ -82,10 +85,29 @@ export async function addGrants(
   );
 }
 
+export async function revokeAdminGrant(
+  resourceType: ResourceType,
+  resourceId: number
+): Promise<void> {
+  const admin = await getApiRequest<GetAuthzMeApiResponse>('/api/authz/me');
+  await postApiRequest(
+    '/api/authz/grants',
+    {
+      revoke: [{ subject_id: admin.id, resource_id: resourceId, resource_type: resourceType }],
+    },
+    undefined,
+    `Failed to revoke the admin grant on ${resourceType} ${resourceId}`,
+    false
+  );
+}
+
 // Users are matched by name as well as by identity
 export async function deleteE2EUsersAndGroup(): Promise<void> {
   const e2eNames = new Set(ALL_E2E_USERS.map(({ name }) => name));
-  const e2eIdentities = new Set(ALL_E2E_USERS.map(({ identity }) => identity));
+  const e2eIdentities = new Set([
+    ...ALL_E2E_USERS.map(({ identity }) => identity),
+    ...RENAMED_E2E_USER_IDENTITIES,
+  ]);
   const [users, groups] = await Promise.all([
     getApiRequest<GetAuthzUsersApiResponse>(
       '/api/authz/users',
