@@ -47,7 +47,6 @@ use crate::authentication;
 use crate::error::Result;
 use crate::generated_data::InfraGeneratedData as _;
 use crate::generated_data::operational_point::OperationalPointLayer;
-use crate::generated_data::speed_limit_tags_config::SpeedLimitTagIds;
 use crate::infra_cache::InfraCache;
 use crate::map;
 use crate::views::AuthorizationError;
@@ -55,6 +54,7 @@ use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::params;
 use crate::views::path::operational_point_cache::OperationalPointCache;
+use crate::views::server::SPEED_LIMIT_TAGS;
 use authz::authorizers::SystemAuthorizer;
 use authz::authorizers::UserAuthorizer;
 use models::Infra;
@@ -565,7 +565,6 @@ pub(in crate::views) async fn get_speed_limit_tags(
     State(AppState {
         db_pool, openfga, ..
     }): State<AppState>,
-    State(builtin_tags): State<Arc<SpeedLimitTagIds>>,
 ) -> Result<Json<HashSet<String>>> {
     let mut conn = db_pool.get().await?;
 
@@ -582,7 +581,7 @@ pub(in crate::views) async fn get_speed_limit_tags(
     let union_tags: HashSet<String> = infra_tags
         .into_iter()
         .map(|el| el.tag)
-        .chain(builtin_tags.0.clone())
+        .chain(SPEED_LIMIT_TAGS.into_iter().map(str::to_owned))
         .collect();
     Ok(Json(union_tags))
 }
@@ -1405,7 +1404,6 @@ pub mod tests {
         #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
         async fn get_speed_limit_tags() {
             let app = test_app!().build();
-            let builtin_tags = app.speed_limit_tag_ids();
             let db_pool = app.db_pool();
             let infra_id = create_empty_infra(&mut db_pool.get_ok()).await.id;
             let user = app
@@ -1423,17 +1421,19 @@ pub mod tests {
                 .await
                 .expect("Failed to create speed section object");
 
-            let mut speed_limit_tags: Vec<String> = app
+            let speed_limit_tags: HashSet<String> = app
                 .get(format!("/infra/{}/speed_limit_tags/", infra_id).as_str())
                 .by_user(user.as_ref())
                 .await
                 .assert_status_ok()
                 .json();
 
-            let mut test_tags = builtin_tags.0.clone();
-            test_tags.push("test_tag".to_string());
-
-            assert_eq!(speed_limit_tags.sort(), test_tags.sort());
+            let expected = SPEED_LIMIT_TAGS
+                .into_iter()
+                .chain(["test_tag"])
+                .map(str::to_owned)
+                .collect::<HashSet<_>>();
+            assert_eq!(speed_limit_tags, expected);
         }
 
         #[tokio::test(flavor = "multi_thread", worker_threads = 1)]

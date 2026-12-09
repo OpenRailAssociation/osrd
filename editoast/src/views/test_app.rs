@@ -43,7 +43,6 @@ use tower_http::trace::TraceLayer;
 use url::Url;
 
 use crate::AppState;
-use crate::generated_data::speed_limit_tags_config::SpeedLimitTagIds;
 use crate::infra_cache::InfraCache;
 use crate::views::service_router;
 use crate::views::timetable::similar_trains::trains_traffic::TrainTraffic;
@@ -210,9 +209,6 @@ impl TestAppBuilder {
         // Setup infra cache map
         let infra_caches = DashMap::<i64, InfraCache>::default().into();
 
-        // Load speed limit tag config
-        let speed_limit_tag_ids = Arc::new(SpeedLimitTagIds::load());
-
         // Build Core client
         let core_client = Arc::new(
             self.core_client
@@ -255,7 +251,6 @@ impl TestAppBuilder {
             valkey_client: valkey,
             openfga,
             infra_caches,
-            speed_limit_tag_ids,
             health_check_timeout: config.health_check_timeout,
             trains_traffic: config.trains_traffic.clone(),
             config: Arc::new(config),
@@ -351,10 +346,6 @@ impl TestApp {
 
     pub fn openfga(&self) -> &fga::Client {
         &self.app_state.openfga
-    }
-
-    pub fn speed_limit_tag_ids(&self) -> Arc<SpeedLimitTagIds> {
-        self.app_state.speed_limit_tag_ids.clone()
     }
 
     pub fn config(&self) -> &ServerConfig {
