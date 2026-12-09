@@ -547,7 +547,7 @@ const TimesStopsTable = ({
   const returnOPCell = (info: CellContext<TimesStopsTableFeatures, TimesStopsRow, string>) => {
     const { name, secondaryCode, secondaryName, pathStepKey } = info.row.original;
     return (
-      <>
+      <div>
         {pathStepKey && <span className="requested-point-dot" data-testid="op-name-dot" />}
         <span
           className="op-full-name"
@@ -565,7 +565,7 @@ const TimesStopsTable = ({
             {secondaryCode}
           </span>
         )}
-      </>
+      </div>
     );
   };
 
