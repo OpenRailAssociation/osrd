@@ -728,9 +728,8 @@ fn format_images(mut tmp_images: Vec<MultipartImage>) -> Result<FormattedImages>
             .with_guessed_format()
             .unwrap();
 
-        let image = match image.decode() {
-            Ok(image) => image,
-            Err(_) => return Err(RollingStockError::CannotReadImage.into()),
+        let Ok(image) = image.decode() else {
+            return Err(RollingStockError::CannotReadImage.into());
         };
         max_height = max_height.max(image.height());
         total_width += image.width();

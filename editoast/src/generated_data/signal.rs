@@ -54,9 +54,8 @@ async fn generate_signaling_system_and_sprite<'a, T: Iterator<Item = &'a SignalC
     let mut group_by_sprite: HashMap<_, Vec<_>> = HashMap::new();
 
     for signal in updated_signals {
-        let logical_signal = match signal.logical_signals.first() {
-            Some(logical_signal) => logical_signal,
-            None => continue,
+        let Some(logical_signal) = signal.logical_signals.first() else {
+            continue;
         };
 
         let signaling_system = &logical_signal.signaling_system;

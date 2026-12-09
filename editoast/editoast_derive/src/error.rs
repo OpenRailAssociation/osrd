@@ -41,9 +41,8 @@ pub fn expand_editoast_error(input: &DeriveInput) -> Result<TokenStream> {
     let name = &input.ident;
     let base_id = options.base_id;
 
-    let enum_data = match &input.data {
-        syn::Data::Enum(data) => data,
-        _ => return Err(Error::custom("EditoastError: Only enums are supported.")),
+    let syn::Data::Enum(enum_data) = &input.data else {
+        return Err(Error::custom("EditoastError: Only enums are supported."));
     };
     let variants = parse_variants(enum_data)?;
     let default_status = options.default_status.unwrap_or(DEFAULT_STATUS_CODE);

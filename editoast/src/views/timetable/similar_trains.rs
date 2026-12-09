@@ -267,12 +267,9 @@ pub(in crate::views) async fn similar_trains(
         let begin = segment.begin().clone();
         let end = segment.end().clone();
 
-        let mut state = match graph::MatchingState::try_new(segment, graph) {
-            Ok(state) => state,
-            Err(()) => {
-                trains.push(((begin, end), HashSet::new()));
-                continue;
-            }
+        let Ok(mut state) = graph::MatchingState::try_new(segment, graph) else {
+            trains.push(((begin, end), HashSet::new()));
+            continue;
         };
         loop {
             match state.advance() {
