@@ -53,7 +53,14 @@ class AppendOnlyLinkedList<T>(private var lastNode: Node<T>? = null, var size: I
      * calls on elements that aren't near the end.
      */
     fun toList(): List<T> {
-        return iterateBackwards().toCollection(ArrayList(size)).asReversed()
+        val res = arrayOfNulls<Any?>(size)
+        var node = lastNode
+        while (node != null) {
+            res[node.currentIndex] = node.element
+            node = node.prev
+        }
+        @Suppress("UNCHECKED_CAST")
+        return res.asList() as List<T>
     }
 
     /** Converts the linked list into a set. */
@@ -106,13 +113,7 @@ class AppendOnlyLinkedList<T>(private var lastNode: Node<T>? = null, var size: I
         return iterateNodesBackwards().map { IndexedValue(it.currentIndex, it.element) }
     }
 
-    private fun iterateNodesBackwards(): Sequence<Node<T>> = sequence {
-        var node = lastNode
-        while (node != null) {
-            yield(node)
-            node = node.prev
-        }
-    }
+    private fun iterateNodesBackwards(): Sequence<Node<T>> = generateSequence(lastNode) { it.prev }
 }
 
 /** Returns a new empty list */
