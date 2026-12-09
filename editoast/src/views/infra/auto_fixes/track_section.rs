@@ -7,7 +7,7 @@ use super::Fix;
 use super::new_ref_fix_create_pair;
 use crate::generated_data::infra_error::InfraError;
 use crate::generated_data::infra_error::InfraErrorType;
-use crate::infra_cache::object_cache::TrackSectionCache;
+use infra_cache::object_cache::TrackSectionCache;
 use schemas::infra::BufferStop;
 use schemas::infra::Endpoint;
 use schemas::infra::InfraObject;
@@ -51,9 +51,9 @@ mod tests {
     use std::ops::Deref as _;
 
     use super::*;
-    use crate::infra_cache::ObjectCache;
-    use crate::infra_cache::operation::CacheOperation;
-    use crate::infra_cache::operation::Operation;
+    use infra_cache::ObjectCache;
+    use infra_cache::operation::CacheOperation;
+    use infra_cache::operation::Operation;
     use schemas::infra::TrackSection;
 
     #[test]

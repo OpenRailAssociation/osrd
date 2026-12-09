@@ -14,7 +14,7 @@ pub use update::UpdateOperation;
 use utoipa::ToSchema;
 
 pub use self::delete::DeleteOperation;
-use crate::infra_cache::ObjectCache;
+use crate::ObjectCache;
 use database::DbConnection;
 use models::Infra;
 use models::prelude::*;

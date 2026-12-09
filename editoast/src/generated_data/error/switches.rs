@@ -3,9 +3,9 @@ use std::collections::HashSet;
 
 use super::ObjectErrorGenerator;
 use crate::generated_data::infra_error::InfraError;
-use crate::infra_cache::Graph;
-use crate::infra_cache::InfraCache;
-use crate::infra_cache::ObjectCache;
+use infra_cache::Graph;
+use infra_cache::InfraCache;
+use infra_cache::ObjectCache;
 use schemas::infra::TrackEndpoint;
 use schemas::primitives::OSRDIdentified as _;
 use schemas::primitives::ObjectRef;
@@ -141,8 +141,8 @@ mod tests {
     use super::check_overlapping;
     use crate::generated_data::error::switches::Context;
     use crate::generated_data::error::switches::check_endpoints_uniqueness;
-    use crate::infra_cache::InfraCache;
-    use crate::infra_cache::ObjectCache;
+    use infra_cache::InfraCache;
+    use infra_cache::ObjectCache;
     use schemas::infra::Endpoint;
     use schemas::infra::TrackEndpoint;
     use schemas::primitives::OSRDIdentified as _;

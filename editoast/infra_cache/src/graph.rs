@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use crate::infra_cache::InfraCache;
-use crate::infra_cache::object_cache::SwitchCache;
+use crate::InfraCache;
+use crate::object_cache::SwitchCache;
 use schemas::infra::TrackEndpoint;
 use schemas::primitives::Identifier;
 
@@ -97,7 +97,7 @@ mod tests {
     use std::collections::HashMap;
 
     use super::Graph;
-    use crate::infra_cache::InfraCache;
+    use crate::InfraCache;
     use schemas::infra::Endpoint;
     use schemas::infra::TrackEndpoint;
     use schemas::primitives::Identifier;

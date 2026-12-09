@@ -1,4 +1,4 @@
-#[cfg(test)]
+#[cfg(any(test, feature = "fixtures"))]
 mod fixtures;
 
 mod graph;
@@ -59,14 +59,14 @@ use serde::Serialize;
 use std::ops::DerefMut as _;
 use thiserror::Error;
 
-use crate::infra_cache::object_cache::BufferStopCache;
-use crate::infra_cache::object_cache::DetectorCache;
-use crate::infra_cache::object_cache::LevelCrossingCache;
-use crate::infra_cache::object_cache::OperationalPointCache;
-use crate::infra_cache::object_cache::SignalCache;
-use crate::infra_cache::object_cache::SwitchCache;
-use crate::infra_cache::object_cache::TrackSectionCache;
-use crate::infra_cache::operation::CacheOperation;
+use crate::object_cache::BufferStopCache;
+use crate::object_cache::DetectorCache;
+use crate::object_cache::LevelCrossingCache;
+use crate::object_cache::OperationalPointCache;
+use crate::object_cache::SignalCache;
+use crate::object_cache::SwitchCache;
+use crate::object_cache::TrackSectionCache;
+use crate::operation::CacheOperation;
 use cache::Client as ValkeyClient;
 use database::DbConnection;
 use models::Infra;
@@ -1397,8 +1397,8 @@ mod tests {
     mod getters {
         use std::collections::HashMap;
 
-        use crate::infra_cache::CacheOperationError;
-        use crate::infra_cache::InfraCache;
+        use crate::CacheOperationError;
+        use crate::InfraCache;
         use schemas::infra::Direction::StartToStop;
         use schemas::infra::TrackEndpoint;
         use schemas::infra::Waypoint::BufferStop;
