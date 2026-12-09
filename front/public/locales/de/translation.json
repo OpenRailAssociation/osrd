@@ -836,8 +836,6 @@
     "theoreticalMargin": "theoretische Marge",
     "theoreticalMarginPlaceholder": "% oder min/100km",
     "theoreticalMarginSeconds": "theoretische Marge (s)",
-    "timeFromPreviousOp": "Zeit seit dem vorherigen Punkt",
-    "totalTravelTime": "Gesamtfahrzeit",
     "trackName": "Gleis",
     "waypoint": "Wegepunkt {{id}}"
   }

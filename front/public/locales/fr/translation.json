@@ -939,8 +939,6 @@
       "unknown": "Point de passage non reconnu"
     },
     "stopTime": "temps d'arrêt",
-    "timeFromPreviousOp": "temps depuis le point précédent",
-    "totalTravelTime": "temps total du trajet",
     "trackName": "voie"
   }
 }

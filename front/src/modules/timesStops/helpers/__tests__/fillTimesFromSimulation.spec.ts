@@ -28,8 +28,6 @@ const buildRow = (overrides: Partial<TimesStopsRow> = {}): TimesStopsRow => ({
   computedTheoreticalMarginSeconds: undefined,
   realMargin: undefined,
   marginsDifference: undefined,
-  timeFromPreviousOp: null,
-  totalTravelTime: null,
   baseArrival: null,
   position: null,
   ...overrides,

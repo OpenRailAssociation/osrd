@@ -66,10 +66,6 @@ export type TimesStopsRow = {
   realMargin: MarginValue | undefined;
   marginsDifference: MarginValue | undefined;
 
-  // Travel Times
-  timeFromPreviousOp: Duration | null;
-  totalTravelTime: Duration | null;
-
   baseArrival: StartTime | null;
   position: number | null;
 };

@@ -21,8 +21,6 @@ export const allSettingsData: TimesStopsTableRow[] = [
       real: '01m10s',
       difference: '00m00s',
     },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '11:22:40',
   },
   {
@@ -40,8 +38,6 @@ export const allSettingsData: TimesStopsTableRow[] = [
     shortSlipDistance: false,
     powerRestriction: '',
     margin: { requestedTheoretical: '', computedTheoretical: '', real: '', difference: '' },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '11:29:28',
   },
   {
@@ -59,8 +55,6 @@ export const allSettingsData: TimesStopsTableRow[] = [
     shortSlipDistance: false,
     powerRestriction: '',
     margin: { requestedTheoretical: '', computedTheoretical: '', real: '', difference: '' },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '11:34:43',
   },
   {
@@ -78,8 +72,6 @@ export const allSettingsData: TimesStopsTableRow[] = [
     shortSlipDistance: false,
     powerRestriction: '',
     margin: { requestedTheoretical: '', computedTheoretical: '', real: '', difference: '' },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '11:48:33',
   },
 ];
