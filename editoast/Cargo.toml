@@ -69,7 +69,7 @@ edition = "2024"
 license = "LGPL-3.0"
 
 [workspace.dependencies]
-approx = "0.5.1"
+approx = "0.7.0"
 authz = { path = "./authz" }
 aws-lc-rs = { version = "1.17.1", default-features = false }
 base64 = "0.23.1"
