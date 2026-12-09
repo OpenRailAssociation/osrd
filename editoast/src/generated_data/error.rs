@@ -449,14 +449,13 @@ mod tests {
     use crate::generated_data::error::level_crossings;
     use crate::generated_data::infra_error::InfraError;
     use crate::generated_data::infra_error::InfraErrorType::InvalidReference;
-    use crate::infra_cache::tests::create_buffer_stop_cache;
-    use crate::infra_cache::tests::create_small_infra_cache;
+    use crate::infra_cache::InfraCache;
     use schemas::primitives::ObjectRef;
     use schemas::primitives::ObjectType;
 
     #[test]
     fn small_infra_cache_validation() {
-        let small_infra_cache = create_small_infra_cache();
+        let small_infra_cache = InfraCache::small();
 
         let graph = Graph::load(&small_infra_cache);
 
@@ -575,9 +574,8 @@ mod tests {
 
     #[test]
     fn error_priority_check() {
-        let mut small_infra_cache = create_small_infra_cache();
-        let bf = create_buffer_stop_cache("BF_error", "E", 530.0);
-        small_infra_cache.add(&bf).unwrap();
+        let mut small_infra_cache = InfraCache::small();
+        small_infra_cache.add_buffer_stop("BF_error", "E", 530.0);
 
         let graph = Graph::load(&small_infra_cache);
         let errors = generate_errors(

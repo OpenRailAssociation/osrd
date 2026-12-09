@@ -170,21 +170,21 @@ pub mod tests {
     use crate::generated_data::error::buffer_stops::check_missing;
     use crate::generated_data::error::buffer_stops::check_odd_location;
     use crate::infra_cache::Graph;
-    use crate::infra_cache::tests::create_buffer_stop_cache;
-    use crate::infra_cache::tests::create_small_infra_cache;
-    use crate::infra_cache::tests::create_track_section_cache;
+    use crate::infra_cache::InfraCache;
+    use crate::infra_cache::ObjectCache;
     use schemas::infra::Endpoint;
     use schemas::primitives::ObjectRef;
     use schemas::primitives::ObjectType;
 
     #[test]
     fn invalid_ref() {
-        let mut infra_cache = create_small_infra_cache();
+        let mut infra_cache = InfraCache::small();
 
-        let bf = create_buffer_stop_cache("BF_error", "E", 250.);
-        infra_cache.add(&bf).unwrap();
-        let errors =
-            check_invalid_ref(&bf.clone().into(), &infra_cache, &Graph::load(&infra_cache));
+        let bf: ObjectCache = infra_cache
+            .add_buffer_stop("BF_error", "E", 250.)
+            .clone()
+            .into();
+        let errors = check_invalid_ref(&bf, &infra_cache, &Graph::load(&infra_cache));
         assert_eq!(1, errors.len());
         let obj_ref = ObjectRef::new(ObjectType::TrackSection, "E");
         let infra_error = InfraError::new_invalid_reference(&bf, "track", obj_ref);
@@ -193,11 +193,12 @@ pub mod tests {
 
     #[test]
     fn out_of_range() {
-        let mut infra_cache = create_small_infra_cache();
-        let bf = create_buffer_stop_cache("BF_error", "A", 530.);
-        infra_cache.add(&bf).unwrap();
-        let errors =
-            check_out_of_range(&bf.clone().into(), &infra_cache, &Graph::load(&infra_cache));
+        let mut infra_cache = InfraCache::small();
+        let bf: ObjectCache = infra_cache
+            .add_buffer_stop("BF_error", "A", 530.)
+            .clone()
+            .into();
+        let errors = check_out_of_range(&bf, &infra_cache, &Graph::load(&infra_cache));
         assert_eq!(1, errors.len());
         let obj_ref = ObjectRef::new(ObjectType::TrackSection, "A");
         let infra_error = InfraError::new_out_of_range(&bf, "position", 530., [0.0, 500.], obj_ref);
@@ -206,7 +207,7 @@ pub mod tests {
 
     #[test]
     fn simple_missing_buffer_stop() {
-        let mut infra_cache = create_small_infra_cache();
+        let mut infra_cache = InfraCache::small();
         let obj_ref = ObjectRef::new(ObjectType::BufferStop, "BF1");
         infra_cache.apply_delete(&obj_ref).unwrap();
         let graph = Graph::load(&infra_cache);
@@ -223,11 +224,9 @@ pub mod tests {
     #[case(25.)]
     #[case(175.)]
     fn complex_missing_buffer_stop(#[case] pos: f64) {
-        let mut infra_cache = create_small_infra_cache();
-        let track = create_track_section_cache("test", 200.);
-        infra_cache.add(&track).unwrap();
-        let bs = create_buffer_stop_cache("bs_test", &track.obj_id, pos);
-        infra_cache.add(&bs).unwrap();
+        let mut infra_cache = InfraCache::small();
+        let track = infra_cache.add_track_section("test", 200.).clone();
+        infra_cache.add_buffer_stop("bs_test", "test", pos);
         let graph = Graph::load(&infra_cache);
         let errors = check_missing(&infra_cache, &graph);
         assert_eq!(1, errors.len());
@@ -242,9 +241,8 @@ pub mod tests {
 
     #[test]
     fn missing_two_buffer_stop() {
-        let mut infra_cache = create_small_infra_cache();
-        let track = create_track_section_cache("test", 200.);
-        infra_cache.add(&track).unwrap();
+        let mut infra_cache = InfraCache::small();
+        let track = infra_cache.add_track_section("test", 200.).clone();
         let graph = Graph::load(&infra_cache);
         let errors = check_missing(&infra_cache, &graph);
         assert_eq!(2, errors.len());
@@ -259,11 +257,13 @@ pub mod tests {
     #[case("A", 30.)]
     #[case("C", 450.)]
     fn odd_location(#[case] track: &str, #[case] pos: f64) {
-        let mut infra_cache = create_small_infra_cache();
-        let bs = create_buffer_stop_cache("bs_test", track, pos);
-        infra_cache.add(&bs).unwrap();
+        let mut infra_cache = InfraCache::small();
+        let bs: ObjectCache = infra_cache
+            .add_buffer_stop("bs_test", track, pos)
+            .clone()
+            .into();
         let graph = Graph::load(&infra_cache);
-        let errors = check_odd_location(&bs.clone().into(), &infra_cache, &graph);
+        let errors = check_odd_location(&bs, &infra_cache, &graph);
         assert_eq!(1, errors.len());
         let error = InfraError::new_odd_buffer_stop_location(&bs);
         assert_eq!(error, errors[0]);
@@ -271,24 +271,29 @@ pub mod tests {
 
     #[test]
     fn odd_location_complex() {
-        let mut infra_cache = create_small_infra_cache();
-        let track = create_track_section_cache("track_test", 200.);
-        infra_cache.add(&track).unwrap();
-        let valid_begin = create_buffer_stop_cache("valid_begin", "track_test", 10.);
-        infra_cache.add(&valid_begin).unwrap();
-        let valid_end = create_buffer_stop_cache("valid_end", "track_test", 190.);
-        infra_cache.add(&valid_end).unwrap();
-        let bs = create_buffer_stop_cache("invalid", "track_test", 100.);
-        infra_cache.add(&bs).unwrap();
+        let mut infra_cache = InfraCache::small();
+        infra_cache.add_track_section("track_test", 200.);
+        let valid_begin: ObjectCache = infra_cache
+            .add_buffer_stop("valid_begin", "track_test", 10.)
+            .clone()
+            .into();
+        let valid_end: ObjectCache = infra_cache
+            .add_buffer_stop("valid_end", "track_test", 190.)
+            .clone()
+            .into();
+        let bs: ObjectCache = infra_cache
+            .add_buffer_stop("invalid", "track_test", 100.)
+            .clone()
+            .into();
         let graph = Graph::load(&infra_cache);
 
         // Verify that the valid buffer stops doesn't generate any errors
-        for valid_bs in [valid_begin, valid_end] {
-            let errors = check_odd_location(&valid_bs.into(), &infra_cache, &graph);
+        for valid_bs in [&valid_begin, &valid_end] {
+            let errors = check_odd_location(valid_bs, &infra_cache, &graph);
             assert_eq!(0, errors.len());
         }
 
-        let errors = check_odd_location(&bs.clone().into(), &infra_cache, &graph);
+        let errors = check_odd_location(&bs, &infra_cache, &graph);
         assert_eq!(1, errors.len());
         let error = InfraError::new_odd_buffer_stop_location(&bs);
         assert_eq!(error, errors[0]);

@@ -59,21 +59,19 @@ mod tests {
     use super::check_invalid_ref;
     use super::check_out_of_range;
     use crate::infra_cache::Graph;
-    use crate::infra_cache::tests::create_detector_cache;
-    use crate::infra_cache::tests::create_small_infra_cache;
+    use crate::infra_cache::InfraCache;
+    use crate::infra_cache::ObjectCache;
     use schemas::primitives::ObjectRef;
     use schemas::primitives::ObjectType;
 
     #[test]
     fn invalid_ref() {
-        let mut infra_cache = create_small_infra_cache();
-        let detector = create_detector_cache("D_error", "E", 250.);
-        infra_cache.add(&detector).unwrap();
-        let errors = check_invalid_ref(
-            &detector.clone().into(),
-            &infra_cache,
-            &Graph::load(&infra_cache),
-        );
+        let mut infra_cache = InfraCache::small();
+        let detector: ObjectCache = infra_cache
+            .add_detector("D_error", "E", 250.)
+            .clone()
+            .into();
+        let errors = check_invalid_ref(&detector, &infra_cache, &Graph::load(&infra_cache));
         assert_eq!(1, errors.len());
         let obj_ref = ObjectRef::new(ObjectType::TrackSection, "E");
         let infra_error = InfraError::new_invalid_reference(&detector, "track", obj_ref);
@@ -82,14 +80,12 @@ mod tests {
 
     #[test]
     fn out_of_range() {
-        let mut infra_cache = create_small_infra_cache();
-        let detector = create_detector_cache("D_error", "A", 530.);
-        infra_cache.add(&detector).unwrap();
-        let errors = check_out_of_range(
-            &detector.clone().into(),
-            &infra_cache,
-            &Graph::load(&infra_cache),
-        );
+        let mut infra_cache = InfraCache::small();
+        let detector: ObjectCache = infra_cache
+            .add_detector("D_error", "A", 530.)
+            .clone()
+            .into();
+        let errors = check_out_of_range(&detector, &infra_cache, &Graph::load(&infra_cache));
         assert_eq!(1, errors.len());
         let obj_ref = ObjectRef::new(ObjectType::TrackSection, "A");
         let infra_error =

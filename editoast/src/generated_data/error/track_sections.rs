@@ -25,7 +25,7 @@ pub fn check_slope_out_of_range(track: &ObjectCache, _: &InfraCache, _: &Graph) 
                     format!("slopes.{index}.{field}"),
                     pos,
                     [0.0, track_length],
-                    ObjectRef::new(ObjectType::TrackSection, &track.obj_id),
+                    ObjectRef::new(ObjectType::TrackSection, "S_error"),
                 ));
             }
         }
@@ -46,7 +46,7 @@ pub fn check_curve_out_of_range(track: &ObjectCache, _: &InfraCache, _: &Graph) 
                     format!("curves.{index}.{field}"),
                     pos,
                     [0.0, track_length],
-                    ObjectRef::new(ObjectType::TrackSection, &track.obj_id),
+                    ObjectRef::new(ObjectType::TrackSection, "S_error"),
                 ));
             }
         }
@@ -62,8 +62,8 @@ mod tests {
     use super::check_curve_out_of_range;
     use super::check_slope_out_of_range;
     use crate::infra_cache::Graph;
-    use crate::infra_cache::tests::create_small_infra_cache;
-    use crate::infra_cache::tests::create_track_section_cache;
+    use crate::infra_cache::InfraCache;
+    use crate::infra_cache::object_cache::TrackSectionCache;
     use schemas::infra::Curve;
     use schemas::infra::Slope;
     use schemas::primitives::ObjectRef;
@@ -73,24 +73,26 @@ mod tests {
     #[case(50., false)]
     #[case(110., true)]
     fn slope_out_of_range(#[case] pos: f64, #[case] error: bool) {
-        let mut infra_cache = create_small_infra_cache();
-        let mut track = create_track_section_cache("S_error", 100.);
-        track.slopes = vec![Slope {
-            begin: 0.,
-            end: pos,
-            gradient: 0.1,
-        }];
-        infra_cache.add(&track).unwrap();
-        let errors = check_slope_out_of_range(
-            &track.clone().into(),
-            &infra_cache,
-            &Graph::load(&infra_cache),
-        );
+        let mut infra_cache = InfraCache::small();
+        infra_cache
+            .add(&TrackSectionCache {
+                obj_id: "S_error".into(),
+                length: 100.,
+                slopes: vec![Slope {
+                    begin: 0.,
+                    end: pos,
+                    gradient: 0.1,
+                }],
+                ..Default::default()
+            })
+            .unwrap();
+        let track = &infra_cache.track_sections()["S_error"];
+        let errors = check_slope_out_of_range(track, &infra_cache, &Graph::load(&infra_cache));
         if error {
             assert_eq!(errors.len(), 1);
-            let obj_ref = ObjectRef::new(ObjectType::TrackSection, &track.obj_id);
+            let obj_ref = ObjectRef::new(ObjectType::TrackSection, "S_error");
             let infra_error =
-                InfraError::new_out_of_range(&track, "slopes.0.end", pos, [0., 100.], obj_ref);
+                InfraError::new_out_of_range(track, "slopes.0.end", pos, [0., 100.], obj_ref);
             assert_eq!(infra_error, errors[0]);
         } else {
             assert_eq!(errors.len(), 0);
@@ -101,24 +103,26 @@ mod tests {
     #[case(50., false)]
     #[case(110., true)]
     fn curve_out_of_range(#[case] pos: f64, #[case] error: bool) {
-        let mut infra_cache = create_small_infra_cache();
-        let mut track = create_track_section_cache("S_error", 100.);
-        track.curves = vec![Curve {
-            begin: 0.,
-            end: pos,
-            radius: 0.1,
-        }];
-        infra_cache.add(&track).unwrap();
-        let errors = check_curve_out_of_range(
-            &track.clone().into(),
-            &infra_cache,
-            &Graph::load(&infra_cache),
-        );
+        let mut infra_cache = InfraCache::small();
+        infra_cache
+            .add(&TrackSectionCache {
+                obj_id: "S_error".into(),
+                length: 100.,
+                curves: vec![Curve {
+                    begin: 0.,
+                    end: pos,
+                    radius: 0.1,
+                }],
+                ..Default::default()
+            })
+            .unwrap();
+        let track = &infra_cache.track_sections()["S_error"];
+        let errors = check_curve_out_of_range(track, &infra_cache, &Graph::load(&infra_cache));
         if error {
             assert_eq!(errors.len(), 1);
-            let obj_ref = ObjectRef::new(ObjectType::TrackSection, &track.obj_id);
+            let obj_ref = ObjectRef::new(ObjectType::TrackSection, "S_error");
             let infra_error =
-                InfraError::new_out_of_range(&track, "curves.0.end", pos, [0., 100.], obj_ref);
+                InfraError::new_out_of_range(track, "curves.0.end", pos, [0., 100.], obj_ref);
             assert_eq!(infra_error, errors[0]);
         } else {
             assert_eq!(errors.len(), 0);

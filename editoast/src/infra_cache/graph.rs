@@ -98,9 +98,8 @@ mod tests {
 
     use super::Graph;
     use crate::infra_cache::InfraCache;
-    use crate::infra_cache::tests::create_small_infra_cache;
-    use crate::infra_cache::tests::create_track_endpoint;
     use schemas::infra::Endpoint;
+    use schemas::infra::TrackEndpoint;
     use schemas::primitives::Identifier;
 
     #[test]
@@ -112,14 +111,14 @@ mod tests {
 
     #[test]
     fn create_small_graph() {
-        let infra_cache = create_small_infra_cache();
+        let infra_cache = InfraCache::small();
         let graph = Graph::load(&infra_cache);
 
-        let track_a_end = create_track_endpoint(Endpoint::End, "A");
-        let track_b_begin = create_track_endpoint(Endpoint::Begin, "B");
-        let track_b_end = create_track_endpoint(Endpoint::End, "B");
-        let track_c_begin = create_track_endpoint(Endpoint::Begin, "C");
-        let track_d_begin = create_track_endpoint(Endpoint::Begin, "D");
+        let track_a_end = TrackEndpoint::new("A", Endpoint::End);
+        let track_b_begin = TrackEndpoint::new("B", Endpoint::Begin);
+        let track_b_end = TrackEndpoint::new("B", Endpoint::End);
+        let track_c_begin = TrackEndpoint::new("C", Endpoint::Begin);
+        let track_d_begin = TrackEndpoint::new("D", Endpoint::Begin);
 
         let link: Identifier = "LINK".into();
         let left: Identifier = "A_B1".into();
@@ -137,7 +136,7 @@ mod tests {
         for track in 'A'..='D' {
             for endpoint in [Endpoint::Begin, Endpoint::End] {
                 for group in [&link, &left, &right] {
-                    let track_endpoint = create_track_endpoint(endpoint, track.to_string());
+                    let track_endpoint = TrackEndpoint::new(track.to_string(), endpoint);
                     let branch = graph.get_neighbor(&track_endpoint, group);
                     let expected_branch = res.get(&(&track_endpoint, group)).copied();
                     assert_eq!(expected_branch, branch);
@@ -148,37 +147,37 @@ mod tests {
 
     #[test]
     fn get_switch() {
-        let infra_cache = create_small_infra_cache();
+        let infra_cache = InfraCache::small();
         let graph = Graph::load(&infra_cache);
 
-        let track_b_end = create_track_endpoint(Endpoint::End, "B");
+        let track_b_end = TrackEndpoint::new("B", Endpoint::End);
         let switch = graph.get_switch(&track_b_end).unwrap();
         assert_eq!(switch.obj_id, "switch".to_string());
 
-        let track_a_begin = create_track_endpoint(Endpoint::Begin, "A");
+        let track_a_begin = TrackEndpoint::new("A", Endpoint::Begin);
         assert!(graph.get_switch(&track_a_begin).is_none());
 
-        let track_a_end = create_track_endpoint(Endpoint::End, "A");
+        let track_a_end = TrackEndpoint::new("A", Endpoint::End);
         let link = graph.get_switch(&track_a_end).unwrap();
         assert_eq!(link.obj_id, "link".to_string());
     }
 
     #[test]
     fn get_neighbor_groups() {
-        let infra_cache = create_small_infra_cache();
+        let infra_cache = InfraCache::small();
         let graph = Graph::load(&infra_cache);
 
-        let track_b_end = create_track_endpoint(Endpoint::End, "B");
+        let track_b_end = TrackEndpoint::new("B", Endpoint::End);
         let groups = graph.get_neighbor_groups(&track_b_end);
         assert_eq!(groups.len(), 2);
         assert!(groups.contains(&&"A_B1".into()));
         assert!(groups.contains(&&"A_B2".into()));
 
-        let track_a_begin = create_track_endpoint(Endpoint::Begin, "A");
+        let track_a_begin = TrackEndpoint::new("A", Endpoint::Begin);
         let groups = graph.get_neighbor_groups(&track_a_begin);
         assert_eq!(groups.len(), 0);
 
-        let track_a_end = create_track_endpoint(Endpoint::End, "A");
+        let track_a_end = TrackEndpoint::new("A", Endpoint::End);
         let groups = graph.get_neighbor_groups(&track_a_end);
         assert_eq!(groups.len(), 1);
         assert!(groups.contains(&&"LINK".into()));

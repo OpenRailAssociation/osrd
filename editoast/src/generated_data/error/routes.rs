@@ -229,9 +229,8 @@ mod tests {
     use crate::generated_data::error::routes::check_release_detectors_ref;
     use crate::generated_data::error::routes::check_switches_directions_ref;
     use crate::infra_cache::Graph;
-    use crate::infra_cache::tests::create_detector_cache;
-    use crate::infra_cache::tests::create_route_cache;
-    use crate::infra_cache::tests::create_small_infra_cache;
+    use crate::infra_cache::InfraCache;
+    use crate::infra_cache::ObjectCache;
     use schemas::infra::Direction;
     use schemas::infra::Waypoint;
     use schemas::primitives::OSRDObject as _;
@@ -240,18 +239,20 @@ mod tests {
 
     #[test]
     fn invalid_ref_entry_point() {
-        let mut infra_cache = create_small_infra_cache();
-        let route = create_route_cache(
-            "ErrorRoute",
-            Waypoint::new_buffer_stop("BF_non_existing"),
-            Direction::StartToStop,
-            Waypoint::new_detector("D1"),
-            vec![],
-            Default::default(),
-        );
-        infra_cache.add(&route).unwrap();
+        let mut infra_cache = InfraCache::small();
+        let route: ObjectCache = infra_cache
+            .add_route(
+                "ErrorRoute",
+                Waypoint::new_buffer_stop("BF_non_existing"),
+                Direction::StartToStop,
+                Waypoint::new_detector("D1"),
+                vec![],
+                Default::default(),
+            )
+            .clone()
+            .into();
         let graph = Graph::load(&infra_cache);
-        let errors = check_entry_point_ref(&route.clone().into(), &infra_cache, &graph);
+        let errors = check_entry_point_ref(&route, &infra_cache, &graph);
         assert_eq!(1, errors.len());
         let obj_ref = ObjectRef::new(ObjectType::BufferStop, "BF_non_existing");
         let infra_error = InfraError::new_invalid_reference(&route, "entry_point", obj_ref);
@@ -260,18 +261,20 @@ mod tests {
 
     #[test]
     fn invalid_release_detector_ref() {
-        let mut infra_cache = create_small_infra_cache();
-        let route = create_route_cache(
-            "ErrorRoute",
-            Waypoint::new_buffer_stop("BF1"),
-            Direction::StartToStop,
-            Waypoint::new_detector("D1"),
-            vec!["Detector_non_existing".into()],
-            Default::default(),
-        );
-        infra_cache.add(&route).unwrap();
+        let mut infra_cache = InfraCache::small();
+        let route: ObjectCache = infra_cache
+            .add_route(
+                "ErrorRoute",
+                Waypoint::new_buffer_stop("BF1"),
+                Direction::StartToStop,
+                Waypoint::new_detector("D1"),
+                vec!["Detector_non_existing".into()],
+                Default::default(),
+            )
+            .clone()
+            .into();
         let graph = Graph::load(&infra_cache);
-        let errors = check_release_detectors_ref(&route.clone().into(), &infra_cache, &graph);
+        let errors = check_release_detectors_ref(&route, &infra_cache, &graph);
         assert_eq!(1, errors.len());
         let obj_ref = ObjectRef::new(ObjectType::Detector, "Detector_non_existing");
         let infra_error = InfraError::new_invalid_reference(&route, "release_detectors.0", obj_ref);
@@ -280,18 +283,20 @@ mod tests {
 
     #[test]
     fn invalid_ref_exit_point() {
-        let mut infra_cache = create_small_infra_cache();
-        let route = create_route_cache(
-            "ErrorRoute",
-            Waypoint::new_buffer_stop("BF1"),
-            Direction::StartToStop,
-            Waypoint::new_detector("Detector_non_existing"),
-            vec![],
-            Default::default(),
-        );
-        infra_cache.add(&route).unwrap();
+        let mut infra_cache = InfraCache::small();
+        let route: ObjectCache = infra_cache
+            .add_route(
+                "ErrorRoute",
+                Waypoint::new_buffer_stop("BF1"),
+                Direction::StartToStop,
+                Waypoint::new_detector("Detector_non_existing"),
+                vec![],
+                Default::default(),
+            )
+            .clone()
+            .into();
         let graph = Graph::load(&infra_cache);
-        let errors = check_exit_point_ref(&route.clone().into(), &infra_cache, &graph);
+        let errors = check_exit_point_ref(&route, &infra_cache, &graph);
         assert_eq!(1, errors.len());
         let obj_ref = ObjectRef::new(ObjectType::Detector, "Detector_non_existing");
         let infra_error = InfraError::new_invalid_reference(&route, "exit_point", obj_ref);
@@ -300,18 +305,20 @@ mod tests {
 
     #[test]
     fn invalid_switch_ref() {
-        let mut infra_cache = create_small_infra_cache();
-        let route = create_route_cache(
-            "ErrorRoute",
-            Waypoint::new_buffer_stop("BF1"),
-            Direction::StartToStop,
-            Waypoint::new_detector("D1"),
-            vec![],
-            [("no_switch".into(), "A_B1".into())].into(),
-        );
-        infra_cache.add(&route).unwrap();
+        let mut infra_cache = InfraCache::small();
+        let route: ObjectCache = infra_cache
+            .add_route(
+                "ErrorRoute",
+                Waypoint::new_buffer_stop("BF1"),
+                Direction::StartToStop,
+                Waypoint::new_detector("D1"),
+                vec![],
+                [("no_switch".into(), "A_B1".into())].into(),
+            )
+            .clone()
+            .into();
         let graph = Graph::load(&infra_cache);
-        let errors = check_switches_directions_ref(&route.clone().into(), &infra_cache, &graph);
+        let errors = check_switches_directions_ref(&route, &infra_cache, &graph);
         assert_eq!(1, errors.len());
         let obj_ref = ObjectRef::new(ObjectType::Switch, "no_switch");
         let infra_error =
@@ -321,18 +328,20 @@ mod tests {
 
     #[test]
     fn invalid_switch_group() {
-        let mut infra_cache = create_small_infra_cache();
-        let route = create_route_cache(
-            "ErrorRoute",
-            Waypoint::new_buffer_stop("BF1"),
-            Direction::StartToStop,
-            Waypoint::new_detector("D1"),
-            vec![],
-            [("switch".into(), "NO_GROUP".into())].into(),
-        );
-        infra_cache.add(&route).unwrap();
+        let mut infra_cache = InfraCache::small();
+        let route: ObjectCache = infra_cache
+            .add_route(
+                "ErrorRoute",
+                Waypoint::new_buffer_stop("BF1"),
+                Direction::StartToStop,
+                Waypoint::new_detector("D1"),
+                vec![],
+                [("switch".into(), "NO_GROUP".into())].into(),
+            )
+            .clone()
+            .into();
         let graph = Graph::load(&infra_cache);
-        let errors = check_switches_directions_ref(&route.clone().into(), &infra_cache, &graph);
+        let errors = check_switches_directions_ref(&route, &infra_cache, &graph);
         assert_eq!(1, errors.len());
         let infra_error = InfraError::new_invalid_group(
             &route,
@@ -345,19 +354,21 @@ mod tests {
 
     #[test]
     fn invalid_path_1() {
-        let mut infra_cache = create_small_infra_cache();
-        let route = create_route_cache(
-            "ErrorRoute",
-            Waypoint::new_detector("D1"),
-            Direction::StartToStop,
-            Waypoint::new_buffer_stop("BF3"),
-            vec![],
-            [("switch".into(), "A_B1".into())].into(), // Wrong direction
-        );
-        infra_cache.add(&route).unwrap();
+        let mut infra_cache = InfraCache::small();
+        let route: ObjectCache = infra_cache
+            .add_route(
+                "ErrorRoute",
+                Waypoint::new_detector("D1"),
+                Direction::StartToStop,
+                Waypoint::new_buffer_stop("BF3"),
+                vec![],
+                [("switch".into(), "A_B1".into())].into(), // Wrong direction
+            )
+            .clone()
+            .into();
         let graph = Graph::load(&infra_cache);
         let ctx = Default::default();
-        let (errors, _) = check_path(&route.clone().into(), &infra_cache, &graph, ctx);
+        let (errors, _) = check_path(&route, &infra_cache, &graph, ctx);
         assert_eq!(1, errors.len());
         let infra_error = InfraError::new_invalid_path(&route);
         assert_eq!(infra_error, errors[0]);
@@ -365,19 +376,21 @@ mod tests {
 
     #[test]
     fn invalid_path_2() {
-        let mut infra_cache = create_small_infra_cache();
-        let route = create_route_cache(
-            "ErrorRoute",
-            Waypoint::new_detector("D1"),
-            Direction::StopToStart, // Wrong direction
-            Waypoint::new_buffer_stop("BF3"),
-            vec![],
-            [("switch".into(), "A_B2".into())].into(),
-        );
-        infra_cache.add(&route).unwrap();
+        let mut infra_cache = InfraCache::small();
+        let route: ObjectCache = infra_cache
+            .add_route(
+                "ErrorRoute",
+                Waypoint::new_detector("D1"),
+                Direction::StopToStart, // Wrong direction
+                Waypoint::new_buffer_stop("BF3"),
+                vec![],
+                [("switch".into(), "A_B2".into())].into(),
+            )
+            .clone()
+            .into();
         let graph = Graph::load(&infra_cache);
         let ctx = Default::default();
-        let (errors, _) = check_path(&route.clone().into(), &infra_cache, &graph, ctx);
+        let (errors, _) = check_path(&route, &infra_cache, &graph, ctx);
         assert_eq!(1, errors.len());
         let infra_error = InfraError::new_invalid_path(&route);
         assert_eq!(infra_error, errors[0]);
@@ -385,19 +398,21 @@ mod tests {
 
     #[test]
     fn invalid_path_3() {
-        let mut infra_cache = create_small_infra_cache();
-        let route = create_route_cache(
-            "ErrorRoute",
-            Waypoint::new_detector("D1"),
-            Direction::StartToStop,
-            Waypoint::new_buffer_stop("BF2"), // Wrong exit point
-            vec![],
-            [("switch".into(), "A_B2".into())].into(),
-        );
-        infra_cache.add(&route).unwrap();
+        let mut infra_cache = InfraCache::small();
+        let route: ObjectCache = infra_cache
+            .add_route(
+                "ErrorRoute",
+                Waypoint::new_detector("D1"),
+                Direction::StartToStop,
+                Waypoint::new_buffer_stop("BF2"), // Wrong exit point
+                vec![],
+                [("switch".into(), "A_B2".into())].into(),
+            )
+            .clone()
+            .into();
         let graph = Graph::load(&infra_cache);
         let ctx = Default::default();
-        let (errors, _) = check_path(&route.clone().into(), &infra_cache, &graph, ctx);
+        let (errors, _) = check_path(&route, &infra_cache, &graph, ctx);
         assert_eq!(1, errors.len());
         let infra_error = InfraError::new_invalid_path(&route);
         assert_eq!(infra_error, errors[0]);
@@ -405,19 +420,21 @@ mod tests {
 
     #[test]
     fn invalid_path_4() {
-        let mut infra_cache = create_small_infra_cache();
-        let route = create_route_cache(
-            "ErrorRoute",
-            Waypoint::new_detector("D1"),
-            Direction::StartToStop,
-            Waypoint::new_detector("D1"),
-            vec![],
-            Default::default(),
-        );
-        infra_cache.add(&route).unwrap();
+        let mut infra_cache = InfraCache::small();
+        let route: ObjectCache = infra_cache
+            .add_route(
+                "ErrorRoute",
+                Waypoint::new_detector("D1"),
+                Direction::StartToStop,
+                Waypoint::new_detector("D1"),
+                vec![],
+                Default::default(),
+            )
+            .clone()
+            .into();
         let graph = Graph::load(&infra_cache);
         let ctx = Default::default();
-        let (errors, _) = check_path(&route.clone().into(), &infra_cache, &graph, ctx);
+        let (errors, _) = check_path(&route, &infra_cache, &graph, ctx);
         assert_eq!(1, errors.len());
         let infra_error = InfraError::new_invalid_path(&route);
         assert_eq!(infra_error, errors[0]);
@@ -425,46 +442,49 @@ mod tests {
 
     #[test]
     fn release_detector_out_of_path() {
-        let mut infra_cache = create_small_infra_cache();
-        let detector = create_detector_cache("D2", "B", 255.);
-        infra_cache.add(&detector).unwrap();
-        let route = create_route_cache(
-            "ErrorRoute",
-            Waypoint::new_buffer_stop("BF1"),
-            Direction::StartToStop,
-            Waypoint::new_detector("D1"),
-            vec!["D2".into()],
-            [("link".into(), "LINK".into())].into(),
-        );
-        infra_cache.add(&route).unwrap();
+        let mut infra_cache = InfraCache::small();
+        let detector = infra_cache.add_detector("D2", "B", 255.).get_ref();
+        let route: ObjectCache = infra_cache
+            .add_route(
+                "ErrorRoute",
+                Waypoint::new_buffer_stop("BF1"),
+                Direction::StartToStop,
+                Waypoint::new_detector("D1"),
+                vec!["D2".into()],
+                [("link".into(), "LINK".into())].into(),
+            )
+            .clone()
+            .into();
         let graph = Graph::load(&infra_cache);
         let ctx = Default::default();
-        let (errors, _) = check_path(&route.clone().into(), &infra_cache, &graph, ctx);
+        let (errors, _) = check_path(&route, &infra_cache, &graph, ctx);
         assert_eq!(1, errors.len());
         let infra_error =
-            InfraError::new_object_out_of_path(&route, "release_detectors.0", detector.get_ref());
+            InfraError::new_object_out_of_path(&route, "release_detectors.0", detector);
         assert_eq!(infra_error, errors[0]);
     }
 
     #[test]
     fn switch_out_of_path() {
-        let mut infra_cache = create_small_infra_cache();
-        let route = create_route_cache(
-            "ErrorRoute",
-            Waypoint::new_buffer_stop("BF1"),
-            Direction::StartToStop,
-            Waypoint::new_detector("D1"),
-            vec![],
-            [
-                ("link".into(), "LINK".into()),
-                ("switch".into(), "A_B2".into()),
-            ]
-            .into(),
-        );
-        infra_cache.add(&route).unwrap();
+        let mut infra_cache = InfraCache::small();
+        let route: ObjectCache = infra_cache
+            .add_route(
+                "ErrorRoute",
+                Waypoint::new_buffer_stop("BF1"),
+                Direction::StartToStop,
+                Waypoint::new_detector("D1"),
+                vec![],
+                [
+                    ("link".into(), "LINK".into()),
+                    ("switch".into(), "A_B2".into()),
+                ]
+                .into(),
+            )
+            .clone()
+            .into();
         let graph = Graph::load(&infra_cache);
         let ctx = Default::default();
-        let (errors, _) = check_path(&route.clone().into(), &infra_cache, &graph, ctx);
+        let (errors, _) = check_path(&route, &infra_cache, &graph, ctx);
         assert_eq!(1, errors.len());
         let infra_error = InfraError::new_object_out_of_path(
             &route,
@@ -476,7 +496,7 @@ mod tests {
 
     #[test]
     fn missing_routes() {
-        let infra_cache = create_small_infra_cache();
+        let infra_cache = InfraCache::small();
         let graph = Graph::load(&infra_cache);
         let ctx = Default::default();
         // Based on context the function should return an error for each track section
