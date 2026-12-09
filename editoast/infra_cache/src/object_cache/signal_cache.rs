@@ -9,12 +9,12 @@ use schemas::primitives::ObjectType;
 use serde::Deserialize;
 use serde::Serialize;
 
-use crate::infra_cache::Cache;
-use crate::infra_cache::ObjectCache;
+use crate::Cache;
+use crate::ObjectCache;
 use schemas::infra::LogicalSignal;
 use schemas::infra::Signal;
 
-#[derive(QueryableByName, Debug, Clone, Educe, Deserialize, Serialize)]
+#[derive(diesel::QueryableByName, Debug, Clone, Educe, Deserialize, Serialize)]
 #[educe(Hash, PartialEq)]
 pub struct SignalCache {
     #[diesel(sql_type = Text)]

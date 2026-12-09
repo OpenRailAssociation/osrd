@@ -34,11 +34,7 @@ impl InfraCache {
         &self.get_objects_by_type(object.get_type())[object.get_id()]
     }
 
-    pub(crate) fn add_track_section(
-        &mut self,
-        id: impl AsRef<str>,
-        length: f64,
-    ) -> &TrackSectionCache {
+    pub fn add_track_section(&mut self, id: impl AsRef<str>, length: f64) -> &TrackSectionCache {
         self.insert_fixture(&TrackSectionCache {
             obj_id: id.as_ref().into(),
             length,
@@ -47,7 +43,7 @@ impl InfraCache {
         .unwrap_track_section()
     }
 
-    pub(crate) fn add_signal(
+    pub fn add_signal(
         &mut self,
         id: impl AsRef<str>,
         track: impl AsRef<str>,
@@ -62,7 +58,7 @@ impl InfraCache {
         .unwrap_signal()
     }
 
-    pub(crate) fn add_detector(
+    pub fn add_detector(
         &mut self,
         id: impl AsRef<str>,
         track: impl AsRef<str>,
@@ -76,7 +72,7 @@ impl InfraCache {
         .unwrap_detector()
     }
 
-    pub(crate) fn add_buffer_stop(
+    pub fn add_buffer_stop(
         &mut self,
         id: impl AsRef<str>,
         track: impl AsRef<str>,
@@ -90,7 +86,7 @@ impl InfraCache {
         .unwrap_buffer_stop()
     }
 
-    pub(crate) fn add_operational_point(
+    pub fn add_operational_point(
         &mut self,
         id: impl AsRef<str>,
         track: impl AsRef<str>,
@@ -106,7 +102,7 @@ impl InfraCache {
         .unwrap_operational_point()
     }
 
-    pub(crate) fn add_speed_section(
+    pub fn add_speed_section(
         &mut self,
         id: impl AsRef<str>,
         track_ranges: Vec<(impl AsRef<str>, f64, f64)>,
@@ -133,7 +129,7 @@ impl InfraCache {
         .unwrap_speed_section()
     }
 
-    pub(crate) fn add_electrification(
+    pub fn add_electrification(
         &mut self,
         id: impl AsRef<str>,
         track_ranges: Vec<(impl AsRef<str>, f64, f64)>,
@@ -157,7 +153,7 @@ impl InfraCache {
         .unwrap_electrification()
     }
 
-    pub(crate) fn add_route(
+    pub fn add_route(
         &mut self,
         id: impl AsRef<str>,
         entry_point: Waypoint,
@@ -177,7 +173,7 @@ impl InfraCache {
         .unwrap_route()
     }
 
-    pub(crate) fn add_switch_type(
+    pub fn add_switch_type(
         &mut self,
         id: impl AsRef<str>,
         ports: Vec<Identifier>,
@@ -191,7 +187,7 @@ impl InfraCache {
         .unwrap_switch_type()
     }
 
-    pub(crate) fn add_switch(
+    pub fn add_switch(
         &mut self,
         id: impl Into<String>,
         ports: impl IntoIterator<Item = (impl Into<String>, TrackEndpoint)>,
@@ -208,7 +204,7 @@ impl InfraCache {
         .unwrap_switch()
     }
 
-    pub(crate) fn add_level_crossing(
+    pub fn add_level_crossing(
         &mut self,
         id: impl AsRef<str>,
         track: impl AsRef<str>,
@@ -233,7 +229,7 @@ impl InfraCache {
     /// ```
     ///
     /// No speed section, signal, operational point, or electrification.
-    pub(crate) fn small() -> Self {
+    pub fn small() -> Self {
         let mut infra_cache = Self::default();
 
         for id in 'A'..='D' {

@@ -14,10 +14,10 @@ mod track_section_cache;
 pub use buffer_stop_cache::BufferStopCache;
 pub use detector_cache::DetectorCache;
 pub use level_crossing_cache::LevelCrossingCache;
-#[cfg(test)]
+#[cfg(any(test, feature = "fixtures"))]
 pub use level_crossing_cache::LevelCrossingPartCache;
 pub use operational_point_cache::OperationalPointCache;
-#[cfg(test)]
+#[cfg(any(test, feature = "fixtures"))]
 pub use operational_point_cache::OperationalPointPartCache;
 pub use signal_cache::SignalCache;
 pub use switch_cache::SwitchCache;

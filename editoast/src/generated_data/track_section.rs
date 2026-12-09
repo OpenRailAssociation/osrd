@@ -17,8 +17,8 @@ use std::ops::DerefMut as _;
 use super::GeneratedData;
 use super::utils::InvolvedObjects;
 use crate::diesel::ExpressionMethods as _;
-use crate::infra_cache::InfraCache;
-use crate::infra_cache::operation::CacheOperation;
+use infra_cache::InfraCache;
+use infra_cache::operation::CacheOperation;
 
 pub struct TrackSectionLayer;
 

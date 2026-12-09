@@ -98,7 +98,7 @@ mod tests {
             .expect("Failed to create empty infra")
     }
 
-    #[derive(QueryableByName)]
+    #[derive(diesel::QueryableByName)]
     struct Count {
         #[diesel(sql_type = BigInt)]
         nb: i64,
@@ -117,10 +117,10 @@ mod tests {
                 let railjson_object = schemas::infra::InfraObject::$obj {
                     railjson: $obj::default(),
                 };
-                let result = crate::infra_cache::operation::create::apply_create_operation(&railjson_object, infra.id, &mut db_pool.get_ok()).await;
+                let result = crate::operation::create::apply_create_operation(&railjson_object, infra.id, &mut db_pool.get_ok()).await;
                 assert!(result.is_ok(), "Failed to create a {}", stringify!($obj));
 
-                let object_deletion: crate::infra_cache::operation::delete::DeleteOperation = railjson_object.get_ref().into();
+                let object_deletion: crate::operation::delete::DeleteOperation = railjson_object.get_ref().into();
                 let result = object_deletion.apply(infra.id, &mut db_pool.get_ok()).await;
                 assert!(result.is_ok(), "Failed to delete a {}", stringify!($obj));
 

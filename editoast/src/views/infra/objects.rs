@@ -162,10 +162,10 @@ mod tests {
     use serde_json::json;
 
     use crate::fixtures::create_empty_infra;
-    use crate::infra_cache::operation::create::apply_create_operation;
     use crate::views::infra::objects::ObjectQueryable;
     use crate::views::test_app;
     use crate::views::test_app::TestRequestExt as _;
+    use infra_cache::operation::create::apply_create_operation;
     use schemas::infra::Switch;
     use schemas::infra::SwitchType;
     use schemas::primitives::OSRDIdentified as _;

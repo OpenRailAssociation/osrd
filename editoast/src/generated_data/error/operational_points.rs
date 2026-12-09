@@ -1,9 +1,9 @@
 use super::NoContext;
 use crate::generated_data::error::ObjectErrorGenerator;
 use crate::generated_data::infra_error::InfraError;
-use crate::infra_cache::Graph;
-use crate::infra_cache::InfraCache;
-use crate::infra_cache::ObjectCache;
+use infra_cache::Graph;
+use infra_cache::InfraCache;
+use infra_cache::ObjectCache;
 use schemas::primitives::ObjectRef;
 use schemas::primitives::ObjectType;
 
@@ -61,9 +61,9 @@ pub fn check_op_parts(op: &ObjectCache, infra_cache: &InfraCache, _: &Graph) -> 
 mod tests {
     use super::InfraError;
     use super::check_op_parts;
-    use crate::infra_cache::Graph;
-    use crate::infra_cache::InfraCache;
-    use crate::infra_cache::ObjectCache;
+    use infra_cache::Graph;
+    use infra_cache::InfraCache;
+    use infra_cache::ObjectCache;
     use schemas::primitives::ObjectRef;
     use schemas::primitives::ObjectType;
 

@@ -1018,9 +1018,9 @@ pub mod tests {
     use crate::fixtures::create_timetable_with_train_schedule_set;
     use crate::fixtures::create_train_schedule_set;
     use crate::generated_data::InfraGeneratedData as _;
-    use crate::infra_cache::InfraCache;
     use crate::views::test_app;
     use crate::views::test_app::TestRequestExt as _;
+    use infra_cache::InfraCache;
     use models::scenario_timetable::ScenarioTimetable;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]

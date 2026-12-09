@@ -6,8 +6,8 @@ use schemas::primitives::ObjectType;
 use serde::Deserialize;
 use serde::Serialize;
 
-use crate::infra_cache::Cache;
-use crate::infra_cache::ObjectCache;
+use crate::Cache;
+use crate::ObjectCache;
 use schemas::infra::LevelCrossing;
 use schemas::infra::LevelCrossingPart;
 

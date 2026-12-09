@@ -6,7 +6,7 @@ use super::Fix;
 use super::new_ref_fix_delete_pair;
 use crate::generated_data::infra_error::InfraError;
 use crate::generated_data::infra_error::InfraErrorType;
-use crate::infra_cache::object_cache::DetectorCache;
+use infra_cache::object_cache::DetectorCache;
 use schemas::primitives::OSRDObject as _;
 use schemas::primitives::ObjectRef;
 use schemas::primitives::ObjectType;

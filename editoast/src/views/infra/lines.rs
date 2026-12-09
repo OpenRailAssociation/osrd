@@ -95,9 +95,9 @@ mod tests {
     use std::str::FromStr as _;
 
     use crate::fixtures::create_empty_infra;
-    use crate::infra_cache::operation::create::apply_create_operation;
     use crate::views::test_app;
     use crate::views::test_app::TestRequestExt as _;
+    use infra_cache::operation::create::apply_create_operation;
     use schemas::infra::TrackSection;
     use schemas::infra::TrackSectionExtensions;
     use schemas::primitives::BoundingBox;

@@ -73,7 +73,7 @@ pub mod tests {
                 let infra_object = schemas::infra::InfraObject::$obj {
                     railjson: $obj::default(),
                 };
-                let result = crate::infra_cache::operation::create::apply_create_operation(
+                let result = crate::operation::create::apply_create_operation(
                     &infra_object,
                     infra.id,
                     &mut db_pool.get_ok(),
