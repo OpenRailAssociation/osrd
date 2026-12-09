@@ -5,10 +5,10 @@ import { Blocked } from '@osrd-project/ui-icons';
 import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
 
-import type { TrainScheduleSet } from 'common/api/osrdEditoastApi';
 import { LoaderFill } from 'common/Loaders';
 import { getErrorMessage } from 'utils/error';
 
+import type { TrainScheduleSetTimetable } from '../Timetable/utils';
 import TrainScheduleSetCart from './TrainScheduleSetsCart';
 import TrainScheduleSetCatalog from './TrainScheduleSetsCatalog';
 import type { CartManagement, TrainScheduleSetImportType } from './types';
@@ -17,7 +17,7 @@ import useLoadCatalog from './useLoadCatalog';
 type TrainScheduleSetCatalogDialogueProps = {
   onCancel: () => void;
   onSubmit: (
-    data: Array<{ type: TrainScheduleSetImportType; trainScheduleSet: TrainScheduleSet }>
+    data: Array<{ type: TrainScheduleSetImportType; trainScheduleSet: TrainScheduleSetTimetable }>
   ) => void | Promise<void>;
 };
 

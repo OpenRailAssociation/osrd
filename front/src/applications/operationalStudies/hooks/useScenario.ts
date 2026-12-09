@@ -9,6 +9,7 @@ import { updateTrainIdUsedForProjection } from 'reducers/simulationResults';
 import { useAppDispatch } from 'store';
 import { parseNumber } from 'utils/strings';
 
+import { isSandbox } from '../views/Scenario/components/Timetable/utils';
 import useUrlOrStorageParam from './useUrlOrStorageParam';
 
 type SimulationParams = {
@@ -50,14 +51,13 @@ const useScenario = () => {
     scenario?.timetable_summaries.at(0);
   const sandboxId = currentTimetable ? sandboxIdByTimetableId[currentTimetable.id] : undefined;
 
-  const { currentData: trainScheduleSets } =
-    osrdEditoastApi.endpoints.getTimetableByIdTrainScheduleSets.useQuery(
-      currentTimetable
-        ? {
-            id: currentTimetable.id,
-          }
-        : skipToken
-    );
+  const { currentData: timetable } = osrdEditoastApi.endpoints.getTimetableById.useQuery(
+    currentTimetable
+      ? {
+          id: currentTimetable.id,
+        }
+      : skipToken
+  );
   const [postTimetable] = osrdEditoastApi.endpoints.postTimetable.useMutation();
   const [linkTrainscheduleSetToTimetable] =
     osrdEditoastApi.endpoints.putTimetableByIdInners.useMutation();
@@ -114,18 +114,18 @@ const useScenario = () => {
       }).unwrap();
     };
 
-    if (!trainScheduleSets || !currentTimetable) return;
+    if (!timetable || !currentTimetable) return;
 
-    const sandbox = trainScheduleSets.find((tss) => !tss.name);
+    const sandbox = timetable.inners.find(({ timetable: inner }) => isSandbox(inner));
 
     if (sandbox) {
-      saveSandboxId(currentTimetable.id, sandbox.timetable_id);
+      saveSandboxId(currentTimetable.id, sandbox.timetable.id);
       return;
     }
 
     void checkAndCreateSandbox(currentTimetable.id, currentTimetable.type);
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
-  }, [trainScheduleSets, currentTimetable?.id, currentTimetable?.type]);
+  }, [timetable, currentTimetable?.id, currentTimetable?.type]);
 
   return { scenario, timetable: currentTimetable, sandboxId };
 };

@@ -5,11 +5,12 @@ import { Blocked } from '@osrd-project/ui-icons';
 import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
 
-import type { TrainScheduleSet } from 'common/api/osrdEditoastApi';
 import { getErrorMessage } from 'utils/error';
 
+import type { TrainScheduleSetTimetable } from '../utils';
+
 type LocalCopyTrainScheduleSetDialogProps = {
-  trainScheduleSet: TrainScheduleSet;
+  trainScheduleSet: TrainScheduleSetTimetable;
   onCancel: () => void;
   onSubmit: () => Promise<void>;
 };

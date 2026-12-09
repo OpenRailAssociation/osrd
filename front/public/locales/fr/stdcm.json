@@ -334,8 +334,6 @@
     "generalStopInfo": "Ce point remarquable fait partie d’une gare d’arrêt général. La simulation marquera un arrêt de 1min.",
     "linkedTrain": {
       "anterior": "Sillon antérieur",
-      "error": "Erreur de sillons liés",
-      "noTrainScheduleSetFound": "Aucun paquet lié à cette grille horaire n'a été trouvé",
       "posterior": "Sillon postérieur"
     },
     "origin": "Origine",

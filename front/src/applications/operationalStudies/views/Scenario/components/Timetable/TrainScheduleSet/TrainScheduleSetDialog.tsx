@@ -6,13 +6,14 @@ import cx from 'classnames';
 import { noop } from 'lodash';
 
 import type { TrainScheduleSetFormData } from 'applications/operationalStudies/hooks/useScenarioTrainScheduleSet';
-import type { CatalogEntry, TrainScheduleSet } from 'common/api/osrdEditoastApi';
+import type { CatalogEntry } from 'common/api/osrdEditoastApi';
 import { getErrorMessage } from 'utils/error';
 
+import type { TrainScheduleSetTimetable } from '../utils';
 import TrainScheduleSetForm from './TrainScheduleSetForm';
 
 type TrainScheduleSetDialogProps = {
-  trainScheduleSet?: TrainScheduleSet;
+  trainScheduleSet?: TrainScheduleSetTimetable;
   onCancel: () => void;
   onSubmit: (data: TrainScheduleSetFormData) => Promise<void>;
   catalogEntries: CatalogEntry[];

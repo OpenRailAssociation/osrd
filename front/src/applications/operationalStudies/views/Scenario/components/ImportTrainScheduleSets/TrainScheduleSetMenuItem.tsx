@@ -4,10 +4,10 @@ import { PlusCircle, NoEntry, Broadcast, CheckCircle } from '@osrd-project/ui-ic
 import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
 
-import type { CartManagement, EnhancedTrainScheduleSet } from './types';
+import type { CartManagement, TrainScheduleSetWithTrainsCount } from './types';
 
 type TrainScheduleSetMenuItemProps = CartManagement & {
-  trainScheduleSet: EnhancedTrainScheduleSet;
+  trainScheduleSet: TrainScheduleSetWithTrainsCount;
   disabled?: boolean;
 };
 
@@ -67,7 +67,7 @@ const TrainScheduleSetMenuItem = ({
             {(cartImportType === 'reference' || disabled) && <Broadcast className="icon" />}
           </div>
           <div className="metadata">
-            {t('trainSchedulesCount', { count: trainScheduleSet.train_schedule_count })}
+            {t('trainSchedulesCount', { count: trainScheduleSet.train_schedules_count })}
           </div>
         </div>
       </div>

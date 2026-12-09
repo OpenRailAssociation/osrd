@@ -334,8 +334,6 @@
     "generalStopInfo": "This operational point is part of a general stop station. The simulation will stop for 1min.",
     "linkedTrain": {
       "anterior": "Anterior train",
-      "error": "Linked trains error",
-      "noTrainScheduleSetFound": "No train schedule sets found for the timetable",
       "posterior": "Posterior train"
     },
     "origin": "Origin",

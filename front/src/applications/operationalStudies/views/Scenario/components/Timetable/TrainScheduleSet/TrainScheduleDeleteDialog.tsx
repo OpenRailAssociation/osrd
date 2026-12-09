@@ -4,13 +4,14 @@ import { Button, Dialog } from '@osrd-project/ui-core';
 import { Blocked } from '@osrd-project/ui-icons';
 import cx from 'classnames';
 
-import type { TrainScheduleSet } from 'common/api/osrdEditoastApi';
 import { getErrorMessage } from 'utils/error';
 
+import type { TrainScheduleSetTimetable } from '../utils';
+
 type TrainScheduleDeleteDialogProps = {
-  trainScheduleSet: TrainScheduleSet;
+  trainScheduleSet: TrainScheduleSetTimetable;
   onCancel: () => void;
-  onDelete: (data: TrainScheduleSet) => Promise<void>;
+  onDelete: (data: TrainScheduleSetTimetable) => Promise<void>;
   labels: {
     title: string;
     texts: string[];

@@ -1,7 +1,6 @@
 import { useMemo, useState, useCallback, useEffect } from 'react';
 
 import { compact } from 'lodash';
-import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
 import type {
@@ -36,12 +35,10 @@ const toLinkedTrainExtremity = (
 };
 
 const useLinkedTrainSearch = () => {
-  const { t } = useTranslation('stdcm', { keyPrefix: 'trainPath.linkedTrain' });
   const dispatch = useAppDispatch();
 
   const [postSearch] = osrdEditoastApi.endpoints.postSearch.useLazyQuery();
-  const [getTrainScheduleSets] =
-    osrdEditoastApi.endpoints.getTimetableByIdTrainScheduleSets.useLazyQuery();
+  const [getTimetableById] = osrdEditoastApi.endpoints.getTimetableById.useLazyQuery();
 
   const infraId = useSelector(getStdcmInfraID);
   const timetableId = useSelector(getStdcmTimetableID);
@@ -108,14 +105,13 @@ const useLinkedTrainSearch = () => {
     setLinkedTrainResults([]);
 
     try {
-      // Fetch the train schedule sets linked to the timetable to search among them
-      const trainScheduleSets = await getTrainScheduleSets({ id: timetableId }).unwrap();
-      if (trainScheduleSets.length === 0) {
-        // should not happen
-        dispatch(setFailure({ name: t('error'), message: t('noTrainScheduleSetFound') }));
-        return;
-      }
-      const tssPayload = trainScheduleSets.map((tss) => ['=', ['timetable_id'], tss.timetable_id]);
+      // Fetch the timetables linked to the scenario timetable to search among them
+      const timetable = await getTimetableById({ id: timetableId }).unwrap();
+      const timetableIds = [
+        timetable.id,
+        ...timetable.inners.map(({ timetable: inner }) => inner.id),
+      ];
+      const timetablesPayload = timetableIds.map((id) => ['=', ['timetable_id'], id]);
 
       const startOfDay = new Date(linkedTrainDate);
       startOfDay.setHours(0, 0, 0, 0);
@@ -128,7 +124,7 @@ const useLinkedTrainSearch = () => {
           query: [
             'and',
             ['search', ['train_name'], trainNameInput],
-            ['or', ...tssPayload],
+            ['or', ...timetablesPayload],
             ['>=', ['start_time'], startOfDay.getTime()],
             ['<=', ['start_time'], endOfDay.getTime()],
           ],
@@ -175,11 +171,10 @@ const useLinkedTrainSearch = () => {
     postSearch,
     trainNameInput,
     timetableId,
-    getTrainScheduleSets,
+    getTimetableById,
     linkedTrainDate,
     getExtremityDetails,
     dispatch,
-    t,
   ]);
 
   const resetLinkedTrainSearch = () => {
