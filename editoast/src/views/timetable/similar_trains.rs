@@ -37,8 +37,8 @@ use serde::Deserialize;
 use serde::Serialize;
 use utoipa::ToSchema;
 
-use crate::generated_data::speed_limit_tags_config::SpeedLimitTagIds;
 use crate::views::DatabaseError;
+use crate::views::server::SPEED_LIMIT_TAGS;
 use crate::views::timetable::similar_trains::graph::AdvancementError;
 use crate::views::timetable::similar_trains::graph::AdvancementErrorKind;
 use crate::views::timetable::similar_trains::new_train::InvalidTrain;
@@ -174,7 +174,6 @@ pub(in crate::views) enum SimilarTrainsError {
 pub(in crate::views) async fn similar_trains(
     State(AppState {
         db_pool,
-        speed_limit_tag_ids,
         trains_traffic,
         ..
     }): State<AppState>,
@@ -194,7 +193,7 @@ pub(in crate::views) async fn similar_trains(
 
     // Step 1: input validation and preprocessing
     // ------------------------------------------
-    validate_rolling_stock_input(&mut conn, &rolling_stock, &speed_limit_tag_ids).await?;
+    validate_rolling_stock_input(&mut conn, &rolling_stock).await?;
 
     // Step 2: create a new train instance
     // -----------------------------------
@@ -366,7 +365,6 @@ async fn validate_rolling_stock_input(
         name,
         speed_limit_tag,
     }: &RollingStockCharacteristics,
-    speed_limit_tag_ids: &SpeedLimitTagIds,
 ) -> Result<(), SimilarTrainsError> {
     if let Some(name) = name
         && !RollingStock::exists(conn, name.clone()).await?
@@ -376,12 +374,11 @@ async fn validate_rolling_stock_input(
         });
     }
 
-    if speed_limit_tag
-        .as_ref()
-        .is_some_and(|tag| !speed_limit_tag_ids.contains(tag))
+    if let Some(tag) = speed_limit_tag
+        && !SPEED_LIMIT_TAGS.contains(&tag.as_str())
     {
         return Err(SimilarTrainsError::SpeedLimitNotFound {
-            speed_limit_tag: speed_limit_tag.as_ref().cloned().unwrap(),
+            speed_limit_tag: tag.clone(),
         });
     }
 
