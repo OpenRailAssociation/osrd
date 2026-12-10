@@ -19,6 +19,16 @@ export async function deleteProject(projectName: string): Promise<void> {
 }
 
 /**
+ * Delete a project by id, ignoring it if it was already deleted.
+ *
+ * @param projectId - The id of the project to delete.
+ * @returns {Promise<void>} - A promise that resolves when the project is deleted or if not found.
+ */
+export async function deleteProjectById(projectId: number): Promise<void> {
+  await deleteApiRequest(`/api/projects/${projectId}`, 'Failed to delete the project', true);
+}
+
+/**
  * Delete rolling stocks by their names if they exist.
  *
  * @param rollingStockNames - The list of rolling stock names to delete.

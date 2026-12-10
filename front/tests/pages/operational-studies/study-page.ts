@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { STUDY_URLS } from '../../assets/operation-studies/study-const';
+import type { ExpectedListing } from '../../utils';
 import type { StudyDetails } from '../../utils/types';
 import CommonPage from '../common-page';
 
@@ -35,6 +36,8 @@ class StudyPage extends CommonPage {
   private readonly deleteScenarioButton: Locator;
   private readonly confirmDeleteScenarioButton: Locator;
   private readonly studyConfirmDeleteButton: Locator;
+  private readonly scenariosFilterInput: Locator;
+  private readonly scenarioByName: (scenarioName: string) => Locator;
 
   constructor(page: Page) {
     super(page);
@@ -68,6 +71,8 @@ class StudyPage extends CommonPage {
     this.studyConfirmDeleteButton = page.getByTestId('confirm-delete-button');
     this.deleteScenarioButton = page.getByTestId('delete-scenario-button');
     this.confirmDeleteScenarioButton = page.getByTestId('confirm-delete-button');
+    this.scenariosFilterInput = page.getByTestId('scenarios-filter-input');
+    this.scenarioByName = (scenarioName) => page.getByTestId(scenarioName);
   }
 
   private getStudyByName(name: string): Locator {
@@ -86,7 +91,7 @@ class StudyPage extends CommonPage {
     return this.getScenarioCardLocator(scenarioName).getByTestId('scenario-trains-count');
   }
 
-  private async openStudyByName(studyName: string) {
+  async openStudyByName(studyName: string) {
     await expect(this.getStudyByName(studyName)).toBeVisible();
     await this.getStudyByName(studyName).click();
   }
@@ -127,6 +132,15 @@ class StudyPage extends CommonPage {
     await this.studyBusinessCodeInput.fill(businessCode);
     await this.studyBudgetInput.fill(budget);
     for (const tag of tags) await this.setTag(tag);
+  }
+
+  async searchScenariosAndCheckResults(query: string, listing: ExpectedListing) {
+    await this.searchAndCheckResults(
+      this.scenariosFilterInput,
+      query,
+      this.scenarioByName,
+      listing
+    );
   }
 
   async verifyStudyVisibility(studyName: string) {

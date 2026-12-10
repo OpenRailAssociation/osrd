@@ -3,6 +3,12 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { HOME_URLS } from '../assets/constants/homepage-const';
 import { getUserGrantText } from '../assets/constants/permission-const';
 import { logger } from '../logging-fixture';
+import {
+  expectListedItems,
+  type ExpectedListing,
+  filterItemsByName,
+  waitForApiResponse,
+} from '../utils';
 
 class CommonPage {
   readonly page: Page;
@@ -17,6 +23,12 @@ class CommonPage {
   private readonly error403: Locator;
   private readonly userGrant: (scope: Page | Locator) => Locator;
   private readonly grantDetailsButton: (scope: Page | Locator) => Locator;
+  private readonly addGrantSubjectButton: (scope: Page | Locator) => Locator;
+  private readonly grantSubjectSearchInput: (scope: Page | Locator) => Locator;
+  private readonly grantSubjectSearchItem: (scope: Page | Locator, subjectName: string) => Locator;
+  private readonly addGrantSubjectGrantSelect: (scope: Page | Locator) => Locator;
+  private readonly addGrantSubjectSubmitButton: (scope: Page | Locator) => Locator;
+  private readonly grantSubjectGrantSelect: (scope: Page | Locator, subjectName: string) => Locator;
   protected readonly uploadFileDropzone: Locator;
   protected readonly uploadFileSubmitButton: Locator;
 
@@ -33,6 +45,21 @@ class CommonPage {
     this.error403 = page.getByTestId('error-403');
     this.userGrant = (scope) => scope.getByTestId('grant-manager-user-grant');
     this.grantDetailsButton = (scope) => scope.getByTestId('grant-manager-details-button');
+    this.addGrantSubjectButton = (scope) => scope.getByTestId('grant-manager-add-subject-button');
+    this.grantSubjectSearchInput = (scope) => scope.getByTestId('add-subject-combobox-input');
+    this.grantSubjectSearchItem = (scope, subjectName) =>
+      filterItemsByName(scope.getByTestId('grant-manager-subject-search-item'), subjectName);
+    this.addGrantSubjectGrantSelect = (scope) =>
+      scope.getByTestId('grant-manager-add-subject-grant-select');
+    this.addGrantSubjectSubmitButton = (scope) =>
+      scope.getByTestId('grant-manager-add-subject-submit');
+    this.grantSubjectGrantSelect = (scope, subjectName) =>
+      scope
+        .getByTestId('grant-manager-subject')
+        .filter({
+          has: filterItemsByName(scope.getByTestId('grant-manager-subject-name'), subjectName),
+        })
+        .getByTestId('grant-manager-subject-grant-select');
     this.uploadFileDropzone = page.getByTestId('upload-file-modal-dropzone');
     this.uploadFileSubmitButton = page.getByTestId('upload-file-modal-download-button');
   }
@@ -96,6 +123,38 @@ class CommonPage {
   async expectUserGrantAndDetailsButton(grantLabel: string, scope: Page | Locator = this.page) {
     await expect(this.userGrant(scope)).toHaveText(getUserGrantText(grantLabel));
     await expect(this.grantDetailsButton(scope)).toBeVisible();
+  }
+
+  async addGrantToSubject(
+    subjectName: string,
+    grantLabel: string,
+    scope: Page | Locator = this.page
+  ) {
+    await this.grantDetailsButton(scope).click();
+    await this.addGrantSubjectButton(scope).click();
+    await this.grantSubjectSearchInput(scope).fill(subjectName);
+    await this.grantSubjectSearchItem(scope, subjectName).click();
+    const [grantValue] = await this.addGrantSubjectGrantSelect(scope).selectOption({
+      label: grantLabel,
+    });
+    await this.addGrantSubjectSubmitButton(scope).click();
+    await expect(this.grantSubjectGrantSelect(scope, subjectName)).toHaveValue(grantValue);
+  }
+
+  /**
+   * `notListed` should contain an item displayed before the search, so that its disappearance
+   * proves the filtered list is rendered before the other missing items are checked.
+   */
+  protected async searchAndCheckResults(
+    filterInput: Locator,
+    query: string,
+    itemByName: (name: string) => Locator,
+    listing: ExpectedListing
+  ) {
+    const searchResponse = waitForApiResponse(this.page, '/api/search', 'POST');
+    await filterInput.fill(query);
+    await searchResponse;
+    await expectListedItems(itemByName, listing);
   }
 
   async waitForLoaderToDisappear({ timeout }: { timeout?: number } = {}): Promise<void> {

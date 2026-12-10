@@ -15,7 +15,6 @@ import test from '../page-object-fixture';
 import type InfraEditorPage from '../pages/infra-editor/infra-editor-page';
 import type InfraSelectorModal from '../pages/infra-editor/infra-selector-modal';
 import { generateUniqueName } from '../utils';
-import { deleteApiRequest } from '../utils/api-utils';
 import {
   cloneTestInfra,
   deleteInfraIfExists,
@@ -24,6 +23,7 @@ import {
 } from '../utils/infra-utils';
 import { addGrants } from '../utils/permission-utils';
 import { createScenarioOwnedBy } from '../utils/setup-utils';
+import { deleteProjectById } from '../utils/teardown-utils';
 
 test.describe('Infrastructure permissions', { tag: ['@infra-editor', '@permissions'] }, () => {
   let infraId: number;
@@ -84,7 +84,7 @@ test.describe('Infrastructure permissions', { tag: ['@infra-editor', '@permissio
 
   test.afterEach(async ({ page }) => {
     await page.close();
-    await Promise.all(createdProjectIds.map((id) => deleteApiRequest(`/api/projects/${id}`)));
+    await Promise.all(createdProjectIds.map(deleteProjectById));
     const clonedInfras = await Promise.all(clonedInfraNames.map(findInfraByName));
     const clonedInfraIds = clonedInfras.flatMap((infra) => (infra ? [infra.id] : []));
     await Promise.all([...createdInfraIds, ...clonedInfraIds].map(deleteInfraIfExists));
@@ -147,7 +147,7 @@ test.describe('Infrastructure permissions', { tag: ['@infra-editor', '@permissio
     });
 
     await test.step('Check the new train is valid and its simulation results are displayed', async () => {
-      await scenarioTimetableSection.verifyUniqueTrainIsValid();
+      await scenarioTimetableSection.verifyTrainIsValidByName(RESTRICTED_READER_TRAIN_NAME);
       await scenarioTimetableSection.selectUniqueTrainModel();
       await opSimulationResultPage.verifySimulationResultsVisibility();
     });

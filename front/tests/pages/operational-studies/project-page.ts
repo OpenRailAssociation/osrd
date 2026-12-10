@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { PROJECT_URLS } from '../../assets/operation-studies/project-const';
+import { expectListedItems, type ExpectedListing } from '../../utils';
 import { cleanText } from '../../utils/data-normalizer';
 import type { ProjectDetails } from '../../utils/types';
 import HomePage from '../home-page';
@@ -23,6 +24,9 @@ class ProjectPage extends HomePage {
   private readonly projectDeleteButton: Locator;
   private readonly createProjectButton: Locator;
   private readonly projectConfirmDeleteButton: Locator;
+  private readonly projectsFilterInput: Locator;
+  private readonly studiesFilterInput: Locator;
+  private readonly studyByName: (studyName: string) => Locator;
 
   constructor(page: Page) {
     super(page);
@@ -43,6 +47,9 @@ class ProjectPage extends HomePage {
     this.updateConfirmButton = page.getByTestId('update-project');
     this.projectDeleteButton = page.getByTestId('delete-project');
     this.projectConfirmDeleteButton = page.getByTestId('confirm-delete-button');
+    this.projectsFilterInput = page.getByTestId('projects-filter-input');
+    this.studiesFilterInput = page.getByTestId('studies-filter-input');
+    this.studyByName = (studyName) => page.getByTestId(studyName);
   }
 
   private getProjectByName(name: string): Locator {
@@ -73,6 +80,24 @@ class ProjectPage extends HomePage {
     await this.page.goto(PROJECT_URLS.list);
     await expect(this.page).toHaveURL(PROJECT_URLS.list);
     await expect(this.addProjectButton).toBeVisible();
+  }
+
+  async openProjectListAndCheckProjects(listing: ExpectedListing) {
+    await this.page.goto(PROJECT_URLS.list);
+    await expectListedItems((name) => this.getProjectByName(name), listing);
+  }
+
+  async searchProjectsAndCheckResults(query: string, listing: ExpectedListing) {
+    await this.searchAndCheckResults(
+      this.projectsFilterInput,
+      query,
+      (name) => this.getProjectByName(name),
+      listing
+    );
+  }
+
+  async searchStudiesAndCheckResults(query: string, listing: ExpectedListing) {
+    await this.searchAndCheckResults(this.studiesFilterInput, query, this.studyByName, listing);
   }
 
   async createProject(details: ProjectDetails) {

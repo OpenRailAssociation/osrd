@@ -11,7 +11,7 @@ import type {
   Study,
 } from 'common/api/osrdEditoastApi';
 
-import { E2E_USERS, type E2EUser } from '../assets/constants/permission-const';
+import { E2E_GROUP, E2E_USERS, type E2EUser } from '../assets/constants/permission-const';
 import {
   dualModeRollingStockName,
   electricRollingStockName,
@@ -255,6 +255,8 @@ export async function createDataForTests(): Promise<void> {
       addGrants('infra', mediumInfra.id, [
         { subject: E2E_USERS.stdcmOnly, grant: 'RESTRICTED_READER' },
         { subject: E2E_USERS.projectOutsider, grant: 'READER' },
+        { subject: E2E_USERS.projectMember, grant: 'RESTRICTED_READER' },
+        { subject: E2E_GROUP, grant: 'RESTRICTED_READER' },
         { subject: E2E_USERS.limited, grant: 'RESTRICTED_READER' },
         { subject: E2E_USERS.stranger, grant: 'RESTRICTED_READER' },
         { subject: E2E_USERS.reader, grant: 'RESTRICTED_READER' },
@@ -262,6 +264,7 @@ export async function createDataForTests(): Promise<void> {
       addGrants('rolling_stock', allRollingStockIds, [
         { subject: E2E_USERS.stdcmOnly, grant: 'READER' },
         { subject: E2E_USERS.projectOutsider, grant: 'READER' },
+        { subject: E2E_USERS.projectMember, grant: 'RESTRICTED_READER' },
         { subject: E2E_USERS.limited, grant: 'RESTRICTED_READER' },
       ]),
     ]);
