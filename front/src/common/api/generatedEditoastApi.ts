@@ -6273,6 +6273,14 @@ export type CoreEtcsBrakingCurvesResponse = {
 export type Version = {
   git_describe: string | null;
 };
+export type EditoastWorkScheduleNameAlreadyUsed = {
+  context: {
+    name: string;
+  };
+  message: string;
+  status: 400;
+  type: "editoast:work_schedule:name_already_used";
+};
 export type WorkScheduleItemForm = {
   end_date_time: string;
   obj_id: string;
@@ -6289,6 +6297,14 @@ export type WorkSchedule = {
   track_ranges: TrackRange[];
   work_schedule_group_id: number;
   work_schedule_type: WorkScheduleType;
+};
+export type EditoastWorkScheduleWorkScheduleGroupNotFound = {
+  context: {
+    id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:work_schedule:work_schedule_group_not_found";
 };
 export type Intersection = {
   /** Distance of the end of the intersection relative to the beginning of the path */
