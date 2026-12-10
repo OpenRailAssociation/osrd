@@ -2171,47 +2171,6 @@ class EditoastUnexpectedJoinError(BaseModel):
     )
 
 
-class EditoastWorkScheduleErrorDatabase(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None, Field(title="EditoastWorkScheduleErrorDatabaseContext")
-    ] = None
-    message: StrictStr
-    status: Literal[500] = 500
-    type: Literal["editoast:work_schedule:Database"] = "editoast:work_schedule:Database"
-
-
-class EditoastWorkScheduleErrorNameAlreadyUsedContext(BaseModel):
-    name: StrictStr
-
-
-class EditoastWorkScheduleErrorNameAlreadyUsed(BaseModel):
-    context: Annotated[
-        EditoastWorkScheduleErrorNameAlreadyUsedContext | None,
-        Field(title="EditoastWorkScheduleErrorNameAlreadyUsedContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:work_schedule:NameAlreadyUsed"] = (
-        "editoast:work_schedule:NameAlreadyUsed"
-    )
-
-
-class EditoastWorkScheduleErrorWorkScheduleGroupNotFoundContext(BaseModel):
-    id: StrictInt
-
-
-class EditoastWorkScheduleErrorWorkScheduleGroupNotFound(BaseModel):
-    context: Annotated[
-        EditoastWorkScheduleErrorWorkScheduleGroupNotFoundContext | None,
-        Field(title="EditoastWorkScheduleErrorWorkScheduleGroupNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:work_schedule:WorkScheduleGroupNotFound"] = (
-        "editoast:work_schedule:WorkScheduleGroupNotFound"
-    )
-
-
 class EffortCurve(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -5011,6 +4970,42 @@ class EditoastValkeyPool(BaseModel):
     type: Literal["editoast:valkey:pool"] = "editoast:valkey:pool"
 
 
+class EditoastWorkScheduleNameAlreadyUsedContext(BaseModel):
+    name: StrictStr
+
+
+class EditoastWorkScheduleNameAlreadyUsed(BaseModel):
+    """
+    Name '{name}' already used
+    """
+
+    context: Annotated[
+        EditoastWorkScheduleNameAlreadyUsedContext,
+        Field(title="EditoastWorkScheduleNameAlreadyUsedContext"),
+    ]
+    message: StrictStr
+    status: Literal[400] = 400
+    type: Literal["editoast:work_schedule:name_already_used"] = (
+        "editoast:work_schedule:name_already_used"
+    )
+
+
+class EditoastWorkScheduleWorkScheduleGroupNotFound(BaseModel):
+    """
+    Work schedule group '{id}' not found
+    """
+
+    context: Annotated[
+        dict[str, Any],
+        Field(title="EditoastWorkScheduleWorkScheduleGroupNotFoundContext"),
+    ]
+    message: StrictStr
+    status: Literal[404] = 404
+    type: Literal["editoast:work_schedule:work_schedule_group_not_found"] = (
+        "editoast:work_schedule:work_schedule_group_not_found"
+    )
+
+
 class ErrorResponse(BaseModel):
     detail: StrictStr
     """
@@ -5547,9 +5542,6 @@ class EditoastError(
         | EditoastTrainScheduleErrorSimulationFailed
         | EditoastTrainScheduleErrorTimetableNotFound
         | EditoastUnexpectedJoinError
-        | EditoastWorkScheduleErrorDatabase
-        | EditoastWorkScheduleErrorNameAlreadyUsed
-        | EditoastWorkScheduleErrorWorkScheduleGroupNotFound
     ]
 ):
     root: Annotated[
@@ -5674,10 +5666,7 @@ class EditoastError(
         | EditoastTrainScheduleErrorRollingStockNotFound
         | EditoastTrainScheduleErrorSimulationFailed
         | EditoastTrainScheduleErrorTimetableNotFound
-        | EditoastUnexpectedJoinError
-        | EditoastWorkScheduleErrorDatabase
-        | EditoastWorkScheduleErrorNameAlreadyUsed
-        | EditoastWorkScheduleErrorWorkScheduleGroupNotFound,
+        | EditoastUnexpectedJoinError,
         Field(discriminator="type"),
     ]
     """

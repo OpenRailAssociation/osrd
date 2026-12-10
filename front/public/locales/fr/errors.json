@@ -353,9 +353,8 @@
       "Url": "Url invalide '{{url}}'"
     },
     "work_schedule": {
-      "Database": "Erreur interne (base de données)",
-      "NameAlreadyUsed": "Un groupe de planches travaux avec le nom '{{name}}' existe déjà",
-      "WorkScheduleGroupNotFound": "Le groupe de planche travaux avec l'id {{id}} n'existe pas"
+      "name_already_used": "Un groupe de planches travaux avec le nom '{{name}}' existe déjà",
+      "work_schedule_group_not_found": "Le groupe de planche travaux avec l'id {{id}} n'existe pas"
     }
   },
   "pageNotFound": "La page que vous recherchez n'existe pas."

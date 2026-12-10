@@ -352,9 +352,8 @@
       "Url": "Invalid url '{{url}}'"
     },
     "work_schedule": {
-      "Database": "Internal error (database)",
-      "NameAlreadyUsed": "A group of work schedules with '{{name}}' already exists",
-      "WorkScheduleGroupNotFound": "No such work schedule group with id '{{id}}'"
+      "name_already_used": "A group of work schedules with '{{name}}' already exists",
+      "work_schedule_group_not_found": "No such work schedule group with id '{{id}}'"
     }
   },
   "pageNotFound": "The page you are looking for does not exist."
