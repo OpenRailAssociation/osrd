@@ -583,8 +583,12 @@ const SpaceTimeChartWrapper = ({
     }
 
     if (!isZoomAtDefault) {
+      // Reset the X zoom to it's default value
       handleXZoom(timeScaleToZoomValue(DEFAULT_ZOOM_MS_PER_PX), xPosition);
     }
+
+    // Reset the Y zoom
+    manchetteProps.resetZoom();
   }, [
     hourlyTimetableDuration,
     spaceTimeChartProps.xOffset,
@@ -592,6 +596,7 @@ const SpaceTimeChartWrapper = ({
     setTimeOrigin,
     isZoomAtDefault,
     handleXZoom,
+    manchetteProps,
   ]);
 
   const isResetButtonDisabled =
