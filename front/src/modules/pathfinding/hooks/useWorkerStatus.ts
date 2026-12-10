@@ -29,12 +29,6 @@ export default function useWorkerStatus({
     }
   );
 
-  const [prevInfraId, setPrevInfraId] = useState(infraId);
-  if (infraId !== prevInfraId) {
-    setPrevInfraId(infraId);
-    setShouldPoll(true);
-  }
-
   if (shouldPoll) {
     switch (workerStatus) {
       case 'READY':
@@ -45,6 +39,8 @@ export default function useWorkerStatus({
       default:
         break;
     }
+  } else if (workerStatus === 'NOT_READY') {
+    setShouldPoll(true);
   }
 
   return workerStatus;
