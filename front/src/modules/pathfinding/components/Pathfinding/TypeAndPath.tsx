@@ -129,7 +129,8 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
 
   const isInvalid = useMemo(() => opList.some((op) => !op.name && op.main_code !== ''), [opList]);
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
     if (infraId && opList.length > 0) {
       const pathSteps: PathStep[] = opList
         .filter((op) => op.main_code !== '')
@@ -219,10 +220,11 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
   }, [debouncedInputText, opList]);
 
   return (
-    <div
+    <form
       className="type-and-path mb-2 quick-entry-visual"
       style={{ minWidth: `${monospaceOneCharREMWidth * inputText.length + 5.5}rem` }}
       data-testid="type-and-path-container"
+      onSubmit={handleSubmit}
     >
       <div className="input-wrapper">
         <div className="d-flex align-items-center">
@@ -245,10 +247,9 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
           </div>
           <button
             className="btn btn-success"
-            type="button"
+            type="submit"
             aria-label={t('launchPathFinding')}
             title={t('launchPathFinding')}
-            onClick={handleSubmit}
             disabled={isInvalid || opList.length < 2}
             data-testid="submit-search-by-main-code"
           >
@@ -280,7 +281,7 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
           </div>
         </div>
       )}
-    </div>
+    </form>
   );
 };
 
