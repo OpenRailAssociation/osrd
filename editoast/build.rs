@@ -4,11 +4,11 @@ use std::fs;
 use std::path::PathBuf;
 
 const SPEED_LIMIT_TAGS_CONFIG: &str =
-    include_str!("../assets/static_resources/speed_limit_tags.yml");
+    include_str!("../assets/static_resources/speed_limit_tags.json");
 
 fn main() {
     let tags: BTreeMap<String, serde::de::IgnoredAny> =
-        serde_norway::from_str(SPEED_LIMIT_TAGS_CONFIG)
+        serde_json::from_str(SPEED_LIMIT_TAGS_CONFIG)
             .expect("cannot read or parse speed_limit_tags.yml");
     let ids: Vec<_> = tags.into_keys().collect();
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());

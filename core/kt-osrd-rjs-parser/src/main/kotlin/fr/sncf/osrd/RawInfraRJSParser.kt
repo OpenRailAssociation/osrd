@@ -1,6 +1,5 @@
 package fr.sncf.osrd
 
-import com.charleskorn.kaml.Yaml
 import com.google.common.primitives.Doubles
 import fr.sncf.osrd.geom.LineString
 import fr.sncf.osrd.railjson.schema.common.graph.EdgeDirection
@@ -32,10 +31,11 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
 import mu.KotlinLogging
 
 val logger = KotlinLogging.logger {}
-private const val SPEED_LIMIT_TAGS_RESOURCE_PATH = "speed_limit_tags.yml"
+private const val SPEED_LIMIT_TAGS_RESOURCE_PATH = "speed_limit_tags.json"
 
 private fun parseLineString(rjsLineString: RJSLineString?): LineString? {
     if (rjsLineString == null) return null
@@ -680,7 +680,7 @@ fun EdgeEndpoint.toEndpoint(): Endpoint {
 }
 
 @Serializable
-data class YamlSpeedLimitTagDescriptor(@SerialName("fallback_list") val fallbackList: List<String>)
+data class JsonSpeedLimitTagDescriptor(@SerialName("fallback_list") val fallbackList: List<String>)
 
 fun parseSpeedLimitTags(builder: RawInfraBuilder) {
     val resourceURL =
@@ -689,8 +689,8 @@ fun parseSpeedLimitTags(builder: RawInfraBuilder) {
                 "can't find speedLimitTags resource $SPEED_LIMIT_TAGS_RESOURCE_PATH",
             )
     val speedLimitTagDescriptors =
-        Yaml.default.decodeFromString(
-            MapSerializer(String.serializer(), YamlSpeedLimitTagDescriptor.serializer()),
+        Json.decodeFromString(
+            MapSerializer(String.serializer(), JsonSpeedLimitTagDescriptor.serializer()),
             resourceURL.readText(),
         )
 
