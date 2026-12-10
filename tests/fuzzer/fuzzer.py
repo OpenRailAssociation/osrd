@@ -162,26 +162,33 @@ def get_infra(editoast_url: str, infra_name: str, session: Session) -> int:
 
 def create_scenario(editoast_url: str, infra_id: int, session: Session) -> Scenario:
     # Create the timetable
-    r = _post_with_timeout(
-        session, editoast_url + "/timetable/", json={"type": "CALENDAR"}
+    r = _raise_if_error(
+        _post_with_timeout(
+            session, editoast_url + "/timetable/", json={"type": "CALENDAR"}
+        )
     )
     timetable_id = r.json()["id"]
-    r = _post_with_timeout(
-        session,
-        editoast_url + "/train_schedule_sets/",
-        json={
-            "catalog_entry_id": None,
-            "name": None,
-            "published": False,
-            "description": "",
-            "type": "CALENDAR",
-        },
+    r = _raise_if_error(
+        _post_with_timeout(
+            session,
+            editoast_url + "/timetable/",
+            json={
+                "is_train_schedule_set": True,
+                "catalog_entry_id": None,
+                "name": None,
+                "published": False,
+                "description": "",
+                "type": "CALENDAR",
+            },
+        )
     )
     train_schedule_set_id = r.json()["id"]
-    _resp = _post_with_timeout(
-        session,
-        editoast_url + "/timetable/{timetable_id}/train_schedule_sets/",
-        json=[train_schedule_set_id],
+    _raise_if_error(
+        _put_with_timeout(
+            session,
+            editoast_url + f"/timetable/{timetable_id}/inners/",
+            json={"inner_timetable_ids": [train_schedule_set_id]},
+        )
     )
     return Scenario(-1, -1, -1, infra_id, timetable_id, train_schedule_set_id)
 
@@ -331,8 +338,7 @@ def _test_new_train(
     schedule_payload = _make_payload_schedule(path, rolling_stock_name)
     r = _post_with_timeout(
         session,
-        editoast_url
-        + f"/train_schedule_sets/{scenario.train_schedule_set}/train_schedules/",
+        editoast_url + f"/timetable/{scenario.train_schedule_set}/train_schedules/",
         json=schedule_payload,
     )
     if r.status_code // 100 != 2:
@@ -641,26 +647,33 @@ def _reset_timetable(
     )
 
     # Create a timetable
-    r = _post_with_timeout(
-        session, editoast_url + "/timetable/", json={"type": "CALENDAR"}
+    r = _raise_if_error(
+        _post_with_timeout(
+            session, editoast_url + "/timetable/", json={"type": "CALENDAR"}
+        )
     )
     timetable_id = r.json()["id"]
-    r = _post_with_timeout(
-        session,
-        editoast_url + "/train_schedule_sets/",
-        json={
-            "catalog_entry_id": None,
-            "name": None,
-            "published": False,
-            "description": "",
-            "type": "CALENDAR",
-        },
+    r = _raise_if_error(
+        _post_with_timeout(
+            session,
+            editoast_url + "/timetable/",
+            json={
+                "is_train_schedule_set": True,
+                "catalog_entry_id": None,
+                "name": None,
+                "published": False,
+                "description": "",
+                "type": "CALENDAR",
+            },
+        )
     )
     train_schedule_set_id = r.json()["id"]
-    _resp = _post_with_timeout(
-        session,
-        editoast_url + f"/timetable/{timetable_id}/train_schedule_sets",
-        json=[train_schedule_set_id],
+    _raise_if_error(
+        _put_with_timeout(
+            session,
+            editoast_url + f"/timetable/{timetable_id}/inners/",
+            json={"inner_timetable_ids": [train_schedule_set_id]},
+        )
     )
     return Scenario(
         scenario.project,
@@ -738,6 +751,10 @@ def _post_with_timeout(session: Session, *args, **kwargs) -> Response:
     return _request_with_timeout("post", session, *args, **kwargs)
 
 
+def _put_with_timeout(session: Session, *args, **kwargs) -> Response:
+    return _request_with_timeout("put", session, *args, **kwargs)
+
+
 def _get_with_timeout(session: Session, *args, **kwargs) -> Response:
     return _request_with_timeout("get", session, *args, **kwargs)
 
@@ -755,6 +772,8 @@ def _request_with_timeout(
             return session.get(*args, timeout=_TIMEOUT, **kwargs)
         elif request_type == "delete":
             return session.delete(*args, timeout=_TIMEOUT, **kwargs)
+        elif request_type == "put":
+            return session.put(*args, timeout=_TIMEOUT, **kwargs)
         else:
             raise ValueError(f"Unsupported request type {request_type}")
     except Timeout:
