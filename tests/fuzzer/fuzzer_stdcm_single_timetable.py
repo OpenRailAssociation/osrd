@@ -218,7 +218,8 @@ def _test_stdcm(
                 trace_id=trace_id,
             )
         data = get_stdcm_completed_data(r)
-        if data is None or data["status"] not in EXPECTED_VALID_STDCM_RESULTS:
+        if data is None or data.get("status") not in EXPECTED_VALID_STDCM_RESULTS:
+            print(f"test FAILED: {None if data is None else data.get('status')}")
             raise STDCMException(
                 error=data or "stream ended without a 'completed' event",
                 status_code=r.status_code,

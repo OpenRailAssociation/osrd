@@ -393,7 +393,8 @@ def _test_stdcm(
             prelude=prelude,
         )
     data = get_stdcm_completed_data(r)
-    if data is None or data["status"] not in EXPECTED_VALID_STDCM_RESULTS:
+    if data is None or data.get("status") not in EXPECTED_VALID_STDCM_RESULTS:
+        print(f"test FAILED: {None if data is None else data.get('status')}")
         _make_error(
             _ErrorType.STDCM,
             r,
