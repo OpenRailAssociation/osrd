@@ -60,7 +60,9 @@
     },
     "cache_operation": {
       "DuplicateIdsProvided": "{{obj_type}} {{obj_id}}: ein Duplikat existiert bereits",
-      "ObjectNotFound": "{{obj_type}} {{obj_id}} konnte nirgends im Infrastruktur-Cache gefunden werden"
+      "ObjectNotFound": "{{obj_type}} {{obj_id}} konnte nirgends im Infrastruktur-Cache gefunden werden",
+      "duplicate_ids_provided": "{{obj_type}} {{obj_id}}: ein Duplikat existiert bereits",
+      "object_not_found": "{{obj_type}} {{obj_id}} konnte nirgends im Infrastruktur-Cache gefunden werden"
     },
     "catalog_entry": {
       "not_found": "Katalogeintrag '{{catalog_entry_id}}' nicht gefunden"
@@ -179,7 +181,7 @@
       "not_found": "Projekt '{{project_id}}' nicht gefunden"
     },
     "railjson": {
-      "UnsupportedVersion": "Nicht unterstützte RailJSON-Version"
+      "unsupported_version": "Nicht unterstützte RailJSON-Version"
     },
     "rollingstocks": {
       "BasePowerClassEmpty": "Die Standard-Leistungsklasse darf nicht leer sein",

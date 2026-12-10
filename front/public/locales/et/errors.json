@@ -68,7 +68,9 @@
     },
     "cache_operation": {
       "DuplicateIdsProvided": "{{obj_type}} {{obj_id}}: duplikaat on juba olemas",
-      "ObjectNotFound": "Objekti {{obj_type}} {{obj_id}} ei leitud taristu vahemälust"
+      "ObjectNotFound": "Objekti {{obj_type}} {{obj_id}} ei leitud taristu vahemälust",
+      "duplicate_ids_provided": "{{obj_type}} {{obj_id}}: duplikaat on juba olemas",
+      "object_not_found": "Objekti {{obj_type}} {{obj_id}} ei leitud taristu vahemälust"
     },
     "catalog_entry": {
       "not_found": "Kataloogikirjet '{{catalog_entry_id}}' ei leitud"
@@ -189,7 +191,7 @@
       "NotFound": "Projekti '{{project_id}}' ei leitud"
     },
     "railjson": {
-      "UnsupportedVersion": "RailJSON-i versioon ei ole toetatud"
+      "unsupported_version": "RailJSON-i versioon ei ole toetatud"
     },
     "rollingstocks": {
       "BasePowerClassEmpty": "Baasvõimsusklass on tühi sõne",

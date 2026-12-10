@@ -39,7 +39,8 @@
       "MissingErrorObject": "No se pudo encontrar el objeto del error"
     },
     "cache_operation": {
-      "DuplicateIdsProvided": "{{obj_type}} {{obj_id}}: ya existe un duplicado"
+      "DuplicateIdsProvided": "{{obj_type}} {{obj_id}}: ya existe un duplicado",
+      "duplicate_ids_provided": "{{obj_type}} {{obj_id}}: ya existe un duplicado"
     },
     "core": {
       "pathfinding": {
@@ -89,7 +90,7 @@
       "not_found": "No se pudo encontrar el proyecto «{{project_id}}»"
     },
     "railjson": {
-      "UnsupportedVersion": "Versión de railjson no admitida"
+      "unsupported_version": "Versión de railjson no admitida"
     },
     "rollingstocks": {
       "Database": "Error interno (base de datos)"

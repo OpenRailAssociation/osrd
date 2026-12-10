@@ -1351,23 +1351,6 @@ class EditoastPathfindingViewErrorsStartingTrackLocationNotFound(BaseModel):
     )
 
 
-class EditoastRailJsonErrorUnsupportedVersionContext(BaseModel):
-    actual: StrictStr
-    expected: StrictStr
-
-
-class EditoastRailJsonErrorUnsupportedVersion(BaseModel):
-    context: Annotated[
-        EditoastRailJsonErrorUnsupportedVersionContext | None,
-        Field(title="EditoastRailJsonErrorUnsupportedVersionContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:railjson:UnsupportedVersion"] = (
-        "editoast:railjson:UnsupportedVersion"
-    )
-
-
 class EditoastRollingStockErrorBasePowerClassEmpty(BaseModel):
     context: Annotated[
         dict[str, Any] | None,
@@ -3902,6 +3885,48 @@ class EditoastAuthorizerForbidden(BaseModel):
     type: Literal["editoast:authorizer:forbidden"] = "editoast:authorizer:forbidden"
 
 
+class EditoastCacheOperationDuplicateIdsProvidedContext(BaseModel):
+    obj_id: StrictStr
+    obj_type: StrictStr
+
+
+class EditoastCacheOperationDuplicateIdsProvided(BaseModel):
+    """
+    {obj_type} '{obj_id}', a duplicate already exists
+    """
+
+    context: Annotated[
+        EditoastCacheOperationDuplicateIdsProvidedContext,
+        Field(title="EditoastCacheOperationDuplicateIdsProvidedContext"),
+    ]
+    message: StrictStr
+    status: Literal[400] = 400
+    type: Literal["editoast:cache_operation:duplicate_ids_provided"] = (
+        "editoast:cache_operation:duplicate_ids_provided"
+    )
+
+
+class EditoastCacheOperationObjectNotFoundContext(BaseModel):
+    obj_id: StrictStr
+    obj_type: StrictStr
+
+
+class EditoastCacheOperationObjectNotFound(BaseModel):
+    """
+    {obj_type} '{obj_id}', could not be found anywhere in the infrastructure cache
+    """
+
+    context: Annotated[
+        EditoastCacheOperationObjectNotFoundContext,
+        Field(title="EditoastCacheOperationObjectNotFoundContext"),
+    ]
+    message: StrictStr
+    status: Literal[404] = 404
+    type: Literal["editoast:cache_operation:object_not_found"] = (
+        "editoast:cache_operation:object_not_found"
+    )
+
+
 class EditoastCatalogEntryNotFoundContext(BaseModel):
     catalog_entry_id: StrictInt
 
@@ -4247,6 +4272,27 @@ class EditoastProjectNotFound(BaseModel):
     message: StrictStr
     status: Literal[404] = 404
     type: Literal["editoast:project:not_found"] = "editoast:project:not_found"
+
+
+class EditoastRailjsonUnsupportedVersionContext(BaseModel):
+    actual: StrictStr
+    expected: StrictStr
+
+
+class EditoastRailjsonUnsupportedVersion(BaseModel):
+    """
+    Unsupported railjson version '{actual}'. Should be {expected}.
+    """
+
+    context: Annotated[
+        EditoastRailjsonUnsupportedVersionContext,
+        Field(title="EditoastRailjsonUnsupportedVersionContext"),
+    ]
+    message: StrictStr
+    status: Literal[400] = 400
+    type: Literal["editoast:railjson:unsupported_version"] = (
+        "editoast:railjson:unsupported_version"
+    )
 
 
 class EditoastRoundTripsDuplicateTrainIds(BaseModel):
@@ -5438,7 +5484,6 @@ class EditoastError(
         | EditoastPathfindingViewErrorsEndingTrackLocationNotFound
         | EditoastPathfindingViewErrorsInvalidNumberOfPaths
         | EditoastPathfindingViewErrorsStartingTrackLocationNotFound
-        | EditoastRailJsonErrorUnsupportedVersion
         | EditoastRollingStockErrorBasePowerClassEmpty
         | EditoastRollingStockErrorCannotCreateCompoundImage
         | EditoastRollingStockErrorCannotReadImage
@@ -5555,7 +5600,6 @@ class EditoastError(
         | EditoastPathfindingViewErrorsEndingTrackLocationNotFound
         | EditoastPathfindingViewErrorsInvalidNumberOfPaths
         | EditoastPathfindingViewErrorsStartingTrackLocationNotFound
-        | EditoastRailJsonErrorUnsupportedVersion
         | EditoastRollingStockErrorBasePowerClassEmpty
         | EditoastRollingStockErrorCannotCreateCompoundImage
         | EditoastRollingStockErrorCannotReadImage

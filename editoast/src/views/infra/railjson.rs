@@ -8,29 +8,51 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::http::header;
 use axum::response::IntoResponse;
-use editoast_derive::EditoastError;
+use derive_more::From;
+use editoast_derive::ViewError;
 use enum_map::EnumMap;
 use futures::future::try_join_all;
 use schemas::infra::RailJson;
 use serde::Deserialize;
 use serde::Serialize;
 use strum::IntoEnumIterator as _;
+use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::authentication;
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-use crate::error::Result;
 use crate::generated_data::InfraGeneratedData as _;
 use crate::infra_cache::InfraCache;
-use crate::views::AuthorizationError;
-use crate::views::infra::InfraApiError;
+use crate::views::AuthorizerError;
+use crate::views::DatabaseError;
+use crate::views::OpenFgaError;
+use crate::views::infra::CacheOperationError;
 use crate::views::infra::InfraIdParam;
+use crate::views::infra::InfraNotFound;
 use authz::authorizers::SystemAuthorizer;
 use models::Infra;
 use models::prelude::*;
 use schemas::primitives::ObjectType;
+
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum GetRailJsonError {
+    #[error(transparent)]
+    InfraNotFound(
+        #[from]
+        #[view_error]
+        InfraNotFound,
+    ),
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
 
 /// Serialize an infra
 #[editoast_derive::route]
@@ -40,25 +62,24 @@ use schemas::primitives::ObjectType;
     params(InfraIdParam),
     responses(
         (status = 200,  description = "The infra in railjson format", body = RailJson),
-        (status = 404, description = "The infra was not found"),
+        GetRailJsonError,
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_railjson(
     Path(infra): Path<InfraIdParam>,
     State(AppState {
         db_pool, openfga, ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, GetRailJsonError> {
     let infra_id = infra.infra_id;
     let infra_meta = Infra::retrieve_or_fail(db_pool.get().await?, infra_id, || {
-        InfraApiError::NotFound { infra_id }
+        GetRailJsonError::from(InfraNotFound { infra_id })
     })
     .await?;
 
     v2::infra_privilege_check(authz::Infra(infra_id), authz::InfraPrivilege::CanRead)
-        .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
+        .run::<AuthorizerError, _>(&authn_state.authorizer(&openfga))
         .await?;
 
     let futures: Vec<_> = ObjectType::iter()
@@ -66,8 +87,7 @@ pub(in crate::views) async fn get_railjson(
         .map(|(object_type, conn_future)| async move {
             let conn = &mut conn_future.await?;
             let railjson_data = Infra::get_railjson(conn, infra_id, &object_type).await?;
-            #[expect(deprecated, reason = "ViewError migration is ongoing")]
-            let result: Result<_> = Ok((object_type, railjson_data));
+            let result: Result<_, DatabaseError> = Ok((object_type, railjson_data));
             result
         })
         .collect();
@@ -148,24 +168,37 @@ pub(in crate::views) struct PostRailjsonResponse {
     pub infra: i64,
 }
 
-#[derive(Debug, derive_more::From, thiserror::Error, EditoastError)]
-#[editoast_error(base_id = "railjson")]
-pub enum RailJsonError {
+#[derive(Debug, derive_more::From, thiserror::Error, ViewError)]
+#[view_error(path = railjson)]
+pub enum PostRailJsonError {
     #[error("Unsupported railjson version '{actual}'. Should be {expected}.")]
+    #[view_error(status = BAD_REQUEST, context)]
     UnsupportedVersion { actual: String, expected: String },
     #[error(transparent)]
-    #[editoast_error(forward)]
-    Database(models::Error),
+    InfraNotFound(
+        #[from]
+        #[view_error]
+        InfraNotFound,
+    ),
+    #[error(transparent)]
+    #[from(crate::infra_cache::CacheOperationError)]
+    CacheOperation(#[view_error] CacheOperationError),
+    #[error(transparent)]
+    #[from(fga::client::Error, authz::authorizers::Error)]
+    OpenFga(#[view_error] OpenFgaError),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
-impl From<models::railjson::RailJsonError> for RailJsonError {
+impl From<models::railjson::RailJsonError> for PostRailJsonError {
     fn from(err: models::railjson::RailJsonError) -> Self {
         use models::railjson::RailJsonError as ModelsRailJsonError;
         match err {
             ModelsRailJsonError::UnsupportedVersion { actual, expected } => {
-                RailJsonError::UnsupportedVersion { actual, expected }
+                PostRailJsonError::UnsupportedVersion { actual, expected }
             }
-            ModelsRailJsonError::Database(e) => RailJsonError::Database(e),
+            ModelsRailJsonError::Database(e) => PostRailJsonError::from(e),
         }
     }
 }
@@ -179,10 +212,9 @@ impl From<models::railjson::RailJsonError> for RailJsonError {
     request_body = RailJson,
     responses(
         (status = 201,  description = "The imported infra id", body = inline(PostRailjsonResponse)),
-        (status = 404, description = "The infra was not found"),
+        PostRailJsonError,
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn post_railjson(
     State(AppState {
         db_pool,
@@ -195,14 +227,14 @@ pub(in crate::views) async fn post_railjson(
     Extension(authn_state): Extension<authentication::State>,
     Query(params): Query<PostRailjsonQueryParams>,
     Json(railjson): Json<RailJson>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, PostRailJsonError> {
     let mut conn = db_pool.get().await?;
     let mut infra = Infra::changeset()
         .name(params.name.clone())
         .last_railjson_version()
         .persist(railjson, &mut conn)
         .await
-        .map_err(RailJsonError::from)?;
+        .map_err(PostRailJsonError::from)?;
 
     if let authentication::State::Authenticated { user, .. } = &authn_state {
         let Ok(()) = v2::infra_set_grant(
@@ -219,7 +251,7 @@ pub(in crate::views) async fn post_railjson(
     infra
         .bump_version(&mut conn)
         .await
-        .map_err(|_| InfraApiError::NotFound { infra_id: infra.id })?;
+        .map_err(|_| PostRailJsonError::from(InfraNotFound { infra_id: infra.id }))?;
     if params.generate_data {
         let infra_cache = InfraCache::get_or_load(
             &mut conn,

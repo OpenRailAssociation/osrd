@@ -68,7 +68,9 @@
     },
     "cache_operation": {
       "DuplicateIdsProvided": "{{obj_type}} {{obj_id}} : un doublon existe déjà",
-      "ObjectNotFound": "{{obj_type}} {{obj_id}} n'a pu être trouvé nulle part dans le cache de l'infrastructure"
+      "ObjectNotFound": "{{obj_type}} {{obj_id}} n'a pu être trouvé nulle part dans le cache de l'infrastructure",
+      "duplicate_ids_provided": "{{obj_type}} {{obj_id}} : un doublon existe déjà",
+      "object_not_found": "{{obj_type}} {{obj_id}} n'a pu être trouvé nulle part dans le cache de l'infrastructure"
     },
     "catalog_entry": {
       "not_found": "Entrée de catalogue '{{catalog_entry_id}}' non trouvée"
@@ -189,7 +191,7 @@
       "not_found": "Projet '{{project_id}}' non trouvé"
     },
     "railjson": {
-      "UnsupportedVersion": "Version de railjson non supportée"
+      "unsupported_version": "Version de railjson non supportée"
     },
     "rollingstocks": {
       "BasePowerClassEmpty": "La classe de puissance par défaut ne peut être vide",

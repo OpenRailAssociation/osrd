@@ -68,7 +68,9 @@
     },
     "cache_operation": {
       "DuplicateIdsProvided": "{{obj_type}} {{obj_id}} : a duplicate already exists",
-      "ObjectNotFound": "{{obj_type}} {{obj_id}} could not be found anywhere in the infrastructure cache"
+      "ObjectNotFound": "{{obj_type}} {{obj_id}} could not be found anywhere in the infrastructure cache",
+      "duplicate_ids_provided": "{{obj_type}} {{obj_id}} : a duplicate already exists",
+      "object_not_found": "{{obj_type}} {{obj_id}} could not be found anywhere in the infrastructure cache"
     },
     "catalog_entry": {
       "not_found": "Catalog entry '{{catalog_entry_id}}' could not be found"
@@ -188,7 +190,7 @@
       "not_found": "Project '{{project_id}}', could not be found"
     },
     "railjson": {
-      "UnsupportedVersion": "Unsupported railjson version"
+      "unsupported_version": "Unsupported railjson version"
     },
     "rollingstocks": {
       "BasePowerClassEmpty": "Base power class is an empty string",

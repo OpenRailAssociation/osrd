@@ -68,7 +68,9 @@
     },
     "cache_operation": {
       "DuplicateIdsProvided": "{{obj_type}} {{obj_id}}：已存在重複項目",
-      "ObjectNotFound": "在基礎設施快取的所有位置中皆找不到 {{obj_type}} {{obj_id}}"
+      "ObjectNotFound": "在基礎設施快取的所有位置中皆找不到 {{obj_type}} {{obj_id}}",
+      "duplicate_ids_provided": "{{obj_type}} {{obj_id}}：已存在重複項目",
+      "object_not_found": "在基礎設施快取的所有位置中皆找不到 {{obj_type}} {{obj_id}}"
     },
     "catalog_entry": {
       "not_found": "找不到目錄項目「{{catalog_entry_id}}」"
@@ -181,7 +183,7 @@
       "not_found": "找不到專案「{{project_id}}」"
     },
     "railjson": {
-      "UnsupportedVersion": "不支援的 railjson 版本"
+      "unsupported_version": "不支援的 railjson 版本"
     },
     "rollingstocks": {
       "BasePowerClassEmpty": "基準動力等級不得為空字串（或「基準動力等級為空字串」）",

@@ -65,7 +65,9 @@
     },
     "cache_operation": {
       "DuplicateIdsProvided": "{{obj_type}} {obj_id}}: esiste di già un duplicato",
-      "ObjectNotFound": "{{obj_type}} {{obj_id}} non è stato trovato da nessuna parte nella cache dell'infrastruttura"
+      "ObjectNotFound": "{{obj_type}} {{obj_id}} non è stato trovato da nessuna parte nella cache dell'infrastruttura",
+      "duplicate_ids_provided": "{{obj_type}} {obj_id}}: esiste di già un duplicato",
+      "object_not_found": "{{obj_type}} {{obj_id}} non è stato trovato da nessuna parte nella cache dell'infrastruttura"
     },
     "catalog_entry": {
       "Database": "Errore interno (database)",
@@ -178,7 +180,7 @@
       "not_found": "Il progetto '{{project_id}}' non è stato trovato"
     },
     "railjson": {
-      "UnsupportedVersion": "Versione railjson non supportata"
+      "unsupported_version": "Versione railjson non supportata"
     },
     "rollingstocks": {
       "BasePowerClassEmpty": "La classe di potenza base è una stringa vuota",
