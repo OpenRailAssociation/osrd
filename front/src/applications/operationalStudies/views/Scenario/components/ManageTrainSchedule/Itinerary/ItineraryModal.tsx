@@ -298,9 +298,9 @@ const ItineraryModal = ({
     setSubmitAttempted(false);
   }, []);
 
-  const [subFormHasErrorsByStepKey, setSubFormHasErrorsByStepKey] = useState<
-    Record<string, boolean>
-  >({});
+  const [subFormHasErrorsByStepKey, setSubFormHasErrorsByStepKey] = useState<Map<string, boolean>>(
+    new Map()
+  );
 
   const [categoryWarning, setCategoryWarning] = useState<string | undefined>(undefined);
   const [rollingStockMessage, setRollingStockMessage] = useState<string | undefined>(undefined);
@@ -402,7 +402,7 @@ const ItineraryModal = ({
     forcedCh?: string | null
   ) => {
     const chosenSecondaryCode = chooseSecondaryCodeForSuggestion(stepKey, suggestion, forcedCh);
-    setSubFormHasErrorsByStepKey((prev) => ({ ...prev, [stepKey]: false }));
+    setSubFormHasErrorsByStepKey((prev) => new Map(prev).set(stepKey, false));
     pendingStepKeyRef.current = stepKey;
     confirmedStepKeyRef.current = stepKey;
 
@@ -807,7 +807,7 @@ const ItineraryModal = ({
 
   const submitItinerary = async (trainType?: EditingTrainType) => {
     const hasSubFormErrors = pathSteps.some(
-      ({ key }) => expandedStepKeys.includes(key) && subFormHasErrorsByStepKey[key]
+      ({ key }) => expandedStepKeys.includes(key) && subFormHasErrorsByStepKey.get(key)
     );
     if (hasSubFormErrors) return;
 
@@ -1116,10 +1116,9 @@ const ItineraryModal = ({
                       isCustomOpStep={isCreatedCustomOpLocation(pathStep.location)}
                       onSubFormNameChange={(name) => setUnknownOpName(pathStep.key, name)}
                       onSubFormHasErrors={(hasErrors) => {
-                        setSubFormHasErrorsByStepKey((prev) => ({
-                          ...prev,
-                          [pathStep.key]: hasErrors,
-                        }));
+                        setSubFormHasErrorsByStepKey((prev) =>
+                          new Map(prev).set(pathStep.key, hasErrors)
+                        );
                       }}
                       onOpBlur={() => {
                         // If the user focuses out on an input with a valid op, we display the last valid op of this input (or empty)
@@ -1175,7 +1174,8 @@ const ItineraryModal = ({
                         i === 0 ? false : expandedStepKeys.includes(pathSteps[i - 1].key)
                       }
                       onSubFormToggled={() => {
-                        if (isSubFormExpanded && subFormHasErrorsByStepKey[pathStep.key]) return;
+                        if (isSubFormExpanded && subFormHasErrorsByStepKey.get(pathStep.key))
+                          return;
                         setExpandedStepKeys(
                           isSubFormExpanded
                             ? expandedStepKeys.filter((key) => key !== pathStep.key)

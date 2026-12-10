@@ -16,10 +16,6 @@ type PathStepSubFormFieldsProps = {
   isOpValid: boolean;
 };
 
-type DomesticFieldsExtraProps = {
-  isCustomOpStep: boolean;
-};
-
 export type OnCustomOpCreation = (
   name: string,
   opRef: DomesticOperationalPointReference,
@@ -49,15 +45,15 @@ const DomesticFields = ({
   findExistingOp,
   onSubFormHasErrors,
   subFormRef,
-}: PathStepSubFormFieldsProps &
-  DomesticFieldsExtraProps & {
-    operationalPoint: DomesticOperationalPointReference | undefined;
-    name: string;
-    onCustomOpCreation: OnCustomOpCreation;
-    findExistingOp: FindExistingOp;
-    onSubFormHasErrors: OnSubFormHasErrors;
-    subFormRef: RefObject<HTMLDivElement | null>;
-  }) => {
+}: PathStepSubFormFieldsProps & {
+  isCustomOpStep: boolean;
+  operationalPoint: DomesticOperationalPointReference | undefined;
+  name: string;
+  onCustomOpCreation: OnCustomOpCreation;
+  findExistingOp: FindExistingOp;
+  onSubFormHasErrors: OnSubFormHasErrors;
+  subFormRef: RefObject<HTMLDivElement | null>;
+}) => {
   const { t } = useTranslation('operational-studies', {
     keyPrefix: 'manageTrainSchedule.itineraryModal',
   });
