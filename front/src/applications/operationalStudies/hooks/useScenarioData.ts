@@ -129,7 +129,7 @@ function computeMovedTrainSchedule(
 const useScenarioData = () => {
   const dispatch = useAppDispatch();
 
-  const { scenario, infraId, timetableId, workerStatus, timetableType } = useScenarioContext();
+  const { scenario, infraId, timetableId, timetableType } = useScenarioContext();
   const isHourlyTimetable = timetableType === 'HOURLY';
 
   const [trainSchedules, setTrainSchedules] = useState<TrainScheduleResponse[]>();
@@ -247,10 +247,10 @@ const useScenarioData = () => {
 
   // first load of the summaries
   useEffect(() => {
-    if (trainSchedules && workerStatus === 'READY' && simulatedTrainsById.size === 0) {
+    if (trainSchedules && simulatedTrainsById.size === 0) {
       simulateTrainSchedules(trainSchedules);
     }
-  }, [trainSchedules, workerStatus, simulatedTrainsById, simulateTrainSchedules]);
+  }, [trainSchedules, simulatedTrainsById, simulateTrainSchedules]);
 
   const broadcastChannel = useRef<BroadcastChannel>(null);
 
