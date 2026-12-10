@@ -468,6 +468,7 @@ const Editor = () => {
                     key={id}
                     type="button"
                     title={label}
+                    data-testid={`editor-action-${id}`}
                     className={cx('editor-btn', 'btn-rounded', {
                       active: isActive && isActive(extendedContext),
                     })}
@@ -489,7 +490,10 @@ const Editor = () => {
             })}
           </div>
           {/* we hide the panel instead of conditionally rendering it to be able to keep the information of the selected object inside the url*/}
-          <div className={cx('panel-container', { hidden: !showPanelContainer })}>
+          <div
+            className={cx('panel-container', { hidden: !showPanelContainer })}
+            data-testid="infra-editor-panel"
+          >
             <button
               type="button"
               className="panel-container-collapse-button"
@@ -498,7 +502,10 @@ const Editor = () => {
               <ChevronLeft />
             </button>
             {!userCanEditInfra && (
-              <div className="infra-editor-warning-banner bg-yellow">
+              <div
+                className="infra-editor-warning-banner bg-yellow"
+                data-testid="infra-editor-readonly-banner"
+              >
                 {t('Editor.infra-errors.infra-readonly')}
               </div>
             )}
