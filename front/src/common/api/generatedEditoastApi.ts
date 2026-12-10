@@ -3447,6 +3447,53 @@ export type Infra = {
   railjson_version: string;
   version: number;
 };
+export type EditoastRailjsonUnsupportedVersion = {
+  context: {
+    actual: string;
+    expected: string;
+  };
+  message: string;
+  status: 400;
+  type: "editoast:railjson:unsupported_version";
+};
+export type EditoastCacheOperationDuplicateIdsProvided = {
+  context: {
+    obj_id: string;
+    obj_type: string;
+  };
+  message: string;
+  status: 400;
+  type: "editoast:cache_operation:duplicate_ids_provided";
+};
+export type EditoastInfraNotFound = {
+  context: {
+    infra_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:infra:not_found";
+};
+export type EditoastCacheOperationObjectNotFound = {
+  context: {
+    obj_id: string;
+    obj_type: string;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:cache_operation:object_not_found";
+};
+export type EditoastValkeyInternal = {
+  context: object;
+  message: string;
+  status: 500;
+  type: "editoast:valkey:internal";
+};
+export type EditoastValkeyPool = {
+  context: object;
+  message: string;
+  status: 500;
+  type: "editoast:valkey:pool";
+};
 export type BufferStopSncfExtension = {
   kp: string;
 };
@@ -4125,14 +4172,6 @@ export type EditoastAuthorizerForbidden = {
   status: 403;
   type: "editoast:authorizer:forbidden";
 };
-export type EditoastInfraNotFound = {
-  context: {
-    infra_id: number;
-  };
-  message: string;
-  status: 404;
-  type: "editoast:infra:not_found";
-};
 export type EditoastCore = {
   context: object;
   message: string;
@@ -4349,18 +4388,6 @@ export type EditoastLayersViewNotFound = {
   message: string;
   status: 404;
   type: "editoast:layers:view_not_found";
-};
-export type EditoastValkeyInternal = {
-  context: object;
-  message: string;
-  status: 500;
-  type: "editoast:valkey:internal";
-};
-export type EditoastValkeyPool = {
-  context: object;
-  message: string;
-  status: 500;
-  type: "editoast:valkey:pool";
 };
 export type PositiveDuration = string;
 export type LightModeEffortCurves = {
