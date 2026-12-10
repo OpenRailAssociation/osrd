@@ -262,6 +262,11 @@ fun buildFinalEnvelope(
     allowanceType: RJSAllowanceDistribution,
     scheduledPoints: List<SimulationScheduleItem>,
 ): Envelope {
+    if (scheduledPoints.none { it.arrival != null }) {
+        // Not computing an extra envelope when there's no scheduled point
+        // avoids adding an extra +-time_step error tolerance caused by margin binary search
+        return provisionalEnvelope
+    }
     fun getEnvelopeTimeAt(offset: Offset<PhysicsPath>): Double {
         return provisionalEnvelope.interpolateDepartureFromClamp(offset.meters)
     }
