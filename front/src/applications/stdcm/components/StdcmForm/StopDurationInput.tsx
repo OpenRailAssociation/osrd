@@ -68,7 +68,12 @@ const StopDurationInput = ({ pathStep }: StopDurationInputProps) => {
         type="text"
         label={t('trainPath.stopFor')}
         onChange={(e) => {
-          setStopDuration(e.target.value);
+          const value = e.target.value;
+          // The stop time is expressed in whole minutes: reject anything that is
+          // not a plain integer so the value never needs rounding.
+          if (/^\d*$/.test(value)) {
+            setStopDuration(value);
+          }
         }}
         value={stopDuration}
         trailingContent="minutes"
