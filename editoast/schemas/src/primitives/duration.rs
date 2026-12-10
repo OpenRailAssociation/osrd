@@ -215,7 +215,7 @@ where
 }
 
 /// Variant of [`PositiveDuration`] that also requires the duration to be at least 1 millisecond.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, derive_more::Display)]
 pub struct StrictlyPositiveDuration(JiffDuration);
 
 impl utoipa::PartialSchema for StrictlyPositiveDuration {
@@ -245,12 +245,6 @@ impl<'de> Deserialize<'de> for StrictlyPositiveDuration {
             return Err(serde::de::Error::custom("duration cannot be zero"));
         }
         Ok(StrictlyPositiveDuration(duration.0))
-    }
-}
-
-impl std::fmt::Display for StrictlyPositiveDuration {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        self.0.fmt(f)
     }
 }
 

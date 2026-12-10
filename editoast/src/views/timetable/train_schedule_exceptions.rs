@@ -163,8 +163,8 @@ pub(in crate::views) async fn create_train_schedule_exception(
         return Err(TrainScheduleExceptionError::InvalidOccurrenceIndex {
             train_schedule_id: train_schedule_exception_form.train_schedule_id,
             occurrence_index,
-            time_window: time_window.try_into().unwrap(),
-            interval: interval.try_into().unwrap(),
+            time_window,
+            interval,
         });
     }
 
@@ -275,8 +275,8 @@ pub(in crate::views) async fn update(
             TrainScheduleExceptionError::InvalidOccurrenceIndex {
                 train_schedule_id: train_schedule_exception_form.train_schedule_id,
                 occurrence_index,
-                time_window: time_window.try_into().unwrap(),
-                interval: interval.try_into().unwrap(),
+                time_window,
+                interval,
             },
         ));
     }

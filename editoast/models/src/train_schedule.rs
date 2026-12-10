@@ -5,12 +5,13 @@ use derive_more::Display;
 use diesel::pg::data_types::PgInterval;
 use editoast_derive::Model;
 use itertools::Itertools as _;
-use jiff::SignedDuration as JiffDuration;
+use jiff::SignedDuration;
 use schemas;
 use schemas::TrainScheduleException;
 use schemas::paced_train;
 use schemas::paced_train::Paced;
 use schemas::paced_train::PacedTrainException;
+use schemas::primitives::StrictlyPositiveDuration;
 use schemas::primitives::duration::pg_interval_to_jiff_duration;
 use schemas::rolling_stock::TrainCategory;
 use schemas::train_schedule::Comfort;
@@ -214,10 +215,13 @@ impl TrainSchedule {
     }
 
     /// Returns time window and interval when this train has paced occurrences.
-    pub fn pace(&self) -> Option<(JiffDuration, JiffDuration)> {
+    pub fn pace(&self) -> Option<(StrictlyPositiveDuration, StrictlyPositiveDuration)> {
         self.time_window
-            .map(pg_interval_to_jiff_duration)
-            .zip(self.interval.map(pg_interval_to_jiff_duration))
+            .map(|duration| pg_interval_to_jiff_duration(duration).try_into().unwrap())
+            .zip(
+                self.interval
+                    .map(|duration| pg_interval_to_jiff_duration(duration).try_into().unwrap()),
+            )
     }
 
     /// Returns the number of base train occurrences within the pacing window.
@@ -226,8 +230,8 @@ impl TrainSchedule {
         if let Some((time_window, interval)) = self.pace() {
             // Ideally, we’d use `div_ceil` which is nightly-only at the time of writing
             // https://doc.rust-lang.org/std/primitive.i64.html#method.div_ceil
-            let time_window = time_window.as_secs();
-            let interval = interval.as_secs();
+            let time_window = SignedDuration::from(time_window).as_secs();
+            let interval = SignedDuration::from(interval).as_secs();
             (time_window / interval) as usize
                 + if time_window.rem_euclid(interval) != 0 {
                     1
