@@ -1014,7 +1014,7 @@ impl InfraCache {
 
 #[derive(Debug, Error)]
 pub enum CacheOperationError {
-    #[error("{obj_type} '{obj_id}', could not be found everywhere in the infrastructure cache")]
+    #[error("{obj_type} '{obj_id}', could not be found anywhere in the infrastructure cache")]
     ObjectNotFound { obj_type: String, obj_id: String },
     #[error("{obj_type} '{obj_id}', a duplicate already exists")]
     DuplicateIdsProvided { obj_type: String, obj_id: String },
