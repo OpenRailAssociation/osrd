@@ -43,6 +43,7 @@ const TrackOccupancyCanvas = ({
   draggingOccupancyZones,
   linkings,
   brokenLinkings,
+  linkingIconUrl,
   deleteIconUrl,
   onClose,
   onDragOver,
@@ -56,6 +57,7 @@ const TrackOccupancyCanvas = ({
   draggingOccupancyZones?: OccupancyZone[];
   linkings?: Linking[];
   brokenLinkings?: BrokenLinking[];
+  linkingIconUrl?: string;
   deleteIconUrl?: string;
   onClose?: () => void;
   onDragOver?: (trackId: string | undefined) => void;
@@ -118,7 +120,13 @@ const TrackOccupancyCanvas = ({
         occupancyZones={occupancyZones}
       />
       {linkings && (
-        <LinkingLayer tracks={tracks} linkings={linkings} top={top} topPadding={topPadding} />
+        <LinkingLayer
+          tracks={tracks}
+          linkings={linkings}
+          top={top}
+          topPadding={topPadding}
+          symbolIconUrl={linkingIconUrl}
+        />
       )}
       {draggingOccupancyZones && (
         <DraggingOccupancyZonesLayer occupancyZones={draggingOccupancyZones} />

@@ -152,6 +152,7 @@ describe('linkToNextDeparture', () => {
 
     expect(linking).toEqual({
       id,
+      sourceTrainId: TRAIN_1,
       targetTrainId: TRAIN_2,
       trackId: TRACK_A,
       startTime: ARRIVAL.endTime,
@@ -218,6 +219,7 @@ describe('buildWaypointLinkings', () => {
     expect(linkings).toEqual([
       {
         id: formatLinkingId({ linkingId: 42 }),
+        sourceTrainId: TRAIN_1,
         targetTrainId: TRAIN_2,
         trackId: TRACK_A,
         startTime: ARRIVAL.endTime,
@@ -236,6 +238,7 @@ describe('buildWaypointLinkings', () => {
     expect(linkings).toEqual([
       {
         id: formatLinkingId({ source: TRAIN_1, target: TRAIN_2 }),
+        sourceTrainId: TRAIN_1,
         targetTrainId: TRAIN_2,
         trackId: TRACK_A,
         startTime: ARRIVAL.endTime,
@@ -392,6 +395,7 @@ describe('buildWaypointLinkings', () => {
       expect(linkings).toEqual(
         [0, 2 * HOUR].map((offset) => ({
           id: formatLinkingId({ source: TRAIN_1, target: TRAIN_2 }),
+          sourceTrainId: TRAIN_1,
           targetTrainId: TRAIN_2,
           trackId: TRACK_A,
           startTime: ARRIVAL.endTime + offset,
@@ -423,6 +427,7 @@ describe('buildWaypointLinkings', () => {
       expect(linkings).toEqual(
         repeatOffsets.map((offset) => ({
           id: formatLinkingId({ linkingId: 42 }),
+          sourceTrainId: TRAIN_1,
           targetTrainId: TRAIN_2,
           trackId: TRACK_A,
           startTime: ARRIVAL.endTime + offset,
@@ -455,6 +460,7 @@ describe('buildWaypointLinkings', () => {
       expect(linkings).toEqual([
         {
           id: formatLinkingId({ linkingId: 42 }),
+          sourceTrainId: TRAIN_1,
           targetTrainId: TRAIN_2,
           trackId: TRACK_A,
           startTime: 55 * MINUTE,
