@@ -288,7 +288,7 @@ utoipa.workspace = true
 uuid.workspace = true
 
 [build-dependencies]
-serde_norway.workspace = true
+serde_json.workspace = true
 
 [dev-dependencies]
 approx.workspace = true
