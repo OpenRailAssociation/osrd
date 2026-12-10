@@ -33,8 +33,7 @@ def _schedule_with_payload(
     Returns the schedule id.
     """
     r = session.post(
-        editoast_url
-        + f"/train_schedule_sets/{scenario.train_schedule_set}/train_schedules/",
+        editoast_url + f"/timetable/{scenario.train_schedule_set}/train_schedules/",
         json=payload,
     )
     if r.status_code // 100 != 2:
