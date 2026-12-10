@@ -5,9 +5,9 @@
   "500": "Errori del server",
   "502": "Errori del server",
   "503": "Errori del server",
-  "504": "Il server non risponde.",
+  "504": "Il server non ha risposto.",
   "core": {
-    "assert_error": "Controllare errore in {{file_location}}: {{assert_message}}",
+    "assert_error": "Controllare l'errore in {{file_location}}: {{assert_message}}",
     "missing_last_stdcm_stop": "Richieste STDCM che non finiscono con uno stop non sono ancora supportate"
   },
   "default": "Si è verificato un errore.",
@@ -19,8 +19,8 @@
       "unhandled_add_case_here": "JoinError inaspettato"
     },
     "app_health": {
-      "Core": "Errore nel Core",
-      "Database": "Errore nel database",
+      "Core": "Errore del Core",
+      "Database": "Il Database è in errore",
       "Openfga": "Errore in OpenFGA",
       "Timeout": "Il servizio non ha risposto in tempo",
       "Valkey": "Errore in Valkey"
@@ -32,6 +32,7 @@
       "DbError": "Errore fatale di accesso al database",
       "Forbidden": "Accesso rifiutato",
       "ForbiddenImpersonation": "Impersonificazione rifiutata",
+      "ForbiddenRevokeLastOwner": "Non è stato possibile revocare il precedente proprietario",
       "ImpersonatedUserNotFound": "Utente impersonato sconosciuto",
       "OpenFga": "Errore di autenticazione/autorizzazione, riprova o contatta il supporto",
       "Unauthenticated": "Utente non autenticato"
@@ -48,7 +49,9 @@
       "UnknownResource": "Risorsa sconosciuta",
       "UnknownResourceType": "Tipo di risorsa sconosciuto",
       "UnknownSubject": "Soggetto sconosciuto",
-      "UnknownUser": "Utente '{{id}}' sconosciuto"
+      "UnknownUser": "Utente '{{id}}' sconosciuto",
+      "identity_already_exists": "L'identità dell'utente '{{identity}}' esiste già",
+      "no_identity_provided": "L'utente deve avere almeno un'identità"
     },
     "authz_legacy": {
       "Openfga": "Errore interno",
@@ -69,7 +72,8 @@
     },
     "catalog_entry": {
       "Database": "Errore interno (database)",
-      "NotFound": "Voce '{{catalog_entry_id}}' del catalogo non è stata trovata"
+      "NotFound": "Voce '{{catalog_entry_id}}' del catalogo non è stata trovata",
+      "not_found": "L'elemento del catologo '{{catalog_entry_id}}' non è stato trovato"
     },
     "core": {
       "pathfinding": {
@@ -82,6 +86,10 @@
       "CoreResponseFormatError": "Impossibile analizzare la risposta del Core: {{msg}}",
       "MqClientError": "Core: errore del client MQ",
       "UnparsableErrorOutput": "Core ha restituito un errore in un formato sconosciuto"
+    },
+    "create_user": {
+      "identity_already_exists": "Una delle identità fornite è già associata con un altro utente.",
+      "no_identity_provided": "L'utente deve avere almeno una identità"
     },
     "database": {
       "internal": "Errore interno (database)"
@@ -99,6 +107,9 @@
     "file_not_found": "File '{{file}}' non trovato",
     "geometry": {
       "UnexpectedGeometry": "Geometria {{expected}} attesa, ma ottenuto {{actual}}"
+    },
+    "group": {
+      "not_found": "Il gruppo {{group_id}} non esiste."
     },
     "infra": {
       "Database": "Errore interno",
@@ -147,6 +158,9 @@
     },
     "macro_note": {
       "not_found": "Nota '{{note_id}}' non trovata."
+    },
+    "match_macro_nodes": {
+      "scenario_not_found": "Lo scenario '{{scenario_id}}' non è stato trovato"
     },
     "model": {
       "ModelError": "Errore interno (richiesta al database)"
