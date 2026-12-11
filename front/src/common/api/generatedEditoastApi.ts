@@ -5125,6 +5125,20 @@ export type SearchResultItem =
   | SearchResultItemUser
   | SearchResultItemGroup
   | SearchResultItemMacroNode;
+export type EditoastSearchObjectType = {
+  context: {
+    object_type: string;
+  };
+  message: string;
+  status: 400;
+  type: "editoast:search:object_type";
+};
+export type EditoastSearchSearchEngine = {
+  context: object;
+  message: string;
+  status: 400;
+  type: "editoast:search:search_engine";
+};
 export type SearchObjectType =
   | "track"
   | "signal"

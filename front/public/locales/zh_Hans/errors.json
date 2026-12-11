@@ -32,9 +32,6 @@
     },
     "rollingstocks": {
       "CannotCreateCompoundImage": "无法在合成的图像上复制分离的图像"
-    },
-    "search": {
-      "IntegerConversion": "无法转换为i64"
     }
   }
 }

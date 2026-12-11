@@ -92,11 +92,6 @@
     "rollingstocks": {
       "Database": "Error interno (base de datos)"
     },
-    "search": {
-      "InvalidSyntax": "Sintaxis no válida",
-      "UndefinedFunction": "Función no definida",
-      "UnexpectedColumn": "Columna inesperada"
-    },
     "single_simulation": {
       "PathNotFound": "No se pudo encontrar la ruta «{{path_id}}»"
     },

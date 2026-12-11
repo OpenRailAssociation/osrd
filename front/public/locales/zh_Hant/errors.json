@@ -195,23 +195,8 @@
       "not_found": "找不到情境"
     },
     "search": {
-      "ArgMissing": "位置 {{arg_pos}} 缺少預期的 {{expected}} 類型引數",
-      "ArgTypeMismatch": "位置 {{arg_pos}} 預期為 {{expected}} 類型引數，但取得 {{actual}}",
-      "EmptyArray": "空陣列屬於無效語法",
-      "IntegerConversion": "無法轉換為 64 位元整數（i64）",
-      "InvalidColumnName": "無效的欄位名稱",
-      "InvalidFunctionIdentifier": "函式識別碼必須為字串",
-      "InvalidSyntax": "無效的語法",
-      "ObjectType": "物件類型無效",
-      "QueryAst": "預期為查詢布林類型",
-      "RuntimeTypeCheckFail": "預期類型為 {{expected}}，但實際取得值為「{{value}}」的 {{actual}} 類型",
-      "SearchEngineError": "搜尋引擎內部錯誤",
-      "UndefinedFunction": "未定義的函式",
-      "UndefinedOverload": "找不到合適的多載",
-      "UnexpectedArg": "找到非預期的引數類型",
-      "UnexpectedColumn": "非預期的欄位",
-      "UnexpectedErsatz": "預期類型為 {{expected}} 的值，但取得替代值「{{value}}」",
-      "VariadicArgTypeMismatch": "預期為 {{expected}} 類型的可變引數，但取得 {{actual}} 類型"
+      "object_type": "物件類型無效",
+      "search_engine_error": "搜尋引擎內部錯誤"
     },
     "search_journeys": {
       "Database": "資料庫錯誤",

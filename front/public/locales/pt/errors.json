@@ -184,21 +184,8 @@
       "not_found": "Cenário não encontrado"
     },
     "search": {
-      "ArgMissing": "Argumento do tipo {{expected}} em falta na posição {{arg_pos}}",
-      "ArgTypeMismatch": "Argumento do tipo {{expected}} esperado na posição {{arg_pos}}, mas foi recebido {{actual}}",
-      "EmptyArray": "As tabelas vazias não são permitidas",
-      "IntegerConversion": "Impossível de converter para i64",
-      "InvalidColumnName": "Nome de coluna inválida",
-      "InvalidFunctionIdentifier": "O identificador da função deve ser uma cadeia de caracteres",
-      "InvalidSyntax": "Sintaxe inválida",
-      "ObjectType": "O tipo de objeto é inválido",
-      "RuntimeTypeCheckFail": "Tipo esperado {{expected}}, mas em vez disso foi recebido '{{value}}' do tipo {{actual}}",
-      "SearchEngineError": "Erro interno do motor de pesquisa",
-      "UndefinedFunction": "Função não definida",
-      "UndefinedOverload": "Nenhuma sobrecarga adequada",
-      "UnexpectedArg": "Argumento inesperado encontrado",
-      "UnexpectedColumn": "Coluna inesperada",
-      "UnexpectedErsatz": "Um valor do tipo {{expected}} era esperado, mas '{{value}}' foi encontrado"
+      "object_type": "O tipo de objeto é inválido",
+      "search_engine_error": "Erro interno do motor de pesquisa"
     }
   }
 }

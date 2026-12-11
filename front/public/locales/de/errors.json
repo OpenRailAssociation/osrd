@@ -194,23 +194,8 @@
       "not_found": "Szenario nicht gefunden"
     },
     "search": {
-      "ArgMissing": "Erwartetes Argument vom Typ {{expected}} an Position {{arg_pos}} fehlt",
-      "ArgTypeMismatch": "Erwartetes Argument vom Typ {{expected}} an Position {{arg_pos}}, aber {{actual}} erhalten",
-      "EmptyArray": "Leere Arrays sind nicht erlaubt",
-      "IntegerConversion": "Konvertierung in 'i64' nicht möglich",
-      "InvalidColumnName": "Ungültiger Spaltenname",
-      "InvalidFunctionIdentifier": "Der Funktionsbezeichner muss eine Zeichenkette sein",
-      "InvalidSyntax": "Ungültige Syntax",
-      "ObjectType": "Ungültiger Objekttyp",
-      "QueryAst": "Ein boolescher Abfragetyp wird erwartet",
-      "RuntimeTypeCheckFail": "Erwarteter Typ {{expected}}, aber Wert '{{value}}' vom Typ {{actual}} erhalten",
-      "SearchEngineError": "Interner Suchmaschinen-Fehler",
-      "UndefinedFunction": "Undefinierte Funktion",
-      "UndefinedOverload": "Keine passende Überladung",
-      "UnexpectedArg": "Unerwartetes Argument gefunden",
-      "UnexpectedColumn": "Unerwartete Spalte",
-      "UnexpectedErsatz": "Erwarteter Wert vom Typ {{expected}}, aber '{{value}}' erhalten",
-      "VariadicArgTypeMismatch": "Erwartetes variadisches Argument vom Typ {{expected}}, aber {{actual}} erhalten"
+      "object_type": "Ungültiger Objekttyp",
+      "search_engine_error": "Interner Suchmaschinen-Fehler"
     },
     "single_simulation": {
       "ElectricalProfileSetNotFound": "Bahnstromprofil '{{electrical_profile_set_id}}' nicht gefunden",

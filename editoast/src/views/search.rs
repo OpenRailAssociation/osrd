@@ -210,6 +210,7 @@ use axum::extract::State;
 use authz::InfraPrivilege;
 use authz::Role;
 use common::geometry::GeoJsonPoint;
+use derive_more::From;
 use diesel::QueryableByName;
 use diesel::pg::Pg;
 use diesel::sql_query;
@@ -220,9 +221,9 @@ use diesel::sql_types::Text;
     reason = "if not in scope, collides with `diesel::prelude::RunQueryDsl`"
 )]
 use diesel_async::RunQueryDsl;
-use editoast_derive::EditoastError;
 use editoast_derive::Search;
 use editoast_derive::SearchConfigStore;
+use editoast_derive::ViewError;
 use geos::geojson::Geometry;
 use itertools::Itertools as _;
 use jiff::Timestamp;
@@ -243,18 +244,28 @@ use strum::FromRepr;
 use utoipa::ToSchema;
 
 use crate::AppState;
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-use crate::error::Result;
-use crate::views::AuthorizationError;
+use crate::views::AuthorizerError;
+use crate::views::DatabaseError;
 use crate::views::pagination::PaginationQueryParams;
 
-#[derive(Debug, thiserror::Error, EditoastError)]
-#[editoast_error(base_id = "search")]
-enum SearchApiError {
+#[derive(Debug, thiserror::Error, ViewError, From)]
+#[view_error(path = search)]
+pub(in crate::views) enum SearchApiError {
     #[error("object type '{object_type}' is invalid")]
+    #[view_error(status = BAD_REQUEST, context)]
     ObjectType { object_type: String },
-    #[error(transparent)]
+    #[error("Internal search engine error: {0}")]
+    #[view_error(status = BAD_REQUEST)]
     SearchEngineError(#[from] SearchError),
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
 /// A search query
@@ -362,9 +373,9 @@ struct SearchDBResult {
     request_body = SearchPayload,
     responses(
         (status = 200, body = Vec<SearchResultItem>, description = "The search results"),
+        SearchApiError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn search(
     State(AppState {
         db_pool, openfga, ..
@@ -372,7 +383,7 @@ pub(in crate::views) async fn search(
     Extension(authn_state): Extension<crate::authentication::State>,
     Query(PaginationQueryParams { page, page_size }): Query<PaginationQueryParams<1000>>,
     Json(SearchPayload { object, query, dry }): Json<SearchPayload>,
-) -> Result<Json<serde_json::Value>> {
+) -> Result<Json<serde_json::Value>, SearchApiError> {
     let required_role = match object {
         SearchObjectType::Track
         | SearchObjectType::Signal
@@ -391,7 +402,7 @@ pub(in crate::views) async fn search(
         && !authn_state.roles().contains(&required_role)
         && !authn_state.roles().contains(&Role::Admin)
     {
-        return Err(AuthorizationError::Forbidden.into());
+        return Err(SearchApiError::from(AuthorizerError::Forbidden));
     }
 
     let search_config =
@@ -433,13 +444,12 @@ pub(in crate::views) async fn search(
 ///
 /// The filtering happens after the query: the number of results of a page is bounded,
 /// unlike the number of projects or infras a user can access.
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 async fn filter_authorized_results(
     results: Vec<JsonValue>,
     object: &SearchObjectType,
     authn_state: &crate::authentication::State,
     openfga: &fga::Client,
-) -> Result<Vec<JsonValue>> {
+) -> Result<Vec<JsonValue>, AuthorizerError> {
     let crate::authentication::State::Authenticated { user, .. } = authn_state else {
         return Ok(results);
     };
@@ -448,7 +458,7 @@ async fn filter_authorized_results(
         SearchObjectType::Project => {
             let projects = resource_ids(&results, "id").map(authz::Project).collect();
             let authorized_projects = authz::v2::project_access_filter(*user, projects)
-                .run::<AuthorizationError, _>(&authorizer)
+                .run::<AuthorizerError, _>(&authorizer)
                 .await?
                 .into_iter()
                 .map(|project| project.0)
@@ -461,7 +471,7 @@ async fn filter_authorized_results(
                 .collect();
             let authorized_infras =
                 authz::v2::infra_privilege_filter(*user, infras, InfraPrivilege::CanRestrictedRead)
-                    .run::<AuthorizationError, _>(&authorizer)
+                    .run::<AuthorizerError, _>(&authorizer)
                     .await?
                     .into_iter()
                     .map(|infra| infra.0)

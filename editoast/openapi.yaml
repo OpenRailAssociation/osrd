@@ -6623,6 +6623,14 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/SearchResultItem'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.search.object_type'
+                - $ref: '#/components/schemas/editoast.search.search_engine'
         '401':
           description: ''
           content:
@@ -6634,7 +6642,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.authorizer.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -6647,14 +6657,20 @@ paths:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.openfga'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /search_journeys:
     post:
       tags:
@@ -13774,8 +13790,6 @@ components:
       - $ref: '#/components/schemas/EditoastRollingStockErrorKeyNotFound'
       - $ref: '#/components/schemas/EditoastRollingStockErrorLiveryMultipartError'
       - $ref: '#/components/schemas/EditoastRollingStockErrorNameAlreadyUsed'
-      - $ref: '#/components/schemas/EditoastSearchApiErrorObjectType'
-      - $ref: '#/components/schemas/EditoastSearchApiErrorSearchEngineError'
       - $ref: '#/components/schemas/EditoastStdcmErrorBatchRollingStockNotFound'
       - $ref: '#/components/schemas/EditoastStdcmErrorDatabase'
       - $ref: '#/components/schemas/EditoastStdcmErrorInfraNotFound'
@@ -14618,51 +14632,6 @@ components:
           type: string
           enum:
           - editoast:rollingstocks:NameAlreadyUsed
-    EditoastSearchApiErrorObjectType:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastSearchApiErrorObjectTypeContext
-          required:
-          - object_type
-          properties:
-            object_type:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:search:ObjectType
-    EditoastSearchApiErrorSearchEngineError:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastSearchApiErrorSearchEngineErrorContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:search:SearchEngineError
     EditoastStdcmErrorBatchRollingStockNotFound:
       type: object
       required:
@@ -23081,6 +23050,59 @@ components:
           type: string
           enum:
           - editoast:scenario:not_found
+    editoast.search.object_type:
+      type: object
+      title: EditoastSearchObjectType
+      description: object type '{object_type}' is invalid
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastSearchObjectTypeContext
+          required:
+          - object_type
+          properties:
+            object_type:
+              type: string
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 400
+        type:
+          type: string
+          enum:
+          - editoast:search:object_type
+    editoast.search.search_engine:
+      type: object
+      title: EditoastSearchSearchEngine
+      description: 'Internal search engine error: {0}'
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastSearchSearchEngineContext
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 400
+        type:
+          type: string
+          enum:
+          - editoast:search:search_engine
     editoast.stdcm_debug.json_parse:
       type: object
       title: EditoastStdcmDebugJsonParse

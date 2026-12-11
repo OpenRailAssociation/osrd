@@ -204,23 +204,8 @@
       "StudyNotFound": "Uuringut '{{study_id}}' ei leitud"
     },
     "search": {
-      "ArgMissing": "Puudub eeldatud tüüpi {{expected}} argument asukohal {{arg_pos}}",
-      "ArgTypeMismatch": "Oodati tüüpi {{expected}} argumenti asukohal {{arg_pos}}, kuid saadi {{actual}}",
-      "EmptyArray": "Tühjad massiivid ei ole süntaktiliselt lubatud",
-      "IntegerConversion": "Teisendamine tüüpi i64 ebaõnnestus",
-      "InvalidColumnName": "Vigane veeru nimi",
-      "InvalidFunctionIdentifier": "Funktsiooni tunnus peab olema sõne",
-      "InvalidSyntax": "Vigane süntaks",
-      "ObjectType": "Objekti tüüp on vigane",
-      "QueryAst": "Oodati tõeväärtust tagastavat päringut",
-      "RuntimeTypeCheckFail": "Oodati tüüpi {{expected}}, kuid saadi väärtus '{{value}}' tüübiga {{actual}}",
-      "SearchEngineError": "Otsingumootori sisemine viga",
-      "UndefinedFunction": "Määratlemata funktsioon",
-      "UndefinedOverload": "Sobiv ülekoormus puudub",
-      "UnexpectedArg": "Leiti ootamatut tüüpi argument",
-      "UnexpectedColumn": "Ootamatu veerg",
-      "UnexpectedErsatz": "Oodati tüüpi {{expected}} väärtust, kuid saadi asendusväärtus '{{value}}'",
-      "VariadicArgTypeMismatch": "Oodati muutuva arvu argumentide tüüpi {{expected}}, kuid saadi {{actual}}"
+      "object_type": "Objekti tüüp on vigane",
+      "search_engine_error": "Otsingumootori sisemine viga"
     },
     "search_journeys": {
       "Database": "andmebaasiviga",
