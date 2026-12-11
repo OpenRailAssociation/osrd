@@ -83,7 +83,6 @@ impl From<Timetable> for schemas::timetable::Timetable {
         Self {
             id: timetable.id,
             timetable_type: *timetable.timetable_type,
-            train_schedule_set_id: timetable.train_schedule_set_id,
             is_train_schedule_set: timetable.is_train_schedule_set,
             catalog_entry_id: timetable.catalog_entry_id,
             name: timetable.name,
