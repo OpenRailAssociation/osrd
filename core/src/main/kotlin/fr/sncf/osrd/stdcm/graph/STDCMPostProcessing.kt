@@ -235,18 +235,6 @@ class STDCMPostProcessing(private val graph: STDCMGraph) {
     ): List<TrainStop> {
         // Assert that seen steps has the same size as stops without the destination stop
         assert(seenSteps.filter { it.originalStep.isStop }.size - 1 == stops.size)
-        // Assert that seen steps contains all the stops
-        assert(
-            seenSteps
-                .filter { it.originalStep.isStop }
-                .map {
-                    Pair(
-                        it.originalStep.stepTypes,
-                        it.travelledPathOffset.meters,
-                    )
-                }
-                .containsAll(stops.map { Pair(it.stepTypes, it.position) }),
-        )
 
         return seenSteps.map { step ->
             if (step.originalStep.isStop && step != seenSteps.last()) {

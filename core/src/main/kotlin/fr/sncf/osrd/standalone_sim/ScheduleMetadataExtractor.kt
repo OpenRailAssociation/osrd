@@ -278,7 +278,7 @@ fun makeSimpleReportTrain(
     trainPath: TrainPath,
     rollingStocks: DistanceRangeMap<PhysicsRollingStock>,
     schedule: List<SimulationScheduleItem>,
-    inputStepOffsets: List<Offset<PhysicsPath>>,
+    scheduleInputStepOffsets: List<Offset<PhysicsPath>>,
 ): ReportTrain {
     // Compute energy consumed
     require(arePositionsEqual(rollingStocks.upperBound().meters, envelope.endPos))
@@ -301,7 +301,7 @@ fun makeSimpleReportTrain(
 
     val pathItemTimes =
         schedule
-            .filter { inputStepOffsets.contains(it.pathOffset) }
+            .filter { scheduleInputStepOffsets.contains(it.pathOffset) }
             .mapIndexed { i: Int, item: SimulationScheduleItem ->
                 var time =
                     TimeDelta.fromSeconds(
