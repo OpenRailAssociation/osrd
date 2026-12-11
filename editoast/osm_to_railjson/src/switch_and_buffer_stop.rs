@@ -52,6 +52,7 @@ fn edge_to_buffer(node: NodeId, edge: &Edge, count: i64) -> BufferStop {
 }
 
 fn link_switch(node: NodeId, branches: &[Branch]) -> Switch {
+    assert_valid_branch(&branches[0].0, &branches[0].1);
     let mut ports = HashMap::new();
     ports.insert("A".into(), branches[0].0.clone());
     ports.insert("B".into(), branches[0].1.clone());
@@ -88,6 +89,11 @@ fn point_switch(node: NodeId, branches: &[Branch]) -> Switch {
 }
 
 fn cross_switch(node: NodeId, branches: &[Branch]) -> Switch {
+    assert_valid_branch(&branches[0].0, &branches[0].1); // A1-B1
+    assert_valid_branch(&branches[1].0, &branches[1].1); // A2-B2
+    assert_valid_branch(&branches[0].0, &branches[1].1); // A1-A2
+    assert_valid_branch(&branches[0].1, &branches[1].0); // B1-B2
+
     let mut ports = HashMap::new();
     ports.insert("A1".into(), branches[0].0.clone());
     ports.insert("B1".into(), branches[0].1.clone());
@@ -105,6 +111,16 @@ fn cross_switch(node: NodeId, branches: &[Branch]) -> Switch {
 
 fn different_branches(a: &Branch, b: &Branch) -> bool {
     a.0 != b.0 && a.0 != b.1 && a.1 != b.0 && a.1 != b.1
+}
+
+#[track_caller]
+fn assert_valid_branch(track_endpoint1: &TrackEndpoint, track_endpoint2: &TrackEndpoint) {
+    if track_endpoint1 == track_endpoint2 {
+        panic!(
+            "Duplicated track endpoint at the same switch with track {}",
+            track_endpoint1.track
+        );
+    }
 }
 
 fn double_slip_switch(node: NodeId, branches: &[Branch]) -> Switch {
