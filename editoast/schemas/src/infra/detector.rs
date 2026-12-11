@@ -1,6 +1,9 @@
+use std::collections::HashMap;
+
 use educe::Educe;
 use serde::Deserialize;
 use serde::Serialize;
+use serde_json::Value;
 use utoipa::ToSchema;
 
 use crate::primitives::Identifier;
@@ -9,7 +12,6 @@ use crate::primitives::OSRDTyped;
 use crate::primitives::ObjectType;
 
 #[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
-#[serde(deny_unknown_fields)]
 #[educe(Default)]
 pub struct Detector {
     #[schema(inline)]
@@ -20,6 +22,8 @@ pub struct Detector {
     pub position: f64,
     #[serde(default)]
     pub extensions: DetectorExtension,
+    #[serde(flatten)]
+    pub extras: HashMap<String, Value>,
 }
 
 impl OSRDTyped for Detector {

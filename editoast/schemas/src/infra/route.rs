@@ -4,6 +4,7 @@ use crate::primitives::Identifier;
 use educe::Educe;
 use serde::Deserialize;
 use serde::Serialize;
+use serde_json::Value;
 use utoipa::ToSchema;
 
 use super::Direction;
@@ -14,7 +15,6 @@ use crate::primitives::OSRDTyped;
 use crate::primitives::ObjectType;
 
 #[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq, Eq, ToSchema)]
-#[serde(deny_unknown_fields)]
 #[educe(Default)]
 pub struct Route {
     #[schema(inline)]
@@ -27,6 +27,8 @@ pub struct Route {
     pub release_detectors: Vec<Identifier>,
     #[schema(inline)]
     pub switches_directions: HashMap<Identifier, Identifier>,
+    #[serde(flatten)]
+    pub extras: HashMap<String, Value>,
 }
 
 impl OSRDTyped for Route {

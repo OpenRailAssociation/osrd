@@ -149,6 +149,7 @@ impl InfraCache {
                     )
                 })
                 .collect(),
+            extras: HashMap::default(),
         })
         .unwrap_electrification()
     }
@@ -169,6 +170,7 @@ impl InfraCache {
             exit_point,
             release_detectors,
             switches_directions,
+            extras: HashMap::default(),
         })
         .unwrap_route()
     }
@@ -183,6 +185,7 @@ impl InfraCache {
             id: id.as_ref().into(),
             ports,
             groups,
+            extras: HashMap::default(),
         })
         .unwrap_switch_type()
     }

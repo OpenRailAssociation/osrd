@@ -1,5 +1,8 @@
+use std::collections::HashMap;
+
 use serde::Deserialize;
 use serde::Serialize;
+use serde_json::Value;
 use utoipa::ToSchema;
 
 use super::DirectionalTrackRange;
@@ -15,7 +18,6 @@ use crate::primitives::ObjectType;
 ///
 /// For more details see [the documentation](https://osrd.fr/en/docs/explanation/neutral_sections/).
 #[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
-#[serde(deny_unknown_fields)]
 pub struct NeutralSection {
     #[schema(inline)]
     pub id: Identifier,
@@ -24,6 +26,8 @@ pub struct NeutralSection {
     pub lower_pantograph: bool, // Whether the trains need to lower their pantograph to cross this section
     #[serde(default)]
     pub extensions: NeutralSectionExtensions,
+    #[serde(flatten)]
+    pub extras: HashMap<String, Value>,
 }
 
 #[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
