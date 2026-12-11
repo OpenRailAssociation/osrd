@@ -31,9 +31,10 @@ def test_with_stdcm_fuzzer(tiny_scenario: Scenario, seed: int, session: Session)
     """
     fuzzer_stdcm_single_timetable.run(
         editoast_url=EDITOAST_URL,
-        towed_rs=None,
+        towed_rs=[],
         scenario=tiny_scenario,
         session=session,
         n_test=1,
         seed=seed + 1,
+        rolling_stock_name="fast_rolling_stock",
     )
