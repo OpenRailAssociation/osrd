@@ -41,7 +41,7 @@
     "@turf/combine": "^7.4.0",
     "@turf/destination": "^7.3.5",
     "@turf/distance": "^7.4.0",
-    "@turf/explode": "^7.4.0",
+    "@turf/explode": "^7.5.1",
     "@turf/helpers": "^7.4.0",
     "@turf/invariant": "^7.4.0",
     "@turf/length": "^7.4.0",
