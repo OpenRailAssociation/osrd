@@ -40,7 +40,6 @@ use jiff::SignedDuration;
 use models::Infra;
 use models::TimetableInheritance;
 use models::TrainScheduleException;
-use models::TrainScheduleSet;
 use models::prelude::*;
 use models::timetable::Timetable;
 use models::train_schedule::OccurrenceId;
@@ -250,18 +249,6 @@ pub(in crate::views) async fn post(
     let conn = &mut db_pool.get().await?;
 
     let timetable = timetable_form.into_changeset().create(conn).await?;
-
-    // TODO Remove with the train_schedule_set table
-    if timetable.is_train_schedule_set {
-        let train_schedule_set = TrainScheduleSet::changeset()
-            .timetable_id(timetable.id)
-            .create(conn)
-            .await?;
-        Timetable::changeset()
-            .train_schedule_set_id(Some(train_schedule_set.id))
-            .update(conn, timetable.id)
-            .await?;
-    }
 
     let response: TimetableResult = timetable.into();
 
