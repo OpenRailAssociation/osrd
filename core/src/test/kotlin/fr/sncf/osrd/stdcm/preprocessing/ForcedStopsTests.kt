@@ -10,6 +10,7 @@ import fr.sncf.osrd.sim_infra.api.BlockLocation
 import fr.sncf.osrd.stdcm.STDCMCompleteResult
 import fr.sncf.osrd.stdcm.STDCMPathfindingBuilder
 import fr.sncf.osrd.stdcm.StopTests.Companion.checkStop
+import fr.sncf.osrd.stdcm.StopTests.Companion.newStopDestination
 import fr.sncf.osrd.stdcm.infra_exploration.ExplorerStep
 import fr.sncf.osrd.stdcm.infra_exploration.FORCED_OP_STOP_DURATION
 import fr.sncf.osrd.train.TestTrains.VERY_SHORT_FAST_TRAIN
@@ -147,7 +148,7 @@ class ForcedStopsTests {
         val resSuccess = res as STDCMCompleteResult
         checkStop(
             resSuccess,
-            stopScenario.expectedPathStops,
+            stopScenario.expectedPathStops + newStopDestination(Offset(200.0.meters)),
         )
     }
 
@@ -352,6 +353,7 @@ class ForcedStopsTests {
                     SHORT_SLIP_STOP,
                     setOf(StepType.INPUT_STOP, expectedStepTypes),
                 ),
+                newStopDestination(Offset(200.0.meters)),
             ),
         )
     }
@@ -438,6 +440,7 @@ class ForcedStopsTests {
                     SHORT_SLIP_STOP,
                     stepTypes,
                 ),
+                newStopDestination(Offset(200.0.meters)),
             ),
         )
     }
@@ -543,6 +546,7 @@ class ForcedStopsTests {
                     SHORT_SLIP_STOP,
                     setOf(StepType.INPUT_STOP),
                 ),
+                newStopDestination(Offset(200.0.meters)),
             ),
         )
     }
@@ -620,6 +624,7 @@ class ForcedStopsTests {
                     SHORT_SLIP_STOP,
                     setOf(StepType.INFRA_OVERTAKE_STOP),
                 ),
+                newStopDestination(Offset(200.0.meters)),
             ),
         )
     }
@@ -675,6 +680,7 @@ class ForcedStopsTests {
                         StepType.INFRA_OVERTAKE_STOP,
                     ),
                 ),
+                newStopDestination(Offset(200.0.meters)),
             ),
         )
     }
@@ -705,7 +711,7 @@ class ForcedStopsTests {
         val resSuccess = res as STDCMCompleteResult
         checkStop(
             resSuccess,
-            listOf(),
+            listOf(newStopDestination(Offset(200.0.meters))),
         )
     }
 
@@ -755,6 +761,7 @@ class ForcedStopsTests {
                     SHORT_SLIP_STOP,
                     setOf(StepType.INPUT_STOP, StepType.INFRA_FORCED_STOP),
                 ),
+                newStopDestination(Offset(189.0.meters)),
             ),
         )
     }
@@ -791,15 +798,18 @@ class ForcedStopsTests {
         val res =
             builder.setEndLocations(setOf(BlockLocation(block, Offset(100.meters)))).run()
                 as STDCMCompleteResult
-        assertEquals(expectedStopPositions, res.stopResults.map { it.position })
+        assertEquals(
+            expectedStopPositions,
+            res.stepResults.filter { it.isStop }.map { it.position },
+        )
     }
 
     private fun forcedOpStopOnInputWaypointParameters() =
         listOf(
-            // Forced stop on the origin: no stop expected
-            Arguments.of(50.0, null, listOf<Double>()),
+            // Forced stop on the origin: no stop expected except the destination
+            Arguments.of(50.0, null, listOf(50.0)),
             // Forced stop on a waypoint: the train must stop there
-            Arguments.of(0.0, 50.0, listOf(50.0)),
+            Arguments.of(0.0, 50.0, listOf(50.0, 100.0)),
         )
 
     private fun createForcedOpStopExplorerStep(

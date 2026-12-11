@@ -165,7 +165,7 @@ class STDCMPathfinding(
                     blockAvailability,
                 ) ?: return null
         val travelTime = res.envelope.totalTime
-        val stopTime = res.stopResults.sumOf { it.duration }
+        val stopTime = res.stepResults.sumOf { it.duration }
         val relativeTimeUsed = (travelTime + stopTime) / maxRunTime
         recordSTDCMMetadata("departure_delay", res.departureTime)
         recordSTDCMMetadata("total_movement_duration", travelTime)

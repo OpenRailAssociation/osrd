@@ -1,20 +1,18 @@
 package fr.sncf.osrd.stdcm.graph
 
 import fr.sncf.osrd.api.FullInfra
-import fr.sncf.osrd.api.StepType
 import fr.sncf.osrd.envelope_sim.Comfort
 import fr.sncf.osrd.envelope_sim.allowances.AllowanceValue
-import fr.sncf.osrd.path.interfaces.TrainPath
 import fr.sncf.osrd.railjson.schema.schedule.RJSTrainStop.RJSReceptionSignal.OPEN
 import fr.sncf.osrd.railjson.schema.schedule.RJSTrainStop.RJSReceptionSignal.SHORT_SLIP_STOP
 import fr.sncf.osrd.stdcm.STDCMCompleteResult
 import fr.sncf.osrd.stdcm.STDCMPartialResult
+import fr.sncf.osrd.stdcm.infra_exploration.LocatedStep
 import fr.sncf.osrd.stdcm.infra_exploration.StepTracker
 import fr.sncf.osrd.stdcm.preprocessing.interfaces.BlockAvailabilityInterface
 import fr.sncf.osrd.train.RollingStock
 import fr.sncf.osrd.train.TrainStop
 import fr.sncf.osrd.utils.DistanceRangeMap
-import fr.sncf.osrd.utils.arePositionsEqual
 import fr.sncf.osrd.utils.isTimeStrictlyPositive
 import fr.sncf.osrd.utils.toGeoPoint
 import fr.sncf.osrd.utils.units.meters
@@ -69,8 +67,8 @@ class STDCMPostProcessing(private val graph: STDCMGraph) {
                 stops,
                 updatedTimeData,
             )
-
         val seenInputSteps = lastExplorer.getStepTracker().getSeenInputSteps()
+        val seenSteps = lastExplorer.getStepTracker().getSeenSteps().toList()
         val res =
             STDCMCompleteResult(
                 trainPath,
@@ -83,9 +81,7 @@ class STDCMPostProcessing(private val graph: STDCMGraph) {
                     as DistanceRangeMap<RollingStock>,
                 routes,
                 updatedTimeData.departureTime,
-                // Allow us to display OP, a hack that will be fixed
-                // after the redesign of simulation data models
-                makePathStops(stops, trainPath),
+                makePathSteps(stops, seenSteps),
                 withAllowance.engineeringAllowanceRanges,
             )
         return if (res.envelope.totalTime > maxRunTime) {
@@ -232,39 +228,29 @@ class STDCMPostProcessing(private val graph: STDCMGraph) {
         return res
     }
 
-    /** Builds the list of stops from OP */
-    private fun makeOpStops(trainPath: TrainPath): List<TrainStop> {
-        val res = ArrayList<TrainStop>()
-        for ((_, offset) in trainPath.getOperationalPointParts()) {
-            res.add(TrainStop(offset.meters, 0.0, OPEN, listOf(StepType.INPUT_STOP)))
-        }
-        return res
-    }
+    /** Make the path's ordered list of steps. Both user-defined stops, steps and forced stops. */
+    private fun makePathSteps(
+        stops: List<TrainStop>,
+        seenSteps: List<LocatedStep>,
+    ): List<TrainStop> {
+        // Assert that seen steps has the same size as stops without the destination stop
+        assert(seenSteps.filter { it.originalStep.isStop }.size - 1 == stops.size)
 
-    /** Sorts the stops on the path. When stops overlap, the user-defined one is kept. */
-    private fun sortAndMergeStopsDuplicates(stops: List<TrainStop>): List<TrainStop> {
-        val sorted = stops.sortedBy { st: TrainStop -> st.position }
-        val res = ArrayList<TrainStop>()
-        var last: TrainStop? = null
-        for (stop in sorted) {
-            if (last != null && arePositionsEqual(last.position, stop.position))
-                last.position = stop.position
-            else {
-                last = stop
-                res.add(last)
+        return seenSteps.map { step ->
+            if (step.originalStep.isStop && step != seenSteps.last()) {
+                stops.find {
+                    it.stepTypes == step.originalStep.stepTypes &&
+                        it.position == step.travelledPathOffset.meters
+                }!!
+            } else {
+                TrainStop(
+                    step.travelledPathOffset.meters,
+                    0.0,
+                    OPEN,
+                    step.originalStep.stepTypes,
+                )
             }
         }
-        return res
-    }
-
-    /**
-     * Make the path's ordered list of stops, in order. Both user-defined stops and operational
-     * points.
-     */
-    private fun makePathStops(stops: List<TrainStop>, trainPath: TrainPath): List<TrainStop> {
-        val mutStops = stops.toMutableList()
-        mutStops.addAll(makeOpStops(trainPath))
-        return sortAndMergeStopsDuplicates(mutStops)
     }
 }
 
