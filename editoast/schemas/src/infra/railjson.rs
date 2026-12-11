@@ -23,7 +23,7 @@ pub fn default_railjson_version() -> String {
 }
 
 /// An infrastructure description in the RailJson format
-#[derive(Deserialize, Educe, Serialize, Clone, Debug, ToSchema)]
+#[derive(Deserialize, Educe, Serialize, Clone, Debug, ToSchema, PartialEq)]
 #[educe(Default)]
 #[serde(deny_unknown_fields)]
 pub struct RailJson {

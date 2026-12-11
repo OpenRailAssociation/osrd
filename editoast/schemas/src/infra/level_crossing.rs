@@ -1,4 +1,7 @@
+use std::collections::HashMap;
+
 use educe::Educe;
+use geos::geojson::JsonValue;
 use serde::Deserialize;
 use serde::Serialize;
 use utoipa::ToSchema;
@@ -10,7 +13,6 @@ use crate::primitives::OSRDTyped;
 use crate::primitives::ObjectType;
 
 #[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
-#[serde(deny_unknown_fields)]
 pub struct LevelCrossing {
     #[schema(inline)]
     pub id: Identifier,
@@ -18,6 +20,9 @@ pub struct LevelCrossing {
     /// Short zone length in mm
     pub short_zone_length: u64,
     pub parts: Vec<LevelCrossingPart>,
+    #[serde(flatten)]
+    #[schema(value_type = HashMap<String, serde_json::Value>)]
+    pub extras: HashMap<String, JsonValue>,
 }
 
 #[derive(Debug, Educe, Clone, PartialEq, Deserialize, Serialize, ToSchema)]

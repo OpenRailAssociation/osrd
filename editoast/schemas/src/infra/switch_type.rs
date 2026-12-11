@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use geos::geojson::JsonValue;
 use serde::Deserialize;
 use serde::Serialize;
 use utoipa::ToSchema;
@@ -16,7 +17,6 @@ type NodePorts = &'static [&'static str];
 type NodeGroups = &'static [&'static [StaticMap]];
 
 #[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, Eq, ToSchema)]
-#[serde(deny_unknown_fields)]
 #[schema(example = json!(
     {
         "id": "Point",
@@ -33,6 +33,9 @@ pub struct SwitchType {
     #[schema(inline)]
     pub ports: Vec<Identifier>,
     pub groups: HashMap<Identifier, Vec<SwitchPortConnection>>,
+    #[serde(flatten)]
+    #[schema(value_type = HashMap<String, serde_json::Value>)]
+    pub extras: HashMap<String, JsonValue>,
 }
 
 impl OSRDTyped for SwitchType {
@@ -181,6 +184,7 @@ impl<T: BuiltinType> From<T> for SwitchType {
             id: T::TYPE.into(),
             ports,
             groups,
+            extras: HashMap::default(),
         }
     }
 }

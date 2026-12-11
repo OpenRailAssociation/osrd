@@ -3533,6 +3533,7 @@ export type BufferStop = {
   id: string;
   position: number;
   track: string;
+  [key: string]: unknown;
 };
 export type DetectorSncfExtension = {
   kp: string;
@@ -3545,6 +3546,7 @@ export type Detector = {
   id: string;
   position: number;
   track: string;
+  [key: string]: unknown;
 };
 export type ApplicableDirections = "START_TO_STOP" | "STOP_TO_START" | "BOTH";
 export type ApplicableDirectionsTrackRange = {
@@ -3557,6 +3559,7 @@ export type Electrification = {
   id: string;
   track_ranges: ApplicableDirectionsTrackRange[];
   voltage: string;
+  [key: string]: unknown;
 };
 export type SwitchPortConnection = {
   dst: string;
@@ -3568,6 +3571,7 @@ export type SwitchType = {
   };
   id: string;
   ports: string[];
+  [key: string]: unknown;
 };
 export type LevelCrossingPart = {
   /** Offset in mm of the downstream pedal from the main position (downstream refers to the START_TO_STOP direction of the track) */
@@ -3583,6 +3587,7 @@ export type LevelCrossing = {
   parts: LevelCrossingPart[];
   /** Short zone length in mm */
   short_zone_length: number;
+  [key: string]: unknown;
 };
 export type Direction = "START_TO_STOP" | "STOP_TO_START";
 export type DirectionalTrackRange = {
@@ -3616,6 +3621,7 @@ export type NeutralSection = {
   id: string;
   lower_pantograph: boolean;
   track_ranges: DirectionalTrackRange[];
+  [key: string]: unknown;
 };
 export type OperationalPointPartSncfExtension = {
   kp: string;
@@ -3644,6 +3650,7 @@ export type OperationalPoint = {
   secondary_name?: null | string;
   uic?: number | null;
   weight?: number | null;
+  [key: string]: unknown;
 };
 export type Waypoint =
   | {
@@ -3663,6 +3670,7 @@ export type Route = {
   switches_directions: {
     [key: string]: string;
   };
+  [key: string]: unknown;
 };
 export type SignalSncfExtension = {
   kp: string;
@@ -3695,6 +3703,7 @@ export type Signal = {
   position: number;
   sight_distance: number;
   track: string;
+  [key: string]: unknown;
 };
 export type SpeedSectionPslSncfExtension = {
   announcement: Sign[];
@@ -3713,6 +3722,7 @@ export type SpeedSection = {
     [key: string]: number;
   };
   track_ranges: ApplicableDirectionsTrackRange[];
+  [key: string]: unknown;
 };
 export type SwitchSncfExtension = {
   label: string;
@@ -3733,6 +3743,7 @@ export type Switch = {
     [key: string]: TrackEndpoint;
   };
   switch_type: string;
+  [key: string]: unknown;
 };
 export type Curve = {
   begin: number;

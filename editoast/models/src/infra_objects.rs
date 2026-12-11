@@ -457,6 +457,8 @@ mod tests_persist {
 
 #[cfg(test)]
 mod tests_retrieve {
+    use std::collections::HashMap;
+
     use database::DbConnectionPool;
     use pretty_assertions::assert_eq;
 
@@ -510,6 +512,7 @@ mod tests_retrieve {
             secondary_code: None,
             is_passenger_station: true,
             secondary_name: None,
+            extras: HashMap::default(),
         };
         OperationalPointModel::new_from_schema(op_without_secondary_code)
             .infra_id(small_infra.id)

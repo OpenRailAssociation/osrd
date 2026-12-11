@@ -448,6 +448,7 @@ fn new_signal(
                 kp: "".to_string(),
             }),
         },
+        extras: HashMap::default(),
     }
 }
 

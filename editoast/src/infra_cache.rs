@@ -1516,6 +1516,7 @@ pub mod tests {
             id: id.as_ref().into(),
             voltage: NonBlankString("1500V".to_string()),
             track_ranges,
+            extras: HashMap::default(),
         }
     }
 
@@ -1534,6 +1535,7 @@ pub mod tests {
             exit_point,
             release_detectors,
             switches_directions,
+            extras: HashMap::default(),
         }
     }
 
@@ -1553,6 +1555,7 @@ pub mod tests {
             id: id.as_ref().into(),
             ports,
             groups,
+            extras: HashMap::default(),
         }
     }
 

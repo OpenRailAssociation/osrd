@@ -1,7 +1,9 @@
 use crate::primitives::NonBlankString;
 use educe::Educe;
+use geos::geojson::JsonValue;
 use serde::Deserialize;
 use serde::Serialize;
+use std::collections::HashMap;
 use std::collections::HashSet;
 use std::hash::Hash;
 use std::hash::Hasher;
@@ -14,7 +16,6 @@ use crate::primitives::OSRDTyped;
 use crate::primitives::ObjectType;
 
 #[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
-#[serde(deny_unknown_fields)]
 pub struct OperationalPoint {
     #[schema(inline)]
     pub id: Identifier,
@@ -35,6 +36,9 @@ pub struct OperationalPoint {
     pub is_passenger_station: bool,
     #[schema(inline)]
     pub secondary_name: Option<NonBlankString>,
+    #[serde(flatten)]
+    #[schema(value_type = HashMap<String, serde_json::Value>)]
+    pub extras: HashMap<String, JsonValue>,
 }
 
 #[derive(Debug, Educe, Clone, PartialEq, Serialize, Deserialize, ToSchema)]

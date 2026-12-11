@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use educe::Educe;
+use geos::geojson::JsonValue;
 use serde::Deserialize;
 use serde::Serialize;
 use utoipa::ToSchema;
@@ -14,7 +15,6 @@ use crate::primitives::OSRDTyped;
 use crate::primitives::ObjectType;
 
 #[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
-#[serde(deny_unknown_fields)]
 #[educe(Default)]
 pub struct Signal {
     #[schema(inline)]
@@ -32,6 +32,9 @@ pub struct Signal {
     pub logical_signals: Vec<LogicalSignal>,
     #[serde(default)]
     pub extensions: SignalExtensions,
+    #[serde(flatten)]
+    #[schema(value_type = HashMap<String, serde_json::Value>)]
+    pub extras: HashMap<String, JsonValue>,
 }
 
 #[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, Eq, ToSchema)]
