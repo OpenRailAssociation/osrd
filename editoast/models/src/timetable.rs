@@ -130,28 +130,6 @@ impl Timetable {
             .sum())
     }
 
-    pub async fn get_train_schedule_set_ids_from_timetable(
-        timetable_id: i64,
-        conn: &mut DbConnection,
-    ) -> Result<Vec<i64>, database::DatabaseError> {
-        use database::tables::timetable;
-        use database::tables::timetable_inheritance;
-
-        timetable::table
-            .filter(
-                timetable::id.eq_any(
-                    timetable_inheritance::table
-                        .filter(timetable_inheritance::outer_timetable_id.eq(timetable_id))
-                        .select(timetable_inheritance::inner_timetable_id),
-                ),
-            )
-            .filter(timetable::train_schedule_set_id.is_not_null())
-            .select(timetable::train_schedule_set_id.assume_not_null())
-            .load(conn.write().await.deref_mut())
-            .await
-            .map_err(Into::into)
-    }
-
     pub async fn gather_start_times(
         timetable_ids: Vec<i64>,
         conn: &mut DbConnection,
