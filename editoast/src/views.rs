@@ -26,7 +26,6 @@ pub mod stdcm_search_environment;
 pub mod sub_categories;
 pub mod temporary_speed_limits;
 pub mod timetable;
-mod train_schedule_set;
 mod version;
 pub mod work_schedules;
 mod worker_load;
@@ -439,9 +438,8 @@ fn service_router() -> server::router::DocumentedRouter {
                     })
             })
             //
-            // train schedule sets & catalog entries
+            // catalog entries
             //
-            .route("/train_schedule_sets", get!(train_schedule_set::get))
             .nests("/catalog_entries", |path| {
                 path.route("/", get!(catalog_entry::list_paginated))
                     .route("/", post!(catalog_entry::post))

@@ -9599,81 +9599,6 @@ paths:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.unavailable'
                 - $ref: '#/components/schemas/editoast.database.unavailable'
-  /train_schedule_sets:
-    get:
-      tags:
-      - train_schedule_set
-      parameters:
-      - name: catalog_entry_id
-        in: query
-        required: false
-        schema:
-          type: integer
-          format: int64
-      - name: published
-        in: query
-        required: false
-        schema:
-          type: boolean
-      - name: type
-        in: query
-        required: false
-        schema:
-          $ref: '#/components/schemas/TimetableType'
-      responses:
-        '200':
-          description: list of train schedule sets
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  allOf:
-                  - $ref: '#/components/schemas/TrainScheduleSet'
-                  - type: object
-                    required:
-                    - train_schedule_count
-                    properties:
-                      train_schedule_count:
-                        type: integer
-                        format: int64
-                        minimum: 0
-        '401':
-          description: ''
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/editoast.middleware.unauthenticated'
-        '403':
-          description: ''
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
-        '404':
-          description: ''
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
-        '500':
-          description: ''
-          content:
-            application/json:
-              schema:
-                oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - oneOf:
-                  - $ref: '#/components/schemas/editoast.database.internal'
-                  - $ref: '#/components/schemas/editoast.openfga'
-        '503':
-          description: ''
-          content:
-            application/json:
-              schema:
-                oneOf:
-                - $ref: '#/components/schemas/editoast.database.unavailable'
-                - $ref: '#/components/schemas/editoast.database.unavailable'
   /train_schedules:
     delete:
       tags:
@@ -22227,36 +22152,6 @@ components:
           timetable_id:
             type: integer
             format: int64
-    TrainScheduleSet:
-      type: object
-      required:
-      - id
-      - description
-      - published
-      - type
-      - timetable_id
-      properties:
-        catalog_entry_id:
-          type:
-          - integer
-          - 'null'
-          format: int64
-        description:
-          type: string
-        id:
-          type: integer
-          format: int64
-        name:
-          type:
-          - string
-          - 'null'
-        published:
-          type: boolean
-        timetable_id:
-          type: integer
-          format: int64
-        type:
-          $ref: '#/components/schemas/TimetableType'
     TrainScheduleSimulationSummaryResult:
       type: object
       required:
