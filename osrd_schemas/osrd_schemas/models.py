@@ -6570,7 +6570,6 @@ class Timetable(BaseModel):
     is_train_schedule_set: StrictBool
     name: StrictStr | None = None
     published: StrictBool
-    train_schedule_set_id: StrictInt | None = None
     type: TimetableType
 
 

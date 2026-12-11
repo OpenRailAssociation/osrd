@@ -21357,11 +21357,6 @@ components:
           - 'null'
         published:
           type: boolean
-        train_schedule_set_id:
-          type:
-          - integer
-          - 'null'
-          format: int64
         type:
           $ref: '#/components/schemas/TimetableType'
     TimetableForm:

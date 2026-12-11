@@ -5517,7 +5517,6 @@ export type Timetable = {
   is_train_schedule_set: boolean;
   name?: string | null;
   published: boolean;
-  train_schedule_set_id?: number | null;
   type: TimetableType;
 };
 export type StrictlyPositiveDuration = string;
