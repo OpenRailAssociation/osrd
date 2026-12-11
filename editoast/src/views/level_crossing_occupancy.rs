@@ -583,7 +583,7 @@ mod tests {
             .await
             .expect("Failed to create level crossing");
 
-        let train = create_train(app, train_schedule_set.timetable_id, &rolling_stock.name).await;
+        let train = create_train(app, train_schedule_set.id, &rolling_stock.name).await;
 
         let form = LevelCrossingOccupancyForm {
             train_ids: vec![train.id],

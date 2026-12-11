@@ -428,12 +428,8 @@ mod tests {
             ms_since_epoch("2000-01-19T17:00:00Z"),
         ];
 
-        create_trains_from_start_times(
-            train_schedule_set_start_times,
-            train_schedule_set.timetable_id,
-            conn,
-        )
-        .await;
+        create_trains_from_start_times(train_schedule_set_start_times, train_schedule_set.id, conn)
+            .await;
         create_trains_from_start_times(own_start_times, timetable.id, conn).await;
 
         let (begin, end) =
@@ -481,7 +477,7 @@ mod tests {
             ms_since_epoch("2000-02-02T00:00:01Z"),
         ];
 
-        create_trains_from_start_times(start_times, train_schedule_set.timetable_id, conn).await;
+        create_trains_from_start_times(start_times, train_schedule_set.id, conn).await;
 
         assert!(
             resolve_search_window(timetable.id, search_window_begin, search_window_end, conn)
@@ -507,7 +503,7 @@ mod tests {
 
         create_trains_from_start_times(
             start_times,
-            scenario_fixture_set.train_schedule_set.timetable_id,
+            scenario_fixture_set.train_schedule_set.id,
             conn,
         )
         .await;
@@ -590,7 +586,7 @@ mod tests {
             ms_since_epoch("2000-02-02T08:00:00Z"),
         ];
 
-        create_trains_from_start_times(start_times, train_schedule_set.timetable_id, conn).await;
+        create_trains_from_start_times(start_times, train_schedule_set.id, conn).await;
         let operational_points = Vec::from([1, 2, 3, 4]);
         let operational_points_id_filtered =
             Vec::from(["uuid-1".to_string(), "uuid-2".to_string()]);
@@ -663,7 +659,7 @@ mod tests {
 
         create_trains_from_start_times(
             start_times,
-            scenario_fixture_set.train_schedule_set.timetable_id,
+            scenario_fixture_set.train_schedule_set.id,
             conn,
         )
         .await;

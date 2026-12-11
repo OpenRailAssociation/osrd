@@ -1146,7 +1146,7 @@ pub mod tests {
             )
             .await;
 
-            simple_paced_train_changeset(train_schedule_set_1.timetable_id)
+            simple_paced_train_changeset(train_schedule_set_1.id)
                 .rolling_stock_name(rolling_stock.name.clone())
                 .create(&mut db_pool.get_ok())
                 .await
@@ -1156,7 +1156,7 @@ pub mod tests {
                 .create(&mut db_pool.get_ok())
                 .await
                 .unwrap();
-            simple_paced_train_changeset(train_schedule_set_3.timetable_id)
+            simple_paced_train_changeset(train_schedule_set_3.id)
                 .rolling_stock_name(other_rolling_stock.name)
                 .create(&mut db_pool.get_ok())
                 .await
@@ -2236,7 +2236,7 @@ pub mod tests {
         )
         .await;
 
-        simple_paced_train_changeset(train_schedule_set.timetable_id)
+        simple_paced_train_changeset(train_schedule_set.id)
             .rolling_stock_name(fast_rolling_stock.name.clone())
             .create(&mut db_pool.get_ok())
             .await

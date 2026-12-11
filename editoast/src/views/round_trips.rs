@@ -277,7 +277,7 @@ mod tests {
         let (_, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
         let train_schedules =
-            create_dummy_schedules(&mut db_pool.get_ok(), train_schedule_set.timetable_id, 4).await;
+            create_dummy_schedules(&mut db_pool.get_ok(), train_schedule_set.id, 4).await;
         let train_ids = train_schedules
             .iter()
             .map(|train_schedule| train_schedule.id)
@@ -325,7 +325,7 @@ mod tests {
         let (_, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
         let train_schedules =
-            create_dummy_schedules(&mut db_pool.get_ok(), train_schedule_set.timetable_id, 5).await;
+            create_dummy_schedules(&mut db_pool.get_ok(), train_schedule_set.id, 5).await;
         let train_ids = train_schedules
             .iter()
             .map(|train_schedule| train_schedule.id)
@@ -371,7 +371,7 @@ mod tests {
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
         // Train schedules of the train schedule set and owned directly by the timetable
         let mut train_schedules =
-            create_dummy_schedules(&mut db_pool.get_ok(), train_schedule_set.timetable_id, 4).await;
+            create_dummy_schedules(&mut db_pool.get_ok(), train_schedule_set.id, 4).await;
         train_schedules
             .extend(create_dummy_schedules(&mut db_pool.get_ok(), timetable.id, 2).await);
         let train_ids = train_schedules
@@ -398,8 +398,7 @@ mod tests {
         let (_, other_train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
         let other_train_schedule =
-            create_simple_paced_train(&mut db_pool.get_ok(), other_train_schedule_set.timetable_id)
-                .await;
+            create_simple_paced_train(&mut db_pool.get_ok(), other_train_schedule_set.id).await;
         TrainScheduleRoundTrips::create_batch::<_, Vec<_>>(
             &mut db_pool.get_ok(),
             [TrainScheduleRoundTrips::changeset().left_id(other_train_schedule.id)],

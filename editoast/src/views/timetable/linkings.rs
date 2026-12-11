@@ -450,10 +450,8 @@ mod tests {
             .await;
 
         let (timetable, train_schedule_set) = create_timetable_with_train_schedule_set(conn).await;
-        let train_schedule_1 =
-            create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
-        let train_schedule_2 =
-            create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
+        let train_schedule_1 = create_simple_paced_train(conn, train_schedule_set.id).await;
+        let train_schedule_2 = create_simple_paced_train(conn, train_schedule_set.id).await;
         let linking_1 = TrainScheduleLinking::changeset()
             .timetable_id(timetable.id)
             .source_train_schedule_id(train_schedule_1.id)
@@ -540,10 +538,8 @@ mod tests {
             .await;
 
         let (timetable, train_schedule_set) = create_timetable_with_train_schedule_set(conn).await;
-        let train_schedule_1 =
-            create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
-        let train_schedule_2 =
-            create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
+        let train_schedule_1 = create_simple_paced_train(conn, train_schedule_set.id).await;
+        let train_schedule_2 = create_simple_paced_train(conn, train_schedule_set.id).await;
 
         let source = LinkingOccurrenceId::PacedOccurrence {
             train_schedule_id: train_schedule_1.id,
@@ -643,12 +639,12 @@ mod tests {
         } else {
             create_timetable_with_train_schedule_set(conn).await
         };
-        let train_schedule_1 = simple_paced_train_changeset(train_schedule_set.timetable_id)
+        let train_schedule_1 = simple_paced_train_changeset(train_schedule_set.id)
             .start_time(millisecond::i64::new(0))
             .create(conn)
             .await
             .expect("Failed to create paced train");
-        let train_schedule_2 = simple_paced_train_changeset(train_schedule_set.timetable_id)
+        let train_schedule_2 = simple_paced_train_changeset(train_schedule_set.id)
             .start_time(millisecond::i64::new(0))
             .time_window(Some(PgInterval::from_microseconds(
                 SignedDuration::from_hours(target_time_window_hours).as_micros() as i64,
@@ -707,10 +703,8 @@ mod tests {
             .await;
 
         let (timetable, train_schedule_set) = create_timetable_with_train_schedule_set(conn).await;
-        let train_schedule_1 =
-            create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
-        let train_schedule_2 =
-            create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
+        let train_schedule_1 = create_simple_paced_train(conn, train_schedule_set.id).await;
+        let train_schedule_2 = create_simple_paced_train(conn, train_schedule_set.id).await;
         let linking_1 = TrainScheduleLinking::changeset()
             .timetable_id(timetable.id)
             .source_train_schedule_id(train_schedule_1.id)
@@ -756,10 +750,8 @@ mod tests {
             .await;
 
         let (timetable, train_schedule_set) = create_timetable_with_train_schedule_set(conn).await;
-        let train_schedule_1 =
-            create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
-        let train_schedule_2 =
-            create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
+        let train_schedule_1 = create_simple_paced_train(conn, train_schedule_set.id).await;
+        let train_schedule_2 = create_simple_paced_train(conn, train_schedule_set.id).await;
 
         let linking = TrainScheduleLinking::changeset()
             .timetable_id(timetable.id)
