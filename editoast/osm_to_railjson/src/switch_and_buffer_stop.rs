@@ -48,6 +48,7 @@ fn edge_to_buffer(node: NodeId, edge: &Edge, count: i64) -> BufferStop {
             edge.length()
         },
         extensions: Default::default(),
+        extras: HashMap::default(),
     }
 }
 

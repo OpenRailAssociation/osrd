@@ -11750,7 +11750,7 @@ components:
           type: string
           maxLength: 255
           minLength: 1
-      additionalProperties: false
+      additionalProperties: {}
     BufferStopExtension:
       type: object
       properties:
@@ -12888,7 +12888,7 @@ components:
           type: string
           maxLength: 255
           minLength: 1
-      additionalProperties: false
+      additionalProperties: {}
     DetectorExtension:
       type: object
       required:
@@ -16116,7 +16116,7 @@ components:
         voltage:
           type: string
           minLength: 1
-      additionalProperties: false
+      additionalProperties: {}
     Endpoint:
       type: string
       enum:
@@ -17030,7 +17030,7 @@ components:
           format: int64
           description: Short zone length in mm
           minimum: 0
-      additionalProperties: false
+      additionalProperties: {}
     LevelCrossingPart:
       type: object
       required:
@@ -17566,7 +17566,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DirectionalTrackRange'
-      additionalProperties: false
+      additionalProperties: {}
     NeutralSectionExtensions:
       type: object
       properties:
@@ -17800,7 +17800,7 @@ components:
           - 'null'
           format: int32
           minimum: 0
-      additionalProperties: false
+      additionalProperties: {}
     OperationalPointPart:
       type: object
       required:
@@ -19503,7 +19503,7 @@ components:
             type: string
             maxLength: 255
             minLength: 1
-      additionalProperties: false
+      additionalProperties: {}
     RoutePath:
       type: object
       required:
@@ -20430,7 +20430,7 @@ components:
           type: string
           maxLength: 255
           minLength: 1
-      additionalProperties: false
+      additionalProperties: {}
     SignalExtensions:
       type: object
       properties:
@@ -21005,7 +21005,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ApplicableDirectionsTrackRange'
-      additionalProperties: false
+      additionalProperties: {}
     SpeedSectionExtensions:
       type: object
       properties:
@@ -21839,7 +21839,7 @@ components:
           type: string
           maxLength: 255
           minLength: 1
-      additionalProperties: false
+      additionalProperties: {}
     SwitchExtensions:
       type: object
       properties:
@@ -21899,7 +21899,7 @@ components:
             type: string
             maxLength: 255
             minLength: 1
-      additionalProperties: false
+      additionalProperties: {}
       example:
         groups:
           LEFT:

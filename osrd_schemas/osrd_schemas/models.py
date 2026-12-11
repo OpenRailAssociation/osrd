@@ -2241,8 +2241,11 @@ class EffortCurveConditions(BaseModel):
 
 class Electrification(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
+    __annotations__ = {
+        "__pydantic_extra__": Dict[str, Any],
+    }
     id: Annotated[StrictStr, Field(max_length=255, min_length=1)]
     track_ranges: list[ApplicableDirectionsTrackRange]
     voltage: Annotated[StrictStr, Field(min_length=1)]
@@ -3744,8 +3747,11 @@ class Port(RootModel[StrictStr]):
 
 class SwitchType(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
+    __annotations__ = {
+        "__pydantic_extra__": Dict[str, Any],
+    }
     groups: dict[
         Annotated[str, StringConstraints(min_length=1, max_length=255, strict=True)],
         list[SwitchPortConnection],
@@ -5855,8 +5861,11 @@ class JourneySearchQuery(BaseModel):
 
 class LevelCrossing(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
+    __annotations__ = {
+        "__pydantic_extra__": Dict[str, Any],
+    }
     id: Annotated[StrictStr, Field(max_length=255, min_length=1)]
     name: StrictStr
     parts: list[LevelCrossingPart]
@@ -6220,8 +6229,11 @@ class RequirementId(BaseModel):
 
 class Route(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
+    __annotations__ = {
+        "__pydantic_extra__": Dict[str, Any],
+    }
     entry_point: WaypointBufferStop | WaypointDetector
     entry_point_direction: Direction
     exit_point: WaypointBufferStop | WaypointDetector
@@ -6801,8 +6813,11 @@ class SendLastMinuteRequestStatusesPostResponse(
 
 class BufferStop(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
+    __annotations__ = {
+        "__pydantic_extra__": Dict[str, Any],
+    }
     extensions: BufferStopExtension | None = None
     id: Annotated[StrictStr, Field(max_length=255, min_length=1)]
     position: StrictFloat
@@ -6882,8 +6897,11 @@ class CorePathfindingResult(BaseModel):
 
 class Detector(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
+    __annotations__ = {
+        "__pydantic_extra__": Dict[str, Any],
+    }
     extensions: DetectorExtension | None = None
     id: Annotated[StrictStr, Field(max_length=255, min_length=1)]
     position: StrictFloat
@@ -7528,8 +7546,11 @@ class SearchResultItemTrainSchedule(BaseModel):
 
 class Signal(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
+    __annotations__ = {
+        "__pydantic_extra__": Dict[str, Any],
+    }
     direction: Direction
     extensions: SignalExtensions | None = None
     id: Annotated[StrictStr, Field(max_length=255, min_length=1)]
@@ -7585,8 +7606,11 @@ class SummaryResponsePathfindingNotFound5(
 
 class SpeedSection(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
+    __annotations__ = {
+        "__pydantic_extra__": Dict[str, Any],
+    }
     extensions: SpeedSectionExtensions | None = None
     id: Annotated[StrictStr, Field(max_length=255, min_length=1)]
     on_routes: list[OnRoute] | None = None
@@ -7611,8 +7635,11 @@ class StdcmResponsePreprocessingSimulationError(BaseModel):
 
 class Switch(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
+    __annotations__ = {
+        "__pydantic_extra__": Dict[str, Any],
+    }
     extensions: SwitchExtensions | None = None
     group_change_delay: StrictFloat
     id: Annotated[StrictStr, Field(max_length=255, min_length=1)]
@@ -7809,8 +7836,11 @@ class NeutralSection(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
+    __annotations__ = {
+        "__pydantic_extra__": Dict[str, Any],
+    }
     announcement_track_ranges: list[DirectionalTrackRange]
     extensions: NeutralSectionExtensions | None = None
     id: Annotated[StrictStr, Field(max_length=255, min_length=1)]
@@ -7845,8 +7875,11 @@ class OperationCreate6(InfraObjectSwitch, OperationCreate1):
 
 class OperationalPointModel(BaseModel):
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
+    __annotations__ = {
+        "__pydantic_extra__": Dict[str, Any],
+    }
     country_code: Annotated[StrictStr, Field(min_length=1)]
     id: Annotated[StrictStr, Field(max_length=255, min_length=1)]
     is_passenger_station: StrictBool

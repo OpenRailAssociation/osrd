@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use geos::geojson::JsonValue;
 use serde::Deserialize;
 use serde::Serialize;
 use utoipa::ToSchema;
@@ -12,7 +13,6 @@ use crate::primitives::OSRDTyped;
 use crate::primitives::ObjectType;
 
 #[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
-#[serde(deny_unknown_fields)]
 pub struct Switch {
     #[schema(inline)]
     pub id: Identifier,
@@ -22,6 +22,9 @@ pub struct Switch {
     pub ports: HashMap<Identifier, TrackEndpoint>,
     #[serde(default)]
     pub extensions: SwitchExtensions,
+    #[serde(flatten)]
+    #[schema(value_type = HashMap<String, serde_json::Value>)]
+    pub extras: HashMap<String, JsonValue>,
 }
 
 #[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, Eq, ToSchema)]

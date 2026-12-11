@@ -96,6 +96,7 @@ pub(crate) fn operational_points(
                 is_passenger_station: true,
                 secondary_code,
                 secondary_name,
+                extras: HashMap::default(),
             })
         })
         .collect()

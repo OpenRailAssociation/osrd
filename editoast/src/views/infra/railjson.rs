@@ -244,8 +244,17 @@ mod tests {
     use std::iter::repeat_with;
 
     use pretty_assertions::assert_eq;
+    use schemas::infra::BufferStop;
+    use schemas::infra::Detector;
+    use schemas::infra::Electrification;
+    use schemas::infra::LevelCrossing;
+    use schemas::infra::NeutralSection;
+    use schemas::infra::OperationalPoint;
+    use schemas::infra::Route;
+    use schemas::infra::Signal;
+    use schemas::infra::SpeedSection;
+    use schemas::infra::Switch;
     use schemas::infra::TrackSection;
-    use schemas::primitives::Identifier;
 
     use super::*;
     use crate::fixtures::create_empty_infra;
@@ -366,7 +375,7 @@ mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn extra_track_section_field_are_stored() {
+    async fn extra_fields_are_stored() {
         let app = test_app!().build();
         let user = app
             .user("thomas", "Thomas")
@@ -374,8 +383,51 @@ mod tests {
             .create()
             .await;
         let infra = RailJson {
+            operational_points: vec![OperationalPoint {
+                extras: HashMap::from([("extra_field".into(), serde_json::to_value(2).unwrap())]),
+                ..Default::default()
+            }],
+            routes: vec![Route {
+                extras: HashMap::from([("extra_field".into(), serde_json::to_value(2).unwrap())]),
+                ..Default::default()
+            }],
+            extended_switch_types: vec![SwitchType {
+                extras: HashMap::from([("extra_field".into(), serde_json::to_value(2).unwrap())]),
+                ..Default::default()
+            }],
+            switches: vec![Switch {
+                extras: HashMap::from([("extra_field".into(), serde_json::to_value(2).unwrap())]),
+                ..Default::default()
+            }],
             track_sections: vec![TrackSection {
-                id: Identifier("TAO".into()),
+                extras: HashMap::from([("extra_field".into(), serde_json::to_value(2).unwrap())]),
+                ..Default::default()
+            }],
+            speed_sections: vec![SpeedSection {
+                extras: HashMap::from([("extra_field".into(), serde_json::to_value(2).unwrap())]),
+                ..Default::default()
+            }],
+            neutral_sections: vec![NeutralSection {
+                extras: HashMap::from([("extra_field".into(), serde_json::to_value(2).unwrap())]),
+                ..Default::default()
+            }],
+            electrifications: vec![Electrification {
+                extras: HashMap::from([("extra_field".into(), serde_json::to_value(2).unwrap())]),
+                ..Default::default()
+            }],
+            signals: vec![Signal {
+                extras: HashMap::from([("extra_field".into(), serde_json::to_value(2).unwrap())]),
+                ..Default::default()
+            }],
+            buffer_stops: vec![BufferStop {
+                extras: HashMap::from([("extra_field".into(), serde_json::to_value(2).unwrap())]),
+                ..Default::default()
+            }],
+            detectors: vec![Detector {
+                extras: HashMap::from([("extra_field".into(), serde_json::to_value(2).unwrap())]),
+                ..Default::default()
+            }],
+            level_crossings: vec![LevelCrossing {
                 extras: HashMap::from([("extra_field".into(), serde_json::to_value(2).unwrap())]),
                 ..Default::default()
             }],
@@ -394,6 +446,6 @@ mod tests {
             .await
             .assert_status_ok()
             .json();
-        assert_eq!(railjson.track_sections, infra.track_sections);
+        assert_eq!(railjson, infra);
     }
 }

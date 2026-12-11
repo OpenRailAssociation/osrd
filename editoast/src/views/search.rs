@@ -996,6 +996,7 @@ pub struct SearchConfigFinder;
 
 #[cfg(test)]
 pub mod tests {
+    use std::collections::HashMap;
     use std::str::FromStr as _;
 
     use models::infra_objects::SchemaModel as _;
@@ -1292,6 +1293,7 @@ pub mod tests {
             secondary_code: Some(NonBlankString("BV".to_string())),
             is_passenger_station: true,
             secondary_name: Some(NonBlankString("0".to_string())),
+            extras: HashMap::default(),
         };
 
         // clone to use it in the search request below

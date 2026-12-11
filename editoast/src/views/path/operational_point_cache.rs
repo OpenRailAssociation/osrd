@@ -507,6 +507,7 @@ mod tests {
             secondary_code: Some(secondary_code.into()),
             is_passenger_station: false,
             secondary_name: Some("Test OP".into()),
+            extras: HashMap::default(),
         }
     }
 

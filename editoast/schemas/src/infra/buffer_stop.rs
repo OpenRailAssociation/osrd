@@ -1,4 +1,7 @@
+use std::collections::HashMap;
+
 use educe::Educe;
+use geos::geojson::JsonValue;
 use serde::Deserialize;
 use serde::Serialize;
 use utoipa::ToSchema;
@@ -9,7 +12,6 @@ use crate::primitives::OSRDTyped;
 use crate::primitives::ObjectType;
 
 #[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
-#[serde(deny_unknown_fields)]
 #[educe(Default)]
 pub struct BufferStop {
     #[schema(inline)]
@@ -20,6 +22,9 @@ pub struct BufferStop {
     pub position: f64,
     #[serde(default)]
     pub extensions: BufferStopExtension,
+    #[serde(flatten)]
+    #[schema(value_type = HashMap<String, serde_json::Value>)]
+    pub extras: HashMap<String, JsonValue>,
 }
 
 impl OSRDTyped for BufferStop {

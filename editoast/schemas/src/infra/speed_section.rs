@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use educe::Educe;
+use geos::geojson::JsonValue;
 use serde::Deserialize;
 use serde::Serialize;
 use utoipa::ToSchema;
@@ -18,7 +19,6 @@ pub struct Speed(pub f64);
 
 #[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
 #[educe(Default)]
-#[serde(deny_unknown_fields)]
 pub struct SpeedSection {
     #[schema(inline)]
     pub id: Identifier,
@@ -33,6 +33,9 @@ pub struct SpeedSection {
     pub on_routes: Option<Vec<Identifier>>,
     #[serde(default)]
     pub extensions: SpeedSectionExtensions,
+    #[serde(flatten)]
+    #[schema(value_type = HashMap<String, serde_json::Value>)]
+    pub extras: HashMap<String, JsonValue>,
 }
 
 impl<'de> Deserialize<'de> for Speed {
