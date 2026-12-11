@@ -1567,6 +1567,7 @@ pub mod tests {
                 id: "test1".into(),
                 voltage: "0V".into(),
                 track_ranges: vec![],
+                extras: HashMap::default(),
             }
             .into();
             apply_create_operation(&electrification_1, infra_1.id, &mut db_pool.get_ok())
@@ -1577,6 +1578,7 @@ pub mod tests {
                 id: "test2".into(),
                 voltage: "1V".into(),
                 track_ranges: vec![],
+                extras: HashMap::default(),
             }
             .into();
             apply_create_operation(&electrification_2, infra_2.id, &mut db_pool.get_ok())
@@ -1625,6 +1627,7 @@ pub mod tests {
                 id: "test".into(),
                 voltage: "0".into(),
                 track_ranges: vec![],
+                extras: HashMap::default(),
             }
             .into();
             apply_create_operation(&electrification, empty_infra.id, &mut db_pool.get_ok())

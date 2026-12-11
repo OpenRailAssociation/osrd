@@ -148,6 +148,7 @@ pub(crate) fn detector(signal: &Signal) -> Detector {
         track: signal.track.clone(),
         position: signal.position,
         extensions: Default::default(),
+        extras: HashMap::default(),
     }
 }
 
@@ -175,6 +176,7 @@ pub(crate) fn electrifications(edge: &Edge) -> Option<Electrification> {
                     edge.length(),
                     ApplicableDirections::Both,
                 )],
+                extras: HashMap::default(),
             })
     })
 }

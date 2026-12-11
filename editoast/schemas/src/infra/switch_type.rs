@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 use serde::Serialize;
+use serde_json::Value;
 use utoipa::ToSchema;
 
 use crate::primitives::Identifier;
@@ -16,7 +17,6 @@ type NodePorts = &'static [&'static str];
 type NodeGroups = &'static [&'static [StaticMap]];
 
 #[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, Eq, ToSchema)]
-#[serde(deny_unknown_fields)]
 #[schema(example = json!(
     {
         "id": "Point",
@@ -33,6 +33,8 @@ pub struct SwitchType {
     #[schema(inline)]
     pub ports: Vec<Identifier>,
     pub groups: HashMap<Identifier, Vec<SwitchPortConnection>>,
+    #[serde(flatten)]
+    pub extras: HashMap<String, Value>,
 }
 
 impl OSRDTyped for SwitchType {
@@ -181,6 +183,7 @@ impl<T: BuiltinType> From<T> for SwitchType {
             id: T::TYPE.into(),
             ports,
             groups,
+            extras: HashMap::default(),
         }
     }
 }
