@@ -196,9 +196,6 @@
     },
     "scenario": {
       "not_found": "Scenario non trovato"
-    },
-    "search": {
-      "ArgMissing": "Argomento di tipo {{expected}} alla posizione {{arg_pos}} mancante"
     }
   }
 }

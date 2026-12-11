@@ -208,23 +208,8 @@
       "not_found": "Scenario not found"
     },
     "search": {
-      "ArgMissing": "Expected argument of type {{expected}} at position {{arg_pos}} is missing",
-      "ArgTypeMismatch": "Expected argument of type {{expected}} at position {{arg_pos}}, but got {{actual}}",
-      "EmptyArray": "Empty arrays are invalid syntax",
-      "IntegerConversion": "Could not convert to i64",
-      "InvalidColumnName": "Invalid column name",
-      "InvalidFunctionIdentifier": "Function identifier must be a string",
-      "InvalidSyntax": "Invalid syntax",
-      "ObjectType": "Object type is invalid",
-      "QueryAst": "Query Boolean type is expected",
-      "RuntimeTypeCheckFail": "Expected type {{expected}}, got value '{{value}}' of type {{actual}} instead",
-      "SearchEngineError": "Internal search engine error",
-      "UndefinedFunction": "Undefined function",
-      "UndefinedOverload": "No suitable overload",
-      "UnexpectedArg": "Unexpected argument of type found",
-      "UnexpectedColumn": "Unexpected column",
-      "UnexpectedErsatz": "Expected value of type {{expected}}, but got ersatz '{{value}}'",
-      "VariadicArgTypeMismatch": "Expected variadic argument of type {{expected}}, but got {{actual}}"
+      "object_type": "Object type is invalid",
+      "search_engine_error": "Internal search engine error"
     },
     "search_journeys": {
       "Database": "database error",

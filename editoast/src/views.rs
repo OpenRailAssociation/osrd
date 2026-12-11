@@ -535,7 +535,7 @@ where
 #[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
 enum DatabaseError {
     #[error("database error: {0}")]
-    #[from(database::DatabaseError, models::Error)]
+    #[from(database::DatabaseError, models::Error, diesel::result::Error)]
     #[view_error(status = INTERNAL_SERVER_ERROR)]
     Internal(models::Error),
     #[error("database unavailable: {0}")]

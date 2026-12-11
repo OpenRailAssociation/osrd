@@ -209,23 +209,8 @@
       "not_found": "Scénario non trouvé"
     },
     "search": {
-      "ArgMissing": "Argument de type {{expected}} manquant à la position {{arg_pos}}",
-      "ArgTypeMismatch": "Argument de type {{expected}} attendu à la position {{arg_pos}}, mais {{actual}} reçu",
-      "EmptyArray": "Les tableaux vides sont interdits",
-      "IntegerConversion": "Impossible de convertir en 'i64'",
-      "InvalidColumnName": "Nom de colonne invalide",
-      "InvalidFunctionIdentifier": "L'identifiant de la fonction doit être une chaîne de caractères",
-      "InvalidSyntax": "Syntaxe invalide",
-      "ObjectType": "Le type de l'objet est invalide",
-      "QueryAst": "Une requête de type booléen est attendue",
-      "RuntimeTypeCheckFail": "Type attendu {{expected}}, mais reçu '{{value}}' de type {{actual}} à la place",
-      "SearchEngineError": "Erreur interne du moteur de recherche",
-      "UndefinedFunction": "Fonction non définie",
-      "UndefinedOverload": "Aucune surcharge appropriée",
-      "UnexpectedArg": "Argument inattendu trouvé",
-      "UnexpectedColumn": "Colonne inattendue",
-      "UnexpectedErsatz": "Une valeur de type {{expected}} était attendue, mais '{{value}}' trouvé",
-      "VariadicArgTypeMismatch": "Un argument variadique de type {{expected}} était attendu, mais {{actual}} trouvé"
+      "object_type": "Le type de l'objet est invalide",
+      "search_engine_error": "Erreur interne du moteur de recherche"
     },
     "search_journeys": {
       "Database": "database error",

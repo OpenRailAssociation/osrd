@@ -1486,32 +1486,6 @@ class EditoastRollingStockErrorNameAlreadyUsed(BaseModel):
     )
 
 
-class EditoastSearchApiErrorObjectTypeContext(BaseModel):
-    object_type: StrictStr
-
-
-class EditoastSearchApiErrorObjectType(BaseModel):
-    context: Annotated[
-        EditoastSearchApiErrorObjectTypeContext | None,
-        Field(title="EditoastSearchApiErrorObjectTypeContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:search:ObjectType"] = "editoast:search:ObjectType"
-
-
-class EditoastSearchApiErrorSearchEngineError(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(title="EditoastSearchApiErrorSearchEngineErrorContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:search:SearchEngineError"] = (
-        "editoast:search:SearchEngineError"
-    )
-
-
 class EditoastStdcmErrorBatchRollingStockNotFoundContext(BaseModel):
     ids: dict[str, Any]
 
@@ -4281,6 +4255,34 @@ class EditoastScenarioNotFound(BaseModel):
     type: Literal["editoast:scenario:not_found"] = "editoast:scenario:not_found"
 
 
+class EditoastSearchObjectTypeContext(BaseModel):
+    object_type: StrictStr
+
+
+class EditoastSearchObjectType(BaseModel):
+    """
+    object type '{object_type}' is invalid
+    """
+
+    context: Annotated[
+        EditoastSearchObjectTypeContext, Field(title="EditoastSearchObjectTypeContext")
+    ]
+    message: StrictStr
+    status: Literal[400] = 400
+    type: Literal["editoast:search:object_type"] = "editoast:search:object_type"
+
+
+class EditoastSearchSearchEngine(BaseModel):
+    """
+    Internal search engine error: {0}
+    """
+
+    context: Annotated[dict[str, Any], Field(title="EditoastSearchSearchEngineContext")]
+    message: StrictStr
+    status: Literal[400] = 400
+    type: Literal["editoast:search:search_engine"] = "editoast:search:search_engine"
+
+
 class EditoastStdcmDebugJsonParseContext(BaseModel):
     message: StrictStr
     path: StrictStr
@@ -5448,8 +5450,6 @@ class EditoastError(
         | EditoastRollingStockErrorKeyNotFound
         | EditoastRollingStockErrorLiveryMultipartError
         | EditoastRollingStockErrorNameAlreadyUsed
-        | EditoastSearchApiErrorObjectType
-        | EditoastSearchApiErrorSearchEngineError
         | EditoastStdcmErrorBatchRollingStockNotFound
         | EditoastStdcmErrorDatabase
         | EditoastStdcmErrorInfraNotFound
@@ -5565,8 +5565,6 @@ class EditoastError(
         | EditoastRollingStockErrorKeyNotFound
         | EditoastRollingStockErrorLiveryMultipartError
         | EditoastRollingStockErrorNameAlreadyUsed
-        | EditoastSearchApiErrorObjectType
-        | EditoastSearchApiErrorSearchEngineError
         | EditoastStdcmErrorBatchRollingStockNotFound
         | EditoastStdcmErrorDatabase
         | EditoastStdcmErrorInfraNotFound
