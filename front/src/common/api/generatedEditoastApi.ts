@@ -1574,17 +1574,6 @@ const injectedRtkApi = api
         }),
         providesTags: ["train_schedule_set"],
       }),
-      postTrainScheduleSets: build.mutation<
-        PostTrainScheduleSetsApiResponse,
-        PostTrainScheduleSetsApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/train_schedule_sets`,
-          method: "POST",
-          body: queryArg.trainScheduleSetForm,
-        }),
-        invalidatesTags: ["train_schedule_set"],
-      }),
       deleteTrainSchedules: build.mutation<
         DeleteTrainSchedulesApiResponse,
         DeleteTrainSchedulesApiArg
@@ -3063,11 +3052,6 @@ export type GetTrainScheduleSetsApiArg = {
   catalogEntryId?: number;
   published?: boolean;
   type?: TimetableType;
-};
-export type PostTrainScheduleSetsApiResponse =
-  /** status 201 Train schedule set */ TrainScheduleSetResponse;
-export type PostTrainScheduleSetsApiArg = {
-  trainScheduleSetForm: TrainScheduleSetForm;
 };
 export type DeleteTrainSchedulesApiResponse = unknown;
 export type DeleteTrainSchedulesApiArg = {
@@ -6102,16 +6086,6 @@ export type TrainScheduleSet = {
   name?: string | null;
   published: boolean;
   timetable_id: number;
-  type: TimetableType;
-};
-export type TrainScheduleSetResponse = TrainScheduleSet & {
-  train_schedule_count: number;
-};
-export type TrainScheduleSetForm = {
-  catalog_entry_id?: number | null;
-  description: string;
-  name?: string | null;
-  published: boolean;
   type: TimetableType;
 };
 export type EditoastTrainScheduleLinkingNotFoundInBatch = {

@@ -441,10 +441,7 @@ fn service_router() -> server::router::DocumentedRouter {
             //
             // train schedule sets & catalog entries
             //
-            .nests("/train_schedule_sets", |path| {
-                path.route("/", get!(train_schedule_set::get))
-                    .route("/", post!(train_schedule_set::post))
-            })
+            .route("/train_schedule_sets", get!(train_schedule_set::get))
             .nests("/catalog_entries", |path| {
                 path.route("/", get!(catalog_entry::list_paginated))
                     .route("/", post!(catalog_entry::post))

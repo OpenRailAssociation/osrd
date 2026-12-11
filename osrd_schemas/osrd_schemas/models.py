@@ -3982,18 +3982,6 @@ class TrainScheduleSet(BaseModel):
     type: TimetableType
 
 
-class TrainScheduleSetForm(BaseModel):
-    catalog_entry_id: StrictInt | None = None
-    description: StrictStr
-    name: StrictStr | None = None
-    published: StrictBool
-    type: TimetableType
-
-
-class TrainScheduleSetResponse(TrainScheduleSet):
-    train_schedule_count: Annotated[StrictInt, Field(ge=0)]
-
-
 class Version(BaseModel):
     git_describe: StrictStr | None
 
