@@ -3,7 +3,7 @@
   "type": "module",
   "private": true,
   "devDependencies": {
-    "@storybook/addon-docs": "^10.6.9",
+    "@storybook/addon-docs": "^11.0.2",
     "@storybook/addon-links": "^10.6.9",
     "@storybook/addon-onboarding": "^10.6.9",
     "@storybook/react-vite": "^10.6.9",
