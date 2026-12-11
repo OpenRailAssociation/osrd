@@ -108,7 +108,6 @@ mod tests {
     use super::TimetableInheritance;
     use super::TimetableRanges;
     use crate::Timetable;
-    use crate::TrainScheduleSet;
     use crate::prelude::*;
     use crate::timetable_type::TimetableType;
 
@@ -187,19 +186,13 @@ mod tests {
         conn: &mut DbConnection,
         (timetable_type, is_train_schedule_set): (SchemasTimetableType, bool),
     ) -> i64 {
-        let changeset = Timetable::changeset().timetable_type(TimetableType(timetable_type));
-        if is_train_schedule_set {
-            TrainScheduleSet::create_with_timetable(conn, changeset)
-                .await
-                .expect("Failed to create train schedule set")
-                .timetable_id
-        } else {
-            changeset
-                .create(conn)
-                .await
-                .expect("Failed to create timetable")
-                .id
-        }
+        Timetable::changeset()
+            .timetable_type(TimetableType(timetable_type))
+            .is_train_schedule_set(is_train_schedule_set)
+            .create(conn)
+            .await
+            .expect("Failed to create timetable")
+            .id
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -209,19 +202,15 @@ mod tests {
             .create(&mut pool.get_ok())
             .await
             .expect("Failed to create timetable");
-        let train_schedule_set =
-            TrainScheduleSet::create_with_timetable(&mut pool.get_ok(), Timetable::changeset())
-                .await
-                .expect("Failed to create train schedule set");
-        let other_train_schedule_set =
-            TrainScheduleSet::create_with_timetable(&mut pool.get_ok(), Timetable::changeset())
-                .await
-                .expect("Failed to create train schedule set");
+        let train_schedule_set_id =
+            create_timetable(&mut pool.get_ok(), (SchemasTimetableType::Calendar, true)).await;
+        let other_train_schedule_set_id =
+            create_timetable(&mut pool.get_ok(), (SchemasTimetableType::Calendar, true)).await;
 
         // Including a train schedule set of the same type is otherwise allowed
-        for inner_timetable_id in [other_train_schedule_set.timetable_id, timetable.id] {
+        for inner_timetable_id in [other_train_schedule_set_id, timetable.id] {
             let error = TimetableInheritance::changeset()
-                .outer_timetable_id(train_schedule_set.timetable_id)
+                .outer_timetable_id(train_schedule_set_id)
                 .inner_timetable_id(inner_timetable_id)
                 .create(&mut pool.get_ok())
                 .await
