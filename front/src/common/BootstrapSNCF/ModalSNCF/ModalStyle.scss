@@ -12,4 +12,12 @@
       padding-top: 8px;
     }
   }
+
+  .modal-content.visible-overflow-y {
+    overflow-y: visible;
+
+    .modal-body {
+      max-height: unset;
+    }
+  }
 }

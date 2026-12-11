@@ -28,15 +28,17 @@ const SelectionToolbar = ({
 
   const openDeleteItemsModal = useCallback(
     () =>
-      openModal(
-        <DeleteItemsModal
-          handleDeleteItems={onDelete}
-          translationKey={t(`${item}.confirm-delete`, {
-            count: selectedItemCount,
-          })}
-        />,
-        'sm'
-      ),
+      openModal({
+        content: (
+          <DeleteItemsModal
+            handleDeleteItems={onDelete}
+            translationKey={t(`${item}.confirm-delete`, {
+              count: selectedItemCount,
+            })}
+          />
+        ),
+        size: 'sm',
+      }),
     [openModal, onDelete, t, item, selectedItemCount]
   );
   return (

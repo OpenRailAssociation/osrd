@@ -92,12 +92,14 @@ const RollingStockEditorButtons = ({
         })
         .catch((error) => {
           if (getErrorStatus(error) === 409) {
-            openModal(
-              <RollingStockEditorFormModal
-                mainText={t('rollingStock.messages.rollingStockNotDeleted')}
-                errorObject={error.data.context.usage}
-              />
-            );
+            openModal({
+              content: (
+                <RollingStockEditorFormModal
+                  mainText={t('rollingStock.messages.rollingStockNotDeleted')}
+                  errorObject={error.data.context.usage}
+                />
+              ),
+            });
           }
           dispatch(
             setFailure(
@@ -119,14 +121,16 @@ const RollingStockEditorButtons = ({
   ]);
 
   const confirmDelete = () => {
-    openModal(
-      <RollingStockEditorFormModal
-        onSubmit={deleteRollingStock}
-        mainText={t('rollingStock.deleteRollingStock')}
-        buttonText={t('common.yes')}
-        deleteAction
-      />
-    );
+    openModal({
+      content: (
+        <RollingStockEditorFormModal
+          onSubmit={deleteRollingStock}
+          mainText={t('rollingStock.deleteRollingStock')}
+          buttonText={t('common.yes')}
+          deleteAction
+        />
+      ),
+    });
   };
 
   return (

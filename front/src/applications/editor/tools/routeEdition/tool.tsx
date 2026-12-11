@@ -80,21 +80,23 @@ const RouteEditionTool: Tool<RouteEditionState> = {
           protectedAction,
         }) {
           protectedAction?.(() => {
-            openModal(
-              <ConfirmModal
-                title={t('Editor.tools.routes-edition.delete-route')}
-                onConfirm={async () => {
-                  if (state.entity) {
-                    await dispatch(save(infraID, { delete: [state.entity] }));
-                    setState(getRouteEditionState());
-                    closeModal();
-                    forceRender();
-                  }
-                }}
-              >
-                <p>{t('Editor.tools.routes-edition.confirm-delete-route').toString()}</p>
-              </ConfirmModal>
-            );
+            openModal({
+              content: (
+                <ConfirmModal
+                  title={t('Editor.tools.routes-edition.delete-route')}
+                  onConfirm={async () => {
+                    if (state.entity) {
+                      await dispatch(save(infraID, { delete: [state.entity] }));
+                      setState(getRouteEditionState());
+                      closeModal();
+                      forceRender();
+                    }
+                  }}
+                >
+                  <p>{t('Editor.tools.routes-edition.confirm-delete-route').toString()}</p>
+                </ConfirmModal>
+              ),
+            });
           });
         },
       },

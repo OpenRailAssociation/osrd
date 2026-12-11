@@ -56,14 +56,16 @@ const ScenarioExplorer = ({
     );
 
   const openScenarioExplorerModal = useCallback(() => {
-    openModal(
-      <ScenarioExplorerModal
-        globalProjectId={globalProjectId}
-        globalStudyId={globalStudyId}
-        globalScenarioId={globalScenarioId}
-      />,
-      'lg'
-    );
+    openModal({
+      content: (
+        <ScenarioExplorerModal
+          globalProjectId={globalProjectId}
+          globalStudyId={globalStudyId}
+          globalScenarioId={globalScenarioId}
+        />
+      ),
+      size: 'lg',
+    });
   }, [globalProjectId, globalStudyId, globalScenarioId, openModal]);
 
   return (
