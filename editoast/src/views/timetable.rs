@@ -41,7 +41,6 @@ use models::Infra;
 use models::TimetableInheritance;
 use models::TrainScheduleException;
 use models::TrainScheduleSet;
-use models::TrainScheduleSetWithTimetable;
 use models::prelude::*;
 use models::timetable::Timetable;
 use models::train_schedule::OccurrenceId;
@@ -1285,41 +1284,6 @@ pub(in crate::views) async fn set_inner_timetables(
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
-}
-
-/// Retrieve the list of train schedule sets linked to a timetable
-#[editoast_derive::route]
-#[utoipa::path(
-    get, path = "",
-    tags = ["timetable", "train_schedule_set"],
-    params(TimetableIdParam),
-    responses(
-        (status = 200, description = "list of train_schedule_sets linked to a timetable", body = inline(Vec<TrainScheduleSetWithTimetable>)),
-    ),
-)]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-pub(in crate::views) async fn get_train_schedule_sets_from_timetable(
-    State(db_pool): State<Arc<DbConnectionPool>>,
-    Path(TimetableIdParam { id: timetable_id }): Path<TimetableIdParam>,
-) -> Result<Json<Vec<TrainScheduleSetWithTimetable>>> {
-    Timetable::exists_or_fail(&mut db_pool.get().await?, timetable_id, || {
-        TimetableError::NotFound { timetable_id }
-    })
-    .await?;
-
-    let train_schedule_set_ids = Timetable::get_train_schedule_set_ids_from_timetable(
-        timetable_id,
-        &mut db_pool.get().await?,
-    )
-    .await?;
-
-    let train_schedule_sets = TrainScheduleSetWithTimetable::retrieve_batch(
-        &mut db_pool.get().await?,
-        train_schedule_set_ids,
-    )
-    .await?;
-
-    Ok(Json(train_schedule_sets))
 }
 
 #[cfg(test)]
