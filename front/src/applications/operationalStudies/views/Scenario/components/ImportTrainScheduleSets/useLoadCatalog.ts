@@ -4,6 +4,7 @@ import { useScenarioContext } from 'applications/operationalStudies/hooks/useSce
 import type { ApiError } from 'common/api/baseGeneratedApis';
 import { osrdEditoastApi } from 'common/api/osrdEditoastApi';
 
+import { isTrainScheduleSet } from '../Timetable/utils';
 import type { CatalogById, TrainScheduleSetById } from './types';
 
 /**
@@ -26,14 +27,16 @@ export default function useLoadCatalog() {
 
   const { currentData: catalogData } = osrdEditoastApi.endpoints.getAllCatalogEntries.useQuery({});
 
-  const [getTrainScheduleSets] = osrdEditoastApi.endpoints.getTrainScheduleSets.useLazyQuery();
+  const [getAllTimetables] = osrdEditoastApi.endpoints.getAllTimetables.useLazyQuery();
 
-  const { data: tsss = [] } = osrdEditoastApi.endpoints.getTimetableByIdTrainScheduleSets.useQuery({
+  const { data: timetable } = osrdEditoastApi.endpoints.getTimetableById.useQuery({
     id: timetableId,
   });
 
   const trainScheduleSetsAlreadyImported = new Set(
-    tsss.filter((tss) => tss.catalog_entry_id).map((tss) => tss.id)
+    timetable?.inners
+      .filter(({ timetable: inner }) => inner.catalog_entry_id && isTrainScheduleSet(inner))
+      .map(({ timetable: inner }) => inner.id)
   );
 
   const loadCatalog = useCallback(async () => {
@@ -46,7 +49,8 @@ export default function useLoadCatalog() {
 
       const entriesTss = await Promise.all(
         catalogData.map((catalogEntry) =>
-          getTrainScheduleSets({
+          getAllTimetables({
+            isTrainScheduleSet: true,
             catalogEntryId: catalogEntry.id,
             published: true,
             type: timetableType,
@@ -55,7 +59,7 @@ export default function useLoadCatalog() {
       );
 
       catalogData.forEach((catalogEntry, index) => {
-        const entryTss = entriesTss[index];
+        const entryTss = entriesTss[index].filter(isTrainScheduleSet);
 
         if (entryTss.length > 0) {
           catalog.set(catalogEntry.id, {
@@ -78,7 +82,7 @@ export default function useLoadCatalog() {
     } finally {
       setLoading(false);
     }
-  }, [catalogData, getTrainScheduleSets, timetableType]);
+  }, [catalogData, getAllTimetables, timetableType]);
 
   /**
    * When hook is mounted
