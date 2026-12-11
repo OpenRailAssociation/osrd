@@ -30,7 +30,6 @@ export const addTagTypes = [
   "timetable",
   "train_schedule_exceptions",
   "linkings",
-  "train_schedule_set",
   "train_schedule",
   "etcs_braking_curves",
   "work_schedules",
@@ -1426,15 +1425,6 @@ const injectedRtkApi = api
           body: queryArg.body,
         }),
         invalidatesTags: ["linkings"],
-      }),
-      getTimetableByIdTrainScheduleSets: build.query<
-        GetTimetableByIdTrainScheduleSetsApiResponse,
-        GetTimetableByIdTrainScheduleSetsApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/timetable/${queryArg.id}/train_schedule_sets`,
-        }),
-        providesTags: ["timetable", "train_schedule_set"],
       }),
       getTimetableByIdTrainSchedules: build.query<
         GetTimetableByIdTrainSchedulesApiResponse,
@@ -2923,20 +2913,6 @@ export type PostTimetableByIdTrainScheduleLinkingsApiArg = {
   /** A timetable ID */
   id: number;
   body: LinkingCreateForm[];
-};
-export type GetTimetableByIdTrainScheduleSetsApiResponse =
-  /** status 200 list of train_schedule_sets linked to a timetable */ {
-    catalog_entry_id?: number | null;
-    description: string;
-    id: number;
-    name?: string | null;
-    published: boolean;
-    timetable_id: number;
-    type: TimetableType;
-  }[];
-export type GetTimetableByIdTrainScheduleSetsApiArg = {
-  /** A timetable ID */
-  id: number;
 };
 export type GetTimetableByIdTrainSchedulesApiResponse =
   /** status 200 Timetable with train schedule ids */ PaginationStats & {
