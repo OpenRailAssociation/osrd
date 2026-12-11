@@ -3755,16 +3755,6 @@ class TrainSchedulePartBound(BaseModel):
     """
 
 
-class TrainScheduleSet(BaseModel):
-    catalog_entry_id: StrictInt | None = None
-    description: StrictStr
-    id: StrictInt
-    name: StrictStr | None = None
-    published: StrictBool
-    timetable_id: StrictInt
-    type: TimetableType
-
-
 class Version(BaseModel):
     git_describe: StrictStr | None
 
