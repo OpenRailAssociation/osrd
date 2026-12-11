@@ -55,7 +55,7 @@
     "@turf/nearest-point": "^7.4.0",
     "@turf/nearest-point-on-line": "^7.4.0",
     "@turf/simplify": "^7.4.0",
-    "@turf/transform-translate": "^7.4.0",
+    "@turf/transform-translate": "^7.5.1",
     "lodash": "^4.18.1"
   },
   "peerDependencies": {
