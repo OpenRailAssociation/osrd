@@ -10,7 +10,6 @@ use schemas::timetable::InnerTimetable;
 use serde::Deserialize;
 use serde::Serialize;
 use std::collections::HashMap;
-use std::collections::HashSet;
 use std::ops::DerefMut as _;
 use unit_system::quantities::Offset;
 use unit_system::units::millisecond;
@@ -19,7 +18,6 @@ use utoipa::ToSchema;
 use database::DbConnection;
 
 use crate::Scenario;
-use crate::TimetableInheritance;
 use crate::timetable_inheritance::TimetableRanges;
 use crate::timetable_type::TimetableType;
 
@@ -146,68 +144,6 @@ impl Timetable {
             .into_iter()
             .map(|s| millisecond::i64::new(s))
             .collect())
-    }
-
-    pub async fn set_included_train_schedule_sets(
-        timetable_id: i64,
-        train_schedule_set_ids: HashSet<i64>,
-        conn: &mut DbConnection,
-    ) -> Result<(), crate::Error> {
-        use crate::prelude::*;
-        use database::tables::timetable;
-        use database::tables::timetable_inheritance::dsl;
-
-        // Transaction to ensure consistency of modifications
-        conn.transaction(async move |mut conn| {
-            // 1. Retrieve the timetables of the train schedule sets
-            let new_inner_timetable_ids: HashSet<i64> = timetable::table
-                .filter(timetable::train_schedule_set_id.eq_any(train_schedule_set_ids))
-                .select(timetable::id)
-                .load(conn.write().await.deref_mut())
-                .await?
-                .into_iter()
-                .collect();
-
-            // 2. Retrieve the current inclusions of train schedule sets, leaving other inclusions untouched
-            let existing_inner_timetable_ids: HashSet<i64> = dsl::timetable_inheritance
-                .filter(dsl::outer_timetable_id.eq(timetable_id))
-                .filter(
-                    dsl::inner_timetable_id.eq_any(
-                        timetable::table
-                            .filter(timetable::is_train_schedule_set.eq(true))
-                            .select(timetable::id),
-                    ),
-                )
-                .select(dsl::inner_timetable_id)
-                .load(conn.write().await.deref_mut())
-                .await?
-                .into_iter()
-                .collect();
-
-            // 3. Delete only the inclusions that are NOT in the new list
-            let inclusions_to_delete =
-                existing_inner_timetable_ids.difference(&new_inner_timetable_ids);
-            diesel::delete(
-                dsl::timetable_inheritance
-                    .filter(dsl::outer_timetable_id.eq(timetable_id))
-                    .filter(dsl::inner_timetable_id.eq_any(inclusions_to_delete)),
-            )
-            .execute(conn.write().await.deref_mut())
-            .await?;
-
-            // 4. Create missing inclusions
-            let changesets = new_inner_timetable_ids
-                .difference(&existing_inner_timetable_ids)
-                .map(|inner_timetable_id| {
-                    TimetableInheritance::changeset()
-                        .outer_timetable_id(timetable_id)
-                        .inner_timetable_id(*inner_timetable_id)
-                })
-                .collect_vec();
-            let _: Vec<_> = TimetableInheritance::create_batch(&mut conn, changesets).await?;
-            Ok(())
-        })
-        .await
     }
 
     /// Deletes timetables that are not referenced by any Scenario or StdcmSearchEnvironment

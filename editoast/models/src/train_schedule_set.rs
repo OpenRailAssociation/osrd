@@ -143,59 +143,6 @@ impl TrainScheduleSet {
             .await
             .map_err(Into::into)
     }
-
-    /// Deletes train schedule sets that are not published or included in a timetable
-    pub async fn delete_orphaned(conn: &mut DbConnection) -> Result<usize, crate::Error> {
-        use database::tables::timetable::dsl as timetable_dsl;
-        use database::tables::timetable_inheritance::dsl as inheritance_dsl;
-        use database::tables::train_schedule_set::dsl as tss_dsl;
-
-        let max_to_delete_per_batch = 10;
-        let mut total_deleted = 0;
-
-        loop {
-            let deleted_count = conn
-                .transaction(async move |mut conn| -> Result<usize, crate::Error> {
-                    let ids_to_delete: Vec<i64> = tss_dsl::train_schedule_set
-                        .filter(
-                            tss_dsl::timetable_id
-                                .eq_any(
-                                    timetable_dsl::timetable
-                                        .filter(timetable_dsl::published.eq(false))
-                                        .select(timetable_dsl::id),
-                                )
-                                .and(
-                                    tss_dsl::timetable_id.ne_all(
-                                        inheritance_dsl::timetable_inheritance
-                                            .select(inheritance_dsl::inner_timetable_id),
-                                    ),
-                                ),
-                        )
-                        .select(tss_dsl::id)
-                        .limit(max_to_delete_per_batch)
-                        .load(conn.write().await.deref_mut())
-                        .await?;
-
-                    if ids_to_delete.is_empty() {
-                        return Ok(0);
-                    }
-
-                    // Delete the found train schedule sets
-                    let count = Self::delete_batch(&mut conn, ids_to_delete).await?;
-
-                    Ok(count)
-                })
-                .await?;
-
-            if deleted_count == 0 {
-                break;
-            }
-
-            total_deleted += deleted_count;
-        }
-
-        Ok(total_deleted)
-    }
 }
 
 #[cfg(test)]
@@ -250,45 +197,6 @@ mod tests {
                 .await
                 .expect("Failed to check timetable existence");
         assert!(!timetable_exists);
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn garbage_collection_keeps_the_train_schedule_sets_included_in_a_timetable() {
-        let pool = DbConnectionPool::for_tests();
-        let timetable = Timetable::changeset()
-            .create(&mut pool.get_ok())
-            .await
-            .expect("Failed to create timetable");
-        let linked_set =
-            TrainScheduleSet::create_with_timetable(&mut pool.get_ok(), Timetable::changeset())
-                .await
-                .expect("Failed to create train schedule set");
-        let orphan_set =
-            TrainScheduleSet::create_with_timetable(&mut pool.get_ok(), Timetable::changeset())
-                .await
-                .expect("Failed to create train schedule set");
-        Timetable::set_included_train_schedule_sets(
-            timetable.id,
-            std::collections::HashSet::from([linked_set.id]),
-            &mut pool.get_ok(),
-        )
-        .await
-        .expect("Failed to include train schedule set");
-
-        TrainScheduleSet::delete_orphaned(&mut pool.get_ok())
-            .await
-            .expect("Failed to delete orphaned train schedule sets");
-
-        assert!(
-            TrainScheduleSet::exists(&mut pool.get_ok(), linked_set.id)
-                .await
-                .expect("Failed to check train schedule set existence")
-        );
-        assert!(
-            !TrainScheduleSet::exists(&mut pool.get_ok(), orphan_set.id)
-                .await
-                .expect("Failed to check train schedule set existence")
-        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
