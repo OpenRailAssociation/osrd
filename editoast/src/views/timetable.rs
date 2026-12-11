@@ -1601,7 +1601,7 @@ mod tests {
         let train_schedules_changesets_t1 = train_schedules_bases_t1
             .into_iter()
             .map(TrainScheduleChangeset::from)
-            .map(|cs| cs.timetable_id(train_schedule_set1.timetable_id))
+            .map(|cs| cs.timetable_id(train_schedule_set1.id))
             .collect::<Vec<_>>();
         let train_schedules_t1: Vec<_> =
             models::TrainSchedule::create_batch(&mut pool.get_ok(), train_schedules_changesets_t1)
@@ -1640,7 +1640,7 @@ mod tests {
         let train_schedules_changesets_t2 = train_schedules_bases_t2
             .into_iter()
             .map(TrainScheduleChangeset::from)
-            .map(|cs| cs.timetable_id(train_schedule_set2.timetable_id))
+            .map(|cs| cs.timetable_id(train_schedule_set2.id))
             .collect::<Vec<_>>();
         let train_schedules_t2: Vec<_> =
             models::TrainSchedule::create_batch(&mut pool.get_ok(), train_schedules_changesets_t2)
@@ -1670,7 +1670,7 @@ mod tests {
         assert_eq!(
             list.results
                 .iter()
-                .filter(|result| result.timetable_id == train_schedule_set1.timetable_id)
+                .filter(|result| result.timetable_id == train_schedule_set1.id)
                 .count(),
             2
         );
@@ -1707,7 +1707,7 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut pool.get_ok()).await;
         let train_schedule =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
 
         let response: TrainScheduleResponse = app
             .get(&format!(
@@ -1719,7 +1719,7 @@ mod tests {
             .json();
 
         assert_eq!(response.id, train_schedule.id);
-        assert_eq!(response.timetable_id, train_schedule_set.timetable_id);
+        assert_eq!(response.timetable_id, train_schedule_set.id);
         app.get(&format!(
             "/timetable/{}/train_schedules/{}",
             timetable.id, 0
@@ -2351,10 +2351,10 @@ mod tests {
                 Self::Timetable(TimetableType::Calendar) => create_timetable(conn).await.id,
                 Self::Timetable(TimetableType::Hourly) => create_hourly_timetable(conn).await.id,
                 Self::TrainScheduleSet(TimetableType::Calendar) => {
-                    create_train_schedule_set(conn).await.timetable_id
+                    create_train_schedule_set(conn).await.id
                 }
                 Self::TrainScheduleSet(TimetableType::Hourly) => {
-                    create_hourly_train_schedule_set(conn).await.timetable_id
+                    create_hourly_train_schedule_set(conn).await.id
                 }
             }
         }
@@ -2441,9 +2441,9 @@ mod tests {
 
         let outer_timetable_id = create_timetable(&mut conn).await.id;
         let train_schedule_set_timetable_ids = [
-            create_train_schedule_set(&mut conn).await.timetable_id,
-            create_train_schedule_set(&mut conn).await.timetable_id,
-            create_train_schedule_set(&mut conn).await.timetable_id,
+            create_train_schedule_set(&mut conn).await.id,
+            create_train_schedule_set(&mut conn).await.id,
+            create_train_schedule_set(&mut conn).await.id,
         ];
         let select = |indexes: &[usize]| {
             indexes

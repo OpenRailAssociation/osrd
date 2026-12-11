@@ -284,7 +284,7 @@ mod tests {
         for kept_id in [
             scenario_set.timetable.id,
             stdcm_timetable.id,
-            train_schedule_set.timetable_id,
+            train_schedule_set.id,
         ]
         .into_iter()
         .chain(
