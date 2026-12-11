@@ -48,7 +48,7 @@ COPY . .
 # Running env : build #
 #######################
 FROM alpine:3.24.4 AS running_env
-RUN apk add --no-cache curl ca-certificates bind-tools jq
+RUN apk add --no-cache curl bind-tools jq
 WORKDIR /srv
 COPY --from=run_builder /cargo_gateway/bin/osrd_gateway /usr/local/bin/osrd_gateway
 

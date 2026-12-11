@@ -9,6 +9,4 @@ sed -i -e '/import_meta_env_placeholder/ {
     d
 }' /srv/front/index.html
 
-update-ca-certificates
-
 exec "$@"
