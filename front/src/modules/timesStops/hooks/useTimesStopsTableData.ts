@@ -207,8 +207,6 @@ const buildTableRow = ({
     computedTheoreticalMarginSeconds: theoreticalMarginSeconds,
     realMargin: calculatedMargin,
     marginsDifference: diffMargins,
-    timeFromPreviousOp: null, // TODO : Idem
-    totalTravelTime: null, // TODO : Idem
     baseArrival,
     position,
   };

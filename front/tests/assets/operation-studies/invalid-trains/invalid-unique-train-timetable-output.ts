@@ -17,8 +17,6 @@ export const invalidUniqueTrainTimetableOutput: TimesStopsTableRow[] = [
     shortSlipDistance: false,
     powerRestriction: '',
     margin: { requestedTheoretical: '5%', computedTheoretical: '', real: '', difference: '' },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '11:45:43',
   },
   {
@@ -36,8 +34,6 @@ export const invalidUniqueTrainTimetableOutput: TimesStopsTableRow[] = [
     shortSlipDistance: false,
     powerRestriction: '',
     margin: { requestedTheoretical: '', computedTheoretical: '', real: '', difference: '' },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '',
   },
   {
@@ -55,8 +51,6 @@ export const invalidUniqueTrainTimetableOutput: TimesStopsTableRow[] = [
     shortSlipDistance: true,
     powerRestriction: '',
     margin: { requestedTheoretical: '', computedTheoretical: '', real: '', difference: '' },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '',
   },
   {
@@ -74,8 +68,6 @@ export const invalidUniqueTrainTimetableOutput: TimesStopsTableRow[] = [
     shortSlipDistance: false,
     powerRestriction: '',
     margin: { requestedTheoretical: '', computedTheoretical: '', real: '', difference: '' },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '',
   },
   {
@@ -93,8 +85,6 @@ export const invalidUniqueTrainTimetableOutput: TimesStopsTableRow[] = [
     shortSlipDistance: false,
     powerRestriction: '',
     margin: { requestedTheoretical: '5%', computedTheoretical: '', real: '', difference: '' },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '',
   },
   {
@@ -112,8 +102,6 @@ export const invalidUniqueTrainTimetableOutput: TimesStopsTableRow[] = [
     shortSlipDistance: false,
     powerRestriction: '',
     margin: { requestedTheoretical: '', computedTheoretical: '', real: '', difference: '' },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '',
   },
   {
@@ -131,8 +119,6 @@ export const invalidUniqueTrainTimetableOutput: TimesStopsTableRow[] = [
     shortSlipDistance: false,
     powerRestriction: '',
     margin: { requestedTheoretical: '', computedTheoretical: '', real: '', difference: '' },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '',
   },
 ];

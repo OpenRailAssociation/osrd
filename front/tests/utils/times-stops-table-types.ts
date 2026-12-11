@@ -28,7 +28,5 @@ export type TimesStopsTableRow = {
   shortSlipDistance: boolean;
   powerRestriction: string;
   margin: TimesStopsTableMargin;
-  timeFromAboveWaypoint: string;
-  totalArrivalTime: string;
   referenceBaseArrival: string;
 };

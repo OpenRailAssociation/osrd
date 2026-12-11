@@ -21,8 +21,6 @@ export const speedLimitTagOnData: TimesStopsTableRow[] = [
       real: '00m00s',
       difference: '00m00s',
     },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '11:22:40',
   },
   {
@@ -40,8 +38,6 @@ export const speedLimitTagOnData: TimesStopsTableRow[] = [
     shortSlipDistance: false,
     powerRestriction: '',
     margin: { requestedTheoretical: '', computedTheoretical: '', real: '', difference: '' },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '11:29:42',
   },
   {
@@ -59,8 +55,6 @@ export const speedLimitTagOnData: TimesStopsTableRow[] = [
     shortSlipDistance: false,
     powerRestriction: '',
     margin: { requestedTheoretical: '', computedTheoretical: '', real: '', difference: '' },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '11:35:44',
   },
   {
@@ -78,8 +72,6 @@ export const speedLimitTagOnData: TimesStopsTableRow[] = [
     shortSlipDistance: false,
     powerRestriction: '',
     margin: { requestedTheoretical: '', computedTheoretical: '', real: '', difference: '' },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '11:49:00',
   },
 ];
