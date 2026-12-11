@@ -33,7 +33,6 @@ pub mod towed_rolling_stock;
 pub mod train_schedule;
 pub mod train_schedule_exception;
 pub mod train_schedule_linking;
-pub mod train_schedule_set;
 pub mod work_schedules;
 
 // Export all Model at crate root
@@ -69,8 +68,6 @@ pub use towed_rolling_stock::TowedRollingStock;
 pub use train_schedule::TrainSchedule;
 pub use train_schedule_exception::TrainScheduleException;
 pub use train_schedule_linking::TrainScheduleLinking;
-pub use train_schedule_set::TrainScheduleSet;
-pub use train_schedule_set::TrainScheduleSetWithTimetable;
 pub use work_schedules::WorkSchedule;
 pub use work_schedules::WorkScheduleGroup;
 
