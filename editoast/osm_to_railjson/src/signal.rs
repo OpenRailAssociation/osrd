@@ -48,6 +48,7 @@ pub(crate) fn signals(
                     extensions: SignalExtensions {
                         sncf: Some(sncf_extensions(&node)),
                     },
+                    extras: HashMap::default(),
                 })
             } else {
                 None

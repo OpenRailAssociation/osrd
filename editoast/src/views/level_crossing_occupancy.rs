@@ -406,6 +406,7 @@ mod tests {
                 pedal_upstream: 500000,
                 pedal_downstream: 1000000,
             }],
+            extras: HashMap::default(),
         };
 
         let track_ranges = vec![core_client::pathfinding::TrackRange {
@@ -437,6 +438,7 @@ mod tests {
                 pedal_upstream: 500000,
                 pedal_downstream: 1000000,
             }],
+            extras: HashMap::default(),
         };
 
         // Train path doesn't include TC1
@@ -578,6 +580,7 @@ mod tests {
                     pedal_upstream: 100000,
                     pedal_downstream: 50000,
                 }],
+                extras: HashMap::default(),
             })
             .create(&mut db_pool.get_ok())
             .await
