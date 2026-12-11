@@ -303,7 +303,6 @@
       "ParseError": "Impossible de parser train_id : '{{train_id}}'",
       "Timeout": "Le serveur n'a pas répondu à temps",
       "TrainScheduleNotFound": "Circulation '{{id}}' non trouvée",
-      "TrainScheduleSetsNotFound": "'{{ids}}' paquets de circulation non trouvés",
       "not_found": "Grille horaire '{{timetable_id}}' non trouvée",
       "similar_trains": {
         "empty_trains_traffic": "Les données de circulation sont vides",

@@ -8878,72 +8878,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/editoast.database.unavailable'
-    post:
-      tags:
-      - timetable
-      - train_schedule_set
-      summary: |-
-        Set links between a timetable and train schedule sets
-        If a link already exists, it is ignored
-        If a link exists and is not in the new list, it is removed
-      parameters:
-      - name: id
-        in: path
-        description: A timetable ID
-        required: true
-        schema:
-          type: integer
-          format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-              - train_schedule_set_ids
-              properties:
-                train_schedule_set_ids:
-                  type: array
-                  items:
-                    type: integer
-                    format: int64
-                  uniqueItems: true
-        required: true
-      responses:
-        '204':
-          description: The train schedule set has been linked to the timetable
-        '401':
-          description: ''
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/editoast.middleware.unauthenticated'
-        '403':
-          description: ''
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
-        '404':
-          description: ''
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
-        '500':
-          description: ''
-          content:
-            application/json:
-              schema:
-                oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
-        '503':
-          description: ''
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
   /timetable/{id}/train_schedules:
     get:
       tags:
@@ -13352,7 +13286,6 @@ components:
       - $ref: '#/components/schemas/EditoastTimetableErrorParseError'
       - $ref: '#/components/schemas/EditoastTimetableErrorTimeout'
       - $ref: '#/components/schemas/EditoastTimetableErrorTrainScheduleNotFound'
-      - $ref: '#/components/schemas/EditoastTimetableErrorTrainScheduleSetsNotFound'
       - $ref: '#/components/schemas/EditoastTrainScheduleErrorBatchNotFound'
       - $ref: '#/components/schemas/EditoastTrainScheduleErrorDatabase'
       - $ref: '#/components/schemas/EditoastTrainScheduleErrorExceptionNotFound'
@@ -15195,31 +15128,6 @@ components:
           type: string
           enum:
           - editoast:timetable:TrainScheduleNotFound
-    EditoastTimetableErrorTrainScheduleSetsNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastTimetableErrorTrainScheduleSetsNotFoundContext
-          required:
-          - ids
-          properties:
-            ids:
-              type: object
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:timetable:TrainScheduleSetsNotFound
     EditoastTrainScheduleErrorBatchNotFound:
       type: object
       required:

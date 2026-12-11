@@ -264,7 +264,6 @@
       "InvalidOuter": "Fahrplan '{{timetable_id}}' ist ein Zugpaket: er kann keine anderen Fahrpläne enthalten",
       "NotFound": "Fahrplan '{{timetable_id}}' nicht gefunden",
       "ParseError": "train_id konnte nicht analysiert werden: '{{train_id}}'",
-      "TrainScheduleSetsNotFound": "'{{ids}}' Zugpakete nicht gefunden",
       "not_found": "Fahrplan '{{timetable_id}}' nicht gefunden",
       "similar_trains": {
         "empty_trains_traffic": "Die Verkehrsdaten sind leer",

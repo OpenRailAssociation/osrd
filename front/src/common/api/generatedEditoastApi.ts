@@ -1436,17 +1436,6 @@ const injectedRtkApi = api
         }),
         providesTags: ["timetable", "train_schedule_set"],
       }),
-      postTimetableByIdTrainScheduleSets: build.mutation<
-        PostTimetableByIdTrainScheduleSetsApiResponse,
-        PostTimetableByIdTrainScheduleSetsApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/timetable/${queryArg.id}/train_schedule_sets`,
-          method: "POST",
-          body: queryArg.body,
-        }),
-        invalidatesTags: ["timetable", "train_schedule_set"],
-      }),
       getTimetableByIdTrainSchedules: build.query<
         GetTimetableByIdTrainSchedulesApiResponse,
         GetTimetableByIdTrainSchedulesApiArg
@@ -2948,14 +2937,6 @@ export type GetTimetableByIdTrainScheduleSetsApiResponse =
 export type GetTimetableByIdTrainScheduleSetsApiArg = {
   /** A timetable ID */
   id: number;
-};
-export type PostTimetableByIdTrainScheduleSetsApiResponse = unknown;
-export type PostTimetableByIdTrainScheduleSetsApiArg = {
-  /** A timetable ID */
-  id: number;
-  body: {
-    train_schedule_set_ids: number[];
-  };
 };
 export type GetTimetableByIdTrainSchedulesApiResponse =
   /** status 200 Timetable with train schedule ids */ PaginationStats & {

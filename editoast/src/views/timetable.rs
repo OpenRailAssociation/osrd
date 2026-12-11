@@ -107,9 +107,6 @@ enum TimetableError {
     #[error("Failed to parse train_id '{train_id}'")]
     #[editoast_error(status = 500)]
     ParseError { train_id: String },
-    #[error("{:?} train schedule set(s) could not be found", .ids)]
-    #[editoast_error(status = 404)]
-    TrainScheduleSetsNotFound { ids: HashSet<i64> },
     #[error("Request timed out")]
     #[editoast_error(status = 504)]
     Timeout,
@@ -1290,48 +1287,6 @@ pub(in crate::views) async fn set_inner_timetables(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// Set links between a timetable and train schedule sets
-/// If a link already exists, it is ignored
-/// If a link exists and is not in the new list, it is removed
-#[editoast_derive::route(authz::Role::OperationalStudies)]
-#[utoipa::path(
-    post, path = "",
-    tags = ["timetable", "train_schedule_set"],
-    params(TimetableIdParam),
-    request_body(content = inline(TrainScheduleSetForm)),
-    responses(
-        (status = 204, description = "The train schedule set has been linked to the timetable"),
-    ),
-)]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-pub(in crate::views) async fn set_included_train_schedule_sets(
-    State(db_pool): State<Arc<DbConnectionPool>>,
-    Path(TimetableIdParam { id: timetable_id }): Path<TimetableIdParam>,
-    Json(TrainScheduleSetForm {
-        train_schedule_set_ids,
-    }): Json<TrainScheduleSetForm>,
-) -> Result<impl IntoResponse> {
-    let mut conn = db_pool.get().await?;
-
-    Timetable::exists_or_fail(&mut conn, timetable_id, || TimetableError::NotFound {
-        timetable_id,
-    })
-    .await?;
-
-    let _: Vec<_> = TrainScheduleSet::retrieve_batch_or_fail(
-        &mut conn,
-        train_schedule_set_ids.clone(),
-        |missing| TimetableError::TrainScheduleSetsNotFound { ids: missing },
-    )
-    .await?;
-
-    // Transaction to ensure consistency of modifications
-    Timetable::set_included_train_schedule_sets(timetable_id, train_schedule_set_ids, &mut conn)
-        .await?;
-
-    Ok(StatusCode::NO_CONTENT)
-}
-
 /// Retrieve the list of train schedule sets linked to a timetable
 #[editoast_derive::route]
 #[utoipa::path(
@@ -1365,12 +1320,6 @@ pub(in crate::views) async fn get_train_schedule_sets_from_timetable(
     .await?;
 
     Ok(Json(train_schedule_sets))
-}
-
-#[cfg_attr(test, derive(Serialize))]
-#[derive(IntoParams, Deserialize, ToSchema)]
-pub(in crate::views) struct TrainScheduleSetForm {
-    train_schedule_set_ids: HashSet<i64>,
 }
 
 #[cfg(test)]
@@ -2167,30 +2116,6 @@ mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn set_included_train_schedule_sets() {
-        let app = test_app!().skip_authz().build();
-        let db_pool = app.db_pool();
-
-        let timetable = create_timetable(&mut db_pool.get().await.unwrap()).await;
-        let train_schedule_set = create_train_schedule_set(&mut db_pool.get().await.unwrap()).await;
-        let train_schedule_set_id = train_schedule_set.id;
-        let train_schedule_set_form = TrainScheduleSetForm {
-            train_schedule_set_ids: HashSet::from([train_schedule_set_id]),
-        };
-        app.post(format!("/timetable/{}/train_schedule_sets", timetable.id).as_str())
-            .json(&train_schedule_set_form)
-            .await
-            .assert_status_no_content();
-
-        let train_schedule_sets: Vec<TrainScheduleSetWithTimetable> = app
-            .get(format!("/timetable/{}/train_schedule_sets", timetable.id).as_str())
-            .await
-            .assert_status_ok()
-            .json();
-        assert_eq!(train_schedule_sets, vec![train_schedule_set]);
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn get_local_track_names_simple_train_schedule() {
         let app = test_app!().skip_authz().build();
         let db_pool = app.db_pool();
@@ -2291,186 +2216,6 @@ mod tests {
             response.get("Mid_East_station"),
             Some(&HashSet::from(["East_1".to_string()]))
         );
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn set_included_train_schedule_sets_with_hourly_type() {
-        let app = test_app!().skip_authz().build();
-        let db_pool = app.db_pool();
-
-        let mut conn = db_pool.get().await.unwrap();
-
-        let timetable = Timetable::changeset()
-            .timetable_type(models::timetable_type::TimetableType(
-                schemas::timetable_type::TimetableType::Hourly,
-            ))
-            .create(&mut conn)
-            .await
-            .expect("Failed to create timetable");
-
-        let train_schedule_set = TrainScheduleSet::create_with_timetable(
-            &mut conn,
-            Timetable::changeset().name(None).timetable_type(
-                models::timetable_type::TimetableType(
-                    schemas::timetable_type::TimetableType::Hourly,
-                ),
-            ),
-        )
-        .await
-        .expect("Failed to create train schedule set");
-
-        let train_schedule_set_id = train_schedule_set.id;
-        let train_schedule_set_form = TrainScheduleSetForm {
-            train_schedule_set_ids: HashSet::from([train_schedule_set_id]),
-        };
-
-        app.post(format!("/timetable/{}/train_schedule_sets", timetable.id).as_str())
-            .json(&train_schedule_set_form)
-            .await
-            .assert_status(StatusCode::NO_CONTENT);
-
-        let train_schedule_sets: Vec<TrainScheduleSetWithTimetable> = app
-            .get(format!("/timetable/{}/train_schedule_sets", timetable.id).as_str())
-            .await
-            .assert_status_ok()
-            .json();
-        assert_eq!(train_schedule_sets, vec![train_schedule_set]);
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn set_included_train_schedule_sets_with_type_mismatch() {
-        let app = test_app!().skip_authz().build();
-        let db_pool = app.db_pool();
-
-        let mut conn = db_pool.get().await.unwrap();
-
-        let hourly_timetable = Timetable::changeset()
-            .timetable_type(models::timetable_type::TimetableType(
-                schemas::timetable_type::TimetableType::Hourly,
-            ))
-            .create(&mut conn)
-            .await
-            .expect("Failed to create timetable");
-
-        let train_schedule_set = TrainScheduleSet::create_with_timetable(
-            &mut conn,
-            Timetable::changeset().name(None).timetable_type(
-                models::timetable_type::TimetableType(
-                    schemas::timetable_type::TimetableType::Calendar,
-                ),
-            ),
-        )
-        .await
-        .expect("Failed to create train schedule set");
-
-        let train_schedule_set_id = train_schedule_set.id;
-        let train_schedule_set_form = TrainScheduleSetForm {
-            train_schedule_set_ids: HashSet::from([train_schedule_set_id]),
-        };
-
-        #[expect(deprecated, reason = "ViewError migration is ongoing")]
-        let response: InternalError = app
-            .post(format!("/timetable/{}/train_schedule_sets", hourly_timetable.id).as_str())
-            .json(&train_schedule_set_form)
-            .await
-            .assert_status_internal_server_error()
-            .json();
-
-        #[expect(deprecated, reason = "ViewError migration is ongoing")]
-        let () = assert_eq!(&response.error_type, "editoast:ModelError");
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn set_included_train_schedule_sets_replaces_the_inclusions() {
-        let app = test_app!().skip_authz().build();
-        let db_pool = app.db_pool();
-
-        let timetable = create_timetable(&mut db_pool.get_ok()).await;
-        let first = create_train_schedule_set(&mut db_pool.get_ok()).await;
-        let second = create_train_schedule_set(&mut db_pool.get_ok()).await;
-        let third = create_train_schedule_set(&mut db_pool.get_ok()).await;
-
-        app.post(format!("/timetable/{}/train_schedule_sets", timetable.id).as_str())
-            .json(&TrainScheduleSetForm {
-                train_schedule_set_ids: HashSet::from([first.id, second.id]),
-            })
-            .await
-            .assert_status_no_content();
-        let train_schedule_sets: Vec<TrainScheduleSetWithTimetable> = app
-            .get(format!("/timetable/{}/train_schedule_sets", timetable.id).as_str())
-            .await
-            .assert_status_ok()
-            .json();
-        assert_eq!(
-            train_schedule_sets
-                .into_iter()
-                .map(|set| set.id)
-                .collect::<HashSet<_>>(),
-            HashSet::from([first.id, second.id])
-        );
-
-        // The missing train schedule sets are unlinked, the new ones are linked
-        app.post(format!("/timetable/{}/train_schedule_sets", timetable.id).as_str())
-            .json(&TrainScheduleSetForm {
-                train_schedule_set_ids: HashSet::from([second.id, third.id]),
-            })
-            .await
-            .assert_status_no_content();
-        let train_schedule_sets: Vec<TrainScheduleSetWithTimetable> = app
-            .get(format!("/timetable/{}/train_schedule_sets", timetable.id).as_str())
-            .await
-            .assert_status_ok()
-            .json();
-        assert_eq!(
-            train_schedule_sets
-                .into_iter()
-                .map(|set| set.id)
-                .collect::<HashSet<_>>(),
-            HashSet::from([second.id, third.id])
-        );
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn train_schedule_set_included_in_several_timetables() {
-        let app = test_app!().skip_authz().build();
-        let db_pool = app.db_pool();
-
-        let timetable = create_timetable(&mut db_pool.get_ok()).await;
-        let other_timetable = create_timetable(&mut db_pool.get_ok()).await;
-        let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
-
-        app.post(format!("/timetable/{}/train_schedule_sets", timetable.id).as_str())
-            .json(&TrainScheduleSetForm {
-                train_schedule_set_ids: HashSet::from([train_schedule_set.id]),
-            })
-            .await
-            .assert_status_no_content();
-        app.post(format!("/timetable/{}/train_schedule_sets", other_timetable.id).as_str())
-            .json(&TrainScheduleSetForm {
-                train_schedule_set_ids: HashSet::from([train_schedule_set.id]),
-            })
-            .await
-            .assert_status_no_content();
-        // Unlinking it from a timetable keeps it linked to the other one
-        app.post(format!("/timetable/{}/train_schedule_sets", timetable.id).as_str())
-            .json(&TrainScheduleSetForm {
-                train_schedule_set_ids: HashSet::new(),
-            })
-            .await
-            .assert_status_no_content();
-
-        let train_schedule_sets: Vec<TrainScheduleSetWithTimetable> = app
-            .get(format!("/timetable/{}/train_schedule_sets", timetable.id).as_str())
-            .await
-            .assert_status_ok()
-            .json();
-        assert_eq!(train_schedule_sets, vec![]);
-        let train_schedule_sets: Vec<TrainScheduleSetWithTimetable> = app
-            .get(format!("/timetable/{}/train_schedule_sets", other_timetable.id).as_str())
-            .await
-            .assert_status_ok()
-            .json();
-        assert_eq!(train_schedule_sets, vec![train_schedule_set]);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]

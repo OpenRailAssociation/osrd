@@ -1987,22 +1987,6 @@ class EditoastTimetableErrorTrainScheduleNotFound(BaseModel):
     )
 
 
-class EditoastTimetableErrorTrainScheduleSetsNotFoundContext(BaseModel):
-    ids: dict[str, Any]
-
-
-class EditoastTimetableErrorTrainScheduleSetsNotFound(BaseModel):
-    context: Annotated[
-        EditoastTimetableErrorTrainScheduleSetsNotFoundContext | None,
-        Field(title="EditoastTimetableErrorTrainScheduleSetsNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:timetable:TrainScheduleSetsNotFound"] = (
-        "editoast:timetable:TrainScheduleSetsNotFound"
-    )
-
-
 class EditoastTrainScheduleErrorBatchNotFoundContext(BaseModel):
     count: StrictInt
 
@@ -5493,7 +5477,6 @@ class EditoastError(
         | EditoastTimetableErrorParseError
         | EditoastTimetableErrorTimeout
         | EditoastTimetableErrorTrainScheduleNotFound
-        | EditoastTimetableErrorTrainScheduleSetsNotFound
         | EditoastTrainScheduleErrorBatchNotFound
         | EditoastTrainScheduleErrorDatabase
         | EditoastTrainScheduleErrorExceptionNotFound
@@ -5621,7 +5604,6 @@ class EditoastError(
         | EditoastTimetableErrorParseError
         | EditoastTimetableErrorTimeout
         | EditoastTimetableErrorTrainScheduleNotFound
-        | EditoastTimetableErrorTrainScheduleSetsNotFound
         | EditoastTrainScheduleErrorBatchNotFound
         | EditoastTrainScheduleErrorDatabase
         | EditoastTrainScheduleErrorExceptionNotFound
