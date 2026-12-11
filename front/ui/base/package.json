@@ -7,7 +7,7 @@
   },
   "type": "module",
   "devDependencies": {
-    "@tsdown/css": "^0.23.7",
+    "@tsdown/css": "^0.23.8",
     "@types/lodash": "^4.17.28",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
