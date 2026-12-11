@@ -30,7 +30,6 @@ export const addTagTypes = [
   "timetable",
   "train_schedule_exceptions",
   "linkings",
-  "train_schedule_set",
   "train_schedule",
   "etcs_braking_curves",
   "work_schedules",
@@ -1427,26 +1426,6 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ["linkings"],
       }),
-      getTimetableByIdTrainScheduleSets: build.query<
-        GetTimetableByIdTrainScheduleSetsApiResponse,
-        GetTimetableByIdTrainScheduleSetsApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/timetable/${queryArg.id}/train_schedule_sets`,
-        }),
-        providesTags: ["timetable", "train_schedule_set"],
-      }),
-      postTimetableByIdTrainScheduleSets: build.mutation<
-        PostTimetableByIdTrainScheduleSetsApiResponse,
-        PostTimetableByIdTrainScheduleSetsApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/timetable/${queryArg.id}/train_schedule_sets`,
-          method: "POST",
-          body: queryArg.body,
-        }),
-        invalidatesTags: ["timetable", "train_schedule_set"],
-      }),
       getTimetableByIdTrainSchedules: build.query<
         GetTimetableByIdTrainSchedulesApiResponse,
         GetTimetableByIdTrainSchedulesApiArg
@@ -1559,42 +1538,6 @@ const injectedRtkApi = api
           body: queryArg.body,
         }),
         invalidatesTags: ["train_schedule_exceptions"],
-      }),
-      getTrainScheduleSets: build.query<
-        GetTrainScheduleSetsApiResponse,
-        GetTrainScheduleSetsApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/train_schedule_sets`,
-          params: {
-            catalog_entry_id: queryArg.catalogEntryId,
-            published: queryArg.published,
-            type: queryArg["type"],
-          },
-        }),
-        providesTags: ["train_schedule_set"],
-      }),
-      postTrainScheduleSets: build.mutation<
-        PostTrainScheduleSetsApiResponse,
-        PostTrainScheduleSetsApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/train_schedule_sets`,
-          method: "POST",
-          body: queryArg.trainScheduleSetForm,
-        }),
-        invalidatesTags: ["train_schedule_set"],
-      }),
-      postTrainScheduleSetsByIdTrainSchedules: build.mutation<
-        PostTrainScheduleSetsByIdTrainSchedulesApiResponse,
-        PostTrainScheduleSetsByIdTrainSchedulesApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/train_schedule_sets/${queryArg.id}/train_schedules`,
-          method: "POST",
-          body: queryArg.body,
-        }),
-        invalidatesTags: ["train_schedule_set", "train_schedule"],
       }),
       deleteTrainSchedules: build.mutation<
         DeleteTrainSchedulesApiResponse,
@@ -2971,28 +2914,6 @@ export type PostTimetableByIdTrainScheduleLinkingsApiArg = {
   id: number;
   body: LinkingCreateForm[];
 };
-export type GetTimetableByIdTrainScheduleSetsApiResponse =
-  /** status 200 list of train_schedule_sets linked to a timetable */ {
-    catalog_entry_id?: number | null;
-    description: string;
-    id: number;
-    name?: string | null;
-    published: boolean;
-    timetable_id: number;
-    type: TimetableType;
-  }[];
-export type GetTimetableByIdTrainScheduleSetsApiArg = {
-  /** A timetable ID */
-  id: number;
-};
-export type PostTimetableByIdTrainScheduleSetsApiResponse = unknown;
-export type PostTimetableByIdTrainScheduleSetsApiArg = {
-  /** A timetable ID */
-  id: number;
-  body: {
-    train_schedule_set_ids: number[];
-  };
-};
 export type GetTimetableByIdTrainSchedulesApiResponse =
   /** status 200 Timetable with train schedule ids */ PaginationStats & {
     results: TrainScheduleResponse[];
@@ -3065,27 +2986,6 @@ export type PostTrainScheduleExceptionsDeleteApiArg = {
   body: {
     ids: number[];
   };
-};
-export type GetTrainScheduleSetsApiResponse =
-  /** status 200 list of train schedule sets */ (TrainScheduleSet & {
-    train_schedule_count: number;
-  })[];
-export type GetTrainScheduleSetsApiArg = {
-  catalogEntryId?: number;
-  published?: boolean;
-  type?: TimetableType;
-};
-export type PostTrainScheduleSetsApiResponse =
-  /** status 201 Train schedule set */ TrainScheduleSetResponse;
-export type PostTrainScheduleSetsApiArg = {
-  trainScheduleSetForm: TrainScheduleSetForm;
-};
-export type PostTrainScheduleSetsByIdTrainSchedulesApiResponse =
-  /** status 201 The created train schedules */ TrainScheduleResponse[];
-export type PostTrainScheduleSetsByIdTrainSchedulesApiArg = {
-  /** A train schedule set ID */
-  id: number;
-  body: TrainSchedule[];
 };
 export type DeleteTrainSchedulesApiResponse = unknown;
 export type DeleteTrainSchedulesApiArg = {
@@ -5617,7 +5517,6 @@ export type Timetable = {
   is_train_schedule_set: boolean;
   name?: string | null;
   published: boolean;
-  train_schedule_set_id?: number | null;
   type: TimetableType;
 };
 export type StrictlyPositiveDuration = string;
@@ -6112,33 +6011,6 @@ export type EditoastTrainScheduleExceptionBatchNotFound = {
   message: string;
   status: 404;
   type: "editoast:train_schedule_exception:batch_not_found";
-};
-export type TrainScheduleSet = {
-  catalog_entry_id?: number | null;
-  description: string;
-  id: number;
-  name?: string | null;
-  published: boolean;
-  timetable_id: number;
-  type: TimetableType;
-};
-export type TrainScheduleSetResponse = TrainScheduleSet & {
-  train_schedule_count: number;
-};
-export type TrainScheduleSetForm = {
-  catalog_entry_id?: number | null;
-  description: string;
-  name?: string | null;
-  published: boolean;
-  type: TimetableType;
-};
-export type EditoastTrainScheduleSetNotFound = {
-  context: {
-    train_schedule_set_id: number;
-  };
-  message: string;
-  status: 404;
-  type: "editoast:train_schedule_set:not_found";
 };
 export type EditoastTrainScheduleLinkingNotFoundInBatch = {
   context: {

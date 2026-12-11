@@ -2384,13 +2384,7 @@ mod tests {
         // Insert train schedule
 
         let response: Vec<TrainScheduleResponse> = app
-            .post(
-                format!(
-                    "/train_schedule_sets/{}/train_schedules",
-                    train_schedule_set.id
-                )
-                .as_str(),
-            )
+            .post(format!("/timetable/{}/train_schedules", train_schedule_set.id).as_str())
             .json(&json!(vec![train_schedule]))
             .await
             .assert_status(StatusCode::CREATED)
@@ -2420,13 +2414,7 @@ mod tests {
         // Insert train schedule
 
         let response: Vec<TrainScheduleResponse> = app
-            .post(
-                format!(
-                    "/train_schedule_sets/{}/train_schedules",
-                    train_schedule_set.id
-                )
-                .as_str(),
-            )
+            .post(format!("/timetable/{}/train_schedules", train_schedule_set.id).as_str())
             .json(&json!(vec![train_schedule]))
             .await
             .assert_status(StatusCode::CREATED)
@@ -2463,7 +2451,7 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut pool.get_ok()).await;
 
-        let simple_train_schedule = simple_paced_train_changeset(train_schedule_set.timetable_id);
+        let simple_train_schedule = simple_paced_train_changeset(train_schedule_set.id);
         let train_schedule = simple_train_schedule
             .create(&mut pool.get_ok())
             .await
@@ -2529,9 +2517,9 @@ mod tests {
             create_timetable_with_train_schedule_set(&mut pool.get_ok()).await;
 
         let source_train_schedule =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
         let target_train_schedule =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
 
         TrainScheduleLinkingChangeset::default()
             .timetable_id(timetable.id)
@@ -2570,7 +2558,7 @@ mod tests {
         let (_, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
 
         let mut paced_train_base = simple_paced_train_base();
         paced_train_base.paced.as_mut().unwrap().time_window =
@@ -2601,7 +2589,7 @@ mod tests {
 
         let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
         let train_schedule =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
 
         let _ = app
             .delete("/train_schedules/")
@@ -2637,7 +2625,7 @@ mod tests {
 
         let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
 
         let response = app
             .get(&format!("/train_schedules/{}", paced_train.id))
@@ -2645,7 +2633,7 @@ mod tests {
             .assert_status_ok()
             .json::<TrainScheduleResponse>();
 
-        assert_eq!(response.timetable_id, train_schedule_set.timetable_id);
+        assert_eq!(response.timetable_id, train_schedule_set.id);
         assert_eq!(
             response.train_schedule,
             train_schedule_schema_from_model(paced_train, vec![])
@@ -2683,7 +2671,7 @@ mod tests {
         };
         let train_schedule: TrainScheduleChangeset = train_schedule_base.into();
         let train_schedule = train_schedule
-            .timetable_id(train_schedule_set.timetable_id)
+            .timetable_id(train_schedule_set.id)
             .create(&mut db_pool.get_ok())
             .await
             .expect("Failed to create paced train");
@@ -3303,7 +3291,7 @@ mod tests {
         };
         let train_schedule: TrainScheduleChangeset = train_schedule.into();
         let train_schedule = train_schedule
-            .timetable_id(train_schedule_set.timetable_id)
+            .timetable_id(train_schedule_set.id)
             .create(&mut db_pool.get_ok())
             .await
             .expect("Failed to create train schedule");
@@ -3506,7 +3494,7 @@ mod tests {
         };
         let train_schedule: TrainScheduleChangeset = train_schedule.into();
         let train_schedule = train_schedule
-            .timetable_id(train_schedule_set.timetable_id)
+            .timetable_id(train_schedule_set.id)
             .create(&mut db_pool.get_ok())
             .await
             .expect("Failed to create train schedule");
@@ -3693,7 +3681,7 @@ mod tests {
         let pool = app.db_pool();
         let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
         let user_no_grant = app.user("user", "User").create().await;
 
         #[expect(deprecated, reason = "ViewError migration is ongoing")]
@@ -3747,7 +3735,7 @@ mod tests {
         let small_infra = create_small_infra(&mut pool.get_ok()).await;
         let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
         #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(
@@ -3790,7 +3778,7 @@ mod tests {
 
         let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         let rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
         let small_infra = create_small_infra(&mut db_pool.get_ok()).await;
@@ -3853,7 +3841,7 @@ mod tests {
         let rolling_stock = create_fast_rolling_stock(&mut db_pool.get_ok(), "R2D2").await;
         let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
         let mut paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         paced_train.rolling_stock_name = rolling_stock.name;
         let small_infra = create_small_infra(&mut db_pool.get_ok()).await;
 
@@ -3941,7 +3929,7 @@ mod tests {
 
         let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         let rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
         let small_infra = create_small_infra(&mut db_pool.get_ok()).await;
@@ -3974,7 +3962,7 @@ mod tests {
 
         let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
         let mut paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         let rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
         paced_train.rolling_stock_name = rolling_stock.name;
@@ -4025,7 +4013,7 @@ mod tests {
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
 
         let train_schedule =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         let rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), &train_schedule.rolling_stock_name)
                 .await;
@@ -4103,7 +4091,7 @@ mod tests {
         create_fast_rolling_stock(&mut db_pool.get_ok(), "R2D2").await;
 
         let train_schedule =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
 
         let change_train_name_exception = create_train_schedule_exception(
             &mut db_pool.get_ok(),
@@ -4154,11 +4142,11 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train_valid =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         let rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train_valid.rolling_stock_name)
                 .await;
-        let paced_train_fail = simple_paced_train_changeset(train_schedule_set.timetable_id)
+        let paced_train_fail = simple_paced_train_changeset(train_schedule_set.id)
             .rolling_stock_name("fail".to_string())
             .start_time(millisecond::i64::new(0))
             .create(&mut db_pool.get_ok())
@@ -4218,7 +4206,7 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
 
         // a user that can read the infra, but not the rolling stock of the train
@@ -4280,7 +4268,7 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
 
         // a user that can read the infra, but not the rolling stock of the train
@@ -4328,7 +4316,7 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
 
         // the very same user as above, without any grant on the rolling stock of the train
@@ -4377,13 +4365,13 @@ mod tests {
             create_fast_rolling_stock(&mut db_pool.get_ok(), "readable_rolling_stock").await;
         let unreadable_rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), "unreadable_rolling_stock").await;
-        let readable_train = simple_paced_train_changeset(train_schedule_set.timetable_id)
+        let readable_train = simple_paced_train_changeset(train_schedule_set.id)
             .train_name("readable".into())
             .rolling_stock_name(readable_rolling_stock.name.clone())
             .create(&mut db_pool.get_ok())
             .await
             .expect("failed to create train schedule");
-        let unreadable_train = simple_paced_train_changeset(train_schedule_set.timetable_id)
+        let unreadable_train = simple_paced_train_changeset(train_schedule_set.id)
             .train_name("unreadable".into())
             .rolling_stock_name(unreadable_rolling_stock.name.clone())
             .create(&mut db_pool.get_ok())
@@ -4478,13 +4466,13 @@ mod tests {
             create_fast_rolling_stock(&mut db_pool.get_ok(), "readable_rolling_stock").await;
         let unreadable_rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), "unreadable_rolling_stock").await;
-        let readable_train = simple_paced_train_changeset(train_schedule_set.timetable_id)
+        let readable_train = simple_paced_train_changeset(train_schedule_set.id)
             .train_name("readable".into())
             .rolling_stock_name(readable_rolling_stock.name.clone())
             .create(&mut db_pool.get_ok())
             .await
             .expect("failed to create train schedule");
-        let unreadable_train = simple_paced_train_changeset(train_schedule_set.timetable_id)
+        let unreadable_train = simple_paced_train_changeset(train_schedule_set.id)
             .train_name("unreadable".into())
             .rolling_stock_name(unreadable_rolling_stock.name.clone())
             .create(&mut db_pool.get_ok())
@@ -4710,7 +4698,7 @@ mod tests {
         let user = user_builder.create().await;
         let train_schedule = models::TrainSchedule::default()
             .into_changeset()
-            .timetable_id(train_schedule_set.timetable_id)
+            .timetable_id(train_schedule_set.id)
             .rolling_stock_name(rolling_stock.name)
             .path(path)
             .schedule(schedule)

@@ -26,7 +26,6 @@ pub mod stdcm_search_environment;
 pub mod sub_categories;
 pub mod temporary_speed_limits;
 pub mod timetable;
-mod train_schedule_set;
 mod version;
 pub mod work_schedules;
 mod worker_load;
@@ -203,14 +202,6 @@ fn service_router() -> server::router::DocumentedRouter {
                             .route("/", delete!(timetable::delete))
                             .route("/", patch!(timetable::patch))
                             .route("/inners", put!(timetable::set_inner_timetables))
-                            .route(
-                                "/train_schedule_sets",
-                                get!(timetable::get_train_schedule_sets_from_timetable),
-                            )
-                            .route(
-                                "/train_schedule_sets",
-                                post!(timetable::set_included_train_schedule_sets),
-                            )
                             .route(
                                 "/train_schedule_exception",
                                 post!(timetable::train_schedule_exceptions::create_train_schedule_exception),
@@ -439,18 +430,8 @@ fn service_router() -> server::router::DocumentedRouter {
                     })
             })
             //
-            // train schedule sets & catalog entries
+            // catalog entries
             //
-            .nests("/train_schedule_sets", |path| {
-                path.route("/", get!(train_schedule_set::get))
-                    .route("/", post!(train_schedule_set::post))
-                    .nests("/{id}", |path| {
-                        path.route(
-                                "/train_schedules",
-                                post!(train_schedule_set::post_train_schedule),
-                            )
-                    })
-            })
             .nests("/catalog_entries", |path| {
                 path.route("/", get!(catalog_entry::list_paginated))
                     .route("/", post!(catalog_entry::post))

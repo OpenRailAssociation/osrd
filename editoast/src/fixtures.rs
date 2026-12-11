@@ -28,8 +28,6 @@ use schemas::rolling_stock::SubCategoryColor;
 use crate::infra_cache::operation::create::apply_create_operation;
 use jiff::Timestamp;
 use models::Infra;
-use models::TrainScheduleSet;
-use models::TrainScheduleSetWithTimetable;
 
 pub async fn create_project(conn: &mut DbConnection, name: &str) -> Project {
     Project::fake(name)
@@ -45,34 +43,26 @@ pub async fn create_study(conn: &mut DbConnection, name: &str, project_id: i64) 
         .expect("Failed to create study")
 }
 
-/// Returns a tuple of (timetable_id, train_schedule_set_id)
+/// Returns a tuple of (timetable, included train_schedule_set)
 pub async fn create_timetable_with_train_schedule_set(
     conn: &mut DbConnection,
-) -> (Timetable, TrainScheduleSetWithTimetable) {
+) -> (Timetable, Timetable) {
     let timetable = create_timetable(conn).await;
     let train_schedule_set = create_train_schedule_set(conn).await;
-    let _ = include_train_schedule_set_in_timetable(
-        conn,
-        train_schedule_set.timetable_id,
-        timetable.id,
-    )
-    .await;
+    let _ =
+        include_train_schedule_set_in_timetable(conn, train_schedule_set.id, timetable.id).await;
     (timetable, train_schedule_set)
 }
 
 /// Returns a tuple of (timetable, train_schedule_set) for an hourly timetable
 pub async fn create_hourly_timetable_with_train_schedule_set(
     conn: &mut DbConnection,
-) -> (Timetable, TrainScheduleSetWithTimetable) {
+) -> (Timetable, Timetable) {
     // The train schedule set type must match the timetable type (DB constraint).
     let timetable = create_hourly_timetable(conn).await;
     let train_schedule_set = create_hourly_train_schedule_set(conn).await;
-    let _ = include_train_schedule_set_in_timetable(
-        conn,
-        train_schedule_set.timetable_id,
-        timetable.id,
-    )
-    .await;
+    let _ =
+        include_train_schedule_set_in_timetable(conn, train_schedule_set.id, timetable.id).await;
     (timetable, train_schedule_set)
 }
 
@@ -80,7 +70,7 @@ pub async fn create_timetable_with_simple_paced_train(
     conn: &mut DbConnection,
 ) -> (Timetable, models::TrainSchedule) {
     let (timetable, train_schedule_set) = create_timetable_with_train_schedule_set(conn).await;
-    let train_schedule = create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
+    let train_schedule = create_simple_paced_train(conn, train_schedule_set.id).await;
 
     (timetable, train_schedule)
 }
@@ -100,7 +90,7 @@ pub async fn create_timetable_with_inner_and_trains(
         .expect("The outer timetable should exist");
     let inner_timetable = Timetable::changeset()
         .name(Some("inner".into()))
-        .update(conn, train_schedule_set.timetable_id)
+        .update(conn, train_schedule_set.id)
         .await
         .expect("Failed to name inner timetable")
         .expect("The inner timetable should exist");
@@ -118,8 +108,11 @@ pub async fn create_timetable(conn: &mut DbConnection) -> Timetable {
         .expect("Failed to create timetable")
 }
 
-pub async fn create_train_schedule_set(conn: &mut DbConnection) -> TrainScheduleSetWithTimetable {
-    TrainScheduleSet::create_with_timetable(conn, Timetable::changeset().name(None))
+pub async fn create_train_schedule_set(conn: &mut DbConnection) -> Timetable {
+    Timetable::changeset()
+        .is_train_schedule_set(true)
+        .name(None)
+        .create(conn)
         .await
         .expect("Failed to create train schedule set")
 }
@@ -134,19 +127,16 @@ pub async fn create_hourly_timetable(conn: &mut DbConnection) -> Timetable {
         .expect("Failed to create hourly timetable")
 }
 
-pub async fn create_hourly_train_schedule_set(
-    conn: &mut DbConnection,
-) -> TrainScheduleSetWithTimetable {
-    TrainScheduleSet::create_with_timetable(
-        conn,
-        Timetable::changeset()
-            .name(None)
-            .timetable_type(models::timetable_type::TimetableType(
-                schemas::timetable_type::TimetableType::Hourly,
-            )),
-    )
-    .await
-    .expect("Failed to create hourly train schedule set")
+pub async fn create_hourly_train_schedule_set(conn: &mut DbConnection) -> Timetable {
+    Timetable::changeset()
+        .is_train_schedule_set(true)
+        .name(None)
+        .timetable_type(models::timetable_type::TimetableType(
+            schemas::timetable_type::TimetableType::Hourly,
+        ))
+        .create(conn)
+        .await
+        .expect("Failed to create hourly train schedule set")
 }
 
 pub async fn create_catalog_entry_with_name(conn: &mut DbConnection, name: &str) -> CatalogEntry {
@@ -163,12 +153,12 @@ pub async fn create_catalog_entry(conn: &mut DbConnection) -> CatalogEntry {
 
 async fn include_train_schedule_set_in_timetable(
     conn: &mut DbConnection,
-    train_schedule_set_timetable_id: i64,
+    train_schedule_set_id: i64,
     timetable_id: i64,
 ) -> TimetableInheritance {
     TimetableInheritance::changeset()
         .outer_timetable_id(timetable_id)
-        .inner_timetable_id(train_schedule_set_timetable_id)
+        .inner_timetable_id(train_schedule_set_id)
         .create(conn)
         .await
         .expect("Failed to include train schedule set in timetable")
@@ -262,7 +252,7 @@ pub struct ScenarioFixtureSet {
     pub project_id: i64,
     pub timetable: Timetable,
     pub infra: Infra,
-    pub train_schedule_set: TrainScheduleSetWithTimetable,
+    pub train_schedule_set: Timetable,
 }
 
 pub async fn create_scenario_fixtures_set(

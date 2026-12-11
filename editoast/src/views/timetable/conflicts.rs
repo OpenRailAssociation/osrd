@@ -1091,8 +1091,7 @@ mod tests {
             .await;
 
         // Period = 5 * 7 = 35h, the second train schedule being owned directly by the timetable
-        for (time_window, timetable_id) in [(5, train_schedule_set.timetable_id), (7, timetable.id)]
-        {
+        for (time_window, timetable_id) in [(5, train_schedule_set.id), (7, timetable.id)] {
             let mut base = simple_paced_train_base();
             base.train_occurrence.start_time = units::millisecond::i64::new(0);
             base.paced.as_mut().unwrap().time_window =
@@ -1157,22 +1156,21 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut pool.get_ok()).await;
 
-        let train_schedule_authorized =
-            simple_paced_train_changeset(train_schedule_set.timetable_id)
-                .train_name("train_schedule_authorized".into())
-                .rolling_stock_name(rs_authorized.name.clone())
-                .path(vec![
-                    PathItem::new_operational_point("Mid_West_station"),
-                    PathItem::new_operational_point("Mid_East_station"),
-                ])
-                .schedule(vec![])
-                .margins(Margins::default())
-                .power_restrictions(vec![])
-                .create(&mut pool.get_ok())
-                .await
-                .expect("failed to create train schedule");
+        let train_schedule_authorized = simple_paced_train_changeset(train_schedule_set.id)
+            .train_name("train_schedule_authorized".into())
+            .rolling_stock_name(rs_authorized.name.clone())
+            .path(vec![
+                PathItem::new_operational_point("Mid_West_station"),
+                PathItem::new_operational_point("Mid_East_station"),
+            ])
+            .schedule(vec![])
+            .margins(Margins::default())
+            .power_restrictions(vec![])
+            .create(&mut pool.get_ok())
+            .await
+            .expect("failed to create train schedule");
         // Filtered out: its rolling stock is not readable by the user
-        simple_paced_train_changeset(train_schedule_set.timetable_id)
+        simple_paced_train_changeset(train_schedule_set.id)
             .train_name("train_schedule_no_grant".into())
             .rolling_stock_name(rs_no_grant.name.clone())
             .path(vec![

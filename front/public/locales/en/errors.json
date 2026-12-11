@@ -302,7 +302,6 @@
       "ParseError": "Failed to parse train_id: '{{train_id}}'",
       "Timeout": "Request timed out",
       "TrainScheduleNotFound": "Train schedule '{{id}}' could not be found",
-      "TrainScheduleSetsNotFound": "'{{ids}}' train schedule sets not found",
       "not_found": "Timetable '{{timetable_id}}' could not be found",
       "similar_trains": {
         "empty_trains_traffic": "Trains traffic data are empty",

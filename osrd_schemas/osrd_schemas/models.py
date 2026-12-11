@@ -1987,22 +1987,6 @@ class EditoastTimetableErrorTrainScheduleNotFound(BaseModel):
     )
 
 
-class EditoastTimetableErrorTrainScheduleSetsNotFoundContext(BaseModel):
-    ids: dict[str, Any]
-
-
-class EditoastTimetableErrorTrainScheduleSetsNotFound(BaseModel):
-    context: Annotated[
-        EditoastTimetableErrorTrainScheduleSetsNotFoundContext | None,
-        Field(title="EditoastTimetableErrorTrainScheduleSetsNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:timetable:TrainScheduleSetsNotFound"] = (
-        "editoast:timetable:TrainScheduleSetsNotFound"
-    )
-
-
 class EditoastTrainScheduleErrorBatchNotFoundContext(BaseModel):
     count: StrictInt
 
@@ -3972,28 +3956,6 @@ class TrainSchedulePartBound(BaseModel):
     """
 
 
-class TrainScheduleSet(BaseModel):
-    catalog_entry_id: StrictInt | None = None
-    description: StrictStr
-    id: StrictInt
-    name: StrictStr | None = None
-    published: StrictBool
-    timetable_id: StrictInt
-    type: TimetableType
-
-
-class TrainScheduleSetForm(BaseModel):
-    catalog_entry_id: StrictInt | None = None
-    description: StrictStr
-    name: StrictStr | None = None
-    published: StrictBool
-    type: TimetableType
-
-
-class TrainScheduleSetResponse(TrainScheduleSet):
-    train_schedule_count: Annotated[StrictInt, Field(ge=0)]
-
-
 class Version(BaseModel):
     git_describe: StrictStr | None
 
@@ -4930,26 +4892,6 @@ class EditoastTrainScheduleLinkingTrainSchedulesNotFound(BaseModel):
     )
 
 
-class EditoastTrainScheduleSetNotFoundContext(BaseModel):
-    train_schedule_set_id: StrictInt
-
-
-class EditoastTrainScheduleSetNotFound(BaseModel):
-    """
-    Train schedule set '{train_schedule_set_id}' could not be found
-    """
-
-    context: Annotated[
-        EditoastTrainScheduleSetNotFoundContext,
-        Field(title="EditoastTrainScheduleSetNotFoundContext"),
-    ]
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:train_schedule_set:not_found"] = (
-        "editoast:train_schedule_set:not_found"
-    )
-
-
 class EditoastUpdateUserIdentityAlreadyExists(BaseModel):
     """
     the provided identity `{identity:?}` is already associated with another user
@@ -5535,7 +5477,6 @@ class EditoastError(
         | EditoastTimetableErrorParseError
         | EditoastTimetableErrorTimeout
         | EditoastTimetableErrorTrainScheduleNotFound
-        | EditoastTimetableErrorTrainScheduleSetsNotFound
         | EditoastTrainScheduleErrorBatchNotFound
         | EditoastTrainScheduleErrorDatabase
         | EditoastTrainScheduleErrorExceptionNotFound
@@ -5663,7 +5604,6 @@ class EditoastError(
         | EditoastTimetableErrorParseError
         | EditoastTimetableErrorTimeout
         | EditoastTimetableErrorTrainScheduleNotFound
-        | EditoastTimetableErrorTrainScheduleSetsNotFound
         | EditoastTrainScheduleErrorBatchNotFound
         | EditoastTrainScheduleErrorDatabase
         | EditoastTrainScheduleErrorExceptionNotFound
@@ -6630,7 +6570,6 @@ class Timetable(BaseModel):
     is_train_schedule_set: StrictBool
     name: StrictStr | None = None
     published: StrictBool
-    train_schedule_set_id: StrictInt | None = None
     type: TimetableType
 
 
