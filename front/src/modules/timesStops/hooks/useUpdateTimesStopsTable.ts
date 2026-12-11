@@ -46,6 +46,7 @@ import {
   buildPowerRestrictionsFromRows,
   upsertScheduleItem,
   computePendingEditsFromSchedule,
+  fillRequestedTimeFromComputed,
 } from '../helpers/cellUpdate';
 import { propagateStopDuration } from '../helpers/stopDurationPropagation';
 import { propagateTime } from '../helpers/timePropagation';
@@ -220,10 +221,25 @@ const useUpdateTimesStopsTable = (
         if (wrappedOriginArrival) update = { ...update, value: wrappedOriginArrival };
       }
 
+      // An empty time is propagated from its computed value, saved first as the requested one.
+      const filled =
+        update.field === 'stopDuration'
+          ? undefined
+          : fillRequestedTimeFromComputed(
+              update,
+              selectedTrain,
+              allRows,
+              getTruncatedToSecondStartTime(selectedTrain, timetableType)
+            );
+
       const propagatedResult =
         update.field === 'stopDuration'
           ? propagateStopDuration(update, selectedTrain, timetableType)
-          : propagateTime(update, selectedTrain, timetableType);
+          : propagateTime(
+              filled?.update ?? update,
+              filled?.train ?? selectedTrain,
+              timetableType
+            );
       if (propagatedResult) {
         // The propagation itself may also move the start time out of the interval
         const wrappedStartTime = wrapEditedStartTime(
@@ -240,7 +256,7 @@ const useUpdateTimesStopsTable = (
           edits: computePendingEditsFromSchedule(
             propagatedResult.updatedSchedule,
             updatedStartTime,
-            allRows
+            filled?.rows ?? allRows
           ),
           isStartTimeWrapped: !!wrappedOriginArrival || !!wrappedStartTime,
         };

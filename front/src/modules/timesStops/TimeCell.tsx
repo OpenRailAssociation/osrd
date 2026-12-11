@@ -346,15 +346,11 @@ const computeSectionClickState = (state: TimeState, section: Section): TimeState
   hasTyped: state.empty || false,
 });
 
-const computeFocusedWithPrefillState = (
-  state: TimeState,
-  section: Section,
-  prefillValue: Date
-): TimeState => ({
+const computeFocusedWithPrefillState = (section: Section, prefillValue: Date): TimeState => ({
   ...parseTimeState(prefillValue),
   focusedSection: section,
   empty: false,
-  hasTyped: state.empty || false,
+  hasTyped: false,
 });
 
 const computeArrowState = (state: TimeState, direction: 'left' | 'right'): TimeState => {
@@ -410,7 +406,7 @@ const timeReducer = (state: TimeState, action: TimeAction): TimeState => {
     case 'FOCUSED':
       return computeFocusState(state, action.section);
     case 'FOCUSED_WITH_PREFILL':
-      return computeFocusedWithPrefillState(state, action.section, action.prefillValue);
+      return computeFocusedWithPrefillState(action.section, action.prefillValue);
     case 'SECTION_CLICKED':
       return computeSectionClickState(state, action.section);
     case 'ENTER_PRESSED':
@@ -687,9 +683,10 @@ const TimeCell = ({
     hasAllDigits(state.hours) && hasAllDigits(state.minutes) && hasAllDigits(state.seconds);
   const editedDate =
     isTimeComplete && referenceDate ? buildDateFromState(state, referenceDate) : null;
+  const timeToPropagateFrom = controlledValue ?? prefillValue ?? null;
   const shouldShowPropagationMenu =
     !disablePropagation &&
-    controlledValue !== null &&
+    timeToPropagateFrom !== null &&
     !disabled &&
     state.focusedSection !== null &&
     state.hasTyped;
@@ -741,7 +738,7 @@ const TimeCell = ({
         <TimePropagationMenu
           isOpen={shouldShowPropagationMenu}
           anchorRef={{ current: inputRef.current?.closest('td') ?? null }}
-          oldValue={controlledValue}
+          oldValue={timeToPropagateFrom}
           newValue={editedDate}
           onSelectMode={handleSelectPropagationMode}
           disableFromDeparture={column.id === 'requestedArrival' && isFirstRow}
