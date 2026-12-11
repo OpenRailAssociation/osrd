@@ -6,6 +6,7 @@
   },
   "roles": {
     "Admin": "Admin",
+    "DebugStdcm": "Accès déverminage ST DCM",
     "OperationalStudies": "Études d'exploitation",
     "Stdcm": "ST DCM"
   },
