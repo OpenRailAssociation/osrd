@@ -2,8 +2,6 @@ use crate::AppState;
 use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
-use crate::infra_cache::Graph;
-use crate::infra_cache::InfraCache;
 use crate::views::AuthorizationError;
 use crate::views::infra::InfraApiError;
 use crate::views::infra::InfraIdParam;
@@ -14,6 +12,8 @@ use axum::Json;
 use axum::extract::Path;
 use axum::extract::State;
 use editoast_derive::EditoastError;
+use infra_cache::Graph;
+use infra_cache::InfraCache;
 use itertools::Either;
 use itertools::Itertools as _;
 use models::Infra;

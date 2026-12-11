@@ -1499,6 +1499,7 @@ dependencies = [
  "geos",
  "heck",
  "image",
+ "infra_cache",
  "inventory",
  "itertools 0.15.0",
  "jiff",
@@ -2712,6 +2713,35 @@ dependencies = [
  "hashbrown 0.17.1",
  "serde",
  "serde_core",
+]
+
+[[package]]
+name = "infra_cache"
+version = "0.1.0"
+dependencies = [
+ "approx 0.7.0",
+ "cache",
+ "dashmap",
+ "database",
+ "deadpool-redis",
+ "diesel",
+ "diesel-async",
+ "diesel_json",
+ "editoast_derive",
+ "educe 0.8.2",
+ "enum-map",
+ "geos",
+ "itertools 0.15.0",
+ "jiff",
+ "json-patch",
+ "models",
+ "pretty_assertions",
+ "schemas",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
+ "utoipa",
 ]
 
 [[package]]

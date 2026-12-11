@@ -1,3 +1,6 @@
+#[cfg(any(test, feature = "fixtures"))]
+mod fixtures;
+
 mod graph;
 pub mod object_cache;
 pub mod operation;
@@ -56,14 +59,14 @@ use serde::Serialize;
 use std::ops::DerefMut as _;
 use thiserror::Error;
 
-use crate::infra_cache::object_cache::BufferStopCache;
-use crate::infra_cache::object_cache::DetectorCache;
-use crate::infra_cache::object_cache::LevelCrossingCache;
-use crate::infra_cache::object_cache::OperationalPointCache;
-use crate::infra_cache::object_cache::SignalCache;
-use crate::infra_cache::object_cache::SwitchCache;
-use crate::infra_cache::object_cache::TrackSectionCache;
-use crate::infra_cache::operation::CacheOperation;
+use crate::object_cache::BufferStopCache;
+use crate::object_cache::DetectorCache;
+use crate::object_cache::LevelCrossingCache;
+use crate::object_cache::OperationalPointCache;
+use crate::object_cache::SignalCache;
+use crate::object_cache::SwitchCache;
+use crate::object_cache::TrackSectionCache;
+use crate::operation::CacheOperation;
 use cache::Client as ValkeyClient;
 use database::DbConnection;
 use models::Infra;
@@ -1084,7 +1087,7 @@ impl From<&RailJson> for InfraCache {
 }
 
 #[cfg(test)]
-pub mod tests {
+mod tests {
     use pretty_assertions::assert_eq;
     use std::collections::HashMap;
     use std::sync::Arc;
@@ -1093,13 +1096,9 @@ pub mod tests {
     use database::DbConnectionPool;
     use models::Infra;
     use models::prelude::*;
-    use schemas::infra::ApplicableDirections;
-    use schemas::infra::ApplicableDirectionsTrackRange;
     use schemas::infra::BufferStop;
     use schemas::infra::Detector;
-    use schemas::infra::Direction;
     use schemas::infra::Electrification;
-    use schemas::infra::Endpoint;
     use schemas::infra::InfraObject;
     use schemas::infra::LevelCrossing;
     use schemas::infra::OperationalPoint;
@@ -1107,27 +1106,12 @@ pub mod tests {
     use schemas::infra::Signal;
     use schemas::infra::SpeedSection;
     use schemas::infra::Switch;
-    use schemas::infra::SwitchPortConnection;
     use schemas::infra::SwitchType;
-    use schemas::infra::TrackEndpoint;
     use schemas::infra::TrackSection;
-    use schemas::infra::Waypoint;
-    use schemas::primitives::BoundingBox;
-    use schemas::primitives::Identifier;
-    use schemas::primitives::NonBlankString;
     use schemas::primitives::OSRDIdentified as _;
     use schemas::primitives::OSRDObject;
 
     use super::InfraCache;
-    use super::LevelCrossingCache;
-    use super::OperationalPointCache;
-    use super::SwitchCache;
-    use super::object_cache::BufferStopCache;
-    use super::object_cache::DetectorCache;
-    use super::object_cache::LevelCrossingPartCache;
-    use super::object_cache::OperationalPointPartCache;
-    use super::object_cache::SignalCache;
-    use super::object_cache::TrackSectionCache;
     use super::operation::create::apply_create_operation;
 
     async fn create_empty_infra(conn: &mut DbConnection) -> Infra {
@@ -1139,14 +1123,11 @@ pub mod tests {
             .expect("Failed to create empty infra")
     }
 
-    async fn create_infra_object<T>(
+    async fn create_infra_object(
         conn: &mut DbConnection,
         infra_id: i64,
-        object: T,
-    ) -> InfraObject
-    where
-        T: Into<InfraObject> + OSRDObject,
-    {
+        object: impl Into<InfraObject> + OSRDObject,
+    ) -> InfraObject {
         let object_type = object.get_type();
         let railjson_object: InfraObject = object.into();
         let result = apply_create_operation(&railjson_object, infra_id, conn).await;
@@ -1413,316 +1394,11 @@ pub mod tests {
         assert_eq!(refs["InvalidRef"].len(), 1);
     }
 
-    pub fn create_track_section_cache<T: AsRef<str>>(obj_id: T, length: f64) -> TrackSectionCache {
-        TrackSectionCache {
-            obj_id: obj_id.as_ref().into(),
-            length,
-            line_code: None,
-            bbox_geo: BoundingBox::default(),
-            ..Default::default()
-        }
-    }
-
-    pub fn create_track_endpoint<T: AsRef<str>>(endpoint: Endpoint, obj_id: T) -> TrackEndpoint {
-        TrackEndpoint {
-            endpoint,
-            track: obj_id.as_ref().into(),
-        }
-    }
-
-    pub fn create_signal_cache<T: AsRef<str>>(obj_id: T, track: T, position: f64) -> SignalCache {
-        SignalCache {
-            obj_id: obj_id.as_ref().into(),
-            track: track.as_ref().into(),
-            position,
-            logical_signals: Default::default(),
-        }
-    }
-
-    pub fn create_detector_cache<T: AsRef<str>>(
-        obj_id: T,
-        track: T,
-        position: f64,
-    ) -> DetectorCache {
-        DetectorCache {
-            obj_id: obj_id.as_ref().into(),
-            track: track.as_ref().into(),
-            position,
-        }
-    }
-
-    pub fn create_buffer_stop_cache<T: AsRef<str>>(
-        obj_id: T,
-        track: T,
-        position: f64,
-    ) -> BufferStopCache {
-        BufferStopCache {
-            obj_id: obj_id.as_ref().into(),
-            track: track.as_ref().into(),
-            position,
-        }
-    }
-
-    pub fn create_operational_point_cache<T: AsRef<str>>(
-        obj_id: T,
-        track: T,
-        position: f64,
-    ) -> OperationalPointCache {
-        OperationalPointCache {
-            obj_id: obj_id.as_ref().into(),
-            parts: vec![OperationalPointPartCache {
-                track: track.as_ref().into(),
-                position,
-            }],
-        }
-    }
-
-    pub fn create_speed_section_cache<T: AsRef<str>>(
-        id: T,
-        range_list: Vec<(T, f64, f64)>,
-    ) -> SpeedSection {
-        let mut track_ranges = vec![];
-        for (obj_id, begin, end) in range_list {
-            track_ranges.push(ApplicableDirectionsTrackRange::new(
-                obj_id,
-                begin,
-                end,
-                ApplicableDirections::Both,
-            ));
-        }
-        SpeedSection {
-            id: id.as_ref().into(),
-            speed_limit: None,
-            speed_limit_by_tag: HashMap::default(),
-            track_ranges,
-            ..Default::default()
-        }
-    }
-
-    pub fn create_electrification_cache<T: AsRef<str>>(
-        id: T,
-        range_list: Vec<(T, f64, f64)>,
-    ) -> Electrification {
-        let mut track_ranges = vec![];
-        for (obj_id, begin, end) in range_list {
-            track_ranges.push(ApplicableDirectionsTrackRange::new(
-                obj_id,
-                begin,
-                end,
-                ApplicableDirections::Both,
-            ));
-        }
-        Electrification {
-            id: id.as_ref().into(),
-            voltage: NonBlankString("1500V".to_string()),
-            track_ranges,
-        }
-    }
-
-    pub fn create_route_cache<T: AsRef<str>>(
-        id: T,
-        entry_point: Waypoint,
-        entry_point_direction: Direction,
-        exit_point: Waypoint,
-        release_detectors: Vec<Identifier>,
-        switches_directions: HashMap<Identifier, Identifier>,
-    ) -> Route {
-        Route {
-            id: id.as_ref().into(),
-            entry_point,
-            entry_point_direction,
-            exit_point,
-            release_detectors,
-            switches_directions,
-        }
-    }
-
-    pub fn create_switch_connection<T: AsRef<str>>(src: T, dst: T) -> SwitchPortConnection {
-        SwitchPortConnection {
-            src: src.as_ref().into(),
-            dst: dst.as_ref().into(),
-        }
-    }
-
-    pub fn create_switch_type_cache<T: AsRef<str>>(
-        id: T,
-        ports: Vec<Identifier>,
-        groups: HashMap<Identifier, Vec<SwitchPortConnection>>,
-    ) -> SwitchType {
-        SwitchType {
-            id: id.as_ref().into(),
-            ports,
-            groups,
-        }
-    }
-
-    pub fn create_switch_cache_point(
-        obj_id: String,
-        base: (&str, TrackEndpoint),
-        left: (&str, TrackEndpoint),
-        right: (&str, TrackEndpoint),
-        switch_type: String,
-    ) -> SwitchCache {
-        let ports_list = [base, left, right];
-        let ports: HashMap<String, TrackEndpoint> =
-            ports_list.into_iter().map(|(s, t)| (s.into(), t)).collect();
-        SwitchCache {
-            obj_id,
-            switch_type,
-            ports,
-        }
-    }
-
-    pub fn create_switch_cache_link(
-        obj_id: String,
-        source: (&str, TrackEndpoint),
-        destination: (&str, TrackEndpoint),
-        switch_type: String,
-    ) -> SwitchCache {
-        let ports_list = [source, destination];
-        let ports: HashMap<String, TrackEndpoint> =
-            ports_list.into_iter().map(|(s, t)| (s.into(), t)).collect();
-        SwitchCache {
-            obj_id,
-            switch_type,
-            ports,
-        }
-    }
-
-    pub fn create_level_crossing_cache<T: AsRef<str>>(
-        obj_id: T,
-        track: T,
-        position: f64,
-    ) -> LevelCrossingCache {
-        LevelCrossingCache {
-            obj_id: obj_id.as_ref().into(),
-            parts: vec![LevelCrossingPartCache {
-                track: track.as_ref().into(),
-                position,
-            }],
-        }
-    }
-
-    ///                    -------| C
-    ///              D1   /
-    /// |--------+---*---
-    ///     A        B    \
-    ///                    -------| D
-    ///
-    /// No speed section
-    /// No signal
-    /// No operational point
-    /// No electrification
-    ///
-    pub fn create_small_infra_cache() -> InfraCache {
-        let mut infra_cache = InfraCache::default();
-
-        for id in 'A'..='D' {
-            infra_cache
-                .add(&create_track_section_cache(id.to_string(), 500.))
-                .unwrap();
-        }
-
-        infra_cache
-            .add(&create_detector_cache("D1", "B", 250.))
-            .unwrap();
-
-        infra_cache
-            .add(&create_buffer_stop_cache("BF1", "A", 20.))
-            .unwrap();
-        infra_cache
-            .add(&create_buffer_stop_cache("BF2", "C", 480.))
-            .unwrap();
-        infra_cache
-            .add(&create_buffer_stop_cache("BF3", "D", 480.))
-            .unwrap();
-
-        infra_cache
-            .add(&create_route_cache(
-                "R1",
-                Waypoint::new_buffer_stop("BF1"),
-                Direction::StartToStop,
-                Waypoint::new_detector("D1"),
-                vec![],
-                [("link".into(), "LINK".into())].into(),
-            ))
-            .unwrap();
-        infra_cache
-            .add(&create_route_cache(
-                "R2",
-                Waypoint::new_detector("D1"),
-                Direction::StartToStop,
-                Waypoint::new_buffer_stop("BF2"),
-                vec![],
-                [("switch".into(), "A_B1".into())].into(),
-            ))
-            .unwrap();
-        infra_cache
-            .add(&create_route_cache(
-                "R3",
-                Waypoint::new_detector("D1"),
-                Direction::StartToStop,
-                Waypoint::new_buffer_stop("BF3"),
-                vec![],
-                [("switch".into(), "A_B2".into())].into(),
-            ))
-            .unwrap();
-
-        infra_cache
-            .add(&create_switch_type_cache(
-                "link",
-                vec!["A".into(), "B".into()],
-                HashMap::from([("LINK".into(), vec![create_switch_connection("A", "B")])]),
-            ))
-            .unwrap();
-
-        let link = create_switch_cache_link(
-            "link".into(),
-            ("A", create_track_endpoint(Endpoint::End, "A")),
-            ("B", create_track_endpoint(Endpoint::Begin, "B")),
-            "link".into(),
-        );
-        infra_cache.add(&link).unwrap();
-
-        infra_cache
-            .add(&create_switch_type_cache(
-                "point_switch",
-                vec!["A".into(), "B1".into(), "B2".into()],
-                HashMap::from([
-                    ("A_B1".into(), vec![create_switch_connection("A", "B1")]),
-                    ("A_B2".into(), vec![create_switch_connection("A", "B2")]),
-                ]),
-            ))
-            .unwrap();
-
-        let switch = create_switch_cache_point(
-            "switch".into(),
-            ("A", create_track_endpoint(Endpoint::End, "B")),
-            ("B1", create_track_endpoint(Endpoint::Begin, "C")),
-            ("B2", create_track_endpoint(Endpoint::Begin, "D")),
-            "point_switch".into(),
-        );
-        infra_cache.add(&switch).unwrap();
-
-        infra_cache
-    }
-
     mod getters {
         use std::collections::HashMap;
 
-        use super::create_track_section_cache;
-        use crate::infra_cache::CacheOperationError;
-        use crate::infra_cache::InfraCache;
-        use crate::infra_cache::tests::create_buffer_stop_cache;
-        use crate::infra_cache::tests::create_detector_cache;
-        use crate::infra_cache::tests::create_electrification_cache;
-        use crate::infra_cache::tests::create_level_crossing_cache;
-        use crate::infra_cache::tests::create_operational_point_cache;
-        use crate::infra_cache::tests::create_route_cache;
-        use crate::infra_cache::tests::create_signal_cache;
-        use crate::infra_cache::tests::create_speed_section_cache;
-        use crate::infra_cache::tests::create_switch_cache_point;
-        use crate::infra_cache::tests::create_switch_type_cache;
+        use crate::CacheOperationError;
+        use crate::InfraCache;
         use schemas::infra::Direction::StartToStop;
         use schemas::infra::TrackEndpoint;
         use schemas::infra::Waypoint::BufferStop;
@@ -1742,8 +1418,7 @@ pub mod tests {
                     obj_id: ID.to_string()
                 }
             );
-            let track_section = create_track_section_cache(ID, 100.0);
-            infra_cache.add(&track_section).unwrap();
+            let track_section = infra_cache.add_track_section(ID, 100.0).clone();
             assert_eq!(infra_cache.get_track_section(ID).unwrap(), &track_section);
         }
 
@@ -1760,8 +1435,7 @@ pub mod tests {
                     obj_id: ID.to_string()
                 }
             );
-            let signal = create_signal_cache(ID, "track_section_id", 0.0);
-            infra_cache.add(&signal).unwrap();
+            let signal = infra_cache.add_signal(ID, "track_section_id", 0.0).clone();
             assert_eq!(infra_cache.get_signal(ID).unwrap(), &signal);
         }
 
@@ -1778,9 +1452,14 @@ pub mod tests {
                     obj_id: ID.to_string()
                 }
             );
-            let speed_section =
-                create_speed_section_cache(ID, vec![("track_section_id", 0.0, 100.0)]);
-            infra_cache.add(&speed_section).unwrap();
+            let speed_section = infra_cache
+                .add_speed_section(
+                    ID,
+                    vec![("track_section_id", 0.0, 100.0)],
+                    None,
+                    HashMap::default(),
+                )
+                .clone();
             assert_eq!(infra_cache.get_speed_section(ID).unwrap(), &speed_section);
         }
 
@@ -1797,8 +1476,9 @@ pub mod tests {
                     obj_id: ID.to_string()
                 }
             );
-            let detector = create_detector_cache(ID, "track_section_id", 0.0);
-            infra_cache.add(&detector).unwrap();
+            let detector = infra_cache
+                .add_detector(ID, "track_section_id", 0.0)
+                .clone();
             assert_eq!(infra_cache.get_detector(ID).unwrap(), &detector);
         }
 
@@ -1815,15 +1495,17 @@ pub mod tests {
                     obj_id: ID.to_string()
                 }
             );
-            let switch = create_switch_cache_point(
-                ID.to_string(),
-                ("track_section_1_id", TrackEndpoint::default()),
-                ("track_section_2_id", TrackEndpoint::default()),
-                ("track_section_3_id", TrackEndpoint::default()),
-                "switch_type_id".to_string(),
-            );
-
-            infra_cache.add(&switch).unwrap();
+            let switch = infra_cache
+                .add_switch(
+                    ID,
+                    [
+                        ("track_section_1_id", TrackEndpoint::default()),
+                        ("track_section_2_id", TrackEndpoint::default()),
+                        ("track_section_3_id", TrackEndpoint::default()),
+                    ],
+                    "switch_type_id",
+                )
+                .clone();
             assert_eq!(infra_cache.get_switch(ID).unwrap(), &switch);
         }
 
@@ -1840,8 +1522,9 @@ pub mod tests {
                     obj_id: ID.to_string()
                 }
             );
-            let switch_type = create_switch_type_cache(ID, vec![], HashMap::default());
-            infra_cache.add(&switch_type).unwrap();
+            let switch_type = infra_cache
+                .add_switch_type(ID, vec![], HashMap::default())
+                .clone();
             assert_eq!(infra_cache.get_switch_type(ID).unwrap(), &switch_type);
         }
 
@@ -1858,9 +1541,9 @@ pub mod tests {
                     obj_id: ID.to_string()
                 }
             );
-            let buffer_stop = create_buffer_stop_cache(ID, "track_section_id", 0.0);
-
-            infra_cache.add(&buffer_stop).unwrap();
+            let buffer_stop = infra_cache
+                .add_buffer_stop(ID, "track_section_id", 0.0)
+                .clone();
             assert_eq!(infra_cache.get_buffer_stop(ID).unwrap(), &buffer_stop);
         }
 
@@ -1877,20 +1560,20 @@ pub mod tests {
                     obj_id: ID.to_string()
                 }
             );
-            let route = create_route_cache(
-                ID,
-                BufferStop {
-                    id: Identifier::from("buffer_stop_start_id"),
-                },
-                StartToStop,
-                BufferStop {
-                    id: Identifier::from("buffer_stop_end_id"),
-                },
-                vec![],
-                HashMap::default(),
-            );
-
-            infra_cache.add(&route).unwrap();
+            let route = infra_cache
+                .add_route(
+                    ID,
+                    BufferStop {
+                        id: Identifier::from("buffer_stop_start_id"),
+                    },
+                    StartToStop,
+                    BufferStop {
+                        id: Identifier::from("buffer_stop_end_id"),
+                    },
+                    vec![],
+                    HashMap::default(),
+                )
+                .clone();
             assert_eq!(infra_cache.get_route(ID).unwrap(), &route);
         }
 
@@ -1907,9 +1590,9 @@ pub mod tests {
                     obj_id: ID.to_string()
                 }
             );
-            let operational_point = create_operational_point_cache(ID, "track_section_id", 0.0);
-
-            infra_cache.add(&operational_point).unwrap();
+            let operational_point = infra_cache
+                .add_operational_point(ID, "track_section_id", 0.0)
+                .clone();
             assert_eq!(
                 infra_cache.get_operational_point(ID).unwrap(),
                 &operational_point
@@ -1929,9 +1612,9 @@ pub mod tests {
                     obj_id: ID.to_string()
                 }
             );
-            let electrification = create_electrification_cache(ID, vec![]);
-
-            infra_cache.add(&electrification).unwrap();
+            let electrification = infra_cache
+                .add_electrification(ID, Vec::<(&str, f64, f64)>::new(), "1500V")
+                .clone();
             assert_eq!(
                 infra_cache.get_electrification(ID).unwrap(),
                 &electrification
@@ -1951,9 +1634,9 @@ pub mod tests {
                     obj_id: ID.to_string()
                 }
             );
-            let level_crossing = create_level_crossing_cache(ID, "track_section_id", 0.0);
-
-            infra_cache.add(&level_crossing).unwrap();
+            let level_crossing = infra_cache
+                .add_level_crossing(ID, "track_section_id", 0.0)
+                .clone();
             assert_eq!(infra_cache.get_level_crossing(ID).unwrap(), &level_crossing);
         }
     }

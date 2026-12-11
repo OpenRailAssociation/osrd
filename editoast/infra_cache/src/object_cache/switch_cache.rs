@@ -7,8 +7,8 @@ use serde::Deserialize;
 use serde::Serialize;
 use std::collections::HashMap;
 
-use crate::infra_cache::Cache;
-use crate::infra_cache::ObjectCache;
+use crate::Cache;
+use crate::ObjectCache;
 use schemas::infra::Switch;
 
 #[derive(Debug, Clone, Educe, Deserialize, Serialize)]

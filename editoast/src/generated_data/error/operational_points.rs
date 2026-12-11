@@ -1,9 +1,9 @@
 use super::NoContext;
 use crate::generated_data::error::ObjectErrorGenerator;
 use crate::generated_data::infra_error::InfraError;
-use crate::infra_cache::Graph;
-use crate::infra_cache::InfraCache;
-use crate::infra_cache::ObjectCache;
+use infra_cache::Graph;
+use infra_cache::InfraCache;
+use infra_cache::ObjectCache;
 use schemas::primitives::ObjectRef;
 use schemas::primitives::ObjectType;
 
@@ -61,18 +61,20 @@ pub fn check_op_parts(op: &ObjectCache, infra_cache: &InfraCache, _: &Graph) -> 
 mod tests {
     use super::InfraError;
     use super::check_op_parts;
-    use crate::infra_cache::Graph;
-    use crate::infra_cache::tests::create_operational_point_cache;
-    use crate::infra_cache::tests::create_small_infra_cache;
+    use infra_cache::Graph;
+    use infra_cache::InfraCache;
+    use infra_cache::ObjectCache;
     use schemas::primitives::ObjectRef;
     use schemas::primitives::ObjectType;
 
     #[test]
     fn invalid_ref() {
-        let mut infra_cache = create_small_infra_cache();
-        let op = create_operational_point_cache("OP_error", "E", 250.);
-        infra_cache.add(&op).unwrap();
-        let errors = check_op_parts(&op.clone().into(), &infra_cache, &Graph::load(&infra_cache));
+        let mut infra_cache = InfraCache::small();
+        let op: ObjectCache = infra_cache
+            .add_operational_point("OP_error", "E", 250.)
+            .clone()
+            .into();
+        let errors = check_op_parts(&op, &infra_cache, &Graph::load(&infra_cache));
         assert_eq!(1, errors.len());
         let obj_ref = ObjectRef::new(ObjectType::TrackSection, "E");
         let infra_error = InfraError::new_invalid_reference(&op, "parts.0.track", obj_ref);
@@ -81,10 +83,12 @@ mod tests {
 
     #[test]
     fn out_of_range() {
-        let mut infra_cache = create_small_infra_cache();
-        let op = create_operational_point_cache("OP_error", "A", 530.);
-        infra_cache.add(&op).unwrap();
-        let errors = check_op_parts(&op.clone().into(), &infra_cache, &Graph::load(&infra_cache));
+        let mut infra_cache = InfraCache::small();
+        let op: ObjectCache = infra_cache
+            .add_operational_point("OP_error", "A", 530.)
+            .clone()
+            .into();
+        let errors = check_op_parts(&op, &infra_cache, &Graph::load(&infra_cache));
         assert_eq!(1, errors.len());
         let obj_ref = ObjectRef::new(ObjectType::TrackSection, "A");
         let infra_error =

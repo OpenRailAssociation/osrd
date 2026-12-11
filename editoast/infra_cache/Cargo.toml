@@ -1,0 +1,40 @@
+[package]
+name = "infra_cache"
+license.workspace = true
+version.workspace = true
+edition.workspace = true
+
+[features]
+fixtures = []
+
+[dependencies]
+cache.workspace = true
+dashmap.workspace = true
+database.workspace = true
+deadpool-redis.workspace = true
+diesel.workspace = true
+diesel-async.workspace = true
+diesel_json.workspace = true
+editoast_derive.workspace = true
+educe.workspace = true
+enum-map.workspace = true
+geos.workspace = true
+itertools.workspace = true
+jiff.workspace = true
+json-patch.workspace = true
+models.workspace = true
+schemas.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+utoipa.workspace = true
+
+[dev-dependencies]
+approx.workspace = true
+database = { workspace = true, features = ["testing"] }
+pretty_assertions.workspace = true
+schemas = { workspace = true, features = ["testing"] }
+tokio.workspace = true
+
+[lints]
+workspace = true

@@ -17,12 +17,12 @@ use crate::AppState;
 use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
-use crate::infra_cache::Graph;
-use crate::infra_cache::InfraCache;
 use crate::views::AuthorizationError;
 use crate::views::infra::InfraApiError;
 use crate::views::infra::InfraIdParam;
 use crate::views::params::List;
+use infra_cache::Graph;
+use infra_cache::InfraCache;
 use models::Infra;
 use models::prelude::*;
 
@@ -310,12 +310,12 @@ mod tests {
 
     use crate::fixtures::create_empty_infra;
     use crate::fixtures::create_small_infra;
-    use crate::infra_cache::operation::create::apply_create_operation;
     use crate::views::infra::routes::RoutesFromNodesPositions;
     use crate::views::infra::routes::RoutesResponse;
     use crate::views::infra::routes::WaypointType;
     use crate::views::test_app;
     use crate::views::test_app::TestRequestExt as _;
+    use infra_cache::operation::create::apply_create_operation;
     use schemas::infra::BufferStop;
     use schemas::infra::Detector;
     use schemas::infra::Route;

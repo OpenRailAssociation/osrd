@@ -3,9 +3,9 @@ use std::collections::HashSet;
 
 use super::ObjectErrorGenerator;
 use crate::generated_data::infra_error::InfraError;
-use crate::infra_cache::Graph;
-use crate::infra_cache::InfraCache;
-use crate::infra_cache::ObjectCache;
+use infra_cache::Graph;
+use infra_cache::InfraCache;
+use infra_cache::ObjectCache;
 use schemas::infra::TrackEndpoint;
 use schemas::primitives::OSRDIdentified as _;
 use schemas::primitives::ObjectRef;
@@ -141,27 +141,30 @@ mod tests {
     use super::check_overlapping;
     use crate::generated_data::error::switches::Context;
     use crate::generated_data::error::switches::check_endpoints_uniqueness;
-    use crate::infra_cache::tests::create_small_infra_cache;
-    use crate::infra_cache::tests::create_switch_cache_point;
-    use crate::infra_cache::tests::create_track_endpoint;
+    use infra_cache::InfraCache;
+    use infra_cache::ObjectCache;
     use schemas::infra::Endpoint;
+    use schemas::infra::TrackEndpoint;
     use schemas::primitives::OSRDIdentified as _;
     use schemas::primitives::ObjectRef;
     use schemas::primitives::ObjectType;
 
     #[test]
     fn invalid_ref_track() {
-        let mut infra_cache = create_small_infra_cache();
-        let switch = create_switch_cache_point(
-            "SW_error".into(),
-            ("A", create_track_endpoint(Endpoint::End, "E")),
-            ("B1", create_track_endpoint(Endpoint::Begin, "C")),
-            ("B2", create_track_endpoint(Endpoint::Begin, "D")),
-            "point_switch".into(),
-        );
-        infra_cache.add(&switch).unwrap();
-        let errors =
-            check_invalid_ref_ports(&switch.clone().into(), &infra_cache, &Default::default());
+        let mut infra_cache = InfraCache::small();
+        let switch: ObjectCache = infra_cache
+            .add_switch(
+                "SW_error",
+                [
+                    ("A", TrackEndpoint::new("E", Endpoint::End)),
+                    ("B1", TrackEndpoint::new("C", Endpoint::Begin)),
+                    ("B2", TrackEndpoint::new("D", Endpoint::Begin)),
+                ],
+                "point_switch",
+            )
+            .clone()
+            .into();
+        let errors = check_invalid_ref_ports(&switch, &infra_cache, &Default::default());
         assert_eq!(1, errors.len());
         let obj_ref = ObjectRef::new(ObjectType::TrackSection, "E");
         let infra_error = InfraError::new_invalid_reference(&switch, "ports.A.track", obj_ref);
@@ -170,20 +173,20 @@ mod tests {
 
     #[test]
     fn invalid_ref_switch_type() {
-        let mut infra_cache = create_small_infra_cache();
-        let switch = create_switch_cache_point(
-            "SW_error".into(),
-            ("A", create_track_endpoint(Endpoint::End, "B")),
-            ("B1", create_track_endpoint(Endpoint::Begin, "C")),
-            ("B2", create_track_endpoint(Endpoint::Begin, "D")),
-            "non_existing_switch_type".into(),
-        );
-        infra_cache.add(&switch).unwrap();
-        let errors = check_invalid_ref_switch_type(
-            &switch.clone().into(),
-            &infra_cache,
-            &Default::default(),
-        );
+        let mut infra_cache = InfraCache::small();
+        let switch: ObjectCache = infra_cache
+            .add_switch(
+                "SW_error",
+                [
+                    ("A", TrackEndpoint::new("B", Endpoint::End)),
+                    ("B1", TrackEndpoint::new("C", Endpoint::Begin)),
+                    ("B2", TrackEndpoint::new("D", Endpoint::Begin)),
+                ],
+                "non_existing_switch_type",
+            )
+            .clone()
+            .into();
+        let errors = check_invalid_ref_switch_type(&switch, &infra_cache, &Default::default());
         assert_eq!(1, errors.len());
         let obj_ref = ObjectRef::new(ObjectType::SwitchType, "non_existing_switch_type");
         let infra_error = InfraError::new_invalid_reference(&switch, "switch_type", obj_ref);
@@ -192,18 +195,21 @@ mod tests {
 
     #[test]
     fn not_unique_endpoints() {
-        let mut infra_cache = create_small_infra_cache();
+        let mut infra_cache = InfraCache::small();
         // Ports A and B1 map the same endpoint
-        let switch = create_switch_cache_point(
-            "SW_error".into(),
-            ("A", create_track_endpoint(Endpoint::End, "B")),
-            ("B1", create_track_endpoint(Endpoint::End, "B")),
-            ("B2", create_track_endpoint(Endpoint::Begin, "D")),
-            "point_switch".into(),
-        );
-        infra_cache.add(&switch).unwrap();
-        let errors =
-            check_endpoints_uniqueness(&switch.clone().into(), &infra_cache, &Default::default());
+        let switch: ObjectCache = infra_cache
+            .add_switch(
+                "SW_error",
+                [
+                    ("A", TrackEndpoint::new("B", Endpoint::End)),
+                    ("B1", TrackEndpoint::new("B", Endpoint::End)),
+                    ("B2", TrackEndpoint::new("D", Endpoint::Begin)),
+                ],
+                "point_switch",
+            )
+            .clone()
+            .into();
+        let errors = check_endpoints_uniqueness(&switch, &infra_cache, &Default::default());
         assert_eq!(1, errors.len());
         let infra_error = InfraError::new_node_endpoint_not_unique(switch.get_id());
         assert_eq!(infra_error, errors[0]);
@@ -211,17 +217,20 @@ mod tests {
 
     #[test]
     fn incorrect_ports() {
-        let mut infra_cache = create_small_infra_cache();
-        let switch = create_switch_cache_point(
-            "SW_error".into(),
-            ("WRONG", create_track_endpoint(Endpoint::End, "B")),
-            ("B1", create_track_endpoint(Endpoint::Begin, "C")),
-            ("B2", create_track_endpoint(Endpoint::Begin, "D")),
-            "point_switch".into(),
-        );
-        infra_cache.add(&switch).unwrap();
-        let errors =
-            check_match_ports_type(&switch.clone().into(), &infra_cache, &Default::default());
+        let mut infra_cache = InfraCache::small();
+        let switch: ObjectCache = infra_cache
+            .add_switch(
+                "SW_error",
+                [
+                    ("WRONG", TrackEndpoint::new("B", Endpoint::End)),
+                    ("B1", TrackEndpoint::new("C", Endpoint::Begin)),
+                    ("B2", TrackEndpoint::new("D", Endpoint::Begin)),
+                ],
+                "point_switch",
+            )
+            .clone()
+            .into();
+        let errors = check_match_ports_type(&switch, &infra_cache, &Default::default());
         assert_eq!(1, errors.len());
         let infra_error = InfraError::new_invalid_switch_ports(&switch, "ports");
         assert_eq!(infra_error, errors[0]);
@@ -229,23 +238,26 @@ mod tests {
 
     #[test]
     fn overlapping_switches() {
-        let mut infra_cache = create_small_infra_cache();
+        let mut infra_cache = InfraCache::small();
         let mut context = Context::default();
-        let switch = create_switch_cache_point(
-            "SW_error".into(),
-            ("A", create_track_endpoint(Endpoint::End, "B")),
-            ("B1", create_track_endpoint(Endpoint::Begin, "C")),
-            ("B2", create_track_endpoint(Endpoint::Begin, "D")),
-            "point".into(),
-        );
-        infra_cache.add(&switch).unwrap();
+        let switch: ObjectCache = infra_cache
+            .add_switch(
+                "SW_error",
+                [
+                    ("A", TrackEndpoint::new("B", Endpoint::End)),
+                    ("B1", TrackEndpoint::new("C", Endpoint::Begin)),
+                    ("B2", TrackEndpoint::new("D", Endpoint::Begin)),
+                ],
+                "point",
+            )
+            .clone()
+            .into();
 
         let switch_cache = &mut context.endpoint_to_switch;
-        for port in switch.ports.values() {
-            switch_cache.insert(port.clone(), switch.obj_id.clone());
+        for port in switch.unwrap_switch().ports.values() {
+            switch_cache.insert(port.clone(), switch.get_id().clone());
         }
-        let (errors, _) =
-            check_overlapping(&switch.into(), &infra_cache, &Default::default(), context);
+        let (errors, _) = check_overlapping(&switch, &infra_cache, &Default::default(), context);
         assert_eq!(1, errors.len());
     }
 }
