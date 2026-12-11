@@ -1,38 +1,22 @@
 use axum::extract::Query;
 use database::DbConnection;
 use database::DbConnectionPool;
-use derive_more::From;
-use editoast_derive::ViewError;
 use models::prelude::*;
-use schemas::paced_train::TrainSchedule;
-use thiserror::Error;
+
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
 use crate::views::DatabaseError;
-use crate::views::timetable::train_schedule::TrainScheduleResponse;
 use axum::extract::Json;
-use axum::extract::Path;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use models::Timetable;
 use models::TrainScheduleSet;
 use models::TrainScheduleSetWithTimetable;
-use models::train_schedule::TrainScheduleChangeset;
 use serde::Deserialize;
 use serde::Serialize;
 use std::sync::Arc;
-
-#[derive(Debug, Error, ViewError, From)]
-pub enum TrainScheduleSetError {
-    #[error("Train schedule set '{train_schedule_set_id}' could not be found")]
-    #[view_error(status = NOT_FOUND, context)]
-    NotFound { train_schedule_set_id: i64 },
-    #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
-}
 
 #[derive(Serialize, Deserialize, ToSchema, Debug, PartialEq)]
 pub(in crate::views) struct TrainScheduleSetResponse {
@@ -73,12 +57,6 @@ impl TrainScheduleSetForm {
             .published(self.published)
             .timetable_type(models::timetable_type::TimetableType(self.timetable_type))
     }
-}
-
-#[derive(IntoParams, Deserialize)]
-pub(in crate::views) struct TrainScheduleSetIdParam {
-    /// A train schedule set ID
-    id: i64,
 }
 
 #[editoast_derive::route(authz::Role::OperationalStudies)]
@@ -166,231 +144,20 @@ pub(in crate::views) async fn get(
     Ok(Json(results))
 }
 
-/// Create train schedules by batch
-#[editoast_derive::route(authz::Role::OperationalStudies)]
-#[utoipa::path(
-    post, path = "",
-    tags = ["train_schedule_set", "train_schedule"],
-    params(TrainScheduleSetIdParam),
-    request_body = Vec<TrainSchedule>,
-    responses(
-        (status = 201, description = "The created train schedules", body = Vec<TrainScheduleResponse>),
-        TrainScheduleSetError,
-    )
-)]
-pub(in crate::views) async fn post_train_schedule(
-    State(db_pool): State<Arc<DbConnectionPool>>,
-    Path(TrainScheduleSetIdParam {
-        id: train_schedule_set_id,
-    }): Path<TrainScheduleSetIdParam>,
-    Json(train_schedules): Json<Vec<TrainSchedule>>,
-) -> Result<impl IntoResponse, TrainScheduleSetError> {
-    let conn = &mut db_pool.get().await?;
-
-    let train_schedule_set = TrainScheduleSetWithTimetable::retrieve(conn, train_schedule_set_id)
-        .await?
-        .ok_or(TrainScheduleSetError::NotFound {
-            train_schedule_set_id,
-        })?;
-
-    let changesets = train_schedules
-        .into_iter()
-        .map(TrainScheduleChangeset::from)
-        .map(|cs| cs.timetable_id(train_schedule_set.timetable_id))
-        .collect::<Vec<_>>();
-
-    // Create a batch of train schedules
-    let train_schedules: Vec<_> = models::TrainSchedule::create_batch(conn, changesets).await?;
-    let response: Vec<TrainScheduleResponse> = train_schedules
-        .into_iter()
-        .map(TrainScheduleResponse::from)
-        .collect();
-
-    Ok((StatusCode::CREATED, Json(response)))
-}
-
 #[cfg(test)]
 mod tests {
 
     use crate::fixtures::create_catalog_entry;
     use crate::fixtures::create_train_schedule_set;
-    use crate::fixtures::simple_paced_train_base;
     use crate::views::test_app;
-    use crate::views::timetable::train_schedule::TrainScheduleResponse;
     use crate::views::train_schedule_set::TrainScheduleSetForm;
     use crate::views::train_schedule_set::TrainScheduleSetResponse;
     use axum::http::StatusCode;
     use database::DbConnection;
-    use jiff::SignedDuration;
     use models::Timetable;
     use models::TrainScheduleSet;
     use models::TrainScheduleSetWithTimetable;
     use models::prelude::*;
-    use unit_system::units::second;
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn create_train_schedule() {
-        let app = test_app!().skip_authz().build();
-        let pool = app.db_pool();
-
-        let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
-        let train_schedule_1 = simple_paced_train_base();
-        let mut train_schedule_2 = simple_paced_train_base();
-        train_schedule_2.paced.as_mut().unwrap().time_window =
-            SignedDuration::from_mins(120).try_into().unwrap();
-        train_schedule_2.paced.as_mut().unwrap().interval =
-            SignedDuration::from_secs(30).try_into().unwrap();
-
-        let train_schedules = vec![train_schedule_1, train_schedule_2.clone()];
-
-        let response: Vec<TrainScheduleResponse> = app
-            .post(
-                format!(
-                    "/train_schedule_sets/{}/train_schedules",
-                    train_schedule_set.id
-                )
-                .as_str(),
-            )
-            .json(&train_schedules)
-            .await
-            .assert_status(StatusCode::CREATED)
-            .json();
-
-        assert!(response.len() == 2);
-
-        let timetable_id = train_schedule_set.timetable_id;
-        let settings = SelectionSettings::default()
-            .filter(move || models::TrainSchedule::TIMETABLE_ID.eq(timetable_id))
-            .limit(25)
-            .offset(0);
-
-        let list_result = models::TrainSchedule::list(&mut pool.get_ok(), settings)
-            .await
-            .expect("Failed to fetch train schedules");
-
-        assert!(list_result.len() == 2);
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn create_train_schedule_in_hourly_train_schedule_set() {
-        let app = test_app!().skip_authz().build();
-        let pool = app.db_pool();
-
-        let train_schedule_set = TrainScheduleSet::create_with_timetable(
-            &mut pool.get_ok(),
-            Timetable::changeset()
-                .name(Some("hourly_train_schedule_set".into()))
-                .timetable_type(models::timetable_type::TimetableType(
-                    schemas::timetable_type::TimetableType::Hourly,
-                )),
-        )
-        .await
-        .expect("Failed to create train schedule set");
-        let mut train_schedule_1 = simple_paced_train_base();
-        let mut train_schedule_2 = simple_paced_train_base();
-        train_schedule_1.train_occurrence.start_time = second::i64::new(5 * 60);
-        train_schedule_2.train_occurrence.start_time = second::i64::new(5 * 60);
-        train_schedule_1.paced.as_mut().unwrap().time_window =
-            SignedDuration::from_mins(120).try_into().unwrap();
-        train_schedule_1.paced.as_mut().unwrap().interval =
-            SignedDuration::from_mins(30).try_into().unwrap();
-        train_schedule_2.paced.as_mut().unwrap().time_window =
-            SignedDuration::from_mins(120).try_into().unwrap();
-        train_schedule_2.paced.as_mut().unwrap().interval =
-            SignedDuration::from_mins(15).try_into().unwrap();
-
-        let train_schedules = vec![train_schedule_1, train_schedule_2.clone()];
-
-        let response: Vec<TrainScheduleResponse> = app
-            .post(
-                format!(
-                    "/train_schedule_sets/{}/train_schedules",
-                    train_schedule_set.id
-                )
-                .as_str(),
-            )
-            .json(&train_schedules)
-            .await
-            .assert_status(StatusCode::CREATED)
-            .json();
-
-        assert!(response.len() == 2);
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn create_unique_train_schedule_in_hourly_train_schedule_set() {
-        let app = test_app!().skip_authz().build();
-        let pool = app.db_pool();
-
-        let train_schedule_set = TrainScheduleSet::create_with_timetable(
-            &mut pool.get_ok(),
-            Timetable::changeset()
-                .name(Some("hourly_train_schedule_set".into()))
-                .timetable_type(models::timetable_type::TimetableType(
-                    schemas::timetable_type::TimetableType::Hourly,
-                )),
-        )
-        .await
-        .expect("Failed to create train schedule set");
-        let mut train_schedule_1 = simple_paced_train_base();
-        let mut train_schedule_2 = simple_paced_train_base();
-        train_schedule_1.train_occurrence.start_time = second::i64::new(5 * 60);
-        train_schedule_2.train_occurrence.start_time = second::i64::new(5 * 60);
-        train_schedule_1.paced = None;
-        train_schedule_2.paced.as_mut().unwrap().time_window =
-            SignedDuration::from_mins(120).try_into().unwrap();
-        train_schedule_2.paced.as_mut().unwrap().interval =
-            SignedDuration::from_mins(30).try_into().unwrap();
-
-        let train_schedules = vec![train_schedule_1, train_schedule_2.clone()];
-
-        app.post(
-            format!(
-                "/train_schedule_sets/{}/train_schedules",
-                train_schedule_set.id
-            )
-            .as_str(),
-        )
-        .json(&train_schedules)
-        .await
-        .assert_status_internal_server_error();
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn create_invalid_start_time_train_schedule_in_hourly_train_schedule_set() {
-        let app = test_app!().skip_authz().build();
-        let pool = app.db_pool();
-
-        let train_schedule_set = TrainScheduleSet::create_with_timetable(
-            &mut pool.get_ok(),
-            Timetable::changeset()
-                .name(Some("hourly_train_schedule_set".into()))
-                .timetable_type(models::timetable_type::TimetableType(
-                    schemas::timetable_type::TimetableType::Hourly,
-                )),
-        )
-        .await
-        .expect("Failed to create train schedule set");
-        let mut train_schedule_1 = simple_paced_train_base();
-        train_schedule_1.train_occurrence.start_time = second::i64::new(121 * 60);
-        train_schedule_1.paced.as_mut().unwrap().time_window =
-            SignedDuration::from_mins(120).try_into().unwrap();
-        train_schedule_1.paced.as_mut().unwrap().interval =
-            SignedDuration::from_mins(30).try_into().unwrap();
-
-        let train_schedules = vec![train_schedule_1.clone()];
-
-        app.post(
-            format!(
-                "/train_schedule_sets/{}/train_schedules",
-                train_schedule_set.id
-            )
-            .as_str(),
-        )
-        .json(&train_schedules)
-        .await
-        .assert_status_internal_server_error();
-    }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn create_train_schedule_set_without_catalog_entry() {

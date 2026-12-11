@@ -2386,8 +2386,8 @@ mod tests {
         let response: Vec<TrainScheduleResponse> = app
             .post(
                 format!(
-                    "/train_schedule_sets/{}/train_schedules",
-                    train_schedule_set.id
+                    "/timetable/{}/train_schedules",
+                    train_schedule_set.timetable_id
                 )
                 .as_str(),
             )
@@ -2422,8 +2422,8 @@ mod tests {
         let response: Vec<TrainScheduleResponse> = app
             .post(
                 format!(
-                    "/train_schedule_sets/{}/train_schedules",
-                    train_schedule_set.id
+                    "/timetable/{}/train_schedules",
+                    train_schedule_set.timetable_id
                 )
                 .as_str(),
             )

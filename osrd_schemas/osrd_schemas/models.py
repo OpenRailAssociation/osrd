@@ -4930,26 +4930,6 @@ class EditoastTrainScheduleLinkingTrainSchedulesNotFound(BaseModel):
     )
 
 
-class EditoastTrainScheduleSetNotFoundContext(BaseModel):
-    train_schedule_set_id: StrictInt
-
-
-class EditoastTrainScheduleSetNotFound(BaseModel):
-    """
-    Train schedule set '{train_schedule_set_id}' could not be found
-    """
-
-    context: Annotated[
-        EditoastTrainScheduleSetNotFoundContext,
-        Field(title="EditoastTrainScheduleSetNotFoundContext"),
-    ]
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:train_schedule_set:not_found"] = (
-        "editoast:train_schedule_set:not_found"
-    )
-
-
 class EditoastUpdateUserIdentityAlreadyExists(BaseModel):
     """
     the provided identity `{identity:?}` is already associated with another user

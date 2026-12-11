@@ -1585,17 +1585,6 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ["train_schedule_set"],
       }),
-      postTrainScheduleSetsByIdTrainSchedules: build.mutation<
-        PostTrainScheduleSetsByIdTrainSchedulesApiResponse,
-        PostTrainScheduleSetsByIdTrainSchedulesApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/train_schedule_sets/${queryArg.id}/train_schedules`,
-          method: "POST",
-          body: queryArg.body,
-        }),
-        invalidatesTags: ["train_schedule_set", "train_schedule"],
-      }),
       deleteTrainSchedules: build.mutation<
         DeleteTrainSchedulesApiResponse,
         DeleteTrainSchedulesApiArg
@@ -3079,13 +3068,6 @@ export type PostTrainScheduleSetsApiResponse =
   /** status 201 Train schedule set */ TrainScheduleSetResponse;
 export type PostTrainScheduleSetsApiArg = {
   trainScheduleSetForm: TrainScheduleSetForm;
-};
-export type PostTrainScheduleSetsByIdTrainSchedulesApiResponse =
-  /** status 201 The created train schedules */ TrainScheduleResponse[];
-export type PostTrainScheduleSetsByIdTrainSchedulesApiArg = {
-  /** A train schedule set ID */
-  id: number;
-  body: TrainSchedule[];
 };
 export type DeleteTrainSchedulesApiResponse = unknown;
 export type DeleteTrainSchedulesApiArg = {
@@ -6131,14 +6113,6 @@ export type TrainScheduleSetForm = {
   name?: string | null;
   published: boolean;
   type: TimetableType;
-};
-export type EditoastTrainScheduleSetNotFound = {
-  context: {
-    train_schedule_set_id: number;
-  };
-  message: string;
-  status: 404;
-  type: "editoast:train_schedule_set:not_found";
 };
 export type EditoastTrainScheduleLinkingNotFoundInBatch = {
   context: {
