@@ -260,9 +260,14 @@ const SpaceTimeChartWrapper = ({
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [chartTimeRange, setChartTimeRange] = useState<{ start: number; end: number }>();
 
+  // Update a ref on every render to use it in the callback below.
+  const draggingStateRef = useRef<DraggingState | undefined>(draggingState);
+  draggingStateRef.current = draggingState;
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) =>
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!draggingStateRef.current) return;
       setMousePosition({ x: e.clientX, y: e.clientY + 15 });
+    };
     document.addEventListener('mousemove', handleMouseMove);
     return () => document.removeEventListener('mousemove', handleMouseMove);
   }, []);
