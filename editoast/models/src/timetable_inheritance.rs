@@ -235,4 +235,20 @@ mod tests {
             .await;
         assert!(result.is_err());
     }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn timetable_is_train_schedule_set_is_immutable() {
+        let pool = DbConnectionPool::for_tests();
+        let train_schedule_set = Timetable::changeset()
+            .is_train_schedule_set(true)
+            .create(&mut pool.get_ok())
+            .await
+            .expect("Failed to create train schedule set");
+
+        let result = Timetable::changeset()
+            .is_train_schedule_set(false)
+            .update(&mut pool.get_ok(), train_schedule_set.id)
+            .await;
+        assert!(result.is_err());
+    }
 }
