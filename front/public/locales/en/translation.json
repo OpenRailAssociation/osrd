@@ -875,10 +875,6 @@
     }
   },
   "timeStopTable": {
-    "calculatedArrivalTime": "calculated arrival time",
-    "calculatedBaseArrival": "calculated base arrival",
-    "calculatedDepartureTime": "calculated departure time",
-    "calculatedPosition": "calculated distance",
     "clearRequestedArrivalTime": "Clear the requested arrival time",
     "clearRequestedBaseArrival": "Clear requested base arrival",
     "clearRequestedDepartureTime": "Clear the requested departure time",
@@ -904,6 +900,10 @@
         "overwriteAll_other": "Apply computed departure times to {{count}} way points"
       }
     },
+    "computedArrivalTime": "computed arrival time",
+    "computedBaseArrival": "computed base arrival",
+    "computedDepartureTime": "computed departure time",
+    "computedPosition": "computed distance",
     "computedTheoreticalMargin": "computed theoretical margin",
     "dayCounter": "D+{{count}}",
     "diffMargins": "margins diff.",

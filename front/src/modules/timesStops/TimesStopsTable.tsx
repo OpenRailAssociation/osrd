@@ -803,11 +803,11 @@ const TimesStopsTable = ({
           },
         }),
         columnHelper.accessor('computedArrival', {
-          header: () => t('calculatedArrivalTime'),
+          header: () => t('computedArrivalTime'),
           cell: returnCalculatedArrivalTimeCell,
           meta: {
             className: 'col-computed-arrival col-with-clock-time computed',
-            title: t('calculatedArrivalTime'),
+            title: t('computedArrivalTime'),
           },
         }),
         columnHelper.accessor('stopDuration', {
@@ -829,11 +829,11 @@ const TimesStopsTable = ({
           },
         }),
         columnHelper.accessor('computedDeparture', {
-          header: () => t('calculatedDepartureTime'),
+          header: () => t('computedDepartureTime'),
           cell: returnCalculatedDepartureTimeCell,
           meta: {
             className: 'col-computed-departure col-with-clock-time computed',
-            title: t('calculatedDepartureTime'),
+            title: t('computedDepartureTime'),
           },
         }),
         columnHelper.accessor('closedSignal', {
@@ -916,21 +916,21 @@ const TimesStopsTable = ({
           },
         }),
         columnHelper.accessor('baseArrival', {
-          header: () => t(isValid ? 'calculatedBaseArrival' : 'requestedBaseArrival'),
+          header: () => t(isValid ? 'computedBaseArrival' : 'requestedBaseArrival'),
           cell: returnBaseArrivalCell,
           meta: {
             className: cx('col-reference-base-arrival col-with-clock-time', { computed: isValid }),
-            title: t(isValid ? 'calculatedBaseArrival' : 'requestedBaseArrival'),
+            title: t(isValid ? 'computedBaseArrival' : 'requestedBaseArrival'),
             'data-testid': 'reference-base-arrival-cell',
           },
         }),
         columnHelper.accessor('position', {
-          header: () => t(pathFound ? 'calculatedPosition' : 'requestedPosition'),
+          header: () => t(pathFound ? 'computedPosition' : 'requestedPosition'),
           cell: returnPositionCell,
           meta: {
             className: cx('col-reference-position col-with-distance', { computed: pathFound }),
             tabbable: true,
-            title: t(pathFound ? 'calculatedPosition' : 'requestedPosition'),
+            title: t(pathFound ? 'computedPosition' : 'requestedPosition'),
             'data-testid': 'reference-position',
           },
         }),
