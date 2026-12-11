@@ -13,6 +13,7 @@ import conftest
 from fuzzer.fuzzer import (
     EXPECTED_VALID_STDCM_RESULTS,
     _get_random_rolling_stock,
+    _get_rolling_stock,
     _random_set_element,
     _RollingStock,
     _to_ms,
@@ -74,6 +75,7 @@ def run(
     n_test: int = 1000,
     log_folder: Path | None = None,
     seed: int | None = None,
+    rolling_stock_name: str | None = None,
 ):
     """
     Run the given number of tests, logging errors in the given folder as json files
@@ -97,6 +99,7 @@ def run(
                 session,
                 towed_rs,
                 forced_op_stops,
+                rolling_stock_name,
             )
         except STDCMException as e:
             if log_folder is None:
@@ -186,6 +189,7 @@ def _test_stdcm(
     session: Session,
     towed_rs: list[int],
     forced_op_stops: list[Any],
+    rolling_stock_name: str | None = None,
 ):
     """
     Run a single test instance
@@ -193,7 +197,11 @@ def _test_stdcm(
     stdcm_payload = None
     trace_id = None
     try:
-        rolling_stock = _get_random_rolling_stock(editoast_url, session)
+        rolling_stock = (
+            _get_rolling_stock(editoast_url, rolling_stock_name, session)
+            if rolling_stock_name is not None
+            else _get_random_rolling_stock(editoast_url, session)
+        )
         stdcm_payload = _make_stdcm_payload(
             op_list, rolling_stock, timetable_range, towed_rs, forced_op_stops
         )
