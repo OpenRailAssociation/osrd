@@ -23,6 +23,7 @@ use axum::response::IntoResponse;
 use common::geometry::GeoJsonPoint;
 use database::DbConnection;
 use database::DbConnectionPool;
+use derive_more::From;
 use editoast_derive::EditoastError;
 use editoast_derive::ViewError;
 use geos::Geom as _;
@@ -48,9 +49,12 @@ use crate::error::Result;
 use crate::generated_data::InfraGeneratedData as _;
 use crate::generated_data::operational_point::OperationalPointLayer;
 use crate::generated_data::speed_limit_tags_config::SpeedLimitTagIds;
+use crate::infra_cache;
 use crate::infra_cache::InfraCache;
 use crate::map;
 use crate::views::AuthorizationError;
+use crate::views::DatabaseError;
+use crate::views::ValkeyError;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::params;
@@ -69,6 +73,39 @@ use schemas::train_schedule::OperationalPointReference;
 #[view_error(status = NOT_FOUND, context, path = infra::not_found)]
 pub(in crate::views) struct InfraNotFound {
     pub infra_id: i64,
+}
+
+#[derive(Debug, Error, ViewError, From)]
+#[view_error(path = cache_operation)]
+pub(in crate::views) enum CacheOperationError {
+    #[error("{obj_type} '{obj_id}', could not be found anywhere in the infrastructure cache")]
+    #[view_error(status = NOT_FOUND, context)]
+    ObjectNotFound { obj_type: String, obj_id: String },
+    #[error("{obj_type} '{obj_id}', a duplicate already exists")]
+    #[view_error(status = BAD_REQUEST, context)]
+    DuplicateIdsProvided { obj_type: String, obj_id: String },
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+    #[error(transparent)]
+    #[from(deadpool_redis::PoolError, cache::RedisError)]
+    Valkey(#[view_error] ValkeyError),
+}
+
+impl From<infra_cache::CacheOperationError> for CacheOperationError {
+    fn from(err: infra_cache::CacheOperationError) -> Self {
+        match err {
+            infra_cache::CacheOperationError::ObjectNotFound { obj_type, obj_id } => {
+                Self::ObjectNotFound { obj_type, obj_id }
+            }
+            infra_cache::CacheOperationError::DuplicateIdsProvided { obj_type, obj_id } => {
+                Self::DuplicateIdsProvided { obj_type, obj_id }
+            }
+            infra_cache::CacheOperationError::DatabaseError(e) => Self::from(e),
+            infra_cache::CacheOperationError::ValkeyError(e) => Self::from(e),
+            infra_cache::CacheOperationError::ValkeyPoolError(e) => Self::from(e),
+        }
+    }
 }
 
 #[derive(Debug, Error, EditoastError)]

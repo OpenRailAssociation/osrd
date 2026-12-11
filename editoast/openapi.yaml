@@ -2071,6 +2071,14 @@ paths:
                   infra:
                     type: integer
                     format: int64
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.railjson.unsupported_version'
+                - $ref: '#/components/schemas/editoast.cache_operation.duplicate_ids_provided'
         '401':
           description: ''
           content:
@@ -2084,21 +2092,40 @@ paths:
               schema:
                 $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
-          description: The infra was not found
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.infra.not_found'
+                  - $ref: '#/components/schemas/editoast.cache_operation.object_not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.valkey.internal'
+                  - $ref: '#/components/schemas/editoast.valkey.pool'
+                  - $ref: '#/components/schemas/editoast.openfga'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /infra/refresh:
     post:
       tags:
@@ -3427,23 +3454,37 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.authorizer.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
-          description: The infra was not found
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.infra.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.openfga'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /infra/{infra_id}/routes/nodes:
     post:
       tags:
@@ -13682,7 +13723,6 @@ components:
       - $ref: '#/components/schemas/EditoastPathfindingViewErrorsEndingTrackLocationNotFound'
       - $ref: '#/components/schemas/EditoastPathfindingViewErrorsInvalidNumberOfPaths'
       - $ref: '#/components/schemas/EditoastPathfindingViewErrorsStartingTrackLocationNotFound'
-      - $ref: '#/components/schemas/EditoastRailJsonErrorUnsupportedVersion'
       - $ref: '#/components/schemas/EditoastRollingStockErrorBasePowerClassEmpty'
       - $ref: '#/components/schemas/EditoastRollingStockErrorCannotCreateCompoundImage'
       - $ref: '#/components/schemas/EditoastRollingStockErrorCannotReadImage'
@@ -14445,34 +14485,6 @@ components:
           type: string
           enum:
           - editoast:infra:pathfinding:StartingTrackLocationNotFound
-    EditoastRailJsonErrorUnsupportedVersion:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastRailJsonErrorUnsupportedVersionContext
-          required:
-          - actual
-          - expected
-          properties:
-            actual:
-              type: string
-            expected:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:railjson:UnsupportedVersion
     EditoastRollingStockErrorBasePowerClassEmpty:
       type: object
       required:
@@ -22468,6 +22480,70 @@ components:
           type: string
           enum:
           - editoast:authorizer:forbidden
+    editoast.cache_operation.duplicate_ids_provided:
+      type: object
+      title: EditoastCacheOperationDuplicateIdsProvided
+      description: '{obj_type} ''{obj_id}'', a duplicate already exists'
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastCacheOperationDuplicateIdsProvidedContext
+          required:
+          - obj_type
+          - obj_id
+          properties:
+            obj_id:
+              type: string
+            obj_type:
+              type: string
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 400
+        type:
+          type: string
+          enum:
+          - editoast:cache_operation:duplicate_ids_provided
+    editoast.cache_operation.object_not_found:
+      type: object
+      title: EditoastCacheOperationObjectNotFound
+      description: '{obj_type} ''{obj_id}'', could not be found anywhere in the infrastructure cache'
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastCacheOperationObjectNotFoundContext
+          required:
+          - obj_type
+          - obj_id
+          properties:
+            obj_id:
+              type: string
+            obj_type:
+              type: string
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 404
+        type:
+          type: string
+          enum:
+          - editoast:cache_operation:object_not_found
     editoast.catalog_entry.not_found:
       type: object
       title: EditoastCatalogEntryNotFound
@@ -23055,6 +23131,38 @@ components:
           type: string
           enum:
           - editoast:project:not_found
+    editoast.railjson.unsupported_version:
+      type: object
+      title: EditoastRailjsonUnsupportedVersion
+      description: Unsupported railjson version '{actual}'. Should be {expected}.
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastRailjsonUnsupportedVersionContext
+          required:
+          - actual
+          - expected
+          properties:
+            actual:
+              type: string
+            expected:
+              type: string
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 400
+        type:
+          type: string
+          enum:
+          - editoast:railjson:unsupported_version
     editoast.round_trips.duplicate_train_ids:
       type: object
       title: EditoastRoundTripsDuplicateTrainIds
