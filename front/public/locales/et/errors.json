@@ -352,9 +352,8 @@
       "Url": "Vigane URL '{{url}}'"
     },
     "work_schedule": {
-      "Database": "Sisemine viga (andmebaas)",
-      "NameAlreadyUsed": "Töögraafikute rühm nimega '{{name}}' on juba olemas",
-      "WorkScheduleGroupNotFound": "Töögraafikute rühma tunnusega '{{id}}' pole olemas"
+      "name_already_used": "Töögraafikute rühm nimega '{{name}}' on juba olemas",
+      "work_schedule_group_not_found": "Töögraafikute rühma tunnusega '{{id}}' pole olemas"
     }
   },
   "pageNotFound": "Otsitavat lehte ei ole olemas."

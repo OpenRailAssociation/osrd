@@ -11141,6 +11141,12 @@ paths:
                   work_schedule_group_id:
                     type: integer
                     format: int64
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.work_schedule.name_already_used'
         '401':
           description: ''
           content:
@@ -11166,13 +11172,17 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /work_schedules/group:
     get:
       tags:
@@ -11212,13 +11222,17 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
     post:
       tags:
       - work_schedules
@@ -11246,6 +11260,12 @@ paths:
                   work_schedule_group_id:
                     type: integer
                     format: int64
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.work_schedule.name_already_used'
         '401':
           description: ''
           content:
@@ -11271,13 +11291,17 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /work_schedules/group/{id}:
     get:
       tags:
@@ -11336,7 +11360,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
-          description: Work schedule group not found
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.work_schedule.work_schedule_group_not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
@@ -11344,13 +11374,17 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
     put:
       tags:
       - work_schedules
@@ -11392,7 +11426,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
-          description: Work schedule group not found
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.work_schedule.work_schedule_group_not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
@@ -11400,13 +11440,17 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
     delete:
       tags:
       - work_schedules
@@ -11434,7 +11478,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
-          description: The work schedule group does not exist
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.work_schedule.work_schedule_group_not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
@@ -11442,13 +11492,17 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /work_schedules/project_path:
     post:
       tags:
@@ -11534,13 +11588,17 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /worker_load:
     post:
       tags:
@@ -13730,9 +13788,6 @@ components:
       - $ref: '#/components/schemas/EditoastTrainScheduleErrorSimulationFailed'
       - $ref: '#/components/schemas/EditoastTrainScheduleErrorTimetableNotFound'
       - $ref: '#/components/schemas/EditoastUnexpectedJoinError'
-      - $ref: '#/components/schemas/EditoastWorkScheduleErrorDatabase'
-      - $ref: '#/components/schemas/EditoastWorkScheduleErrorNameAlreadyUsed'
-      - $ref: '#/components/schemas/EditoastWorkScheduleErrorWorkScheduleGroupNotFound'
       description: Generated error type for Editoast
       discriminator:
         propertyName: type
@@ -15597,76 +15652,6 @@ components:
           type: string
           enum:
           - editoast:JoinError:unhandled_add_case_here
-    EditoastWorkScheduleErrorDatabase:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastWorkScheduleErrorDatabaseContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 500
-        type:
-          type: string
-          enum:
-          - editoast:work_schedule:Database
-    EditoastWorkScheduleErrorNameAlreadyUsed:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastWorkScheduleErrorNameAlreadyUsedContext
-          required:
-          - name
-          properties:
-            name:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:work_schedule:NameAlreadyUsed
-    EditoastWorkScheduleErrorWorkScheduleGroupNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastWorkScheduleErrorWorkScheduleGroupNotFoundContext
-          required:
-          - id
-          properties:
-            id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:work_schedule:WorkScheduleGroupNotFound
     EffortCurve:
       type: object
       required:
@@ -24192,3 +24177,56 @@ components:
           type: string
           enum:
           - editoast:valkey:pool
+    editoast.work_schedule.name_already_used:
+      type: object
+      title: EditoastWorkScheduleNameAlreadyUsed
+      description: Name '{name}' already used
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastWorkScheduleNameAlreadyUsedContext
+          required:
+          - name
+          properties:
+            name:
+              type: string
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 400
+        type:
+          type: string
+          enum:
+          - editoast:work_schedule:name_already_used
+    editoast.work_schedule.work_schedule_group_not_found:
+      type: object
+      title: EditoastWorkScheduleWorkScheduleGroupNotFound
+      description: Work schedule group '{id}' not found
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastWorkScheduleWorkScheduleGroupNotFoundContext
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 404
+        type:
+          type: string
+          enum:
+          - editoast:work_schedule:work_schedule_group_not_found

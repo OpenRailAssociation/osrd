@@ -299,9 +299,8 @@
       "Url": "Ungültige URL '{{url}}'"
     },
     "work_schedule": {
-      "Database": "Interner Fehler (Datenbank)",
-      "NameAlreadyUsed": "Eine Gruppe von Bauarbeiten mit dem Namen '{{name}}' existiert bereits",
-      "WorkScheduleGroupNotFound": "Bauarbeiten-Gruppe mit ID '{{id}}' existiert nicht"
+      "name_already_used": "Eine Gruppe von Bauarbeiten mit dem Namen '{{name}}' existiert bereits",
+      "work_schedule_group_not_found": "Bauarbeiten-Gruppe mit ID '{{id}}' existiert nicht"
     }
   },
   "pageNotFound": "Die gesuchte Seite existiert nicht."

@@ -337,9 +337,8 @@
       "Url": "無效的網址「{{url}}」"
     },
     "work_schedule": {
-      "Database": "內部錯誤（資料庫）",
-      "NameAlreadyUsed": "已存在名稱為「{{name}}」的施工排程群組",
-      "WorkScheduleGroupNotFound": "找不到編號為「{{id}}」的施工排程群組"
+      "name_already_used": "已存在名稱為「{{name}}」的施工排程群組",
+      "work_schedule_group_not_found": "找不到編號為「{{id}}」的施工排程群組"
     }
   },
   "pageNotFound": "您所尋找的頁面不存在。"
