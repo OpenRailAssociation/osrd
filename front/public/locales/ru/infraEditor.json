@@ -1,1 +1,12 @@
-{}
+{
+  "ApplicableDirectionsTrackRange": {
+    "properties": {
+      "begin": {
+        "title": "Начало"
+      },
+      "end": {
+        "title": "Конец"
+      }
+    }
+  }
+}
