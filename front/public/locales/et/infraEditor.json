@@ -1,0 +1,1032 @@
+{
+  "ApplicableDirections": {
+    "description": "Selle abil määratakse kindlaks teatud objektide kehtivussuund",
+    "title": "Kehtivussuunad"
+  },
+  "ApplicableDirectionsTrackRange": {
+    "description": "Kehtivussuundadega teelõik on teelõik, millele on määratud suunad.",
+    "properties": {
+      "applicable_directions": {
+        "description": "Suund, milles vastav objekt kehtib"
+      },
+      "begin": {
+        "description": "Algusnihe meetrites vastava teelõigu algusest",
+        "title": "Algus"
+      },
+      "end": {
+        "description": "Lõppnihe meetrites vastava teelõigu algusest",
+        "title": "Lõpp"
+      },
+      "track": {
+        "description": "Teelõigu tunnus",
+        "title": "Tee"
+      }
+    },
+    "title": "Kehtivussuundadega teelõik"
+  },
+  "BalSystem": {
+    "properties": {
+      "conditional_parameters": {
+        "description": "BAL-signaali parameetrid konkreetsete matkade jaoks",
+        "title": "Tingimuslikud parameetrid"
+      },
+      "default_parameters": {
+        "description": "BAL-signaali parameetrid"
+      },
+      "next_signaling_systems": {
+        "description": "Lubatud sisendsignalisatsioonisüsteemide loend",
+        "title": "Järgnevad signalisatsioonisüsteemid"
+      },
+      "settings": {
+        "description": "BAL-signaali sätted"
+      },
+      "signaling_system": {
+        "title": "Signalisatsioonisüsteem"
+      }
+    },
+    "title": "BAL-süsteem"
+  },
+  "BaprSystem": {
+    "properties": {
+      "conditional_parameters": {
+        "description": "BAPR-signaali parameetrid konkreetsete matkade jaoks",
+        "title": "Tingimuslikud parameetrid"
+      },
+      "next_signaling_systems": {
+        "description": "Lubatud sisendsignalisatsioonisüsteemide loend",
+        "title": "Järgnevad signalisatsioonisüsteemid"
+      },
+      "parameters": {
+        "description": "BAPR-signaali parameetrid"
+      },
+      "settings": {
+        "description": "BAPR-signaali sätted"
+      },
+      "signaling_system": {
+        "title": "Signalisatsioonisüsteem"
+      }
+    },
+    "title": "BAPR-süsteem"
+  },
+  "BufferStop": {
+    "description": "See klass kirjeldab tõkisprisma objekti.\nTõkisprisma on umbtee lõppu paigaldatud seade, mis takistab\niseenesest liikuva rongi sõitu rööbasteelt maha.\nTõkisprismat iseloomustavad selle tunnus ja vastav tee.",
+    "properties": {
+      "id": {
+        "description": "Objekti kordumatu tunnus",
+        "title": "ID"
+      },
+      "position": {
+        "description": "Punkti kaugus meetrites teelõigu algusest",
+        "title": "Asukoht"
+      },
+      "track": {
+        "description": "Viide teelõigule, millel objekt asub",
+        "title": "Tee"
+      }
+    },
+    "title": "Tõkisprisma"
+  },
+  "BufferStopExtensions": {
+    "title": "Tõkisprisma laiendused"
+  },
+  "BufferStopReference": {
+    "properties": {
+      "id": {
+        "description": "Tõkisprisma tunnus",
+        "title": "ID"
+      },
+      "type": {
+        "title": "Tüüp"
+      }
+    },
+    "title": "Viide tõkisprismale"
+  },
+  "BufferStopSncfExtension": {
+    "properties": {
+      "kp": {
+        "description": "Tõkisprisma kilomeetripunkt",
+        "title": "KP"
+      }
+    },
+    "title": "Tõkisprisma SNCF-laiendus"
+  },
+  "ConditionalParameter": {
+    "properties": {
+      "on_route": {
+        "description": "Matk, millel parameetrid kehtivad",
+        "title": "Matkal"
+      },
+      "parameters": {
+        "description": "Signalisatsioonisüsteemi põhiselt määratud võtme-väärtuse paaride loend",
+        "title": "Parameetrid"
+      }
+    },
+    "title": "Tingimuslik parameeter"
+  },
+  "Curve": {
+    "description": "Selles klassis määratakse kõveriku objekt.\nKõverik vastab teelõigu vastava osa kõverusraadiusele.",
+    "properties": {
+      "begin": {
+        "description": "Nihe meetrites teelõigul vastava raadiusega osa alguseni ",
+        "title": "Algus"
+      },
+      "end": {
+        "description": "Nihe meetrites teelõigul vastava raadiusega osa lõpuni",
+        "title": "Lõpp"
+      },
+      "radius": {
+        "description": "Vastav kõverusraadius meetrites",
+        "title": "Raadius"
+      }
+    },
+    "title": "Kõverik"
+  },
+  "Detector": {
+    "description": "See klass kirjeldab tuvastusseadme objekti.\nTuvastusseadet iseloomustavad selle tunnus ja vastav tee.\nTuvastusseadet kasutatakse rongi asukoha kindlakstegemiseks,\net rongi olemasolul lugeda lõik hõivatuks.",
+    "properties": {
+      "id": {
+        "description": "Objekti kordumatu tunnus",
+        "title": "ID"
+      },
+      "position": {
+        "description": "Punkti kaugus meetrites teelõigu algusest",
+        "title": "Asukoht"
+      },
+      "track": {
+        "description": "Viide teelõigule, millel objekt asub",
+        "title": "Tee"
+      }
+    },
+    "title": "Tuvastusseade"
+  },
+  "DetectorExtensions": {
+    "title": "Tuvastusseadme laiendused"
+  },
+  "DetectorReference": {
+    "properties": {
+      "id": {
+        "description": "Tuvastusseadme tunnus",
+        "title": "ID"
+      },
+      "type": {
+        "title": "Tüüp"
+      }
+    },
+    "title": "Viide tuvastusseadmele"
+  },
+  "DetectorSncfExtension": {
+    "properties": {
+      "kp": {
+        "description": "Tuvastusseadme kilomeetripunkt",
+        "title": "KP"
+      }
+    },
+    "title": "Tuvastusseadme SNCF-laiendus"
+  },
+  "Direction": {
+    "description": "Suuna kirjeldus (kasvava või kahaneva profiili suunas).",
+    "title": "Suund"
+  },
+  "DirectionalTrackRange": {
+    "description": "Suunaga teelõik on teelõik, millele on määratud suund.",
+    "properties": {
+      "begin": {
+        "description": "Algusnihe meetrites vastava teelõigu algusest",
+        "title": "Algus"
+      },
+      "direction": {
+        "description": "Suuna kirjeldus"
+      },
+      "end": {
+        "description": "Lõppnihe meetrites vastava teelõigu algusest",
+        "title": "Lõpp"
+      },
+      "track": {
+        "description": "Teelõigu tunnus",
+        "title": "Tee"
+      }
+    },
+    "title": "Suunaga teelõik"
+  },
+  "Electrification": {
+    "description": "Elektrifitseerimine hõlmab juhtmestikku, mis on ette nähtud\nelektrirongide elektritoiteks pantograafi kaudu.\nElektrifitseerimist eristatakse tunnuse alusel.",
+    "properties": {
+      "id": {
+        "description": "Objekti kordumatu tunnus",
+        "title": "ID"
+      },
+      "track_ranges": {
+        "description": "Pinge kehtivusalade loend",
+        "title": "Teelõigud"
+      },
+      "voltage": {
+        "description": "Elektrifitseerimisel kasutatava toitepinge tüüp (voltides)",
+        "title": "Pinge"
+      }
+    },
+    "title": "Elektrifitseerimine"
+  },
+  "Endpoint": {
+    "title": "Otspunkt"
+  },
+  "EtcsLevel2System": {
+    "properties": {
+      "conditional_parameters": {
+        "description": "ETCS_LEVEL2 signaaliparameetrid konkreetsete matkade jaoks",
+        "title": "Tingimuslikud parameetrid"
+      },
+      "default_parameters": {
+        "description": "ETCS_LEVEL2 signaaliparameetrid"
+      },
+      "next_signaling_systems": {
+        "description": "Lubatud sisendsignalisatsioonisüsteemide loend",
+        "title": "Järgnevad signalisatsioonisüsteemid"
+      },
+      "settings": {
+        "description": "ETCS_LEVEL2 signaali sätted"
+      },
+      "signaling_system": {
+        "title": "Signalisatsioonisüsteem"
+      }
+    },
+    "title": "ETCS 2. taseme süsteem"
+  },
+  "FlagSignalParameter": {
+    "title": "Loogiline signaaliparameeter"
+  },
+  "LevelCrossing": {
+    "description": "See klass kirjeldab vastava taristu raudteeülesõidukohti.",
+    "properties": {
+      "id": {
+        "description": "Objekti kordumatu tunnus",
+        "title": "ID"
+      },
+      "name": {
+        "description": "Raudteeülesõidukoha nimi",
+        "title": "Nimi"
+      },
+      "parts": {
+        "title": "Osad"
+      },
+      "short_zone_length": {
+        "description": "Lühikese tsooni pikkus millimeetrites",
+        "title": "Lühikese tsooni pikkus"
+      }
+    },
+    "title": "Raudteeülesõidukoht"
+  },
+  "LevelCrossingPart": {
+    "description": "Raudteeülesõidukoha osa on taristul asuv üksik punkt.\nSee sisaldab teavet rööbasteeandurite nihete kohta selle punkti suhtes.\nSee on seotud raudteeülesõidukohaga.",
+    "properties": {
+      "pedal_downstream": {
+        "description": "Järgneva rööbasteeanduri nihe millimeetrites põhiasukohast",
+        "title": "Järgnev rööbasteeandur"
+      },
+      "pedal_upstream": {
+        "description": "Eelneva rööbasteeanduri nihe millimeetrites põhiasukohast",
+        "title": "Eelnev rööbasteeandur"
+      },
+      "position": {
+        "description": "Punkti kaugus meetrites teelõigu algusest",
+        "title": "Asukoht"
+      },
+      "track": {
+        "description": "Viide teelõigule, millel objekt asub",
+        "title": "Tee"
+      }
+    },
+    "title": "Raudteeülesõidukoha osa"
+  },
+  "LimitedLogicalSignal": {
+    "description": "Loogiliste signaalide piiratud loend. Kasutatakse taristuredaktorile sobiva skeemi loomiseks",
+    "title": "Piiratud loogiline signaal"
+  },
+  "LineString": {
+    "description": "LineStringi mudel",
+    "properties": {
+      "bbox": {
+        "title": "Piirdekast"
+      },
+      "coordinates": {
+        "title": "Koordinaadid"
+      },
+      "type": {
+        "title": "Tüüp"
+      }
+    },
+    "title": "Joon (LineString)"
+  },
+  "LoadingGaugeLimit": {
+    "description": "Selles klassis määratakse laadimisgabariidi piirang.\nSee piirab rongide liiklemist vastavalt laadimisgabariidi kategooriale\nja vastava veeremi tüübile.",
+    "properties": {
+      "begin": {
+        "description": "Nihe meetrites vastava laadimisgabariidi piirangu alguseni",
+        "title": "Algus"
+      },
+      "category": {
+        "description": "Vastava veeremi laadimisgabariidi kategooria"
+      },
+      "end": {
+        "description": "Nihe meetrites vastava laadimisgabariidi piirangu lõpuni",
+        "title": "Lõpp"
+      }
+    },
+    "title": "Laadimisgabariidi piirang"
+  },
+  "LoadingGaugeType": {
+    "description": "Selle klassi abil määratakse laadimisgabariidi kategooria.",
+    "title": "Laadimisgabariidi tüüp"
+  },
+  "LogicalSignal": {
+    "description": "Loogiline signaal kuvab näitu, füüsiline signaal aga koosneb loogiliste signaalide rühmast",
+    "properties": {
+      "conditional_parameters": {
+        "description": "Signalisatsioonisüsteemi põhiselt määratud tingimuslike parameetrite loend",
+        "title": "Tingimuslikud parameetrid"
+      },
+      "default_parameters": {
+        "description": "Signalisatsioonisüsteemi põhiselt määratud vaikimisi parameetrite loend (matkade suhtes)",
+        "title": "Vaikimisi parameetrid"
+      },
+      "next_signaling_systems": {
+        "description": "Lubatud sisendsignalisatsioonisüsteemide loend",
+        "title": "Järgnevad signalisatsioonisüsteemid"
+      },
+      "settings": {
+        "description": "Signalisatsioonisüsteemi põhiselt määratud võtme-väärtuse paaride loend",
+        "title": "Sätted"
+      },
+      "signaling_system": {
+        "description": "Signaali väljundsignalisatsioonisüsteem",
+        "title": "Signalisatsioonisüsteem"
+      }
+    },
+    "title": "Loogiline signaal"
+  },
+  "NeutralSection": {
+    "description": "Neutraallõigud on teelõigud, kus rongidel ei ole lubatud kontaktvõrgust elektrit tarbida.\nRongid peavad need lõigud läbima inertsi abil.\n\nPraktikas tähistatakse neutraallõikude piire märkidega. OSRD-s on neutraallõigud suunapõhised,\net arvestada märkide erineva paigutusega sõidusuuna järgi.\n\nLisateavet leiate [dokumentatsioonist](https://osrd.fr/en/docs/explanation/neutral_sections/).",
+    "properties": {
+      "announcement_track_ranges": {
+        "description": "Asukohtade loend, kus teatatakse eesolevast neutraallõigust, kuid seda ei ole veel hakatud läbima",
+        "title": "Teatamise teelõigud"
+      },
+      "id": {
+        "description": "Objekti kordumatu tunnus",
+        "title": "ID"
+      },
+      "lower_pantograph": {
+        "description": "Kas rongid peavad lõigul pantograafi langetama",
+        "title": "Langeta pantograaf"
+      },
+      "track_ranges": {
+        "description": "Asukohtade loend, kus rong ei tohi kontaktvõrgust elektrit tarbida",
+        "title": "Teelõigud"
+      }
+    },
+    "title": "Neutraallõik"
+  },
+  "NeutralSectionExtensions": {
+    "title": "Neutraallõigu laiendused"
+  },
+  "NeutralSectionNeutralSncfExtension": {
+    "properties": {
+      "announcement": {
+        "description": "Määrab BP/CC-neutraallõigu olemasolu",
+        "title": "Teade"
+      },
+      "end": {
+        "description": "BP/CC-neutraallõigu lõpp",
+        "title": "Lõpp"
+      },
+      "exe": {
+        "description": "BP/CC-neutraallõigu algus"
+      },
+      "rev": {
+        "description": "BP/CC-neutraallõigu REV",
+        "title": "REV"
+      }
+    },
+    "title": "Neutraallõigu SNCF-i neutral-laiendus"
+  },
+  "OperationalPoint": {
+    "description": "See klass kirjeldab vastava taristu käituspunkte.",
+    "properties": {
+      "country_code": {
+        "description": "Käituspunkti riigikood (nt FR Prantsusmaa puhul)",
+        "title": "Riigikood"
+      },
+      "id": {
+        "description": "Objekti kordumatu tunnus",
+        "title": "ID"
+      },
+      "is_passenger_station": {
+        "description": "Kas käituspunkt on reisijaam",
+        "title": "On reisijaam"
+      },
+      "main_code": {
+        "description": "Käituspunkti asukohta tuvastav kood (nt SNCF-i kolmetäheline kood)",
+        "title": "Põhikood"
+      },
+      "name": {
+        "description": "Käituspunkti nimi",
+        "title": "Nimi"
+      },
+      "parts": {
+        "title": "Osad"
+      },
+      "plc": {
+        "description": "Esmane asukohakood (Primary Location Code): https://rne.eu/it/products/ccs/crd/",
+        "title": "PLC"
+      },
+      "secondary_code": {
+        "description": "Valikuline lisakood, mis täpsustab asukohta (nt SNCF-i code chantier)",
+        "title": "Lisakood"
+      },
+      "secondary_name": {
+        "description": "Lisakoodi kirjeldav loetav nimi",
+        "title": "Lisanimi"
+      },
+      "uic": {
+        "description": "Käituspunkti Rahvusvahelise Raudteeliidu (UIC) kood",
+        "title": "UIC"
+      },
+      "weight": {
+        "description": "Näitab PR-i olulisust",
+        "title": "Kaal"
+      }
+    },
+    "title": "Käituspunkt"
+  },
+  "OperationalPointPart": {
+    "description": "Käituspunkti osa on taristul asuv üksik punkt. See on seotud käituspunktiga.",
+    "properties": {
+      "local_track_name": {
+        "description": "Selle käituspunkti osa kohalik teenimi",
+        "title": "Kohalik teenimi"
+      },
+      "position": {
+        "description": "Punkti kaugus meetrites teelõigu algusest",
+        "title": "Asukoht"
+      },
+      "track": {
+        "description": "Viide teelõigule, millel objekt asub",
+        "title": "Tee"
+      }
+    },
+    "title": "Käituspunkti osa"
+  },
+  "OperationalPointPartExtensions": {
+    "title": "Käituspunkti osa laiendused"
+  },
+  "OperationalPointPartSncfExtension": {
+    "properties": {
+      "kp": {
+        "description": "Käituspunkti osa kilomeetripunkt",
+        "title": "KP"
+      }
+    },
+    "title": "Käituspunkti osa SNCF-laiendus"
+  },
+  "Route": {
+    "description": "See klass kirjeldab taristu matku.",
+    "properties": {
+      "entry_point": {
+        "title": "Sisenemispunkt"
+      },
+      "entry_point_direction": {
+        "description": "Matka suund sisenemispunktis"
+      },
+      "exit_point": {
+        "title": "Väljumispunkt"
+      },
+      "id": {
+        "description": "Objekti kordumatu tunnus",
+        "title": "ID"
+      },
+      "release_detectors": {
+        "description": "Tuvastusseade, mis võimaldab vabastada matka algusest kuni selle seadmeni reserveeritud ressursid",
+        "title": "Vabastamistuvastid"
+      },
+      "switches_directions": {
+        "description": "Matka kuuluvate pöörmete asendid",
+        "title": "Pöörmete asendid"
+      }
+    },
+    "title": "Matk"
+  },
+  "Side": {
+    "description": "See klass kirjeldab rööbastee poolt, millel signaal asub.",
+    "title": "Pool"
+  },
+  "Sign": {
+    "description": "See klass kirjeldab märke.\nSee on füüsiline, punktikujuline, visuaalne objekt.",
+    "properties": {
+      "direction": {
+        "description": "Märgi suund teel"
+      },
+      "kp": {
+        "description": "Märgi kilomeetripunkt",
+        "title": "KP"
+      },
+      "position": {
+        "description": "Punkti kaugus meetrites teelõigu algusest",
+        "title": "Asukoht"
+      },
+      "side": {
+        "description": "Märgi asukoha pool teel"
+      },
+      "track": {
+        "description": "Viide teelõigule, millel objekt asub",
+        "title": "Tee"
+      },
+      "type": {
+        "description": "Määrab märgi tüübi",
+        "title": "Tüüp"
+      },
+      "value": {
+        "description": "Kui märk on teavitusmärk, määrab selle väärtuse(d)",
+        "title": "Väärtus"
+      }
+    },
+    "title": "Märk"
+  },
+  "Signal": {
+    "description": "See klass kirjeldab signaali.\nSignaali iseloomustavad selle tunnus ja vastav tee.\nVaikimisi asub signaal tee keskel.",
+    "properties": {
+      "direction": {
+        "description": "Signaali kasutussuund"
+      },
+      "id": {
+        "description": "Objekti kordumatu tunnus",
+        "title": "ID"
+      },
+      "logical_signals": {
+        "description": "Sellesse füüsilisse signaali koondatud loogilised signaalid",
+        "title": "Loogilised signaalid"
+      },
+      "position": {
+        "description": "Punkti kaugus meetrites teelõigu algusest",
+        "title": "Asukoht"
+      },
+      "sight_distance": {
+        "description": "Signaali nähtavuskaugus meetrites",
+        "title": "Nähtavuskaugus"
+      },
+      "track": {
+        "description": "Viide teelõigule, millel objekt asub",
+        "title": "Tee"
+      }
+    },
+    "title": "Signaal"
+  },
+  "SignalExtensions": {
+    "title": "Signaali laiendused"
+  },
+  "SignalSncfExtension": {
+    "properties": {
+      "kp": {
+        "description": "Signaali kilomeetripunkt",
+        "title": "KP"
+      },
+      "label": {
+        "title": "Tähis"
+      },
+      "side": {
+        "description": "Signaali asukoha pool teel"
+      }
+    },
+    "title": "Signaali SNCF-laiendus"
+  },
+  "SignalingSystem": {
+    "title": "Signalisatsioonisüsteem"
+  },
+  "Slope": {
+    "description": "See klass määratleb pikikalde objekti.\nPikikalle kirjeldab teelõigu vastava osa kõrguse muutust.\nPikikalle võib olla positiivne (tõus) või negatiivne (langus)",
+    "properties": {
+      "begin": {
+        "description": "Nihe meetrites teelõigu vastava kalde alguseni",
+        "title": "Algus"
+      },
+      "end": {
+        "description": "Nihe meetrites teelõigu vastava kalde lõpuni",
+        "title": "Lõpp"
+      },
+      "gradient": {
+        "description": "Vastav pikikalle meetrites kilomeetri kohta",
+        "title": "Pikikalle"
+      }
+    },
+    "title": "Kalle"
+  },
+  "SpeedSection": {
+    "description": "Kiiruspiirangu lõike eristatakse tunnuste alusel ja kiirust väljendatakse meetrites sekundis.",
+    "properties": {
+      "id": {
+        "description": "Objekti kordumatu tunnus",
+        "title": "ID"
+      },
+      "on_routes": {
+        "description": "Matkade loend, millel kiiruspiirang kehtib.\nKui loend on tühi või None, kehtib kiiruspiirang matkast sõltumata.",
+        "title": "Matkadel"
+      },
+      "speed_limit": {
+        "description": "Kiiruspiirang (m/s), mis kehtib vaikimisi rongidele, mis ei kuulu ühtegi määratud kategooriasse",
+        "title": "Kiiruspiirang"
+      },
+      "speed_limit_by_tag": {
+        "description": "Antud märgendiga rongidele kehtiv kiiruspiirang (m/s)",
+        "title": "Kiiruspiirang märgendi järgi"
+      },
+      "track_ranges": {
+        "description": "Asukohtade loend, kus kiiruspiirangu lõik kehtib",
+        "title": "Teelõigud"
+      }
+    },
+    "title": "Kiiruspiirangu lõik"
+  },
+  "SpeedSectionExtensions": {
+    "title": "Kiiruspiirangu lõigu laiendused"
+  },
+  "SpeedSectionPslSncfExtension": {
+    "properties": {
+      "announcement": {
+        "description": "Määrab kiiruse väärtuse(d)",
+        "title": "Teade"
+      },
+      "r": {
+        "description": "PSL-kiiruspiirangu lõigu lõpp",
+        "title": "R"
+      },
+      "z": {
+        "description": "PSL-kiiruspiirangu lõigu algus"
+      }
+    },
+    "title": "Kiiruspiirangu lõigu SNCF-i PSL-laiendus"
+  },
+  "Switch": {
+    "description": "Pöörmed on seadmed veeremi juhtimiseks ühelt teelt teisele.",
+    "properties": {
+      "group_change_delay": {
+        "description": "Aeg, mis kulub pöörme aktiivse asendirühma vahetamiseks",
+        "title": "Asendirühma vahetamise viivitus"
+      },
+      "id": {
+        "description": "Objekti kordumatu tunnus",
+        "title": "ID"
+      },
+      "ports": {
+        "description": "Ühenduspunktide asukohad vastavalt teelõikudele",
+        "title": "Ühenduspunktid"
+      },
+      "switch_type": {
+        "description": "Pöörme tüübi tunnus ja tüüp",
+        "title": "Pöörme tüüp"
+      }
+    },
+    "title": "Pööre"
+  },
+  "SwitchExtensions": {
+    "title": "Pöörme laiendused"
+  },
+  "SwitchPortConnection": {
+    "description": "Selle klassi abil määratakse pöörme tüübi ühenduspunktide vahelised ühendused.\nÜhendus on alati kahesuunaline.",
+    "properties": {
+      "dst": {
+        "description": "Ühenduse sihtpunkti nimi",
+        "title": "Sihtpunkt"
+      },
+      "src": {
+        "description": "Ühenduse lähtepunkti nimi",
+        "title": "Lähtepunkt"
+      }
+    },
+    "title": "Pöörme ühenduspunktide ühendus"
+  },
+  "SwitchSncfExtension": {
+    "properties": {
+      "label": {
+        "description": "Pöörme tunnus",
+        "title": "Tähis"
+      }
+    },
+    "title": "Pöörme SNCF-laiendus"
+  },
+  "SwitchType": {
+    "description": "Pöörme tüüpidega määratakse taristul kasutatava pöörme liik.\nPöörme tüübi määravad ühenduspunktide loend ja võimalikele pöörme asenditele vastavad rühmad.",
+    "properties": {
+      "groups": {
+        "description": "Ühendused ühenduspunktide vahel",
+        "title": "Rühmad"
+      },
+      "id": {
+        "description": "Objekti kordumatu tunnus",
+        "title": "ID"
+      },
+      "ports": {
+        "description": "Ühenduspunktide loend. Ühenduspunktid vastavad pöörmete otstele",
+        "title": "Ühenduspunktid"
+      }
+    },
+    "title": "Pöörme tüüp"
+  },
+  "TrackEndpoint": {
+    "description": "Selles klassis määratakse taristul asuva tee otspunkt (algus või lõpp).",
+    "properties": {
+      "endpoint": {
+        "description": "Vaatlusaluse otspunkti suhteline asukoht"
+      },
+      "track": {
+        "description": "Tee tunnus ja tüüp",
+        "title": "Tee"
+      }
+    },
+    "title": "Tee otspunkt"
+  },
+  "TrackSection": {
+    "description": "Teelõik on tee osa ning OSRD-s kasutatav punkti asukoha määramise alus.\nTeelõiku eristatakse kordumatu tunnuse ja geograafiliste koordinaatide alusel.",
+    "properties": {
+      "curves": {
+        "description": "Vastava teelõigu kõverike loend",
+        "title": "Kõverikud"
+      },
+      "geo": {
+        "description": "Vastava objekti geograafilised koordinaadid"
+      },
+      "id": {
+        "description": "Objekti kordumatu tunnus",
+        "title": "ID"
+      },
+      "length": {
+        "description": "Teelõigu pikkus meetrites",
+        "title": "Pikkus"
+      },
+      "loading_gauge_limits": {
+        "description": "Vastava teelõigu laadimisgabariidi piirangute loend",
+        "title": "Laadimisgabariidi piirangud"
+      },
+      "slopes": {
+        "description": "Vastava teelõigu kallete loend",
+        "title": "Kalded"
+      }
+    },
+    "title": "Teelõik"
+  },
+  "TrackSectionExtensions": {
+    "title": "Teelõigu laiendused"
+  },
+  "TrackSectionSncfExtension": {
+    "properties": {
+      "line_code": {
+        "description": "Vastava teelõigu raudteeliini kood",
+        "title": "Liini kood"
+      },
+      "line_name": {
+        "description": "Vastava teelõigu raudteeliini nimi",
+        "title": "Liini nimi"
+      },
+      "track_name": {
+        "description": "Kasutatava tee nimi",
+        "title": "Tee nimi"
+      },
+      "track_number": {
+        "description": "Kasutatava tee number",
+        "title": "Tee number"
+      }
+    },
+    "title": "Teelõigu SNCF-laiendus"
+  },
+  "TrackSectionSourceExtension": {
+    "properties": {
+      "id": {
+        "description": "Andmeallikas kasutatav liini tunnus",
+        "title": "ID"
+      },
+      "name": {
+        "description": "Andmeallika nimi",
+        "title": "Nimi"
+      }
+    },
+    "title": "Teelõigu andmeallika laiendus"
+  },
+  "Tvm300System": {
+    "properties": {
+      "conditional_parameters": {
+        "description": "TVM-signaali parameetrid konkreetsete matkade jaoks",
+        "title": "Tingimuslikud parameetrid"
+      },
+      "default_parameters": {
+        "description": "TVM-signaali parameetrid"
+      },
+      "next_signaling_systems": {
+        "description": "Lubatud sisendsignalisatsioonisüsteemide loend",
+        "title": "Järgnevad signalisatsioonisüsteemid"
+      },
+      "settings": {
+        "description": "TVM-signaali sätted"
+      },
+      "signaling_system": {
+        "title": "Signalisatsioonisüsteem"
+      }
+    },
+    "title": "TVM300-süsteem"
+  },
+  "Tvm430System": {
+    "properties": {
+      "conditional_parameters": {
+        "description": "TVM-signaali parameetrid konkreetsete matkade jaoks",
+        "title": "Tingimuslikud parameetrid"
+      },
+      "default_parameters": {
+        "description": "TVM-signaali parameetrid"
+      },
+      "next_signaling_systems": {
+        "description": "Lubatud sisendsignalisatsioonisüsteemide loend",
+        "title": "Järgnevad signalisatsioonisüsteemid"
+      },
+      "settings": {
+        "description": "TVM-signaali sätted"
+      },
+      "signaling_system": {
+        "title": "Signalisatsioonisüsteem"
+      }
+    },
+    "title": "TVM430-süsteem"
+  },
+  "__main____BalSystem__ConditionalParameters": {
+    "properties": {
+      "on_route": {
+        "description": "Matk, millel need parameetrid kehtivad",
+        "title": "Matkal"
+      },
+      "parameters": {
+        "description": "BAL-signaali parameetrid"
+      }
+    },
+    "title": "Tingimuslikud parameetrid"
+  },
+  "__main____BalSystem__Parameters": {
+    "properties": {
+      "jaune_cli": {
+        "description": "Kas signaal vilgub kollaselt"
+      }
+    },
+    "title": "Parameetrid"
+  },
+  "__main____BalSystem__Settings": {
+    "properties": {
+      "Nf": {
+        "description": "Kas signaalist ei tohi mööduda"
+      }
+    },
+    "title": "Sätted"
+  },
+  "__main____BaprSystem__ConditionalParameters": {
+    "properties": {
+      "on_route": {
+        "description": "Matk, millel need parameetrid kehtivad",
+        "title": "Matkal"
+      },
+      "parameters": {
+        "description": "BAPR-signaali parameetrid"
+      }
+    },
+    "title": "Tingimuslikud parameetrid"
+  },
+  "__main____BaprSystem__Parameters": {
+    "title": "Parameetrid"
+  },
+  "__main____BaprSystem__Settings": {
+    "properties": {
+      "Nf": {
+        "description": "Kas signaalist ei tohi mööduda"
+      },
+      "distant": {
+        "description": "Kas tegemist on eelsignaaliga"
+      }
+    },
+    "title": "Sätted"
+  },
+  "__main____EtcsLevel2System__ConditionalParameters": {
+    "properties": {
+      "on_route": {
+        "description": "Matk, millel need parameetrid kehtivad",
+        "title": "Matkal"
+      },
+      "parameters": {
+        "description": "ETCS_LEVEL2 signaaliparameetrid"
+      }
+    },
+    "title": "Tingimuslikud parameetrid"
+  },
+  "__main____EtcsLevel2System__Parameters": {
+    "title": "Parameetrid"
+  },
+  "__main____EtcsLevel2System__Settings": {
+    "properties": {
+      "Nf": {
+        "description": "Kas signaalist ei tohi mööduda"
+      }
+    },
+    "title": "Sätted"
+  },
+  "__main____Tvm300System__ConditionalParameters": {
+    "properties": {
+      "on_route": {
+        "description": "Matk, millel need parameetrid kehtivad",
+        "title": "Matkal"
+      },
+      "parameters": {
+        "description": "TVM300-signaali parameetrid"
+      }
+    },
+    "title": "Tingimuslikud parameetrid"
+  },
+  "__main____Tvm300System__Parameters": {
+    "title": "Parameetrid"
+  },
+  "__main____Tvm300System__Settings": {
+    "properties": {
+      "Nf": {
+        "description": "Kas signaalist ei tohi mööduda"
+      }
+    },
+    "title": "Sätted"
+  },
+  "__main____Tvm430System__ConditionalParameters": {
+    "properties": {
+      "on_route": {
+        "description": "Matk, millel need parameetrid kehtivad",
+        "title": "Matkal"
+      },
+      "parameters": {
+        "description": "TVM430-signaali parameetrid"
+      }
+    },
+    "title": "Tingimuslikud parameetrid"
+  },
+  "__main____Tvm430System__Parameters": {
+    "title": "Parameetrid"
+  },
+  "__main____Tvm430System__Settings": {
+    "properties": {
+      "Nf": {
+        "description": "Kas signaalist ei tohi mööduda"
+      }
+    },
+    "title": "Sätted"
+  },
+  "properties": {
+    "buffer_stops": {
+      "description": "Taristu tõkisprismad",
+      "title": "Tõkisprismad"
+    },
+    "detectors": {
+      "description": "Taristu tuvastusseadmed",
+      "title": "Tuvastusseadmed"
+    },
+    "electrifications": {
+      "description": "Taristu elektrifitseerimised",
+      "title": "Elektrifitseerimised"
+    },
+    "extended_switch_types": {
+      "description": "Taristu pöörmete tüübid, mida kasutaja saab lisada",
+      "title": "Täiendavad pöörme tüübid"
+    },
+    "level_crossings": {
+      "description": "Vastava taristu raudteeülesõidukohtade loend",
+      "title": "Raudteeülesõidukohad"
+    },
+    "neutral_sections": {
+      "description": "Taristu neutraallõigud",
+      "title": "Neutraallõigud"
+    },
+    "operational_points": {
+      "description": "Vastava taristu käituspunktide loend",
+      "title": "Käituspunktid"
+    },
+    "routes": {
+      "description": "Taristu matkad",
+      "title": "Matkad"
+    },
+    "signals": {
+      "description": "Taristu signaalid",
+      "title": "Signaalid"
+    },
+    "speed_sections": {
+      "description": "Taristu kiiruspiirangu lõigud",
+      "title": "Kiiruspiirangu lõigud"
+    },
+    "switches": {
+      "description": "Taristu pöörmed",
+      "title": "Pöörmed"
+    },
+    "track_sections": {
+      "description": "Taristu teelõigud",
+      "title": "Teelõigud"
+    },
+    "version": {
+      "description": "Skeemi versioon",
+      "title": "Versioon"
+    }
+  }
+}
