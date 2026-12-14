@@ -80,8 +80,8 @@ def run(
     prelude = []
     seed = seed or random.randint(0, 2**32)
     for i in range(n_test):
-        seed += 1
         print("seed:", seed)
+        seed += 1
         random.seed(seed)
         time.sleep(0.1)
 
