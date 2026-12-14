@@ -21,6 +21,7 @@ lapin.workspace = true
 opentelemetry.workspace = true
 ordered-float.workspace = true
 schemas.workspace = true
+scopeguard.workspace = true
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
 thiserror.workspace = true

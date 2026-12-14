@@ -7,7 +7,7 @@ use std::{
 use futures_lite::stream::StreamExt;
 use lapin::{
     BasicProperties, Channel, Connection,
-    ExchangeKind::{Direct, Fanout},
+    ExchangeKind::{Direct, Fanout, Topic},
     options::{
         BasicConsumeOptions, BasicPublishOptions, BasicQosOptions, ExchangeDeclareOptions,
         QueueBindOptions, QueueDeclareOptions,
@@ -15,7 +15,10 @@ use lapin::{
     types::FieldTable,
 };
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
-use tokio::{sync::oneshot, task::JoinSet};
+use tokio::{
+    sync::{broadcast, oneshot},
+    task::JoinSet,
+};
 use tracing::{error, info};
 
 use crate::{
@@ -47,6 +50,7 @@ pub struct Pool {
 
     pool_req_prefix: String,
     request_queue_policy: BTreeMap<String, ArgumentValue>,
+    broadcast_xchg: String,
 }
 
 impl Pool {
@@ -62,6 +66,7 @@ impl Pool {
         let orphan_xchg = format!("{pool_id}-orphan-xchg");
         let deadletter_xchg = format!("{pool_id}-deadletter-xchg");
         let activity_xchg = format!("{pool_id}-activity-xchg");
+        let broadcast_xchg = format!("{pool_id}-broadcast-xchg");
 
         let orphan_queue = format!("{pool_id}-orphan");
         let deadletter_queue = format!("{pool_id}-deadletter");
@@ -77,6 +82,7 @@ impl Pool {
             orphan_xchg,
             deadletter_xchg,
             activity_xchg,
+            broadcast_xchg,
 
             orphan_queue,
             deadletter_queue,
@@ -132,6 +138,13 @@ impl Pool {
         chan.exchange_declare(
             self.activity_xchg.clone().into(),
             Fanout,
+            ExchangeDeclareOptions::default(),
+            FieldTable::default(),
+        )
+        .await?;
+        chan.exchange_declare(
+            self.broadcast_xchg.clone().into(),
+            Topic,
             ExchangeDeclareOptions::default(),
             FieldTable::default(),
         )
