@@ -336,7 +336,7 @@ class BlockAvailability(
         // The iteration limit avoids infinite loops when accessing times when the train is stopped
         var i = 0
         var value = 0.0
-        while (i++ < 20 && !search.complete()) {
+        while (i++ < 20 && !search.isComplete) {
             value = search.input
             search.feedback(envelope.interpolateDepartureFromClamp(search.input))
         }

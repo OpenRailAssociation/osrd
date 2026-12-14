@@ -23,7 +23,7 @@ class EnvelopePartSliceTest {
                 doubleArrayOf(3.0, 4.0),
             )
         val slice = ep1.sliceIndex(0, 1)
-        EnvelopeTestUtils.assertEquals(slice, ep2)
+        EnvelopeTestUtils.assertEquals(slice!!, ep2)
         Assertions.assertEquals(slice.hashCode(), ep2.hashCode())
     }
 
@@ -36,7 +36,7 @@ class EnvelopePartSliceTest {
                 doubleArrayOf(3.0, 3.0, 4.0),
             )
         val slice = ep1.sliceIndex(0, 2)
-        EnvelopeTestUtils.assertEquals(slice, ep1)
+        EnvelopeTestUtils.assertEquals(slice!!, ep1)
         Assertions.assertEquals(slice.hashCode(), ep1.hashCode())
     }
 
@@ -73,7 +73,7 @@ class EnvelopePartSliceTest {
                 doubleArrayOf(3.0, 3.0, 4.0),
             )
         val slice = ep1.slice(Double.NEGATIVE_INFINITY, 5.0)
-        EnvelopeTestUtils.assertEquals(ep1, slice)
+        EnvelopeTestUtils.assertEquals(ep1, slice!!)
     }
 
     @Test
@@ -92,7 +92,7 @@ class EnvelopePartSliceTest {
                 doubleArrayOf(3.46, 2.0),
                 doubleArrayOf(0.73),
             )
-        EnvelopeTestUtils.assertEquals(expectedSlice, slice)
+        EnvelopeTestUtils.assertEquals(expectedSlice, slice!!)
     }
 
     @Test
@@ -110,7 +110,7 @@ class EnvelopePartSliceTest {
                 doubleArrayOf(2.0, 3.0, 4.0),
                 doubleArrayOf(3.0, 3.0, 3.5),
             )
-        EnvelopeTestUtils.assertEquals(expectedSlice, slice)
+        EnvelopeTestUtils.assertEquals(expectedSlice, slice!!)
     }
 
     /** Reproduces a bug where the sliced part would have negative time deltas */
