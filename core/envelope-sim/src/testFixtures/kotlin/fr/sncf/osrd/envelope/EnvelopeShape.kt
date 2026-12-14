@@ -14,9 +14,9 @@ enum class EnvelopeShape {
         fun fromStep(part: EnvelopePart, stepIndex: Int): EnvelopeShape {
             val beginSpeed = part.getBeginSpeed(stepIndex)
             val endSpeed = part.getEndSpeed(stepIndex)
-            if (areSpeedsEqual(beginSpeed, endSpeed)) return EnvelopeShape.CONSTANT
-            else if (beginSpeed < endSpeed) return EnvelopeShape.INCREASING
-            return EnvelopeShape.DECREASING
+            if (areSpeedsEqual(beginSpeed, endSpeed)) return CONSTANT
+            else if (beginSpeed < endSpeed) return INCREASING
+            return DECREASING
         }
 
         /** Gets the sequence of envelope shape changes inside an envelope part */
@@ -56,7 +56,7 @@ enum class EnvelopeShape {
          */
         fun check(envelope: Envelope, expectedPhases: Array<Array<EnvelopeShape?>?>) {
             Assertions.assertEquals(expectedPhases.size, envelope.size())
-            for (i in expectedPhases.indices) EnvelopeShape.Companion.check(
+            for (i in expectedPhases.indices) EnvelopeShape.check(
                 envelope.get(i),
                 *expectedPhases[i]!!,
             )
@@ -68,7 +68,7 @@ enum class EnvelopeShape {
          */
         fun check(envelope: Envelope, vararg expectedPhases: EnvelopeShape?) {
             Assertions.assertEquals(expectedPhases.size, envelope.size())
-            for (i in expectedPhases.indices) EnvelopeShape.Companion.check(
+            for (i in expectedPhases.indices) EnvelopeShape.check(
                 envelope.get(i),
                 expectedPhases[i],
             )
