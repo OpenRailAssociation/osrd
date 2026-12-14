@@ -12,6 +12,7 @@ import {
   FAST_ROLLING_STOCK_PREFILLED_VALUES,
   LIGHT_DESTINATION_DETAILS,
   LIGHT_ORIGIN_DETAILS,
+  LOADING_GAUGES,
   ORIGIN_DETAILS,
   SIMULATION_RESULTS_WITH_STOPS_DETAILS,
   STDCM_TRANSLATIONS,
@@ -72,6 +73,13 @@ test.describe('STDCM simulation with all stops and towed rolling stock', { tag: 
 
         await destinationSection.verifyDefaultDestinationFields(
           DESTINATION_DETAILS.arrivalType.default
+        );
+      });
+
+      await test.step('Verify and change the loading gauge', async () => {
+        await consistSection.verifyAndSelectLoadingGauge(
+          LOADING_GAUGES.default,
+          LOADING_GAUGES.alternative
         );
       });
 

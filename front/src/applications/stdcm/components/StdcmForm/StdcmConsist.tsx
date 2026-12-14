@@ -253,6 +253,7 @@ const StdcmConsist = ({
             {loadingGauges && loadingGauges.length > 0 && (
               <Select
                 id="loading-gauge-selector"
+                data-testid="loading-gauge-selector"
                 value={consist.loadingGauge}
                 label={t('consist.loadingGauge')}
                 onChange={(e) => {
