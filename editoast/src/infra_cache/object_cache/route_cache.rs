@@ -31,11 +31,11 @@ mod tests {
             .unwrap();
         assert_eq!(path.track_ranges.len(), 2);
         assert_eq!(path.track_ranges[0].track, "A".into());
-        assert_eq!(path.track_ranges[0].begin, 20.);
-        assert_eq!(path.track_ranges[0].end, 500.);
+        approx::assert_relative_eq!(path.track_ranges[0].begin, 20.);
+        approx::assert_relative_eq!(path.track_ranges[0].end, 500.);
         assert_eq!(path.track_ranges[1].track, "B".into());
-        assert_eq!(path.track_ranges[1].begin, 0.);
-        assert_eq!(path.track_ranges[1].end, 250.);
+        approx::assert_relative_eq!(path.track_ranges[1].begin, 0.);
+        approx::assert_relative_eq!(path.track_ranges[1].end, 250.);
         assert_eq!(path.switches_directions.len(), 1);
         assert!(
             path.switches_directions
@@ -54,11 +54,11 @@ mod tests {
             .unwrap();
         assert_eq!(path.track_ranges.len(), 2);
         assert_eq!(path.track_ranges[0].track, "B".into());
-        assert_eq!(path.track_ranges[0].begin, 250.);
-        assert_eq!(path.track_ranges[0].end, 500.);
+        approx::assert_relative_eq!(path.track_ranges[0].begin, 250.);
+        approx::assert_relative_eq!(path.track_ranges[0].end, 500.);
         assert_eq!(path.track_ranges[1].track, "C".into());
-        assert_eq!(path.track_ranges[1].begin, 0.);
-        assert_eq!(path.track_ranges[1].end, 480.);
+        approx::assert_relative_eq!(path.track_ranges[1].begin, 0.);
+        approx::assert_relative_eq!(path.track_ranges[1].end, 480.);
         assert_eq!(path.switches_directions.len(), 1);
         assert!(
             path.switches_directions

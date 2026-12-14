@@ -85,7 +85,7 @@ mod tests {
             panic!("expecting a `InfraObject::BufferStop {{ .. }}`")
         };
         assert_eq!(buffer_stop.track, track_section.id);
-        assert_eq!(buffer_stop.position, 42.0);
+        approx::assert_relative_eq!(buffer_stop.position, 42.0);
 
         let CacheOperation::Create(object_cache) = cache_operation else {
             panic!("expecting an `CacheOperation::Create(_)`");
@@ -95,6 +95,6 @@ mod tests {
         };
         assert_eq!(buffer_stop_cache.obj_id, buffer_stop.id.as_str());
         assert_eq!(buffer_stop_cache.track, track_section.id.as_str());
-        assert_eq!(buffer_stop_cache.position, 42.0);
+        approx::assert_relative_eq!(buffer_stop_cache.position, 42.0);
     }
 }

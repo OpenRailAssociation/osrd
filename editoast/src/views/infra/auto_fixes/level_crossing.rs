@@ -283,6 +283,6 @@ mod tests {
         };
         assert_eq!(lc.parts.len(), 2);
         assert_eq!(lc.parts[0].track.0, "track_section_id_1");
-        assert_eq!(lc.parts[0].position, 1000.0);
+        approx::assert_relative_eq!(lc.parts[0].position, 1000.0);
     }
 }
