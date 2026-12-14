@@ -744,6 +744,7 @@ fun parseForcedOpStops(
 
     for (forcedOpStop in forcedOpStops) {
         val opPartIds = infra.rawInfra.getOperationalPointParts(forcedOpStop.id)
+        val locations = mutableListOf<BlockLocation>()
         if (opPartIds.isEmpty())
             logger.warn("Unknown Operational Point Stop ID {}", forcedOpStop.id)
         for (opPartId in opPartIds) {
@@ -753,7 +754,7 @@ fun parseForcedOpStops(
                     infra.rawInfra.getOperationalPointPartChunkOffset(opPartId),
                 )
             for (direction in Direction.entries) {
-                val explorerStep =
+                locations.addAll(
                     infra.blockInfra
                         .findChunkLocationBlocks(infra.rawInfra, chunkLocation, direction)
                         .map {
@@ -769,23 +770,21 @@ fun parseForcedOpStops(
                                         offsetToAdd,
                                     )
                             }
-                        }
-                        .map {
-                            ExplorerStep(
-                                locations = setOf(it),
-                                duration = FORCED_OP_STOP_DURATION.seconds,
-                                stepTypes =
-                                    when (forcedOpStop.stop_type) {
-                                        ForcedStopType.GENERAL_STOP ->
-                                            setOf(StepType.INFRA_FORCED_STOP)
-                                        ForcedStopType.OVERTAKE ->
-                                            setOf(StepType.INFRA_OVERTAKE_STOP)
-                                    },
-                            )
-                        }
-                res.addAll(explorerStep)
+                        },
+                )
             }
         }
+        res.add(
+            ExplorerStep(
+                locations = locations,
+                duration = FORCED_OP_STOP_DURATION.seconds,
+                stepTypes =
+                    when (forcedOpStop.stop_type) {
+                        ForcedStopType.GENERAL_STOP -> setOf(StepType.INFRA_FORCED_STOP)
+                        ForcedStopType.OVERTAKE -> setOf(StepType.INFRA_OVERTAKE_STOP)
+                    },
+            ),
+        )
     }
     return res
 }
