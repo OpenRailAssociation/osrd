@@ -80,13 +80,11 @@ class Envelope(parts: Array<EnvelopePart>) :
         return parts[i]
     }
 
-    override fun getBeginPos(): Double {
-        return parts[0].beginPos
-    }
+    override val beginPos: Double
+        get() = parts.first().beginPos
 
-    override fun getEndPos(): Double {
-        return parts.last().endPos
-    }
+    override val endPos: Double
+        get() = parts.last().endPos
 
     val totalDistance: Double
         get() = endPos - beginPos
@@ -143,8 +141,8 @@ class Envelope(parts: Array<EnvelopePart>) :
      * Return the maximum speed in the range [beginPos, endPos]. Assumes the envelope is continuous.
      */
     override fun maxSpeedInRange(beginPos: Double, endPos: Double): Double {
-        val beginPosition = DoubleUtils.clamp(beginPos, getBeginPos(), getEndPos())
-        val endPosition = DoubleUtils.clamp(endPos, getBeginPos(), getEndPos())
+        val beginPosition = DoubleUtils.clamp(beginPos, this.beginPos, this.endPos)
+        val endPosition = DoubleUtils.clamp(endPos, this.beginPos, this.endPos)
         val beginPartIndex = findRight(beginPosition)
         val endPartIndex = findLeft(endPosition)
         var maxSpeed = get(beginPartIndex).interpolateSpeed(beginPosition)
@@ -228,13 +226,11 @@ class Envelope(parts: Array<EnvelopePart>) :
         }
 
     /** Returns the total time of the envelope */
-    override fun getTotalTime(): Double {
-        return (totalTimeUS.toDouble()) / 1000000
-    }
+    override val totalTime: Double
+        get() = (totalTimeUS.toDouble()) / 1000000
 
-    override fun getRawEnvelopeIfSingle(): Envelope? {
-        return this
-    }
+    override val rawEnvelopeIfSingle: Envelope
+        get() = this
 
     /**
      * Returns the total time required to get from the start of the envelope to the start of an

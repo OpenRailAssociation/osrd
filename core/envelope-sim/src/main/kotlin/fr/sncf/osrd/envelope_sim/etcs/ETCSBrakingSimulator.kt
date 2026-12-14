@@ -211,9 +211,9 @@ class ETCSBrakingSimulatorImpl(override val context: EnvelopeSimContext) : ETCSB
         val cursor = EnvelopeCursor.backward(mrsp)
         val limitsOfAuthority = mutableListOf<LimitOfAuthority>()
         while (cursor.findPartTransition(::increase)) {
-            val offset = Offset<PhysicsPath>(cursor.position.meters)
+            val offset = Offset<PhysicsPath>(cursor.getPosition().meters)
             if (etcsRanges.contains(offset.distance)) {
-                limitsOfAuthority.add(LimitOfAuthority(offset, cursor.speed))
+                limitsOfAuthority.add(LimitOfAuthority(offset, cursor.getSpeed()))
             }
             cursor.nextPart()
         }

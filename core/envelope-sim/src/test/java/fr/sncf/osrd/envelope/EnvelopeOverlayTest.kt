@@ -79,7 +79,7 @@ class EnvelopeOverlayTest {
 
         val expectedFirst =
             constSpeedPart.sliceBeginning(constSpeedPart.findLeft(3.0), 3.0, Double.NaN)
-        EnvelopeTestUtils.assertEquals(expectedFirst, envelope.get(0))
+        EnvelopeTestUtils.assertEquals(expectedFirst!!, envelope.get(0))
     }
 
     @Test
@@ -121,7 +121,7 @@ class EnvelopeOverlayTest {
         Assertions.assertEquals(3, envelope.size())
         Assertions.assertTrue(envelope.continuous)
 
-        EnvelopeTestUtils.assertEquals(constSpeedPart.slice(0, 3.0, 0, 6.0), envelope.get(1))
+        EnvelopeTestUtils.assertEquals(constSpeedPart.slice(0, 3.0, 0, 6.0)!!, envelope.get(1))
     }
 
     @ParameterizedTest
@@ -163,7 +163,7 @@ class EnvelopeOverlayTest {
 
         val expectedFirst =
             constSpeedPart.sliceBeginning(constSpeedPart.findLeft(3.0), 3.0, Double.NaN)
-        EnvelopeTestUtils.assertEquals(expectedFirst, envelope.get(0))
+        EnvelopeTestUtils.assertEquals(expectedFirst!!, envelope.get(0))
         val expectedMid =
             generateTimes(
                 listOf(TestAttr.A, EnvelopeProfile.COASTING),
@@ -172,7 +172,7 @@ class EnvelopeOverlayTest {
             )
         EnvelopeTestUtils.assertEquals(expectedMid, envelope.get(1))
         val expectedLast = constSpeedPart.sliceEnd(constSpeedPart.findRight(5.0), 5.0, Double.NaN)
-        EnvelopeTestUtils.assertEquals(expectedLast, envelope.get(2))
+        EnvelopeTestUtils.assertEquals(expectedLast!!, envelope.get(2))
     }
 
     @ParameterizedTest

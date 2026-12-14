@@ -358,9 +358,9 @@ class EnvelopePart(
         val resultSize = endStepIndex - beginStepIndex
         if (resultSize <= 0) return null
 
-        val slicePos = Arrays.copyOfRange(positions, beginStepIndex, endStepIndex + 1)
-        val sliceSpeeds = Arrays.copyOfRange(speeds, beginStepIndex, endStepIndex + 1)
-        val sliceTimes = Arrays.copyOfRange(timeDeltas, beginStepIndex, endStepIndex)
+        val slicePos = positions.copyOfRange(beginStepIndex, endStepIndex + 1)
+        val sliceSpeeds = speeds.copyOfRange(beginStepIndex, endStepIndex + 1)
+        val sliceTimes = timeDeltas.copyOfRange(beginStepIndex, endStepIndex)
         return EnvelopePart(attrs, slicePos, sliceSpeeds, sliceTimes)
     }
 
