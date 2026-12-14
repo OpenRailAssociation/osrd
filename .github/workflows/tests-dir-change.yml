@@ -1,0 +1,38 @@
+name: tests_dir_change
+
+on:
+  pull_request:
+    paths:
+      - "tests"
+
+jobs:
+  openapi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find comment
+        uses: peter-evans/find-comment@v4.0.0
+        id: find-comment
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          comment-author: 'github-actions[bot]'
+          body-includes: /tests changes
+      - name: Create comment
+        if: steps.find-comment.outputs.comment-id == ''
+        uses: peter-evans/create-or-update-comment@v5.0.0
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          body: |
+            ## :mag: /tests changes
+            This Pull Request introduces some changes in the `/tests` directory.
+            - Please make sure at least one "technical" maintainer reviews, among:
+                - [ ] [Editoast](https://github.com/orgs/OpenRailAssociation/teams/osrd-editoast)
+                - [ ] [Core](https://github.com/orgs/OpenRailAssociation/teams/osrd-core)
+                - [ ] [Data](https://github.com/orgs/OpenRailAssociation/teams/osrd-data) (for RaiMI changes)
+            - If relevant, please add a "functional" reviewer:
+              - [ ] some [E2E-Tests maintainer](https://github.com/orgs/OpenRailAssociation/teams/osrd-e2e-tests)
+              - [ ] another wise [OSRD member](https://github.com/orgs/OpenRailAssociation/teams/osrd)
