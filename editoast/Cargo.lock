@@ -3538,6 +3538,7 @@ dependencies = [
 name = "osm_to_railjson"
 version = "0.1.0"
 dependencies = [
+ "approx 0.7.0",
  "clap",
  "geo-types",
  "geos",
