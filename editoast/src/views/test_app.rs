@@ -133,9 +133,7 @@ impl TestAppBuilder {
 
     pub fn with_trains_traffic(mut self, trains_traffic: Vec<TrainTraffic>) -> Self {
         for train in trains_traffic {
-            if let Err(e) = self.trains_traffic.add_train_traffic(train) {
-                panic!("Failed to add train traffic: {:?}", e);
-            }
+            self.trains_traffic.add_train_traffic(train);
         }
         tracing::debug!(
             nb_traffic = self.trains_traffic.len(),
