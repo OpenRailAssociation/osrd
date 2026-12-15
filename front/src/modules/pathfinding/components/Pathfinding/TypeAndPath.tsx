@@ -47,7 +47,6 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
   const activeElement = document.activeElement as HTMLInputElement;
   const cursorIndex = activeElement.selectionStart || 0;
   const sortedSearchResults = [...searchResults].sort((a, b) => a.name.localeCompare(b.name));
-  const [initialCursorPositionRem, setInitialCursorPositionRem] = useState(0);
   const [mainCodeCount, setMainCodeCount] = useState(0);
   const [cursorPosition, setCursorPosition] = useState(0);
 
@@ -172,7 +171,7 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
         inputRef.current.selectionStart = newCursorPosition;
         inputRef.current.selectionEnd = newCursorPosition;
         const adjustedCursorPositionRem = calculateAdjustedCursorPositionRem(
-          initialCursorPositionRem,
+          0,
           mainCodeCount,
           monospaceOneCharREMWidth
         );
@@ -207,10 +206,6 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
 
     document.documentElement.style.setProperty('--cursor-position', `${cursorPositionRem}rem`);
   }, [cursorIndex, searchState]);
-
-  useEffect(() => {
-    setInitialCursorPositionRem(0);
-  }, []);
 
   const isSortedSearchResultsDisplayed = useMemo(() => {
     const mainCodes = debouncedInputText.split(' ');
