@@ -90,6 +90,10 @@ private constructor(
             // If current and previous steps are at the same location, the steps might need to be
             // merged before being added back to the result.
             val isDuplicateLocation = res.lastOrNull()?.location == location
+            // If current and previous steps are on the same OP, the steps might need to be merged
+            // before being added back to the result.
+            val isConsecutiveIdenticalOP =
+                res.lastOrNull()?.originalStep?.opIds?.any { step.opIds.contains(it) } ?: false
 
             // When we are on the start of the path, ignore any non-input steps
             if (lastSeenInputStepIndex == 0 && isDuplicateLocation && !step.isInput) continue
@@ -120,14 +124,17 @@ private constructor(
                     isBacktrackingStep,
                 )
 
-            // If the current and previous steps are at the same location, and are not both inputs,
-            // the current and previous steps should be merged together.
+            // If the current and previous steps are at the same location or are located on the same
+            // OP, and are not both inputs, the current and previous steps should be merged
+            // together.
             if (
-                isDuplicateLocation &&
+                (isDuplicateLocation || isConsecutiveIdenticalOP) &&
                     !(newStep.originalStep.isInput && res.last().originalStep.isInput)
             ) {
                 val stepDuplicate = res.removeLast()
-                newStep = newStep.mergeLocatedStep(stepDuplicate)
+                // In case both steps are forced op stops, priority should be given to the previous
+                // step.
+                newStep = stepDuplicate.mergeLocatedStep(newStep)
             }
             res.add(newStep)
 
@@ -253,11 +260,24 @@ data class LocatedStep(
 ) {
 
     fun mergeLocatedStep(other: LocatedStep): LocatedStep {
-        assert(travelledPathOffset == other.travelledPathOffset)
-        assert(location == other.location)
+        // If we aren't merging steps which have a common OP, they should be at the same location.
+        if (originalStep.opIds.none { other.originalStep.opIds.contains(it) }) {
+            assert(travelledPathOffset == other.travelledPathOffset)
+            assert(location == other.location)
+        }
 
-        val newExplorerStep = this.originalStep.mergeExplorerStep(other.originalStep)
-        return this.copy(
+        // Priority is given to the input steps THEN the steps closest to the start of the path.
+        val (priorityStep, nonPriorityStep) =
+            listOf(this, other)
+                .sortedWith(
+                    compareBy<LocatedStep> {
+                            it.originalStep.stepTypes.minBy { stepType -> stepType.priority }
+                        }
+                        .thenBy { it.travelledPathOffset },
+                )
+        val newExplorerStep =
+            priorityStep.originalStep.mergeExplorerStep(nonPriorityStep.originalStep)
+        return priorityStep.copy(
             originalStep = newExplorerStep,
             inputStepIndex = max(inputStepIndex, other.inputStepIndex),
             isBacktracking = isBacktracking || other.isBacktracking,

@@ -96,6 +96,7 @@ class ForcedStopsTests {
                         ),
                     ),
                     setOf(StepType.INFRA_FORCED_STOP),
+                    setOf("South_West_station"),
                 ),
                 // This block is located on the start of the path: its locations should not be
                 // moved.
@@ -111,6 +112,7 @@ class ForcedStopsTests {
                         ),
                     ),
                     setOf(StepType.INFRA_OVERTAKE_STOP),
+                    setOf("South_station"),
                 ),
             )
         assertThat(actualParseForcedOpStops)
@@ -804,14 +806,101 @@ class ForcedStopsTests {
             Arguments.of(0.0, 50.0, listOf(50.0)),
         )
 
+    @Test
+    fun emptyTimetableConsecutiveStepsOnSameOp() {
+        val infra = DummyInfra()
+        val block = infra.addBlock("a", "b")
+        val res =
+            STDCMPathfindingBuilder()
+                .setInfra(infra.fullInfra())
+                .setStartLocations(setOf(BlockLocation(block, Offset(0.meters))))
+                // The 2 following forced op stops should be merged since they have the same OP:
+                // only the first one should be kept.
+                .addForcedOpStop(
+                    createForcedOpStopExplorerStep(
+                        setOf(BlockLocation(block, Offset(10.meters))),
+                        opIds = setOf("op1"),
+                    ),
+                )
+                .addForcedOpStop(
+                    createForcedOpStopExplorerStep(
+                        setOf(BlockLocation(block, Offset(20.meters))),
+                        opIds = setOf("op1"),
+                    ),
+                )
+                // The 3 following steps should be merged since they have the same OP: the location
+                // of the input step takes precedence.
+                .addForcedOpStop(
+                    createForcedOpStopExplorerStep(
+                        setOf(BlockLocation(block, Offset(30.meters))),
+                        opIds = setOf("same_op"),
+                    ),
+                )
+                .addStep(
+                    ExplorerStep(
+                        locations = setOf(BlockLocation(block, Offset(40.meters))),
+                        duration = SHORT_STOP_DURATION.seconds,
+                        canBacktrack = true,
+                        inputStepIndex = 1,
+                        opIds = setOf("same_op", "different_op"),
+                    ),
+                )
+                .addForcedOpStop(
+                    createForcedOpStopExplorerStep(
+                        setOf(BlockLocation(block, Offset(50.meters))),
+                        opIds = setOf("same_op"),
+                    ),
+                )
+                // This step has the same op as the previous steps, but is another input: it should
+                // not be merged with the previous steps.
+                .addStep(
+                    ExplorerStep(
+                        locations = setOf(BlockLocation(block, Offset(60.meters))),
+                        duration = LONG_STOP_DURATION.seconds,
+                        canBacktrack = true,
+                        inputStepIndex = 2,
+                        opIds = setOf("same_op"),
+                    ),
+                )
+                .setEndLocations(setOf(BlockLocation(block, Offset(100.meters))))
+                .run()!!
+        Assertions.assertTrue(res is STDCMCompleteResult)
+        val resSuccess = res as STDCMCompleteResult
+        checkStop(
+            resSuccess,
+            listOf(
+                TrainStop(
+                    10.0,
+                    FORCED_OP_STOP_DURATION.seconds,
+                    SHORT_SLIP_STOP,
+                    setOf(StepType.INFRA_FORCED_STOP),
+                ),
+                TrainStop(
+                    40.0,
+                    FORCED_OP_STOP_DURATION.seconds,
+                    SHORT_SLIP_STOP,
+                    setOf(StepType.INPUT_STOP, StepType.INFRA_FORCED_STOP),
+                ),
+                TrainStop(
+                    60.0,
+                    LONG_STOP_DURATION.seconds,
+                    SHORT_SLIP_STOP,
+                    setOf(StepType.INPUT_STOP),
+                ),
+            ),
+        )
+    }
+
     private fun createForcedOpStopExplorerStep(
         blockLocations: Set<BlockLocation>,
         stepTypes: Set<StepType> = setOf(StepType.INFRA_FORCED_STOP),
+        opIds: Set<String> = setOf(),
     ): ExplorerStep {
         return ExplorerStep(
             blockLocations,
             FORCED_OP_STOP_DURATION.seconds,
             stepTypes = stepTypes,
+            opIds = opIds,
         )
     }
 }

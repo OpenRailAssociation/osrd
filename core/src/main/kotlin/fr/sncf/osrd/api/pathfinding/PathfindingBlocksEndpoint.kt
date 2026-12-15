@@ -22,6 +22,8 @@ import fr.sncf.osrd.pathfinding.constraints.initConstraintsFromRSProps
 import fr.sncf.osrd.reporting.exceptions.ErrorType
 import fr.sncf.osrd.reporting.exceptions.OSRDError
 import fr.sncf.osrd.sim_infra.api.*
+import fr.sncf.osrd.sim_infra.impl.getChunkLocationFromTrackLocation
+import fr.sncf.osrd.sim_infra.impl.getChunkLocationOperationalPoints
 import fr.sncf.osrd.stdcm.infra_exploration.ExplorerStep
 import fr.sncf.osrd.stdcm.infra_exploration.InfraExplorer
 import fr.sncf.osrd.utils.*
@@ -97,15 +99,18 @@ fun runPathfinding(infra: FullInfra, request: PathfindingBlockRequest): Pathfind
         request.pathItems.map { pathItem ->
             pathItem.locations.map { parseRJSTrackLocation(infra.rawInfra, it) }
         }
-    val destinationTrack = trackLocations.last()
+    val chunkLocations = trackLocations.map { trackList ->
+        trackList.map { infra.rawInfra.getChunkLocationFromTrackLocation(it) }
+    }
+    val destinationChunk = chunkLocations.last()
     val destinationBlock =
-        infra.blockInfra.findTrackLocationBlocks(infra.rawInfra, destinationTrack)
+        infra.blockInfra.findChunkLocationBlocks(infra.rawInfra, destinationChunk)
     request.pathItems.forEachIndexed { stepIndex, step ->
         val allStarts = HashSet<BlockLocation>()
         for (direction in Direction.entries) {
-            for (waypoint in trackLocations[stepIndex]) {
+            for (waypoint in chunkLocations[stepIndex]) {
                 val waypointBlocks =
-                    infra.blockInfra.findDirTrackLocationBlocks(infra.rawInfra, waypoint, direction)
+                    infra.blockInfra.findChunkLocationBlocks(infra.rawInfra, waypoint, direction)
                 if (
                     request.stopsAtEndOfBlock == true &&
                         stepIndex != 0 &&
@@ -130,6 +135,11 @@ fun runPathfinding(infra: FullInfra, request: PathfindingBlockRequest): Pathfind
         targets.add(
             ExplorerStep(
                 allStarts,
+                opIds =
+                    chunkLocations
+                        .flatten()
+                        .flatMap { infra.rawInfra.getChunkLocationOperationalPoints(it) }
+                        .toSet(),
                 duration = if (canBacktrack) 0.0 else null,
                 canBacktrack = canBacktrack,
                 inputStepIndex = stepIndex,

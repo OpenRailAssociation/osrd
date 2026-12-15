@@ -201,6 +201,7 @@ data class ExplorerStep(
             setOf(StepType.INPUT_STOP)
         } else setOf(StepType.INPUT_WAYPOINT),
     val inputStepIndex: Int? = null,
+    val opIds: Set<String> = setOf(),
 ) {
     val isStop: Boolean
         get() = stepTypes.any { it.isStop }
@@ -215,8 +216,6 @@ data class ExplorerStep(
     }
 
     fun mergeExplorerStep(other: ExplorerStep): ExplorerStep {
-        if (inputStepIndex != null && other.inputStepIndex != null)
-            assert(inputStepIndex == other.inputStepIndex)
         val priorityStep =
             listOf(this, other).minBy { it.stepTypes.minBy { stepType -> stepType.priority } }
         return ExplorerStep(
@@ -226,6 +225,7 @@ data class ExplorerStep(
             priorityStep.plannedTimingData,
             stepTypes + other.stepTypes,
             priorityStep.inputStepIndex,
+            opIds + other.opIds,
         )
     }
 }
