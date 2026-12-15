@@ -1,7 +1,7 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-import { useDebounce, useDebouncedEffect, useDebouncedFunc } from '../useDebounce';
+import { useDebounce, useDebouncedEffect } from '../useDebounce';
 
 describe('useDebounce', () => {
   beforeEach(() => {
@@ -52,65 +52,6 @@ describe('useDebounce', () => {
     });
 
     expect(result.current).toBe('Hello');
-  });
-});
-
-describe('useDebouncedFunc', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it('should debounce function', () => {
-    const mockFunc = vi.fn();
-    const { rerender } = renderHook((value) => useDebouncedFunc<string>(value, 500, mockFunc), {
-      initialProps: 'Hello',
-    });
-
-    expect(mockFunc).not.toHaveBeenCalled();
-
-    rerender('Hello, World!');
-
-    expect(mockFunc).not.toHaveBeenCalled();
-
-    act(() => {
-      vi.advanceTimersByTime(500);
-    });
-
-    expect(mockFunc).toHaveBeenLastCalledWith('Hello, World!');
-
-    rerender('Hello, World! Again!');
-
-    act(() => {
-      vi.advanceTimersByTime(500);
-    });
-
-    expect(mockFunc).toHaveBeenLastCalledWith('Hello, World! Again!');
-  });
-
-  it('should clear timeout on unmount', () => {
-    const mockFunc = vi.fn();
-    const { rerender, unmount } = renderHook(
-      (value) => useDebouncedFunc<string>(value, 500, mockFunc),
-      {
-        initialProps: 'Hello',
-      }
-    );
-
-    expect(mockFunc).not.toHaveBeenCalled();
-
-    rerender('Hello, World!');
-
-    unmount();
-
-    act(() => {
-      vi.advanceTimersByTime(500);
-    });
-
-    expect(mockFunc).not.toHaveBeenCalled();
   });
 });
 
