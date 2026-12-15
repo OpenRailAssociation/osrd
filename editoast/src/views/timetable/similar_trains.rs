@@ -14,11 +14,6 @@
 //!
 //! The result is a list of similar train segments with their train ids and start times.
 
-mod graph;
-mod new_train;
-mod past_train;
-pub mod trains_traffic;
-
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::ops::Deref as _;
@@ -28,29 +23,26 @@ use authz::Role;
 use axum::Json;
 use axum::extract::State;
 use database::DbConnection;
-use derive_more::Deref;
-use derive_more::Display;
 use derive_more::From;
 use editoast_derive::ViewError;
 use jiff::Timestamp;
 use serde::Deserialize;
 use serde::Serialize;
+use similar_trains::OperationalPoint;
+use similar_trains::graph;
+use similar_trains::graph::AdvancementError;
+use similar_trains::graph::AdvancementErrorKind;
+use similar_trains::new_train;
+use similar_trains::new_train::InvalidTrain;
+use similar_trains::past_train;
 use utoipa::ToSchema;
 
 use crate::views::DatabaseError;
 use crate::views::server::SPEED_LIMIT_TAGS;
-use crate::views::timetable::similar_trains::graph::AdvancementError;
-use crate::views::timetable::similar_trains::graph::AdvancementErrorKind;
-use crate::views::timetable::similar_trains::new_train::InvalidTrain;
-use crate::views::timetable::similar_trains::past_train::PastTrain;
 use models::prelude::*;
 use models::rolling_stock::RollingStock;
 
 use super::AppState;
-
-// Simulation layer struct, not a view struct, to move in some mod.rs when the simulation crate will be there
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Display, Deref)]
-pub struct OperationalPoint(pub Arc<str>);
 
 #[derive(Debug, Deserialize, ToSchema)]
 #[cfg_attr(test, derive(Serialize, PartialEq))]
@@ -438,12 +430,13 @@ mod tests {
     use jiff::SignedDuration;
     use pretty_assertions::assert_eq;
     use rstest::rstest;
+    use similar_trains::past_train::PastTrain;
+    use similar_trains::trains_traffic::TrainTraffic;
     use uuid::Uuid;
 
     use crate::fixtures::create_fast_rolling_stock;
     use crate::views::test_app::TestApp;
     use crate::views::test_app::test_app;
-    use crate::views::timetable::similar_trains::trains_traffic::TrainTraffic;
 
     use super::*;
 

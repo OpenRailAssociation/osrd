@@ -1,13 +1,13 @@
-use crate::views::timetable::similar_trains::OperationalPoint;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::collections::VecDeque;
 
 use itertools::Itertools as _;
 
-use crate::views::timetable::similar_trains::new_train;
-use crate::views::timetable::similar_trains::new_train::Segment;
-use crate::views::timetable::similar_trains::past_train;
+use crate::OperationalPoint;
+use crate::new_train;
+use crate::new_train::Segment;
+use crate::past_train;
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub struct Waypoint {
