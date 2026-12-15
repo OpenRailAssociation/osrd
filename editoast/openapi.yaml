@@ -16569,7 +16569,6 @@ components:
       - infra_id
       - timetable_ids
       - start_ms
-      - start_tolerance
       - origin
       - destination
       - transfer_ms
@@ -16589,20 +16588,7 @@ components:
         start_ms:
           type: integer
           format: int32
-          description: |-
-            Amount of milliseconds from 1970-01-01 00:00:00 UTC to the center of the start window.
-
-            The start window is defined as the time between
-            `start_sec - start_tolerance` and `start_sec + start_tolerance`.
-          minimum: 0
-        start_tolerance:
-          type: integer
-          format: int32
-          description: |-
-            Half the time of the start window in milliseconds.
-
-            The start window is defined as the time between
-            `start_sec - start_tolerance` and `start_sec + start_tolerance`.
+          description: Desired departure time in milliseconds from 1970-01-01 00:00:00 UTC.
           minimum: 0
         timetable_ids:
           type: array

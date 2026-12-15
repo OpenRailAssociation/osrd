@@ -144,7 +144,6 @@ pub struct JourneyListParams {
     pub trip_count: usize,
     pub connections: Vec<Connection>,
     pub start_ms: u32,
-    pub start_tolerance: u32,
     pub start: Vec<StopId>,
     pub end: Vec<StopId>,
     pub transfer_ms: u32,
@@ -164,8 +163,6 @@ pub struct JourneyListParams {
 /// - All connections' `departure`s and `arrival`s must be strictly lower than [`JourneyListParams::stop_count`]
 ///
 /// See asserts below for more pre-conditions.
-///
-/// NB: a journey can come back to a starting stop to take a train that was leaving outside of the start window.
 pub fn journey_list(p: JourneyListParams) -> Vec<Vec<Leg>> {
     assert!(p.start.iter().all(|&s| s < p.stop_count));
     assert!(p.end.iter().all(|&e| e < p.stop_count));
@@ -240,7 +237,7 @@ pub fn journey_list(p: JourneyListParams) -> Vec<Vec<Leg>> {
 }
 
 /// Scans every connection and returns the profiles of each stop, indexed by stop id,
-/// along with the merged profiles of all the starting stops that are in the start window.
+/// along with the merged profiles of all the starting stops.
 ///
 /// Profiles are ordered by decreasing `departure_ms`.
 /// They are also ordered by decreasing first criterion (`arrival_ms` or `leg_count`),
@@ -291,9 +288,7 @@ fn scan_connections(
             arrival_ms: arrival.arrival_ms,
         };
 
-        if p.start.contains(&connection.departure)
-            && u32::abs_diff(connection.departure_ms, p.start_ms) <= p.start_tolerance
-        {
+        if p.start.contains(&connection.departure) {
             insert_profile(&mut start_profiles, candidate, order_criterion);
         }
 

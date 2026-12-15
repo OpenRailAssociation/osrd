@@ -5173,16 +5173,8 @@ export type JourneySearchQuery = {
   /** If true, the search is made on the entire origin and destination stations:
     all the op sharing the country code + main code with the given ones are considered. */
   search_whole_stations?: boolean;
-  /** Amount of milliseconds from 1970-01-01 00:00:00 UTC to the center of the start window.
-    
-    The start window is defined as the time between
-    `start_sec - start_tolerance` and `start_sec + start_tolerance`. */
+  /** Desired departure time in milliseconds from 1970-01-01 00:00:00 UTC. */
   start_ms: number;
-  /** Half the time of the start window in milliseconds.
-    
-    The start window is defined as the time between
-    `start_sec - start_tolerance` and `start_sec + start_tolerance`. */
-  start_tolerance: number;
   /** Until daily patterns are supported, timetables must be calendar anchored on 1970-01-01 UTC. */
   timetable_ids: number[];
   /** Constant time for a transfer/footpath in the same stop in milliseconds.
