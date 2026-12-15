@@ -877,7 +877,7 @@
   "timeStopTable": {
     "calculatedArrivalTime": "calculated arrival time",
     "calculatedBaseArrival": "calculated base arrival",
-    "calculatedDepartureTime": "calculated departure time",
+    "calculatedDepartureTime": "calculated depart. time",
     "calculatedPosition": "calculated distance",
     "clearRequestedArrivalTime": "Clear the requested arrival time",
     "clearRequestedBaseArrival": "Clear requested base arrival",
