@@ -37,11 +37,9 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
   const { t } = useTranslation('operational-studies', { keyPrefix: 'manageTrainSchedule' });
 
   const [searchResults, setSearchResults] = useState<SearchResultItemOperationalPoint[]>([]);
-  const [searchState, setSearch] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const debouncedSearchTerm = useDebounce(searchState, 300);
-  const debouncedInputText = useDebounce(inputText.trimEnd(), 500);
+  const debouncedInputText = useDebounce(inputText.trimEnd(), 300);
 
   const sortedSearchResults = [...searchResults].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -50,15 +48,11 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
     setInputText(trimmedTextStart);
     if (isCursorSurroundedBySpace(text, newCursorPosition)) {
       setSearchResults([]);
-      setSearch('');
-    } else {
-      const currentWord = findCurrentWord(trimmedTextStart, newCursorPosition);
-      setSearch(currentWord || '');
     }
   };
 
-  const searchOperationalPoints = async () => {
-    const searchQuery = ['or', ['search', ['name'], debouncedSearchTerm]];
+  const searchOperationalPoints = async (searchTerm: string) => {
+    const searchQuery = ['or', ['search', ['name'], searchTerm]];
 
     const payload: SearchPayload = {
       object: 'operationalpoint',
@@ -147,7 +141,6 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
 
       onSubmit(pathSteps);
       setInputText('');
-      setSearch('');
     }
   };
 
@@ -156,7 +149,6 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
     const newText = replaceCurrentWord(inputText, cursorPosition, result);
 
     setInputText(newText);
-    setSearch('');
 
     setTimeout(() => {
       if (inputRef.current) {
@@ -169,15 +161,14 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
   };
 
   useEffect(() => {
-    if (debouncedSearchTerm) {
-      void searchOperationalPoints();
+    const cursorPosition = inputRef.current?.selectionStart ?? 0;
+    const currentWord = findCurrentWord(debouncedInputText, cursorPosition);
+    if (currentWord) {
+      void searchOperationalPoints(currentWord);
     } else if (searchResults.length) {
       setSearchResults([]);
     }
-    /* eslint-disable-next-line react-hooks/exhaustive-deps */
-  }, [debouncedSearchTerm, inputText]);
 
-  useEffect(() => {
     if (debouncedInputText !== '') {
       void getOpNames();
     } else {
