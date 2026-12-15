@@ -8,23 +8,23 @@ use crate::views::timetable::similar_trains::new_train::Segment;
 
 use super::graph;
 
-pub(super) type Id = usize;
+pub type Id = usize;
 
 #[derive(Clone, Debug)]
-pub(super) struct PastTrain {
+pub struct PastTrain {
     id: Id,
     path: Vec<graph::Waypoint>,
 }
 
 impl PastTrain {
-    pub(super) fn new(id: Id, path: impl IntoIterator<Item = graph::Waypoint>) -> Self {
+    pub fn new(id: Id, path: impl IntoIterator<Item = graph::Waypoint>) -> Self {
         Self {
             id,
             path: path.into_iter().collect(),
         }
     }
 
-    pub(super) fn id(&self) -> Id {
+    pub fn id(&self) -> Id {
         self.id
     }
 
@@ -38,7 +38,7 @@ impl PastTrain {
             .position(|graph::Waypoint { op, .. }| op == waypoint_op)
     }
 
-    pub(super) fn clamp_path(&self, segment: &Segment) -> Option<&[graph::Waypoint]> {
+    pub fn clamp_path(&self, segment: &Segment) -> Option<&[graph::Waypoint]> {
         let start = self.rank(&segment.begin().op);
         let end = self.rank(&segment.end().op);
 
@@ -59,7 +59,7 @@ impl PastTrain {
 }
 
 #[derive(Debug, Default)]
-pub(super) struct Pool {
+pub struct Pool {
     trains: Vec<PastTrain>,
     segment_index: HashMap<(OperationalPoint, OperationalPoint), HashSet<usize>>,
 }
@@ -69,7 +69,7 @@ impl Pool {
         Self::default()
     }
 
-    pub(super) fn trains_in_segment(&self, segment: &Segment) -> impl Iterator<Item = &PastTrain> {
+    pub fn trains_in_segment(&self, segment: &Segment) -> impl Iterator<Item = &PastTrain> {
         let key = (segment.begin().op.clone(), segment.end().op.clone());
         self.segment_index
             .get(&key)

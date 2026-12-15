@@ -14,11 +14,11 @@ use super::graph;
 
 #[derive(Clone, Debug)]
 pub struct TrainTraffic {
-    pub(super) name: String,
-    pub(super) start_time: Timestamp,
-    pub(super) rolling_stock: String,
-    pub(super) speed_limit_tag: String,
-    pub(super) train: PastTrain,
+    pub name: String,
+    pub start_time: Timestamp,
+    pub rolling_stock: String,
+    pub speed_limit_tag: String,
+    pub train: PastTrain,
 }
 
 #[derive(Debug, Deserialize, Clone, Hash, PartialEq, Eq)]
@@ -155,7 +155,7 @@ impl TrainsTrafficPool {
     }
 
     /// Find in the traffic a composition of trains that match the given train itinerary
-    pub(super) fn find_compatible_trains(
+    pub fn find_compatible_trains(
         &self,
         rolling_stock: Option<String>,
         speed_limit_tag: Option<String>,

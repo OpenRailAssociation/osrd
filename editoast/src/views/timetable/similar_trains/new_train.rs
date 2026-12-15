@@ -7,8 +7,8 @@ use super::OperationalPoint;
 
 #[derive(Debug, Clone)]
 #[cfg_attr(test, derive(PartialEq, Eq))]
-pub(super) struct Waypoint {
-    pub(super) op: OperationalPoint,
+pub struct Waypoint {
+    pub op: OperationalPoint,
     kind: Kind,
 }
 
@@ -20,14 +20,14 @@ pub(super) enum Kind {
 }
 
 impl Waypoint {
-    pub(super) fn passing_by(op: Arc<str>) -> Self {
+    pub fn passing_by(op: Arc<str>) -> Self {
         Self {
             op: OperationalPoint(op),
             kind: Kind::PassingBy,
         }
     }
 
-    pub(super) fn stop(op: Arc<str>) -> Self {
+    pub fn stop(op: Arc<str>) -> Self {
         Self {
             op: OperationalPoint(op),
             kind: Kind::Stop,
@@ -36,12 +36,12 @@ impl Waypoint {
 }
 
 #[derive(Debug)]
-pub(super) struct NewTrain {
+pub struct NewTrain {
     waypoints: Vec<Waypoint>,
 }
 
 #[derive(Debug, thiserror::Error)]
-pub(in crate::views) enum InvalidTrain {
+pub enum InvalidTrain {
     #[error("Not enough waypoints to create a train — at least two are required")]
     NotEnoughWaypoints,
     #[error("First provided waypoint is not a stop")]
@@ -51,7 +51,7 @@ pub(in crate::views) enum InvalidTrain {
 }
 
 impl NewTrain {
-    pub(super) fn new(waypoints: impl IntoIterator<Item = Waypoint>) -> Result<Self, InvalidTrain> {
+    pub fn new(waypoints: impl IntoIterator<Item = Waypoint>) -> Result<Self, InvalidTrain> {
         let waypoints = waypoints.into_iter().collect_vec();
         if waypoints.len() < 2 {
             return Err(InvalidTrain::NotEnoughWaypoints);
@@ -72,14 +72,14 @@ impl NewTrain {
             .filter(|w| matches!(w.kind, Kind::Stop))
     }
 
-    pub(super) fn segment_endpoints(&self) -> impl Iterator<Item = (&Waypoint, &Waypoint)> {
+    pub fn segment_endpoints(&self) -> impl Iterator<Item = (&Waypoint, &Waypoint)> {
         self.stops().tuple_windows()
     }
 
     /// Splits the schedule waypoints into segments between each stops
     ///
     /// The stop waypoint at the end of one segment is included in the next segment.
-    pub(super) fn into_segments(self) -> Vec<Segment> {
+    pub fn into_segments(self) -> Vec<Segment> {
         let Self { waypoints } = self;
 
         let mut segments = Vec::<VecDeque<Waypoint>>::new();
@@ -103,28 +103,28 @@ impl NewTrain {
         segments.into_iter().map(Segment::from_path).collect()
     }
 
-    pub(super) fn begin(&self) -> &Waypoint {
+    pub fn begin(&self) -> &Waypoint {
         self.waypoints.first().unwrap()
     }
 
-    pub(super) fn end(&self) -> &Waypoint {
+    pub fn end(&self) -> &Waypoint {
         self.waypoints.last().unwrap()
     }
 }
 
 #[derive(Debug, Clone)]
-pub(super) struct Segment {
+pub struct Segment {
     begin: Waypoint,
     passing_by: VecDeque<Waypoint>,
     end: Waypoint,
 }
 
 impl Segment {
-    pub(super) fn begin(&self) -> &Waypoint {
+    pub fn begin(&self) -> &Waypoint {
         &self.begin
     }
 
-    pub(super) fn end(&self) -> &Waypoint {
+    pub fn end(&self) -> &Waypoint {
         &self.end
     }
 
