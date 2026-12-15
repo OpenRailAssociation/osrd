@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import { Rocket } from '@osrd-project/ui-icons';
 import cx from 'classnames';
@@ -13,7 +13,7 @@ import type {
 import { osrdEditoastApi } from 'common/api/osrdEditoastApi';
 import { useInfraID } from 'common/osrdContext';
 import type { PathStep } from 'reducers/osrdconf/types';
-import { useDebounce } from 'utils/hooks/useDebounce';
+import { useDebouncedEffect } from 'utils/hooks/useDebounce';
 import {
   isCursorSurroundedBySpace,
   findCurrentWord,
@@ -39,8 +39,6 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
   const [searchResults, setSearchResults] = useState<SearchResultItemOperationalPoint[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const debouncedInputText = useDebounce(inputText.trimEnd(), 300);
-
   const handleInput = (text: string, newCursorPosition: number) => {
     const trimmedTextStart = text.trimStart();
     setInputText(trimmedTextStart);
@@ -49,7 +47,13 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
     }
   };
 
-  const searchOperationalPoints = async (searchTerm: string) => {
+  const searchOperationalPoints = async (
+    searchTerm: string
+  ): Promise<SearchResultItemOperationalPoint[]> => {
+    if (searchTerm === '') {
+      return [];
+    }
+
     const searchQuery = ['or', ['search', ['name'], searchTerm]];
 
     const payload: SearchPayload = {
@@ -57,7 +61,7 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
       query: ['and', searchQuery, infraId !== undefined ? ['=', ['infra_id'], infraId] : true],
     };
 
-    await postSearch({
+    return await postSearch({
       searchPayload: payload,
       pageSize: 101,
     })
@@ -67,48 +71,46 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
           (result) => result.name && result.is_passenger_station
         );
         filteredResults.sort((a, b) => a.name.localeCompare(b.name));
-        setSearchResults(filteredResults);
+        return filteredResults;
       })
-      .catch(() => {
-        setSearchResults([]);
-      });
+      .catch(() => []);
   };
 
-  async function getOpNames() {
-    if (infraId !== undefined) {
-      const opMainCodes = inputText.toUpperCase().trimEnd().split(' ');
-      const constraint = opMainCodes.reduce(
-        (res, mainCode) => [...res, ['=', ['main_code'], mainCode]],
-        ['or'] as (string | SearchConstraintType)[]
-      );
-      const payload: PostSearchApiArg = {
-        searchPayload: {
-          object: 'operationalpoint',
-          query: [
-            'and',
-            constraint,
-            ['=', ['infra_id'], infraId],
-            ['=', ['is_passenger_station'], true],
-          ],
-        },
-        pageSize: 100,
-      };
-
-      const results = await postSearch(payload).unwrap();
-
-      const operationalPoints = [...results] as SearchResultItemOperationalPoint[];
-
-      // TODO: the cast into SearchResultItemOperationalPoint is suspicious, as it's missing mandatory fields
-      setOpList(
-        opMainCodes.map(
-          (mainCode) =>
-            operationalPoints.find((op) => op.main_code === mainCode) ||
-            ({
-              main_code: mainCode,
-            } as SearchResultItemOperationalPoint)
-        )
-      );
+  async function getOpNames(text: string): Promise<SearchResultItemOperationalPoint[]> {
+    if (!infraId) {
+      return [];
     }
+
+    const opMainCodes = text.toUpperCase().trimEnd().split(' ');
+    const constraint = opMainCodes.reduce(
+      (res, mainCode) => [...res, ['=', ['main_code'], mainCode]],
+      ['or'] as (string | SearchConstraintType)[]
+    );
+    const payload: PostSearchApiArg = {
+      searchPayload: {
+        object: 'operationalpoint',
+        query: [
+          'and',
+          constraint,
+          ['=', ['infra_id'], infraId],
+          ['=', ['is_passenger_station'], true],
+        ],
+      },
+      pageSize: 100,
+    };
+
+    const results = await postSearch(payload).unwrap();
+
+    const operationalPoints = [...results] as SearchResultItemOperationalPoint[];
+
+    // TODO: the cast into SearchResultItemOperationalPoint is suspicious, as it's missing mandatory fields
+    return opMainCodes.map(
+      (mainCode) =>
+        operationalPoints.find((op) => op.main_code === mainCode) ||
+        ({
+          main_code: mainCode,
+        } as SearchResultItemOperationalPoint)
+    );
   }
 
   const isInvalid = useMemo(() => opList.some((op) => !op.name && op.main_code !== ''), [opList]);
@@ -158,22 +160,29 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
     }, 0);
   };
 
-  useEffect(() => {
-    const cursorPosition = inputRef.current?.selectionStart ?? 0;
-    const currentWord = findCurrentWord(debouncedInputText, cursorPosition);
-    if (currentWord) {
-      void searchOperationalPoints(currentWord);
-    } else if (searchResults.length) {
-      setSearchResults([]);
-    }
+  useDebouncedEffect(
+    300,
+    () => {
+      const cursorPosition = inputRef.current?.selectionStart ?? 0;
+      const currentWord = findCurrentWord(inputText, cursorPosition) ?? '';
 
-    if (debouncedInputText !== '') {
-      void getOpNames();
-    } else {
-      setOpList([]);
-    }
-    /* eslint-disable-next-line react-hooks/exhaustive-deps */
-  }, [debouncedInputText]);
+      let cancelled = false;
+
+      void (async () => {
+        const newSearchResults = await searchOperationalPoints(currentWord);
+        if (!cancelled) setSearchResults(newSearchResults);
+      })();
+      void (async () => {
+        const newOpNames = await getOpNames(inputText);
+        if (!cancelled) setOpList(newOpNames);
+      })();
+
+      return () => {
+        cancelled = true;
+      };
+    },
+    [inputText]
+  );
 
   return (
     <div
