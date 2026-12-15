@@ -107,6 +107,7 @@ impl TrainsTrafficPool {
         }
     }
 
+    #[expect(clippy::len_without_is_empty, reason = "single-use collection")]
     pub fn len(&self) -> usize {
         self.trains_by_id.len()
     }
