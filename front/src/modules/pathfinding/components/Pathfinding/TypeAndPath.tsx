@@ -40,8 +40,7 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleInput = (text: string, newCursorPosition: number) => {
-    const trimmedTextStart = text.trimStart();
-    setInputText(trimmedTextStart);
+    setInputText(text);
     if (isCursorSurroundedBySpace(text, newCursorPosition)) {
       setSearchResults([]);
     }
@@ -83,7 +82,7 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
       return [];
     }
 
-    const opMainCodes = text.toUpperCase().trimEnd().split(' ');
+    const opMainCodes = text.toUpperCase().trim().split(' ');
     const constraint = opMainCodes.reduce(
       (res, mainCode) => [...res, ['=', ['main_code'], mainCode]],
       ['or'] as (string | SearchConstraintType)[]

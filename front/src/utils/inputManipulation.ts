@@ -6,9 +6,8 @@ export const isCursorSurroundedBySpace = (text: string, cursorPosition: number) 
   (text[cursorPosition - 1] === ' ' && text[cursorPosition].match(/\S/));
 
 export const findCurrentWord = (text: string, cursorPosition: number) => {
-  const trimmedTextStart = text.trimStart();
   let cumulativeLength = 0;
-  const words = trimmedTextStart.split(' ');
+  const words = text.split(' ');
 
   return words.find((word: string, index: number) => {
     cumulativeLength += word.length + (index < words.length - 1 ? 1 : 0);
