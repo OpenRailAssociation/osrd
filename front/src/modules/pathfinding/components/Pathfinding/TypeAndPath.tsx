@@ -17,7 +17,6 @@ import { useDebounce } from 'utils/hooks/useDebounce';
 import {
   isCursorSurroundedBySpace,
   findCurrentWord,
-  calculateAdjustedCursorPositionRem,
   replaceCurrentWord,
 } from 'utils/inputManipulation';
 
@@ -44,10 +43,7 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
   const debouncedSearchTerm = useDebounce(searchState, 300);
   const debouncedInputText = useDebounce(inputText.trimEnd(), 500);
 
-  const activeElement = document.activeElement as HTMLInputElement;
-  const cursorIndex = activeElement.selectionStart || 0;
   const sortedSearchResults = [...searchResults].sort((a, b) => a.name.localeCompare(b.name));
-  const [mainCodeCount, setMainCodeCount] = useState(0);
 
   const handleInput = (text: string, newCursorPosition: number) => {
     const trimmedTextStart = text.trimStart();
@@ -161,7 +157,6 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
 
     setInputText(newText);
     setSearch('');
-    setMainCodeCount((prev) => prev + 1);
 
     setTimeout(() => {
       if (inputRef.current) {
@@ -169,15 +164,6 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
         inputRef.current.focus();
         inputRef.current.selectionStart = newCursorPosition;
         inputRef.current.selectionEnd = newCursorPosition;
-        const adjustedCursorPositionRem = calculateAdjustedCursorPositionRem(
-          0,
-          mainCodeCount,
-          monospaceOneCharREMWidth
-        );
-        document.documentElement.style.setProperty(
-          '--cursor-position',
-          `${adjustedCursorPositionRem}rem`
-        );
       }
     }, 0);
   };
@@ -199,12 +185,6 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
     }
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [debouncedInputText]);
-
-  useEffect(() => {
-    const cursorPositionRem = (cursorIndex - searchState.length / 2) * 0.55;
-
-    document.documentElement.style.setProperty('--cursor-position', `${cursorPositionRem}rem`);
-  }, [cursorIndex, searchState]);
 
   const isSortedSearchResultsDisplayed = useMemo(() => {
     const mainCodes = debouncedInputText.split(' ');

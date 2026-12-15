@@ -16,14 +16,6 @@ export const findCurrentWord = (text: string, cursorPosition: number) => {
   });
 };
 
-export const calculateAdjustedCursorPositionRem = (
-  initialCursorPositionRem: number,
-  trigramCount: number,
-  monospaceOneCharREMWidth: number
-) =>
-  initialCursorPositionRem -
-  trigramCount * (3 * monospaceOneCharREMWidth + monospaceOneCharREMWidth);
-
 export const replaceCurrentWord = (
   inputText: string,
   cursorPosition: number,
