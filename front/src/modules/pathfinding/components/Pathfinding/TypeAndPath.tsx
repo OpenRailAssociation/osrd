@@ -54,11 +54,13 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
       return [];
     }
 
-    const searchQuery = ['or', ['search', ['name'], searchTerm]];
+    const searchQuery = ['search', ['name'], searchTerm];
+    const query =
+      infraId === undefined ? searchQuery : ['and', searchQuery, ['=', ['infra_id'], infraId]];
 
     const payload: SearchPayload = {
       object: 'operationalpoint',
-      query: ['and', searchQuery, infraId !== undefined ? ['=', ['infra_id'], infraId] : true],
+      query,
     };
 
     return await postSearch({
