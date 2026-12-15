@@ -234,8 +234,8 @@ pub mod tests {
 
     use super::TrainsTrafficPool;
 
-    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn load_traffic_file() {
+    #[test]
+    fn load_traffic_file() {
         let valid_traffic_date =
             Timestamp::from_str("2025-03-01T00:00:00Z").expect("Date should be valid");
 
