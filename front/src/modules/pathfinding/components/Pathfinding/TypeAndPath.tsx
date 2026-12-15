@@ -149,6 +149,7 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
     const newText = replaceCurrentWord(inputText, cursorPosition, result);
 
     setInputText(newText);
+    setSearchResults([]);
 
     setTimeout(() => {
       if (inputRef.current) {
@@ -176,12 +177,6 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
     }
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [debouncedInputText]);
-
-  const isSortedSearchResultsDisplayed = useMemo(() => {
-    const mainCodes = debouncedInputText.split(' ');
-    const opListFiltered = opList.filter((op) => op.name !== undefined);
-    return mainCodes.length !== opListFiltered.length;
-  }, [debouncedInputText, opList]);
 
   return (
     <div
@@ -221,7 +216,7 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
           </button>
         </div>
       </div>
-      {searchResults.length > 0 && isSortedSearchResultsDisplayed && (
+      {searchResults.length > 0 && (
         <div className="results-container">
           <div className="station-results p-2 quick-entry-visual">
             {sortedSearchResults.map((result) => (
