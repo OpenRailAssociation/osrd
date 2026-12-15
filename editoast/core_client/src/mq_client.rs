@@ -488,15 +488,17 @@ impl RabbitMQClient {
         let (tx, rx) = mpsc::unbounded_channel();
         channel_worker.register_response_tracker(correlation_id.clone(), tx);
 
+        let routing_key = if self.single_worker {
+            SINGLE_WORKER_KEY.into()
+        } else {
+            routing_key
+        };
+
         // Publish the message
         channel
             .basic_publish(
                 self.exchange.clone().into(),
-                if self.single_worker {
-                    SINGLE_WORKER_KEY.into()
-                } else {
-                    routing_key.into()
-                },
+                routing_key.clone().into(),
                 options,
                 serialized_payload,
                 properties,
@@ -508,6 +510,24 @@ impl RabbitMQClient {
         drop(channel_worker);
 
         let mut finished = false;
+        let mut guard = scopeguard::guard(true, move |cancelled| {
+            if cancelled {
+                tokio::spawn(async move {
+                    let payload = correlation_id.as_bytes(); // TODO: use a real message format
+
+                    channel
+                        .basic_publish(
+                            "core-broadcast-xchg".into(),
+                            routing_key.into(),
+                            BasicPublishOptions::default(),
+                            payload,
+                            BasicProperties::default(),
+                        )
+                        .await
+                        .unwrap();
+                });
+            }
+        });
 
         let stream = tokio_stream::wrappers::UnboundedReceiverStream::new(rx)
             .timeout(timeout)
@@ -540,6 +560,10 @@ impl RabbitMQClient {
                     return None;
                 }
                 finished = final_message;
+                if final_message {
+                    *guard = false; // Mark the guard as not cancelled since we returned the final message
+                }
+
                 Some(payload)
             });
 

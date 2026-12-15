@@ -967,6 +967,7 @@ dependencies = [
  "ordered-float",
  "pretty_assertions",
  "schemas",
+ "scopeguard",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
