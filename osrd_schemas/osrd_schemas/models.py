@@ -5681,17 +5681,7 @@ class JourneySearchQuery(BaseModel):
     """
     start_ms: Annotated[StrictInt, Field(ge=0)]
     """
-    Amount of milliseconds from 1970-01-01 00:00:00 UTC to the center of the start window.
-
-    The start window is defined as the time between
-    `start_sec - start_tolerance` and `start_sec + start_tolerance`.
-    """
-    start_tolerance: Annotated[StrictInt, Field(ge=0)]
-    """
-    Half the time of the start window in milliseconds.
-
-    The start window is defined as the time between
-    `start_sec - start_tolerance` and `start_sec + start_tolerance`.
+    Desired departure time in milliseconds from 1970-01-01 00:00:00 UTC.
     """
     timetable_ids: list[StrictInt]
     """

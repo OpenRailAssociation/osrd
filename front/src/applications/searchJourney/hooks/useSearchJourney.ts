@@ -22,8 +22,7 @@ export const SEARCH_JOURNEY_REQUEST_STATUS = Object.freeze({
   canceled: 'CANCELED',
 });
 
-// Fixed for now, per the implementation plan (no UI to configure them yet).
-const START_TOLERANCE_MS = 3600000;
+// Fixed for now, per the implementation plan (no UI to configure it yet).
 const TRANSFER_MS = 0;
 
 /**
@@ -76,7 +75,6 @@ export default function useSearchJourney() {
           },
           search_whole_stations: searchWholeStations,
           start_ms: new Duration(startTime).ms,
-          start_tolerance: START_TOLERANCE_MS,
           transfer_ms: TRANSFER_MS,
         },
       });
