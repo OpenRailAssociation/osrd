@@ -41,8 +41,6 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
 
   const debouncedInputText = useDebounce(inputText.trimEnd(), 300);
 
-  const sortedSearchResults = [...searchResults].sort((a, b) => a.name.localeCompare(b.name));
-
   const handleInput = (text: string, newCursorPosition: number) => {
     const trimmedTextStart = text.trimStart();
     setInputText(trimmedTextStart);
@@ -65,12 +63,11 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
     })
       .unwrap()
       .then((results) => {
-        const filteredResults = results.filter((result) => {
-          const searchResult = result as SearchResultItemOperationalPoint;
-          // We need to ensure the name is not null since we sort the results depending on it.
-          return searchResult.name && searchResult.is_passenger_station;
-        });
-        setSearchResults(filteredResults as SearchResultItemOperationalPoint[]);
+        const filteredResults = (results as SearchResultItemOperationalPoint[]).filter(
+          (result) => result.name && result.is_passenger_station
+        );
+        filteredResults.sort((a, b) => a.name.localeCompare(b.name));
+        setSearchResults(filteredResults);
       })
       .catch(() => {
         setSearchResults([]);
@@ -219,7 +216,7 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
       {searchResults.length > 0 && (
         <div className="results-container">
           <div className="station-results p-2 quick-entry-visual">
-            {sortedSearchResults.map((result) => (
+            {searchResults.map((result) => (
               <button
                 id={`main-code-button-${result.name}`}
                 type="button"
@@ -232,7 +229,7 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
                 <span className="op-suggestion-name">{result.name}</span>
               </button>
             ))}
-            {sortedSearchResults.length > 8 && (
+            {searchResults.length > 8 && (
               <div className="ellipsis-placeholder" title={t('refineSearchForMoreResults')}>
                 ...
               </div>
