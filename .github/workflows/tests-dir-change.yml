@@ -25,6 +25,7 @@ jobs:
         if: steps.find-comment.outputs.comment-id == ''
         uses: peter-evans/create-or-update-comment@v5.0.0
         with:
+          comment-id: ${{ steps.find-comment.outputs.comment-id }}
           issue-number: ${{ github.event.pull_request.number }}
           body: |
             ## :mag: /tests changes
