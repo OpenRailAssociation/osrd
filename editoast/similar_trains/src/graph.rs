@@ -141,13 +141,17 @@ pub struct MatchingState {
     skipped: Option<new_train::Waypoint>,
 }
 
+#[derive(Debug, thiserror::Error)]
+#[error("at least two waypoints are required")]
+pub struct NotEnoughWaypoints;
+
 impl MatchingState {
-    pub fn try_new(segment: Segment, graph: Graph) -> Result<Self, ()> {
+    pub fn try_new(segment: Segment, graph: Graph) -> Result<Self, NotEnoughWaypoints> {
         let mut path = segment.into_path();
-        let current_waypoint = path.pop_front().ok_or(())?;
+        let current_waypoint = path.pop_front().ok_or(NotEnoughWaypoints)?;
         let trains = graph
             .get_node(&current_waypoint.op)
-            .ok_or(())?
+            .ok_or(NotEnoughWaypoints)?
             .trains
             .clone();
 
