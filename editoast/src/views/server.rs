@@ -1,7 +1,9 @@
+mod feature_flags;
 pub mod middlewares;
 mod openapi;
 pub mod router;
 
+pub(in crate::views) use feature_flags::FeatureFlag;
 pub use openapi::OpenApiRoot;
 
 use std::env;
