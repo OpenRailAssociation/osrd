@@ -45,20 +45,18 @@ pub async fn import_trains_traffic(
                         err
                     )
                 })?;
-            traffic
-                .add_train_traffic(TrainTraffic::new(
-                    index,
-                    json_train.train_name,
-                    json_train
-                        .date
-                        .to_zoned_datetime(TimeZone::UTC)
-                        .unwrap()
-                        .timestamp(),
-                    json_train.rolling_stock_name,
-                    json_train.speed_limit_tag,
-                    json_train.operational_points,
-                ))
-                .map_err(|err| anyhow::anyhow!("Failed to add train traffic: {}", err))?;
+            traffic.add_train_traffic(TrainTraffic::new(
+                index,
+                json_train.train_name,
+                json_train
+                    .date
+                    .to_zoned_datetime(TimeZone::UTC)
+                    .unwrap()
+                    .timestamp(),
+                json_train.rolling_stock_name,
+                json_train.speed_limit_tag,
+                json_train.operational_points,
+            ));
         }
     }
 

@@ -1,5 +1,3 @@
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-use crate::error::Result;
 use crate::views::timetable::similar_trains::OperationalPoint;
 use crate::views::timetable::similar_trains::PastTrain;
 use crate::views::timetable::similar_trains::past_train::Id;
@@ -119,8 +117,7 @@ impl TrainsTrafficPool {
     }
 
     /// Add a train traffic
-    #[expect(deprecated, reason = "ViewError migration is ongoing")]
-    pub fn add_train_traffic(&mut self, train_data: TrainTraffic) -> Result<()> {
+    pub fn add_train_traffic(&mut self, train_data: TrainTraffic) {
         // Only import train that have a valid start date
         if train_data.start_time > self.traffic_valid_from {
             // Index the train by its speed limit
@@ -155,8 +152,6 @@ impl TrainsTrafficPool {
             }
             self.trains_by_id.insert(train_data.id(), train_data);
         }
-
-        Ok(())
     }
 
     /// Find in the traffic a composition of trains that match the given train itinerary
@@ -263,36 +258,27 @@ pub mod tests {
                 stop: true,
             },
         ];
-        traffic
-            .add_train_traffic(TrainTraffic {
-                name: "TEST_123".to_string(),
-                start_time: Timestamp::from_str("2025-03-26T00:00:00Z")
-                    .expect("Date should be valid"),
-                rolling_stock: "RS_V1".to_string(),
-                speed_limit_tag: "MA100".to_string(),
-                train: PastTrain::new(0, operational_points.clone()),
-            })
-            .expect("Train TEST_123 should be imported");
-        traffic
-            .add_train_traffic(TrainTraffic {
-                name: "TEST_321".to_string(),
-                start_time: Timestamp::from_str("2025-07-14T00:00:00Z")
-                    .expect("Date should be valid"),
-                rolling_stock: "RS_V2".to_string(),
-                speed_limit_tag: "MA100".to_string(),
-                train: PastTrain::new(1, operational_points.clone()),
-            })
-            .expect("Train TEST_321 should be imported");
-        traffic
-            .add_train_traffic(TrainTraffic {
-                name: "OUTDATED".to_string(),
-                start_time: Timestamp::from_str("2025-02-01T00:00:00Z")
-                    .expect("Date should be valid"),
-                rolling_stock: "RS_V2".to_string(),
-                speed_limit_tag: "MA100".to_string(),
-                train: PastTrain::new(2, operational_points),
-            })
-            .expect("Train OUTDATED should be imported");
+        traffic.add_train_traffic(TrainTraffic {
+            name: "TEST_123".to_string(),
+            start_time: Timestamp::from_str("2025-03-26T00:00:00Z").expect("Date should be valid"),
+            rolling_stock: "RS_V1".to_string(),
+            speed_limit_tag: "MA100".to_string(),
+            train: PastTrain::new(0, operational_points.clone()),
+        });
+        traffic.add_train_traffic(TrainTraffic {
+            name: "TEST_321".to_string(),
+            start_time: Timestamp::from_str("2025-07-14T00:00:00Z").expect("Date should be valid"),
+            rolling_stock: "RS_V2".to_string(),
+            speed_limit_tag: "MA100".to_string(),
+            train: PastTrain::new(1, operational_points.clone()),
+        });
+        traffic.add_train_traffic(TrainTraffic {
+            name: "OUTDATED".to_string(),
+            start_time: Timestamp::from_str("2025-02-01T00:00:00Z").expect("Date should be valid"),
+            rolling_stock: "RS_V2".to_string(),
+            speed_limit_tag: "MA100".to_string(),
+            train: PastTrain::new(2, operational_points),
+        });
 
         // Checking that train traffic are loaded
         assert_eq!(traffic.len(), 2);

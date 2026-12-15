@@ -64,29 +64,6 @@ pub struct InternalError {
     pub message: String,
 }
 
-impl InternalError {
-    pub fn get_type(&self) -> &str {
-        &self.error_type
-    }
-
-    pub fn get_status(&self) -> StatusCode {
-        self.status
-    }
-
-    pub fn set_status(&mut self, status: StatusCode) {
-        self.status = status;
-    }
-
-    pub fn get_context(&self) -> &HashMap<String, Value> {
-        &self.context
-    }
-
-    pub fn with_context<S: AsRef<str>, V: Into<Value>>(mut self, key: S, value: V) -> Self {
-        self.context.insert(key.as_ref().into(), value.into());
-        self
-    }
-}
-
 impl Error for InternalError {}
 
 impl Display for InternalError {
