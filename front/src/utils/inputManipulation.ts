@@ -23,11 +23,11 @@ export const replaceCurrentWord = (
   let newCursorPosition;
 
   if (currentWord.length > 0) {
-    newText = `${inputText.substring(0, cursorPosition - currentWord.length)}${replacement}${inputText.substring(cursorPosition)}`;
-    newCursorPosition = cursorPosition - currentWord.length + replacement.length;
+    newText = `${inputText.substring(0, cursorPosition - currentWord.length)}${replacement} ${inputText.substring(cursorPosition)}`;
+    newCursorPosition = cursorPosition - currentWord.length + replacement.length + 1;
   } else {
-    newText = inputText;
-    newCursorPosition = inputText.length;
+    newText = inputText + ' ';
+    newCursorPosition = inputText.length + 1;
   }
 
   return [newText, newCursorPosition];
