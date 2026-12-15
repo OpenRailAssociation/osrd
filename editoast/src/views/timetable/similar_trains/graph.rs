@@ -10,9 +10,9 @@ use crate::views::timetable::similar_trains::new_train::Segment;
 use crate::views::timetable::similar_trains::past_train;
 
 #[derive(Clone, PartialEq, Eq, Hash)]
-pub(super) struct Waypoint {
-    pub(super) op: OperationalPoint,
-    pub(super) stop: bool,
+pub struct Waypoint {
+    pub op: OperationalPoint,
+    pub stop: bool,
 }
 
 impl std::fmt::Debug for Waypoint {
@@ -31,7 +31,7 @@ struct GraphNode {
 }
 
 #[derive(Debug, Default)]
-pub(super) struct Graph {
+pub struct Graph {
     graph: InnerGraph,
     ops_index: HashMap<OperationalPoint, NodeIndex>,
 }
@@ -62,11 +62,7 @@ impl Graph {
         }
     }
 
-    pub(super) fn push(
-        &mut self,
-        train_id: past_train::Id,
-        waypoints: impl Iterator<Item = Waypoint>,
-    ) {
+    pub fn push(&mut self, train_id: past_train::Id, waypoints: impl Iterator<Item = Waypoint>) {
         for (wp1, wp2) in waypoints.into_iter().tuple_windows() {
             let from = self.get_or_create_node(wp1, train_id);
             let to = self.get_or_create_node(wp2, train_id);
@@ -108,7 +104,7 @@ impl Graph {
     }
 
     #[cfg(debug_assertions)]
-    pub(super) fn to_dot(&self) -> String {
+    pub fn to_dot(&self) -> String {
         let pretty = self.graph.map(
             |_, GraphNode { waypoint, trains }| {
                 let mut train_ids = trains.iter().map(|id| id.to_string()).collect::<Vec<_>>();
@@ -136,17 +132,17 @@ enum TrainsOnPath<'a> {
 
 #[derive(educe::Educe)]
 #[educe(Debug)]
-pub(super) struct MatchingState {
+pub struct MatchingState {
     path: VecDeque<new_train::Waypoint>,
     #[educe(Debug = "ignore")]
     graph: Graph,
-    pub(super) correct_trains_so_far: HashSet<past_train::Id>,
+    pub correct_trains_so_far: HashSet<past_train::Id>,
     current_waypoint: new_train::Waypoint,
     skipped: Option<new_train::Waypoint>,
 }
 
 impl MatchingState {
-    pub(super) fn try_new(segment: Segment, graph: Graph) -> Result<Self, ()> {
+    pub fn try_new(segment: Segment, graph: Graph) -> Result<Self, ()> {
         let mut path = segment.into_path();
         let current_waypoint = path.pop_front().ok_or(())?;
         let trains = graph
@@ -165,7 +161,7 @@ impl MatchingState {
     }
 
     #[tracing::instrument(skip_all, err)]
-    pub(super) fn advance(mut self) -> Result<Self, AdvancementError> {
+    pub fn advance(mut self) -> Result<Self, AdvancementError> {
         let Some(target_waypoint) = self.path.pop_front() else {
             return Err(AdvancementError {
                 last_state: Box::new(self),
@@ -246,14 +242,14 @@ impl MatchingState {
 
 #[derive(derive_more::Display)]
 #[display("{error:?}")]
-pub(super) struct AdvancementError {
+pub struct AdvancementError {
     #[display(skip)]
-    pub(super) last_state: Box<MatchingState>,
-    pub(super) error: AdvancementErrorKind,
+    pub last_state: Box<MatchingState>,
+    pub error: AdvancementErrorKind,
 }
 
 #[derive(Debug)]
-pub(super) enum AdvancementErrorKind {
+pub enum AdvancementErrorKind {
     ReachedPathEnding,
     IrremediablyBlocked {
         current: new_train::Waypoint,

@@ -50,7 +50,7 @@ use super::AppState;
 
 // Simulation layer struct, not a view struct, to move in some mod.rs when the simulation crate will be there
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Display, Deref)]
-struct OperationalPoint(Arc<str>);
+pub struct OperationalPoint(pub Arc<str>);
 
 #[derive(Debug, Deserialize, ToSchema)]
 #[cfg_attr(test, derive(Serialize, PartialEq))]
