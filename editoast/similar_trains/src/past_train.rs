@@ -3,10 +3,9 @@ use std::collections::HashSet;
 
 use itertools::Itertools as _;
 
-use crate::views::timetable::similar_trains::OperationalPoint;
-use crate::views::timetable::similar_trains::new_train::Segment;
-
-use super::graph;
+use crate::OperationalPoint;
+use crate::graph;
+use crate::new_train::Segment;
 
 pub type Id = usize;
 

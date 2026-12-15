@@ -1,9 +1,9 @@
-use crate::views::timetable::similar_trains::trains_traffic::TrainOperationalPoint;
-use crate::views::timetable::similar_trains::trains_traffic::TrainTraffic;
-use crate::views::timetable::similar_trains::trains_traffic::TrainsTrafficPool;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use serde::Deserialize;
+use similar_trains::trains_traffic::TrainOperationalPoint;
+use similar_trains::trains_traffic::TrainTraffic;
+use similar_trains::trains_traffic::TrainsTrafficPool;
 use std::fs::File;
 use std::io::BufRead as _;
 use std::io::BufReader;
@@ -76,10 +76,10 @@ pub mod tests {
     use std::sync::Arc;
 
     use jiff::Timestamp;
+    use similar_trains::trains_traffic::TrainsTrafficPool;
     use tokio::sync::RwLock;
 
     use crate::client::trains_traffic::import_trains_traffic;
-    use crate::views::timetable::similar_trains::trains_traffic::TrainsTrafficPool;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn load_traffic_file() {

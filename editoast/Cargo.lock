@@ -1511,7 +1511,6 @@ dependencies = [
  "opentelemetry_sdk",
  "ordered-float",
  "pathfinding",
- "petgraph",
  "phf 0.14.0",
  "postgis_diesel",
  "pretty_assertions",
@@ -1527,6 +1526,7 @@ dependencies = [
  "serde_norway",
  "serde_with",
  "sha1 0.11.0",
+ "similar_trains",
  "strum",
  "tempfile",
  "thiserror 2.0.21",
@@ -4973,6 +4973,20 @@ name = "similar"
 version = "2.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bbbb5d9659141646ae647b42fe094daf6c6192d1620870b449d9557f748b2daa"
+
+[[package]]
+name = "similar_trains"
+version = "0.1.0"
+dependencies = [
+ "derive_more",
+ "educe 0.8.2",
+ "itertools 0.15.0",
+ "jiff",
+ "petgraph",
+ "serde",
+ "thiserror 2.0.21",
+ "tracing",
+]
 
 [[package]]
 name = "siphasher"

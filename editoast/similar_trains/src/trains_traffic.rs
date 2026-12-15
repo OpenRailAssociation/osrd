@@ -1,16 +1,16 @@
-use crate::views::timetable::similar_trains::OperationalPoint;
-use crate::views::timetable::similar_trains::PastTrain;
-use crate::views::timetable::similar_trains::past_train::Id;
+use std::collections::HashMap;
+use std::collections::HashSet;
+use std::sync::Arc;
 
 use itertools::Itertools as _;
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use serde::Deserialize;
-use std::collections::HashMap;
-use std::collections::HashSet;
-use std::sync::Arc;
 
-use super::graph;
+use crate::OperationalPoint;
+use crate::graph;
+use crate::past_train::Id;
+use crate::past_train::PastTrain;
 
 #[derive(Clone, Debug)]
 pub struct TrainTraffic {
@@ -226,13 +226,12 @@ pub mod tests {
     use jiff::Timestamp;
     use std::str::FromStr as _;
 
-    use super::graph;
-    use crate::views::timetable::similar_trains::OperationalPoint;
-    use crate::views::timetable::similar_trains::PastTrain;
-    use crate::views::timetable::similar_trains::trains_traffic::Segment;
-    use crate::views::timetable::similar_trains::trains_traffic::TrainTraffic;
-
+    use super::Segment;
+    use super::TrainTraffic;
     use super::TrainsTrafficPool;
+    use crate::OperationalPoint;
+    use crate::graph;
+    use crate::past_train::PastTrain;
 
     #[test]
     fn load_traffic_file() {

@@ -23,6 +23,7 @@ members = [
   "profile_connection_scan",
   "schemas",
   "search",
+  "similar_trains",
 ]
 
 [workspace.lints.rust]
@@ -259,7 +260,6 @@ opentelemetry-otlp.workspace = true
 opentelemetry_sdk.workspace = true
 ordered-float.workspace = true
 pathfinding = "4.14.0"
-petgraph = "0.8.2"
 phf.workspace = true
 postgis_diesel.workspace = true
 profile_connection_scan = { path = "./profile_connection_scan" }
@@ -272,6 +272,7 @@ serde_json.workspace = true
 serde_norway.workspace = true
 serde_with.workspace = true
 sha1.workspace = true
+similar_trains = { path = "./similar_trains" }
 strum.workspace = true
 thiserror.workspace = true
 tokio.workspace = true

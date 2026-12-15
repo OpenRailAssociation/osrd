@@ -39,13 +39,13 @@ use opentelemetry_sdk::error::OTelSdkResult;
 use opentelemetry_sdk::trace::SpanData;
 use opentelemetry_sdk::trace::SpanExporter;
 use serde::de::DeserializeOwned;
+use similar_trains::trains_traffic::TrainTraffic;
+use similar_trains::trains_traffic::TrainsTrafficPool;
 use tower_http::trace::TraceLayer;
 use url::Url;
 
 use crate::AppState;
 use crate::views::service_router;
-use crate::views::timetable::similar_trains::trains_traffic::TrainTraffic;
-use crate::views::timetable::similar_trains::trains_traffic::TrainsTrafficPool;
 use authz::authorizers::SystemAuthorizer;
 use fga::client::DEFAULT_OPENFGA_MAX_CHECKS_PER_BATCH_CHECK;
 use fga::client::DEFAULT_OPENFGA_MAX_TUPLES_PER_WRITE;

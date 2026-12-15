@@ -22,6 +22,7 @@ use database::DbConnectionPool;
 use fga::client::Limits;
 use object_store::aws::AmazonS3;
 use object_store::aws::AmazonS3Builder;
+use similar_trains::trains_traffic::TrainsTrafficPool;
 use tokio::sync::RwLock;
 use tower::Layer as _;
 use tower_http::compression::CompressionLayer;
@@ -38,7 +39,6 @@ use tracing::warn;
 use url::Url;
 
 use crate::views::service_router;
-use crate::views::timetable;
 use infra_cache::InfraCache;
 
 // Defines
@@ -93,7 +93,7 @@ pub struct ServerConfig {
     pub dynamic_assets_path: PathBuf,
     pub app_version: Option<String>,
     pub s3_config: Option<S3Config>,
-    pub trains_traffic: Arc<RwLock<timetable::similar_trains::trains_traffic::TrainsTrafficPool>>,
+    pub trains_traffic: Arc<RwLock<TrainsTrafficPool>>,
 }
 
 pub struct Server {
@@ -113,7 +113,7 @@ pub struct AppState {
     pub core_client: Arc<SharedCoreClient>,
     pub health_check_timeout: Duration,
     pub openfga: fga::Client,
-    pub trains_traffic: Arc<RwLock<timetable::similar_trains::trains_traffic::TrainsTrafficPool>>,
+    pub trains_traffic: Arc<RwLock<TrainsTrafficPool>>,
     pub s3_client: Option<Arc<AmazonS3>>,
 }
 
