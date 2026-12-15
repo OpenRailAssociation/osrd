@@ -29,10 +29,10 @@ mod tests {
             .assert_status_ok()
             .json();
 
-        assert!(response.contains(&"BAL".to_string()));
-        assert!(response.contains(&"BAPR".to_string()));
-        assert!(response.contains(&"TVM300".to_string()));
-        assert!(response.contains(&"TVM430".to_string()));
-        assert!(response.contains(&"ETCS_LEVEL2".to_string()));
+        assert!(response.iter().any(|i| i == "BAL"));
+        assert!(response.iter().any(|i| i == "BAPR"));
+        assert!(response.iter().any(|i| i == "TVM300"));
+        assert!(response.iter().any(|i| i == "TVM430"));
+        assert!(response.iter().any(|i| i == "ETCS_LEVEL2"));
     }
 }

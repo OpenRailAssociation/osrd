@@ -2008,8 +2008,8 @@ pub mod tests {
             .expect("Failed to convert power_restrictions to string");
         assert!(power_restrictions.contains(&"C2".to_string()));
         assert!(power_restrictions.contains(&"C5".to_string()));
-        assert!(response.contains(&"C2".to_string()));
-        assert!(response.contains(&"C5".to_string()));
+        assert!(response.iter().any(|i| i == "C2"));
+        assert!(response.iter().any(|i| i == "C5"));
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
