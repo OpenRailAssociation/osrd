@@ -48,7 +48,6 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
   const cursorIndex = activeElement.selectionStart || 0;
   const sortedSearchResults = [...searchResults].sort((a, b) => a.name.localeCompare(b.name));
   const [mainCodeCount, setMainCodeCount] = useState(0);
-  const [cursorPosition, setCursorPosition] = useState(0);
 
   const handleInput = (text: string, newCursorPosition: number) => {
     const trimmedTextStart = text.trimStart();
@@ -59,7 +58,6 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
     } else {
       const currentWord = findCurrentWord(trimmedTextStart, newCursorPosition);
       setSearch(currentWord || '');
-      setCursorPosition(newCursorPosition);
     }
   };
 
@@ -158,6 +156,7 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
   };
 
   const onResultClick = (result: SearchResultItemOperationalPoint) => {
+    const cursorPosition = inputRef.current!.selectionStart!;
     const newText = replaceCurrentWord(inputText, cursorPosition, result);
 
     setInputText(newText);
