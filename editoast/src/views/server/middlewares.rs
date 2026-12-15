@@ -296,14 +296,14 @@ mod tests {
 
     fn single_endpoint_app<H, T>(handler: H) -> TestApp
     where
-        H: Handler<T, ()>,
+        H: Handler<T, crate::views::AppState>,
         T: 'static,
     {
         let router = Router::new()
             .route("/test", get(handler))
             .layer(middleware::from_fn(feature_flags_extraction_middleware));
 
-        test_app!().router(router).build()
+        test_app!(router).without_default_middlewares().build()
     }
 
     fn feature_flags_set_strategy() -> impl Strategy<Value = HashSet<FeatureFlag>> {

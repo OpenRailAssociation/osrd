@@ -168,6 +168,12 @@ impl DocumentedRouter {
     }
 }
 
+impl From<DocumentedRouter> for axum::Router<super::AppState> {
+    fn from(doc_router: DocumentedRouter) -> Self {
+        doc_router.router
+    }
+}
+
 #[tracing::instrument(name = "role verification", skip_all, fields(?required_role, decision = tracing::field::Empty))]
 async fn verify_role(
     required_role: authz::Role,

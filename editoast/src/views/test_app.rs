@@ -45,7 +45,6 @@ use tower_http::trace::TraceLayer;
 use url::Url;
 
 use crate::AppState;
-use crate::views::service_router;
 use authz::authorizers::SystemAuthorizer;
 use fga::client::DEFAULT_OPENFGA_MAX_CHECKS_PER_BATCH_CHECK;
 use fga::client::DEFAULT_OPENFGA_MAX_TUPLES_PER_WRITE;
@@ -87,13 +86,14 @@ pub(crate) struct TestAppBuilder {
     enable_authorization: bool,
     enable_telemetry: bool,
     root_url: Option<Url>,
-    router: Option<Router>,
+    router: Router<AppState>,
+    with_default_middlewares: bool,
     trains_traffic: TrainsTrafficPool,
 }
 
 impl TestAppBuilder {
     /// Prefer using [`test_app!`] macro instead
-    pub fn new(test_name: String) -> Self {
+    pub fn new(test_name: String, default_router: impl Into<Router<AppState>>) -> Self {
         Self {
             test_name,
             db_pool: None,
@@ -101,7 +101,8 @@ impl TestAppBuilder {
             enable_authorization: true,
             enable_telemetry: true,
             root_url: None,
-            router: None,
+            router: default_router.into(),
+            with_default_middlewares: true,
             trains_traffic: TrainsTrafficPool::new(),
         }
     }
@@ -126,8 +127,8 @@ impl TestAppBuilder {
         self
     }
 
-    pub fn router(mut self, router: Router) -> Self {
-        self.router = Some(router);
+    pub fn without_default_middlewares(mut self) -> Self {
+        self.with_default_middlewares = false;
         self
     }
 
@@ -256,9 +257,9 @@ impl TestAppBuilder {
         };
 
         // Configure the axum router
-        let router: Router<()> = self.router.unwrap_or(
-            axum::Router::<AppState>::new()
-                .merge(service_router().router)
+        let mut router: Router<AppState> = axum::Router::new().merge(self.router);
+        if self.with_default_middlewares {
+            router = router
                 .route_layer(axum::middleware::from_fn_with_state(
                     app_state.clone(),
                     crate::views::server::middlewares::authentication_validation_middleware,
@@ -275,9 +276,9 @@ impl TestAppBuilder {
                     crate::views::server::middlewares::feature_flags_extraction_middleware,
                 ))
                 .layer(OtelAxumLayer::default())
-                .layer(TraceLayer::new_for_http())
-                .with_state(app_state.clone()),
-        );
+                .layer(TraceLayer::new_for_http());
+        }
+        let router: Router<()> = router.with_state(app_state.clone());
 
         // Run server
         let server = TestServer::new(router);
@@ -296,7 +297,10 @@ impl TestAppBuilder {
 ///
 /// This **has** to be used in the test function directly to ensure that the test name is correctly set.
 macro_rules! test_app {
-    () => {{
+    () => {
+        $crate::views::test_app!($crate::views::service_router())
+    };
+    ($router:expr) => {{
         fn f() {}
         let function_name = std::any::type_name_of_val(&f);
         let function_name = function_name.strip_suffix("::f").unwrap();
@@ -307,6 +311,7 @@ macro_rules! test_app {
                 .filter(|x| *x != "{{closure}}")
                 .collect::<Vec<_>>()
                 .join("-"),
+            $router,
         )
     }};
 }
