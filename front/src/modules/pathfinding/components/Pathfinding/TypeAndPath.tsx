@@ -146,14 +146,17 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
 
   const onResultClick = (result: SearchResultItemOperationalPoint) => {
     const cursorPosition = inputRef.current!.selectionStart!;
-    const newText = replaceCurrentWord(inputText, cursorPosition, result);
+    const [newText, newCursorPosition] = replaceCurrentWord(
+      inputText,
+      cursorPosition,
+      result.main_code
+    );
 
     setInputText(newText);
     setSearchResults([]);
 
     setTimeout(() => {
       if (inputRef.current) {
-        const newCursorPosition = newText.length;
         inputRef.current.focus();
         inputRef.current.selectionStart = newCursorPosition;
         inputRef.current.selectionEnd = newCursorPosition;
