@@ -41,7 +41,14 @@ export function syncReferenceMapRouterViewport(event: MapLibreEvent) {
     const bearing = gpsRound(event.target.getBearing());
     const pitch = gpsRound(event.target.getPitch());
 
-    history.push(`/map/${latitude}/${longitude}/${zoom}/${bearing}/${pitch}`);
+    const mapPath = `/map/${latitude}/${longitude}/${zoom}/${bearing}/${pitch}`;
+    const { pathname } = history.location;
+
+    if (pathname === '/map' || pathname === '/map/') {
+      history.replace(mapPath);
+    } else {
+      history.push(mapPath);
+    }
   };
 }
 
