@@ -23,6 +23,8 @@ use std::result::Result as StdResult;
 use tracing::error;
 use utoipa::ToSchema;
 
+use crate::views::error::StatusCodeRemoteDef;
+
 #[deprecated(note = "use ViewError")]
 pub type Result<T> = StdResult<T, InternalError>;
 
@@ -35,16 +37,6 @@ pub trait EditoastError: Error + Send + Sync {
 
     fn context(&self) -> HashMap<String, Value> {
         Default::default()
-    }
-}
-
-#[derive(Serialize, Deserialize)]
-#[serde(remote = "StatusCode")]
-pub(crate) struct StatusCodeRemoteDef(#[serde(getter = "StatusCode::as_u16")] u16);
-
-impl From<StatusCodeRemoteDef> for StatusCode {
-    fn from(def: StatusCodeRemoteDef) -> Self {
-        StatusCode::from_u16(def.0).unwrap()
     }
 }
 

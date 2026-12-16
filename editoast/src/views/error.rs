@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use axum::http;
+use axum::http::StatusCode;
 use axum::response::IntoResponse as _;
 use itertools::Itertools as _;
 use utoipa::openapi::ContentBuilder;
@@ -63,11 +64,21 @@ pub(in crate::views) trait ViewError:
     }
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(remote = "StatusCode")]
+pub struct StatusCodeRemoteDef(#[serde(getter = "StatusCode::as_u16")] u16);
+
+impl From<StatusCodeRemoteDef> for StatusCode {
+    fn from(def: StatusCodeRemoteDef) -> Self {
+        StatusCode::from_u16(def.0).unwrap()
+    }
+}
+
 #[derive(Debug, serde::Serialize)]
 #[cfg_attr(test, derive(PartialEq, Eq))]
 pub(in crate::views) struct EditoastError {
     pub(in crate::views) r#type: String,
-    #[serde(with = "crate::error::StatusCodeRemoteDef")]
+    #[serde(with = "StatusCodeRemoteDef")]
     pub(in crate::views) status: http::StatusCode,
     pub(in crate::views) message: String,
     pub(in crate::views) context: HashMap<String, serde_json::Value>,

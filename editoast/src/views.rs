@@ -1,7 +1,7 @@
 mod authz;
 mod catalog_entry;
 pub mod electrical_profiles;
-mod error;
+pub(crate) mod error;
 mod files;
 pub mod health;
 pub mod infra;
