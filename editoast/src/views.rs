@@ -6,6 +6,7 @@ mod files;
 pub mod health;
 pub mod infra;
 mod layers;
+pub(crate) mod legacy_error_schemas;
 mod level_crossing_occupancy;
 pub mod operational_studies;
 pub mod pagination;
