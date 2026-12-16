@@ -31,7 +31,7 @@ pub(in crate::views) type OpenApiRouteSliceItem = fn(&str) -> Option<RouteMetada
 pub(in crate::views) static OPENAPI_ROUTES: [OpenApiRouteSliceItem];
 
 #[derive(Default)]
-pub(in crate::views) struct DocumentedRouter {
+pub struct DocumentedRouter {
     pub(in crate::views) router: axum::Router<super::AppState>,
     pub(in crate::views) path_trees: Vec<PathTree>,
 }

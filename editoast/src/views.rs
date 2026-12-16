@@ -51,7 +51,7 @@ pub use server::OpenApiRoot;
 #[cfg(test)]
 use test_app::test_app;
 
-fn service_router() -> server::router::DocumentedRouter {
+pub fn service_router() -> server::router::DocumentedRouter {
     use server::router::delete;
     use server::router::get;
     use server::router::patch;
