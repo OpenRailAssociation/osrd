@@ -110,14 +110,6 @@ class TimesStopsTablePage extends OpSimulationResultPage {
     return row.getByTestId('margins-difference');
   }
 
-  private timeFromPreviousOp(row: Locator): Locator {
-    return row.getByTestId('time-from-previous-op');
-  }
-
-  private totalTravelTime(row: Locator): Locator {
-    return row.getByTestId('total-travel-time');
-  }
-
   private opNameDot(row: Locator): Locator {
     return row.getByTestId('op-name-dot');
   }
@@ -561,8 +553,6 @@ class TimesStopsTablePage extends OpSimulationResultPage {
       computedTheoreticalText,
       realMarginText,
       differenceText,
-      timeFromAboveWaypointText,
-      totalArrivalTimeText,
       referenceBaseArrival,
     ] = await Promise.all([
       this.rowIndexCell(row).textContent(),
@@ -582,8 +572,6 @@ class TimesStopsTablePage extends OpSimulationResultPage {
       this.optionalText(this.computedTheoreticalMargin(row)),
       this.optionalText(this.realMargin(row)),
       this.optionalText(this.marginsDifference(row)),
-      this.timeFromPreviousOp(row).textContent(),
-      this.totalTravelTime(row).textContent(),
       this.referenceBaseArrival(row).textContent(),
     ]);
 
@@ -607,8 +595,6 @@ class TimesStopsTablePage extends OpSimulationResultPage {
         real: removeWhitespace(realMarginText),
         difference: removeWhitespace(differenceText),
       },
-      timeFromAboveWaypoint: cleanWhitespace(timeFromAboveWaypointText),
-      totalArrivalTime: cleanWhitespace(totalArrivalTimeText),
       referenceBaseArrival: cleanWhitespace(referenceBaseArrival),
     };
   }

@@ -25,8 +25,6 @@ export const pacedTrainOutputData: {
         real: '186m00s',
         difference: '+185m42s',
       },
-      timeFromAboveWaypoint: '',
-      totalArrivalTime: '',
       referenceBaseArrival: '08:35:40',
     },
     {
@@ -49,8 +47,6 @@ export const pacedTrainOutputData: {
         real: '05m47s',
         difference: '+05m39s',
       },
-      timeFromAboveWaypoint: '',
-      totalArrivalTime: '',
       referenceBaseArrival: '08:41:40',
     },
     {
@@ -73,8 +69,6 @@ export const pacedTrainOutputData: {
         real: '00m12s',
         difference: '00m00s',
       },
-      timeFromAboveWaypoint: '',
-      totalArrivalTime: '',
       referenceBaseArrival: '08:53:34',
     },
     {
@@ -92,8 +86,6 @@ export const pacedTrainOutputData: {
       shortSlipDistance: false,
       powerRestriction: '',
       margin: { requestedTheoretical: '', computedTheoretical: '', real: '', difference: '' },
-      timeFromAboveWaypoint: '',
-      totalArrivalTime: '',
       referenceBaseArrival: '09:04:25',
     },
   ],
@@ -118,8 +110,6 @@ export const pacedTrainOutputData: {
         real: '186m00s',
         difference: '+185m42s',
       },
-      timeFromAboveWaypoint: '',
-      totalArrivalTime: '',
       referenceBaseArrival: '09:05:40',
     },
     {
@@ -142,8 +132,6 @@ export const pacedTrainOutputData: {
         real: '05m47s',
         difference: '+05m39s',
       },
-      timeFromAboveWaypoint: '',
-      totalArrivalTime: '',
       referenceBaseArrival: '09:11:40',
     },
     {
@@ -166,8 +154,6 @@ export const pacedTrainOutputData: {
         real: '00m12s',
         difference: '00m00s',
       },
-      timeFromAboveWaypoint: '',
-      totalArrivalTime: '',
       referenceBaseArrival: '09:23:34',
     },
     {
@@ -185,8 +171,6 @@ export const pacedTrainOutputData: {
       shortSlipDistance: false,
       powerRestriction: '',
       margin: { requestedTheoretical: '', computedTheoretical: '', real: '', difference: '' },
-      timeFromAboveWaypoint: '',
-      totalArrivalTime: '',
       referenceBaseArrival: '09:34:25',
     },
   ],
