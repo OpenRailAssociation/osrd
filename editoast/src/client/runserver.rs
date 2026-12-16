@@ -127,7 +127,8 @@ pub async fn runserver(
         s3_config: build_s3_config(s3),
     };
 
-    let server = views::Server::new(config).await?;
+    let router = tracing::debug_span!("router initialization").in_scope(views::service_router);
+    let server = views::Server::new(config, router).await?;
     Ok(server.start().await?)
 }
 

@@ -40,8 +40,8 @@ use tracing::info;
 use tracing::warn;
 use url::Url;
 
-use crate::views::service_router;
 use infra_cache::InfraCache;
+use router::DocumentedRouter;
 
 // Defines
 //
@@ -251,12 +251,9 @@ fn build_s3_client(optional_config: &Option<S3Config>) -> Option<Arc<AmazonS3>> 
 
 impl Server {
     #[tracing::instrument(skip_all, err, level = "info", name = "server initialization")]
-    pub async fn new(config: ServerConfig) -> anyhow::Result<Self> {
+    pub async fn new(config: ServerConfig, router: DocumentedRouter) -> anyhow::Result<Self> {
         info!("Building server...");
-        let app_state_fut = tokio::spawn(AppState::init(config).in_current_span());
-        let router =
-            tracing::debug_span!("router initialization").in_scope(|| service_router().router);
-        let app_state = app_state_fut.await??;
+        let app_state = AppState::init(config).await?;
 
         // Custom Bytes and String extractor configuration
         let request_payload_limit = RequestBodyLimitLayer::new(250 * 1024 * 1024); // 250MiB
@@ -282,7 +279,7 @@ impl Server {
 
         // Configure the axum router
         let router: Router<()> = axum::Router::<AppState>::new()
-            .merge(router)
+            .merge(router.router)
             .route_layer(axum::middleware::from_fn_with_state(
                 app_state.clone(),
                 middlewares::authentication_validation_middleware,
