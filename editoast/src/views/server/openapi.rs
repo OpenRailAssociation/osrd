@@ -21,9 +21,9 @@ use utoipa::openapi::schema::OneOf;
 use utoipa::openapi::schema::SchemaType;
 use utoipa::openapi::schema::Type;
 
-use crate::views::router::DocumentedRouter;
-use crate::views::server::middlewares::MiddlewareError;
-use crate::views::server::router::FlattenedPath;
+use super::middlewares::MiddlewareError;
+use super::router::DocumentedRouter;
+use super::router::FlattenedPath;
 
 fn concat_path<A: AsRef<str>, B: AsRef<str>>(a: A, b: B) -> String {
     let (a, b) = (a.as_ref(), b.as_ref());

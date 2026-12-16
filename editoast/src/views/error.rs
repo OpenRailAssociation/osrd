@@ -19,9 +19,7 @@ use utoipa::openapi::schema::SchemaType;
 /// Describes a view error and provides the necessary information to build the API response
 ///
 /// Not meant to be implemented directly. Use the `derive(ViewError)` proc-macro instead.
-pub(in crate::views) trait ViewError:
-    std::error::Error + utoipa::IntoResponses + Sized
-{
+pub trait ViewError: std::error::Error + utoipa::IntoResponses + Sized {
     fn responses() -> Vec<OpenApiResponse>;
     fn label(&self) -> &'static str;
     fn status(&self) -> http::StatusCode;
@@ -76,12 +74,12 @@ impl From<StatusCodeRemoteDef> for StatusCode {
 
 #[derive(Debug, serde::Serialize)]
 #[cfg_attr(test, derive(PartialEq, Eq))]
-pub(in crate::views) struct EditoastError {
-    pub(in crate::views) r#type: String,
+struct EditoastError {
+    r#type: String,
     #[serde(with = "StatusCodeRemoteDef")]
-    pub(in crate::views) status: http::StatusCode,
-    pub(in crate::views) message: String,
-    pub(in crate::views) context: HashMap<String, serde_json::Value>,
+    status: http::StatusCode,
+    message: String,
+    context: HashMap<String, serde_json::Value>,
 }
 
 impl<T: ViewError> From<T> for EditoastError {
@@ -101,16 +99,16 @@ impl axum::response::IntoResponse for EditoastError {
     }
 }
 
-pub(in crate::views) struct OpenApiResponse {
-    pub(in crate::views) label: &'static str,
-    pub(in crate::views) status: http::StatusCode,
-    pub(in crate::views) message_template: Option<&'static str>,
-    pub(in crate::views) context: Vec<ContextEntry>,
+pub struct OpenApiResponse {
+    pub label: &'static str,
+    pub status: http::StatusCode,
+    pub message_template: Option<&'static str>,
+    pub context: Vec<ContextEntry>,
 }
 
-pub(in crate::views) struct ContextEntry {
-    pub(in crate::views) key: &'static str,
-    pub(in crate::views) schema: RefOr<Schema>,
+pub struct ContextEntry {
+    pub key: &'static str,
+    pub schema: RefOr<Schema>,
 }
 
 impl OpenApiResponse {

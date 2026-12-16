@@ -15,7 +15,7 @@ fn main() {
     fs::write(
         out.join("speed_limit_tags.rs"),
         format!(
-            "pub(crate) const SPEED_LIMIT_TAGS: [&str; {}] = {ids:?};\n",
+            "pub const SPEED_LIMIT_TAGS: [&str; {}] = {ids:?};\n",
             ids.len()
         ),
     )

@@ -13,7 +13,7 @@ use authz::authorizers::UserAuthorizer;
 ///
 /// The values are **not validated by the builder**.
 #[derive(Debug, Clone)]
-pub enum Mode {
+pub(crate) enum Mode {
     Unauthenticated,
     Authenticated {
         identity: String,
@@ -28,16 +28,18 @@ pub enum Mode {
 }
 
 #[derive(Debug, Default)]
-pub struct AuthenticationParameters {
-    pub identity: Option<String>,
-    pub name: Option<String>,
-    pub impersonate: Option<String>,
-    pub skip: bool,
+pub(crate) struct AuthenticationParameters {
+    pub(crate) identity: Option<String>,
+    pub(crate) name: Option<String>,
+    pub(crate) impersonate: Option<String>,
+    pub(crate) skip: bool,
 }
 
 impl Mode {
     #[tracing::instrument(name = "authentication request")]
-    pub fn try_new(params: AuthenticationParameters) -> Result<Self, AuthenticationParameters> {
+    pub(crate) fn try_new(
+        params: AuthenticationParameters,
+    ) -> Result<Self, AuthenticationParameters> {
         let authn = match params {
             AuthenticationParameters {
                 skip: true,
@@ -116,7 +118,7 @@ impl State {
     ///
     /// `user` is expected to be `Some` for [Mode::Authenticated] and
     /// [Mode::Impersonating] (in which case it is the impersonated user).
-    pub fn try_new(
+    pub(crate) fn try_new(
         mode: Mode,
         user: Option<authz::User>,
         roles: Vec<Role>,

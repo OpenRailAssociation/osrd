@@ -20,7 +20,7 @@ use crate::AppState;
 use crate::authentication::AuthenticationParameters;
 
 #[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
-pub enum MiddlewareError {
+pub(crate) enum MiddlewareError {
     #[error("user must be authenticated")]
     #[view_error(status = UNAUTHORIZED)]
     Unauthenticated,
@@ -42,7 +42,7 @@ pub enum MiddlewareError {
 }
 
 #[tracing::instrument(skip_all, fields(authn), err)]
-pub(in crate::views) async fn authentication_extraction_middleware(
+pub(crate) async fn authentication_extraction_middleware(
     State(AppState { .. }): State<AppState>,
     mut req: Request,
     next: Next,
@@ -107,7 +107,7 @@ pub(in crate::views) async fn authentication_extraction_middleware(
 /// - the impersonated user must already exist in the database, we do not create it if it does not
 /// - push the roles of the origin user in the request extensions
 #[tracing::instrument(skip_all, fields(user.id, user.name, user.roles, authz.state), err)]
-pub(in crate::views) async fn authentication_validation_middleware(
+pub(crate) async fn authentication_validation_middleware(
     Extension(authn): Extension<crate::authentication::Mode>,
     State(AppState {
         db_pool, openfga, ..
@@ -242,10 +242,7 @@ pub(in crate::views) async fn authentication_validation_middleware(
 }
 
 #[tracing::instrument(level = "debug", skip_all, fields(feature_flags))]
-pub(in crate::views) async fn feature_flags_extraction_middleware(
-    mut req: Request,
-    next: Next,
-) -> Response {
+pub(crate) async fn feature_flags_extraction_middleware(mut req: Request, next: Next) -> Response {
     const FLAGS: &str = "x-feature-flags";
     let header = req.headers().get(FLAGS).and_then(|h| h.to_str().ok());
     let feature_flags = header.map_or(HashSet::new(), |h| {
@@ -259,7 +256,7 @@ pub(in crate::views) async fn feature_flags_extraction_middleware(
     next.run(req).await
 }
 
-pub(in crate::views) async fn core_client_building_middleware(
+pub(crate) async fn core_client_building_middleware(
     Extension(feature_flags): Extension<HashSet<FeatureFlag>>,
     State(AppState { core_client, .. }): State<AppState>,
     mut req: Request,

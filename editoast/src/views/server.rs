@@ -1,9 +1,9 @@
 mod feature_flags;
-pub mod middlewares;
+pub(crate) mod middlewares;
 mod openapi;
 pub mod router;
 
-pub(in crate::views) use feature_flags::FeatureFlag;
+pub use feature_flags::FeatureFlag;
 pub use openapi::OpenApiRoot;
 
 use std::env;
@@ -46,7 +46,7 @@ use router::DocumentedRouter;
 
 // Defines
 //
-//      pub(crate) const SPEED_LIMIT_TAGS: [&str; N] = {...};
+//      pub const SPEED_LIMIT_TAGS: [&str; N] = {...};
 //
 // The code is produced by a build script (cf. build.rs) that reads a static file
 // shared between services.

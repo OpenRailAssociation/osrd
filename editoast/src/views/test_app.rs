@@ -79,7 +79,7 @@ impl SpanExporter for NoopSpanExporter {
 /// Currently it allows setting the database connection pool (v1 or v2) and the core client.
 ///
 /// The `db_pool_v1` parameter is only relevant while the pool migration is ongoing.
-pub(crate) struct TestAppBuilder {
+pub struct TestAppBuilder {
     test_name: String,
     db_pool: Option<DbConnectionPool>,
     core_client: Option<SharedCoreClient>,
@@ -127,7 +127,8 @@ impl TestAppBuilder {
         self
     }
 
-    pub fn without_default_middlewares(mut self) -> Self {
+    #[cfg(test)]
+    pub(crate) fn without_default_middlewares(mut self) -> Self {
         self.with_default_middlewares = false;
         self
     }
@@ -323,7 +324,7 @@ macro_rules! test_app {
 ///
 /// It also holds a reference to the database connection pool and the core client,
 /// which can be accessed through the [TestApp] methods.
-pub(crate) struct TestApp {
+pub struct TestApp {
     test_name: String,
     server: TestServer,
     app_state: AppState,
