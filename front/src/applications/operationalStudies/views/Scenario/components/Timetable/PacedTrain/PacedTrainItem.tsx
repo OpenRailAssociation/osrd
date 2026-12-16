@@ -36,7 +36,6 @@ import {
 } from 'reducers/simulationResults';
 import { getTrainIdUsedForProjection } from 'reducers/simulationResults/selectors';
 import { useAppDispatch } from 'store';
-import { addDurationToDate, Duration } from 'utils/duration';
 import { castErrorToFailure } from 'utils/error';
 import {
   extractEditoastIdFromTrainScheduleId,
@@ -47,7 +46,6 @@ import {
 } from 'utils/trainId';
 
 import ConfirmationDialog from '../ConfirmationDialog';
-import { TRAIN_SCHEDULE_DELTA } from '../consts';
 import TrainScheduleActions from '../TrainScheduleActions';
 import { formatTrainDuration, getTrainCategoryClassName } from '../utils';
 import useOccurrenceActions from './hooks/useOccurrenceActions';
@@ -225,13 +223,9 @@ const PacedTrainItem = ({
       return;
     }
 
-    const startTime = addDurationToDate(
-      new Date(pacedTrainDetail.start_time),
-      new Duration({ minutes: TRAIN_SCHEDULE_DELTA })
-    );
     const newPacedTrain: TrainSchedule = {
       ...omit(pacedTrainDetail, ['id', 'timetable_id']),
-      start_time: startTime.getTime(),
+      start_time: pacedTrainDetail.start_time,
       train_name: pacedTrainName,
     };
 

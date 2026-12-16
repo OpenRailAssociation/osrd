@@ -17,5 +17,3 @@ export const TRAIN_MAIN_CATEGORY_CLASS: Record<TrainMainCategory | 'None', strin
   WORK_TRAIN: 'work',
   None: 'none',
 };
-
-export const TRAIN_SCHEDULE_DELTA = 5;

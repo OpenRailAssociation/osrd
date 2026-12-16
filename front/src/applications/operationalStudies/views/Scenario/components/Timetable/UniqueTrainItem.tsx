@@ -36,7 +36,6 @@ import { addDurationToDate, Duration } from 'utils/duration';
 import { castErrorToFailure } from 'utils/error';
 import { formatEditoastIdToTrainScheduleId } from 'utils/trainId';
 
-import { TRAIN_SCHEDULE_DELTA } from './consts';
 import TrainScheduleActions from './TrainScheduleActions';
 import { formatTrainDuration, getTrainCategoryClassName } from './utils';
 
@@ -108,14 +107,9 @@ const UniqueTrainItem = ({
         id: train.id,
       }).unwrap();
 
-      const startTime = addDurationToDate(
-        new Date(trainDetail.start_time),
-        new Duration({ minutes: TRAIN_SCHEDULE_DELTA })
-      );
-
       const newUniqueTrainPayload: TrainSchedule = {
         ...omit(trainDetail, ['id', 'timetable_id']),
-        start_time: startTime.getTime(),
+        start_time: trainDetail.start_time,
         train_name: trainName,
       };
 
