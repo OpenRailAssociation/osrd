@@ -173,8 +173,8 @@ mod tests {
 
     use super::PathProperties;
     use crate::fixtures::create_small_infra;
+    use crate::views::test_app;
     use crate::views::test_app::TestApp;
-    use crate::views::test_app::test_app;
 
     fn path_properties_response() -> core_client::path_properties::PathPropertiesResponse {
         let geom_projection = GeometryProjection::try_new(vec![0, 1], vec![0, 0]);

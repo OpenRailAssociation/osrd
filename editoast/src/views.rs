@@ -50,7 +50,7 @@ use thiserror::Error;
 pub use server::OpenApiRoot;
 
 #[cfg(test)]
-use test_app::test_app;
+use crate::test_app;
 
 pub fn service_router() -> server::router::DocumentedRouter {
     use server::router::delete;

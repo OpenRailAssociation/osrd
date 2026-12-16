@@ -858,9 +858,9 @@ mod tests {
     use crate::fixtures::create_work_schedules_fixture_set;
     use crate::views::path::pathfinding::PathfindingItem;
     use crate::views::path::pathfinding::PathfindingResult;
+    use crate::views::test_app;
     use crate::views::test_app::TestRequestExt as _;
     use crate::views::test_app::TestResponseExt as _;
-    use crate::views::test_app::test_app;
     use crate::views::timetable::stdcm::Request;
     use crate::views::timetable::stdcm::request::ConsistSchedule;
     use crate::views::timetable::stdcm::request::StdcmPathfindingItem;

@@ -156,7 +156,7 @@ mod tests {
     #[case(false, WorkerStatus::NotReady)]
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn worker_load_test(#[case] loaded: bool, #[case] expected: WorkerStatus) {
-        use crate::views::test_app::test_app;
+        use crate::views::test_app;
 
         let db_pool = DbConnectionPool::for_tests();
         let empty_infra = create_empty_infra(&mut db_pool.get_ok()).await;

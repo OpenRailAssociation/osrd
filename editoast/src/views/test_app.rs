@@ -293,12 +293,15 @@ impl TestAppBuilder {
     }
 }
 
-/// Returns a default [TestAppBuilder] with the [TestAppBuilder::test_name] set to the current test name
+/// Returns a test application builder for the supplied router, named after the current test.
 ///
 /// This **has** to be used in the test function directly to ensure that the test name is correctly set.
+#[macro_export]
 macro_rules! test_app {
+    // Compatibility for existing Editoast tests only. Remove this arm once all
+    // callers pass their router explicitly.
     () => {
-        $crate::views::test_app!($crate::views::service_router())
+        $crate::test_app!($crate::views::service_router())
     };
     ($router:expr) => {{
         fn f() {}
@@ -315,8 +318,6 @@ macro_rules! test_app {
         )
     }};
 }
-
-pub(crate) use test_app;
 
 /// Wraps an underlying, fully configured, axum service
 ///

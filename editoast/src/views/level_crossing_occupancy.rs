@@ -380,9 +380,9 @@ mod tests {
     use crate::fixtures::create_fast_rolling_stock;
     use crate::fixtures::create_small_infra;
     use crate::fixtures::create_timetable_with_train_schedule_set;
+    use crate::views::test_app;
     use crate::views::test_app::TestApp;
     use crate::views::test_app::TestRequestExt as _;
-    use crate::views::test_app::test_app;
 
     use authz::InfraGrant;
     use authz::Role;

@@ -812,8 +812,8 @@ mod tests {
     use crate::fixtures::create_train_schedule_exception;
     use crate::fixtures::simple_paced_train_base;
     use crate::fixtures::simple_paced_train_changeset;
+    use crate::views::test_app;
     use crate::views::test_app::TestRequestExt as _;
-    use crate::views::test_app::test_app;
     use crate::views::timetable::simulation::Response;
     use crate::views::timetable::simulation::SimulationResponseSuccess;
 

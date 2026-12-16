@@ -293,8 +293,8 @@ mod tests {
 
     use super::feature_flags_extraction_middleware;
     use crate::views::FeatureFlag;
+    use crate::views::test_app;
     use crate::views::test_app::TestApp;
-    use crate::views::test_app::test_app;
 
     fn single_endpoint_app<H, T>(handler: H) -> TestApp
     where

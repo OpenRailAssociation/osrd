@@ -300,8 +300,8 @@ pub mod tests {
     use crate::views::stdcm_request::Links;
     use crate::views::stdcm_request::ListStdcmRequestResponse;
     use crate::views::stdcm_request::StdcmRequestForm;
+    use crate::views::test_app;
     use crate::views::test_app::TestRequestExt as _;
-    use crate::views::test_app::test_app;
     use authz::Role;
     use axum::http::StatusCode;
     use database::DbConnection;

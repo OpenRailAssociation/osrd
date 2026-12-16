@@ -499,9 +499,9 @@ pub mod tests {
     use super::*;
 
     use crate::fixtures::create_project;
+    use crate::views::test_app;
     use crate::views::test_app::TestApp;
     use crate::views::test_app::TestRequestExt as _;
-    use crate::views::test_app::test_app;
     use authz::ProjectGrant;
     use authz::v2::TestClientExt as _;
     use itertools::Itertools as _;

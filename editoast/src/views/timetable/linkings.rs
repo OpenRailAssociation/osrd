@@ -432,8 +432,8 @@ mod tests {
     use crate::fixtures::create_timetable;
     use crate::fixtures::create_timetable_with_train_schedule_set;
     use crate::fixtures::simple_paced_train_changeset;
+    use crate::views::test_app;
     use crate::views::test_app::TestRequestExt as _;
-    use crate::views::test_app::test_app;
 
     use super::*;
 

@@ -435,8 +435,8 @@ mod tests {
     use uuid::Uuid;
 
     use crate::fixtures::create_fast_rolling_stock;
+    use crate::views::test_app;
     use crate::views::test_app::TestApp;
-    use crate::views::test_app::test_app;
 
     use super::*;
 
