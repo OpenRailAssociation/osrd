@@ -1,0 +1,59 @@
+on:
+  workflow_dispatch:
+  pull_request: # TODO: drop me
+
+name: Generate infrastructure from OSM
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    container:
+      image: alpine:3.25
+    strategy:
+      max-parallel: 1 # Be gentle with the OSM dump server
+      matrix:
+        # See https://data.bbbike.org/osm/region/
+        area: ["europe/france/haute-normandie"]
+        #area:
+        #  - africa/morocco
+        #  - asia/japan
+        #  - australia-oceania/australia
+        #  - europe/belgium
+        #  - europe/france
+        #  - europe/germany
+        #  - europe/italy
+        #  - europe/spain
+        #  - europe/switzerland
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build osm_to_railjson
+        run: |
+          apk add --no-cache cargo pkgconf geos-dev libpq-dev
+          cd editoast/osm_to_railjson
+          cargo install --path . --root /usr/local
+      - name: Build osmium-tool
+        run: |
+          apk add --no-cache git cmake ninja g++ boost-dev libosmium-dev protozero-dev nlohmann-json expat-dev zlib-dev bzip2-dev
+          git clone https://github.com/osmcode/osmium-tool.git
+          cd osmium-tool
+          cmake -B build -G Ninja -DBUILD_TESTING=OFF
+          ninja -C build/
+          ninja -C build/ install
+      - name: Download and filter PBF
+        run: |
+          apk add --no-cache curl
+          curl -fL -o full.osm.pbf 'https://data.bbbike.org/osm/pbf/region/${{ matrix.area }}.osm.pbf'
+          osmium tags-filter full.osm.pbf nwr/railway r/public_transport=stop_area -o data.osm.pbf
+          rm full.osm.pbf
+      - name: Generate RailJSON
+        run: osm_to_railjson data.osm.pbf railjson.json --generate-signals
+      - name: Generate artifact name
+        id: artifact-name
+        run: echo "artifact_name=$(echo '${{ matrix.area }}' | tr '/' '-')" >> "$GITHUB_OUTPUT"
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ steps.artifact-name.outputs.artifact_name }}
+          path: railjson.json
