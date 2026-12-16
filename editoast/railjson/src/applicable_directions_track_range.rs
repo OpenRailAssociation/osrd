@@ -1,17 +1,17 @@
 use educe::Educe;
 use serde::Deserialize;
 use serde::Serialize;
-use utoipa::ToSchema;
 
 use super::ApplicableDirections;
 use crate::primitives::Identifier;
 
-#[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
+#[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 #[educe(Default)]
 pub struct ApplicableDirectionsTrackRange {
     #[educe(Default = "InvalidRef".into())]
-    #[schema(inline)]
+    #[cfg_attr(feature = "utoipa", schema(inline))]
     pub track: Identifier,
     pub begin: f64,
     #[educe(Default = 100.)]

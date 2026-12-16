@@ -2,7 +2,6 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 use serde::Serialize;
-use utoipa::ToSchema;
 
 use crate::primitives::Identifier;
 use crate::primitives::OSRDIdentified;
@@ -15,9 +14,10 @@ type NodeType = &'static str;
 type NodePorts = &'static [&'static str];
 type NodeGroups = &'static [&'static [StaticMap]];
 
-#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, Eq, ToSchema)]
+#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, Eq)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
-#[schema(example = json!(
+#[cfg_attr(feature = "utoipa", schema(example = json!(
     {
         "id": "Point",
         "ports": ["LEFT", "RIGHT", "BASE"],
@@ -26,11 +26,11 @@ type NodeGroups = &'static [&'static [StaticMap]];
             "RIGHT": { "src": "BASE", "dst": "RIGHT" }
         }
     }
-))]
+)))]
 pub struct SwitchType {
-    #[schema(inline)]
+    #[cfg_attr(feature = "utoipa", schema(inline))]
     pub id: Identifier,
-    #[schema(inline)]
+    #[cfg_attr(feature = "utoipa", schema(inline))]
     pub ports: Vec<Identifier>,
     pub groups: HashMap<Identifier, Vec<SwitchPortConnection>>,
 }
@@ -47,12 +47,13 @@ impl OSRDIdentified for SwitchType {
     }
 }
 
-#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, Eq, Hash, ToSchema)]
+#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct SwitchPortConnection {
-    #[schema(inline)]
+    #[cfg_attr(feature = "utoipa", schema(inline))]
     pub src: Identifier,
-    #[schema(inline)]
+    #[cfg_attr(feature = "utoipa", schema(inline))]
     pub dst: Identifier,
 }
 

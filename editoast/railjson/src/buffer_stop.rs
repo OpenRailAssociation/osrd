@@ -1,21 +1,21 @@
 use educe::Educe;
 use serde::Deserialize;
 use serde::Serialize;
-use utoipa::ToSchema;
 
 use crate::primitives::Identifier;
 use crate::primitives::OSRDIdentified;
 use crate::primitives::OSRDTyped;
 use crate::primitives::ObjectType;
 
-#[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
+#[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 #[educe(Default)]
 pub struct BufferStop {
-    #[schema(inline)]
+    #[cfg_attr(feature = "utoipa", schema(inline))]
     pub id: Identifier,
     #[educe(Default = "InvalidRef".into())]
-    #[schema(inline)]
+    #[cfg_attr(feature = "utoipa", schema(inline))]
     pub track: Identifier,
     pub position: f64,
     #[serde(default)]
@@ -34,13 +34,15 @@ impl OSRDIdentified for BufferStop {
     }
 }
 
-#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, Eq, ToSchema)]
+#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, Eq)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct BufferStopExtension {
     pub sncf: Option<BufferStopSncfExtension>,
 }
 
-#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, Eq, ToSchema)]
+#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, Eq)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct BufferStopSncfExtension {
     pub kp: String,

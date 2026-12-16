@@ -3,7 +3,6 @@ use std::collections::HashMap;
 use educe::Educe;
 use serde::Deserialize;
 use serde::Serialize;
-use utoipa::ToSchema;
 
 use super::ApplicableDirectionsTrackRange;
 use super::Sign;
@@ -13,23 +12,25 @@ use crate::primitives::OSRDIdentified;
 use crate::primitives::OSRDTyped;
 use crate::primitives::ObjectType;
 
-#[derive(Debug, Clone, Serialize, PartialEq, Copy, ToSchema)]
+#[derive(Debug, Clone, Serialize, PartialEq, Copy)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct Speed(pub f64);
 
-#[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
+#[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[educe(Default)]
 #[serde(deny_unknown_fields)]
 pub struct SpeedSection {
-    #[schema(inline)]
+    #[cfg_attr(feature = "utoipa", schema(inline))]
     pub id: Identifier,
     #[educe(Default = Some(Speed(80.)))]
-    #[schema(inline)]
+    #[cfg_attr(feature = "utoipa", schema(inline))]
     pub speed_limit: Option<Speed>,
-    #[schema(inline)]
+    #[cfg_attr(feature = "utoipa", schema(inline))]
     pub speed_limit_by_tag: HashMap<NonBlankString, Speed>,
     pub track_ranges: Vec<ApplicableDirectionsTrackRange>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    #[schema(inline)]
+    #[cfg_attr(feature = "utoipa", schema(inline))]
     pub on_routes: Option<Vec<Identifier>>,
     #[serde(default)]
     pub extensions: SpeedSectionExtensions,
@@ -52,13 +53,15 @@ impl<'de> Deserialize<'de> for Speed {
     }
 }
 
-#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
+#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct SpeedSectionExtensions {
     pub psl_sncf: Option<SpeedSectionPslSncfExtension>,
 }
 
-#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
+#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct SpeedSectionPslSncfExtension {
     announcement: Vec<Sign>,

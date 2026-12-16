@@ -17,7 +17,7 @@ geos.workspace = true
 iso8601 = "0.6.3"
 itertools.workspace = true
 jiff.workspace = true
-railjson.workspace = true
+railjson = { workspace = true, features = ["utoipa"] }
 rand.workspace = true
 regex.workspace = true
 schema-primitives = { workspace = true, features = ["utoipa"] }

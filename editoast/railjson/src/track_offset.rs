@@ -1,13 +1,13 @@
 use serde::Deserialize;
 use serde::Serialize;
-use utoipa::ToSchema;
 
 use crate::primitives::Identifier;
 
-#[derive(Debug, PartialEq, Eq, Clone, Serialize, Deserialize, ToSchema, Hash)]
+#[derive(Debug, PartialEq, Eq, Clone, Serialize, Deserialize, Hash)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct TrackOffset {
     /// Track section identifier
-    #[schema(inline)]
+    #[cfg_attr(feature = "utoipa", schema(inline))]
     pub track: Identifier,
     /// Offset in mm
     pub offset: u64,

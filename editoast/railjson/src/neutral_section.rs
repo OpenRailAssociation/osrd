@@ -1,6 +1,5 @@
 use serde::Deserialize;
 use serde::Serialize;
-use utoipa::ToSchema;
 
 use super::DirectionalTrackRange;
 use super::Sign;
@@ -14,10 +13,11 @@ use crate::primitives::ObjectType;
 /// In practice, neutral sections are delimited by signs. In OSRD, neutral sections are directional to allow accounting for different sign placement depending on the direction.
 ///
 /// For more details see [the documentation](https://osrd.fr/en/docs/explanation/neutral_sections/).
-#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
+#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct NeutralSection {
-    #[schema(inline)]
+    #[cfg_attr(feature = "utoipa", schema(inline))]
     pub id: Identifier,
     pub announcement_track_ranges: Vec<DirectionalTrackRange>,
     pub track_ranges: Vec<DirectionalTrackRange>,
@@ -26,13 +26,15 @@ pub struct NeutralSection {
     pub extensions: NeutralSectionExtensions,
 }
 
-#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
+#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct NeutralSectionExtensions {
     pub neutral_sncf: Option<NeutralSectionNeutralSncfExtension>,
 }
 
-#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
+#[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct NeutralSectionNeutralSncfExtension {
     pub announcement: Vec<Sign>,

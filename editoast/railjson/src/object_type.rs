@@ -3,22 +3,11 @@ use serde::Deserialize;
 use serde::Serialize;
 use strum::Display;
 use strum::EnumIter;
-use utoipa::ToSchema;
 
 #[derive(
-    Debug,
-    Clone,
-    Copy,
-    Deserialize,
-    Hash,
-    Eq,
-    PartialEq,
-    Serialize,
-    Enum,
-    EnumIter,
-    Display,
-    ToSchema,
+    Debug, Clone, Copy, Deserialize, Hash, Eq, PartialEq, Serialize, Enum, EnumIter, Display,
 )]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub enum ObjectType {
     TrackSection,

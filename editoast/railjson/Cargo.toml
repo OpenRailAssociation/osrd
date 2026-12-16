@@ -7,9 +7,17 @@ license.workspace = true
 [features]
 testing = []
 
+# Build with utoipa support
+utoipa = [
+  "dep:common",
+  "dep:editoast_derive",
+  "dep:utoipa",
+  "schema-primitives/utoipa",
+]
+
 [dependencies]
-common.workspace = true
-editoast_derive.workspace = true
+common = { workspace = true, optional = true }
+editoast_derive = { workspace = true, optional = true }
 educe.workspace = true
 enum-map.workspace = true
 geos.workspace = true
@@ -17,7 +25,7 @@ schema-primitives.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 strum.workspace = true
-utoipa.workspace = true
+utoipa = { workspace = true, optional = true }
 
 [lints]
 workspace = true

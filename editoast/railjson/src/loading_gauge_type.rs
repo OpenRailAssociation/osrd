@@ -1,9 +1,9 @@
 use serde::Deserialize;
 use serde::Serialize;
 use strum::FromRepr;
-use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq, ToSchema, Hash, FromRepr)]
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq, Hash, FromRepr)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub enum LoadingGaugeType {
     G1,
     G2,

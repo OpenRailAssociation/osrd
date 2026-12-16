@@ -2,13 +2,13 @@ use crate::primitives::Identifier;
 use educe::Educe;
 use serde::Deserialize;
 use serde::Serialize;
-use utoipa::ToSchema;
 
-#[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
+#[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 #[educe(Default)]
 pub struct TrackRange {
-    #[schema(value_type=String, example="01234567-89ab-cdef-0123-456789abcdef")]
+    #[cfg_attr(feature = "utoipa", schema(value_type=String, example="01234567-89ab-cdef-0123-456789abcdef"))]
     #[educe(Default = "InvalidRef".into())]
     pub track: Identifier,
     pub begin: f64,

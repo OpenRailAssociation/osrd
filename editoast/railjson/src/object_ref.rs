@@ -1,11 +1,11 @@
 use educe::Educe;
 use serde::Deserialize;
 use serde::Serialize;
-use utoipa::ToSchema;
 
 use super::ObjectType;
 
-#[derive(Deserialize, Educe, Serialize, Clone, Debug, PartialEq, Eq, Hash, ToSchema)]
+#[derive(Deserialize, Educe, Serialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[educe(Default)]
 #[serde(deny_unknown_fields)]
 pub struct ObjectRef {

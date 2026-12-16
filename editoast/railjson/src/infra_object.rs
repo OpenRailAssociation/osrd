@@ -22,8 +22,9 @@ pub struct Domestic {
     pub secondary_code: Option<NonBlankString>,
 }
 
-#[editoast_derive::title_variants]
-#[derive(Debug, Clone, PartialEq, serde::Deserialize, serde::Serialize, utoipa::ToSchema)]
+#[cfg_attr(feature = "utoipa", editoast_derive::title_variants)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
+#[derive(Debug, Clone, PartialEq, serde::Deserialize, serde::Serialize)]
 #[serde(tag = "obj_type", deny_unknown_fields)]
 pub enum InfraObject {
     TrackSection { railjson: TrackSection },

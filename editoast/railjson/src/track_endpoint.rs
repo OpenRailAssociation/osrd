@@ -1,20 +1,20 @@
 use educe::Educe;
 use serde::Deserialize;
 use serde::Serialize;
-use utoipa::ToSchema;
 
 use super::Direction;
 use super::Endpoint;
 use crate::primitives::Identifier;
 
-#[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq, Eq, Hash, ToSchema)]
+#[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[educe(Default)]
 #[serde(deny_unknown_fields)]
 pub struct TrackEndpoint {
     #[educe(Default = Endpoint::Begin)]
     pub endpoint: Endpoint,
     #[educe(Default = "InvalidRef".into())]
-    #[schema(inline)]
+    #[cfg_attr(feature = "utoipa", schema(inline))]
     pub track: Identifier,
 }
 

@@ -1,7 +1,6 @@
 use educe::Educe;
 use serde::Deserialize;
 use serde::Serialize;
-use utoipa::ToSchema;
 
 use super::BufferStop;
 use super::Detector;
@@ -18,18 +17,20 @@ use super::TrackSection;
 
 pub const RAILJSON_VERSION: &str = "3.5.3";
 
-pub fn default_railjson_version() -> String {
+#[cfg(feature = "utoipa")]
+fn default_railjson_version() -> String {
     RAILJSON_VERSION.to_string()
 }
 
 /// An infrastructure description in the RailJson format
-#[derive(Deserialize, Educe, Serialize, Clone, Debug, ToSchema)]
+#[derive(Deserialize, Educe, Serialize, Clone, Debug)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[educe(Default)]
 #[serde(deny_unknown_fields)]
 pub struct RailJson {
     /// The version of the RailJSON format. Defaults to the current version.
     #[educe(Default = RAILJSON_VERSION.to_string())]
-    #[schema(default = default_railjson_version)]
+    #[cfg_attr(feature = "utoipa", schema(default = default_railjson_version))]
     pub version: String,
     /// Operational point is also known in French as "Point Remarquable" (PR). One `OperationalPoint` is a **collection** of points (`OperationalPointParts`) of interest.
     pub operational_points: Vec<OperationalPoint>,
