@@ -1119,8 +1119,12 @@ pub(in crate::views) enum CreateUserError {
     #[view_error(status = CONFLICT)]
     IdentityAlreadyExists { identity: String },
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
     #[error(transparent)]
     OpenFgaError(
         #[from]
@@ -1225,7 +1229,7 @@ pub(in crate::views) struct CreateGroupForm {
 #[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
 pub(in crate::views) enum CreateGroupError {
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
     #[error(transparent)]
     OpenFgaError(
@@ -1280,7 +1284,7 @@ pub(in crate::views) enum DeleteGroupError {
         GroupNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -1307,7 +1311,7 @@ pub(in crate::views) async fn delete_group(
 #[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
 pub(in crate::views) enum ListUsersError {
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
     #[error(transparent)]
     OpenFgaError(
@@ -1403,7 +1407,7 @@ pub(in crate::views) enum DeleteUserError {
         UserNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -1460,7 +1464,7 @@ pub(in crate::views) enum UpdateUserError {
     #[view_error(status = CONFLICT)]
     IdentityAlreadyExists { identity: String },
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
     #[error(transparent)]
     OpenFgaError(
@@ -1605,8 +1609,12 @@ pub(in crate::views) enum UpdateGroupError {
         GroupNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
     #[error(transparent)]
     OpenFgaError(
         #[from]

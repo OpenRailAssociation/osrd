@@ -37,7 +37,7 @@ pub(in crate::views) enum CatalogEntryError {
         CatalogEntryNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 

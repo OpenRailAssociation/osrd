@@ -62,7 +62,7 @@ pub enum WorkerLoadError {
         TimetableNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
     #[error(transparent)]
     #[from(core_client::Error)]

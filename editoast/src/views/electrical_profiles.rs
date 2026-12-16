@@ -44,7 +44,7 @@ pub(in crate::views) enum ElectricalProfilesError {
         ElectricalProfileNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 

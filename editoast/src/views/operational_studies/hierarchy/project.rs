@@ -51,7 +51,7 @@ pub(in crate::views) enum ProjectError {
         ProjectNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -76,7 +76,7 @@ pub(in crate::views) enum ImageError {
     #[view_error(status = BAD_REQUEST, context, path = invalid_image)]
     Invalid { error: String },
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -162,7 +162,7 @@ pub(in crate::views) enum CreateProjectError {
     #[from(authz::authorizers::Error, fga::client::Error)]
     OpenFga(#[view_error] OpenFgaError),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -222,7 +222,7 @@ pub(in crate::views) enum ListProjectError {
         AuthorizerError,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -307,7 +307,7 @@ pub(in crate::views) enum GetProjectError {
         AuthorizerError,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -428,7 +428,7 @@ pub(in crate::views) enum PatchProjectError {
         ImageError,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 

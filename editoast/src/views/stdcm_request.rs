@@ -86,7 +86,7 @@ pub(in crate::views) enum StdcmRequestError {
     #[view_error(status = FORBIDDEN)]
     Forbidden,
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
     #[error(transparent)]
     Authorizer(
@@ -183,7 +183,7 @@ pub(in crate::views) enum StdcmRequestPostError {
     NotUser,
 
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -261,7 +261,7 @@ pub(in crate::views) enum StdcmRequestDeleteError {
     #[view_error(status = NOT_FOUND, context)]
     NotFound { id: i64 },
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 

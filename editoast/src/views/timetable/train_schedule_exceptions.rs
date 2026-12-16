@@ -193,7 +193,7 @@ pub(in crate::views) enum DeleteTrainScheduleExceptionError {
     #[view_error(status = NOT_FOUND)]
     BatchNotFound { count: usize },
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 

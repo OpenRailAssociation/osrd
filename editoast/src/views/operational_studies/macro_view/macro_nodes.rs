@@ -51,7 +51,7 @@ pub(in crate::views) enum MacroNodeError {
         MacroNodeNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -186,7 +186,7 @@ pub(in crate::views) enum CreateMacroNodeError {
     #[from(models::scenario::Error, ScenarioNotFound)]
     Scenario(#[view_error] ScenarioError),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -254,7 +254,7 @@ pub(in crate::views) enum MatchMacroNodesError {
         ScenarioNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -342,7 +342,7 @@ pub(in crate::views) enum GetMacroNodeError {
         MacroNodeNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 

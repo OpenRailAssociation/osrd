@@ -45,7 +45,7 @@ pub(in crate::views) enum StdcmSearchEnvError {
         StdcmSearchEnvNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 

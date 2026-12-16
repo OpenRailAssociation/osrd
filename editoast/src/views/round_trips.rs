@@ -33,8 +33,12 @@ pub(in crate::views) enum RoundTripsError {
     DuplicateTrainIds,
 
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
 }
 
 #[derive(Debug, Error, ViewError, From)]
@@ -46,7 +50,7 @@ pub(in crate::views) enum ListRoundTripsError {
         TimetableNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 

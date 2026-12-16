@@ -53,8 +53,12 @@ pub(in crate::views) enum StudyError {
         StudyNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
 }
 
 impl From<models::study::Error> for StudyError {
@@ -210,7 +214,7 @@ pub(in crate::views) enum DeleteStudyError {
         StudyNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -274,8 +278,12 @@ pub(in crate::views) enum GetStudyError {
         AuthorizerError,
     ),
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
 }
 
 /// Return a specific study
@@ -472,8 +480,12 @@ pub(in crate::views) enum ListStudyError {
         AuthorizerError,
     ),
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
 }
 
 /// Return a list of studies

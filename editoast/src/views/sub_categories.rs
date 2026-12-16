@@ -28,7 +28,7 @@ pub(in crate::views) enum CreateSubCategoryError {
     #[view_error(status = BAD_REQUEST, context)]
     CodeAlreadyUsed { code: String },
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -48,7 +48,7 @@ pub(in crate::views) enum DeleteSubCategoryError {
     #[view_error(status = NOT_FOUND, context)]
     NotFound { code: String },
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 

@@ -145,7 +145,7 @@ pub(in crate::views) enum SimilarTrainsError {
     #[view_error(status = BAD_REQUEST)]
     InvalidTrain(#[from] InvalidTrain),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 

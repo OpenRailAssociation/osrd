@@ -93,7 +93,7 @@ pub(in crate::views) enum ScenarioError {
         ScenarioNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -179,8 +179,12 @@ pub(in crate::views) enum CreateScenarioError {
     #[from(models::study::Error)]
     Study(#[view_error] StudyError),
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
 }
 
 /// Create a scenario
@@ -256,7 +260,7 @@ pub(in crate::views) enum DeleteScenarioError {
         AuthorizerError,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -356,8 +360,12 @@ pub(in crate::views) enum PatchScenarioError {
     #[from(models::scenario::Error)]
     Models(#[view_error] ScenarioError),
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
 }
 
 /// Update a scenario
@@ -460,8 +468,12 @@ pub(in crate::views) enum GetScenarioError {
         AuthorizerError,
     ),
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
 }
 
 /// Return a specific scenario
@@ -548,8 +560,12 @@ pub(in crate::views) enum ListScenarioError {
         StudyNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
 }
 
 /// Return a list of scenarios

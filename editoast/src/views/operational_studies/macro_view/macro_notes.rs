@@ -46,7 +46,7 @@ pub(in crate::views) enum MacroNoteError {
         MacroNoteNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -168,7 +168,7 @@ pub(in crate::views) enum CreateMacroNoteError {
     #[from(models::scenario::Error, ScenarioNotFound)]
     Scenario(#[view_error] ScenarioError),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -224,7 +224,7 @@ pub(in crate::views) enum GetMacroNoteError {
         MacroNoteNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 

@@ -30,7 +30,7 @@ pub enum TrainScheduleSetError {
     #[view_error(status = NOT_FOUND, context)]
     NotFound { train_schedule_set_id: i64 },
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 

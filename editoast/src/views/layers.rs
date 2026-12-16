@@ -85,7 +85,7 @@ pub(in crate::views) enum LayersError {
     #[from(cache::RedisError, deadpool_redis::PoolError)]
     Valkey(#[view_error] ValkeyError),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 

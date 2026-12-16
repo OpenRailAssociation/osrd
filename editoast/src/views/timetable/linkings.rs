@@ -157,7 +157,7 @@ pub(in crate::views) enum ListLinkingsError {
         TimetableNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -233,7 +233,7 @@ pub(in crate::views) enum DeleteLinkingsError {
     #[view_error(status = NOT_FOUND, context)]
     NotFoundInBatch { count: usize },
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 

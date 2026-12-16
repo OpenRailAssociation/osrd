@@ -93,7 +93,7 @@ pub(in crate::views) enum TemporarySpeedLimitError {
     #[view_error(status = BAD_REQUEST, context)]
     NameAlreadyUsed { name: String },
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 

@@ -34,7 +34,7 @@ pub(in crate::views) enum DocumentError {
         DocumentNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 

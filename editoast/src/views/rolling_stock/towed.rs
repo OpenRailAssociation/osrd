@@ -39,7 +39,7 @@ pub(in crate::views) enum TowedRollingStocksError {
         IdNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -157,7 +157,7 @@ pub(in crate::views) enum PutTowedRollingStocksError {
         IdNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
