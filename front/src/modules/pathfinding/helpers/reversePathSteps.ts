@@ -37,6 +37,10 @@ function reversePathSteps(pathSteps: PathStep[]): PathStep[] {
             ? null
             : pathStep.stopFor,
         theoreticalMargin: newMargins[index] ?? null,
+        ...(pathStep.location &&
+          pathStep.location.type === 'operational_point_part_reference' && {
+            location: { ...pathStep.location, local_track_name: undefined },
+          }),
       };
     })
     .reverse();
