@@ -99,6 +99,7 @@ impl axum::response::IntoResponse for EditoastError {
     }
 }
 
+#[doc(hidden)]
 pub struct OpenApiResponse {
     pub label: &'static str,
     pub status: http::StatusCode,
@@ -106,6 +107,7 @@ pub struct OpenApiResponse {
     pub context: Vec<ContextEntry>,
 }
 
+#[doc(hidden)]
 pub struct ContextEntry {
     pub key: &'static str,
     pub schema: RefOr<Schema>,

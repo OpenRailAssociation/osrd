@@ -4,6 +4,7 @@ use axum::Extension;
 
 use super::middlewares::MiddlewareError;
 
+#[doc(hidden)]
 pub struct RouteDocumentation {
     pub http_methods: Vec<utoipa::openapi::path::HttpMethod>,
     pub operation: utoipa::openapi::path::Operation,
@@ -14,6 +15,7 @@ pub struct RouteDocumentation {
     )>,
 }
 
+#[doc(hidden)]
 pub struct RouteMetadata {
     pub documentation: fn() -> RouteDocumentation,
     pub required_role: Option<authz::Role>,
@@ -25,8 +27,10 @@ pub struct RouteMetadata {
 // constness is unstable. So O(n^2) here we go...
 //
 // If this takes too long, we can always optimize it later (structure, search algorithm, featuring utoipa).
+#[doc(hidden)]
 pub type OpenApiRouteSliceItem = fn(&str) -> Option<RouteMetadata>;
 
+#[doc(hidden)]
 #[linkme::distributed_slice]
 pub static OPENAPI_ROUTES: [OpenApiRouteSliceItem];
 

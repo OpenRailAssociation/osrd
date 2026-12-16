@@ -92,7 +92,7 @@ pub struct TestAppBuilder {
 }
 
 impl TestAppBuilder {
-    /// Prefer using [`test_app!`] macro instead
+    /// Prefer using the [`test_app!`](crate::test_app!) macro instead.
     pub fn new(test_name: String, default_router: impl Into<Router<AppState>>) -> Self {
         Self {
             test_name,
