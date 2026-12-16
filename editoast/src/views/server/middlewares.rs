@@ -20,7 +20,7 @@ use crate::views::OpenFgaError;
 use crate::views::server::FeatureFlag;
 
 #[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
-pub(in crate::views) enum MiddlewareError {
+pub enum MiddlewareError {
     #[error("user must be authenticated")]
     #[view_error(status = UNAUTHORIZED)]
     Unauthenticated,
@@ -233,8 +233,7 @@ pub(in crate::views) async fn authentication_validation_middleware(
     let authz_user = user
         .as_ref()
         .map(|models::User { id, .. }| ::authz::User(*id));
-    let state = crate::authentication::State::try_new(authn, authz_user, roles.clone())
-        .map_err(|_| MiddlewareError::Unauthenticated)?;
+    let state = crate::authentication::State::try_new(authn, authz_user, roles.clone())?;
     span.record("authz.state", tracing::field::debug(&state));
     req.extensions_mut().insert(state);
     req.extensions_mut().insert(user);

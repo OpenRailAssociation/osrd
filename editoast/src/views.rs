@@ -17,7 +17,7 @@ pub mod round_trips;
 pub mod search;
 pub mod search_journey_environment;
 mod search_journeys;
-mod server;
+pub mod server;
 mod signaling_systems;
 pub mod stdcm_debug;
 pub mod stdcm_request;
@@ -532,7 +532,7 @@ where
 }
 
 #[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
-enum DatabaseError {
+pub enum DatabaseError {
     #[error("database error: {0}")]
     #[from(database::DatabaseError, models::Error)]
     #[view_error(status = INTERNAL_SERVER_ERROR)]
@@ -550,7 +550,7 @@ struct CoreError(#[from] core_client::Error);
 #[derive(Debug, thiserror::Error, ViewError)]
 #[error("openfga error: {0}")]
 #[view_error(status = INTERNAL_SERVER_ERROR, path = openfga)] // prevents snake case underscore
-struct OpenFgaError(#[from] ::authz::authorizers::Error);
+pub struct OpenFgaError(#[from] ::authz::authorizers::Error);
 
 impl From<::authz::v2::OpenFgaError> for OpenFgaError {
     fn from(error: ::authz::v2::OpenFgaError) -> Self {

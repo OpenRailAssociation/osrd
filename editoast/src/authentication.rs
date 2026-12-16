@@ -1,7 +1,7 @@
 use authz::Role;
 use authz::v2::Check;
 
-use crate::views::AuthorizationError;
+use crate::views::server::middlewares::MiddlewareError;
 use authz::authorizers::SystemAuthorizer;
 use authz::authorizers::UserAuthorizer;
 
@@ -120,9 +120,9 @@ impl State {
         mode: Mode,
         user: Option<authz::User>,
         roles: Vec<Role>,
-    ) -> Result<Self, AuthorizationError> {
+    ) -> Result<Self, MiddlewareError> {
         match mode {
-            Mode::Unauthenticated => Err(AuthorizationError::Unauthenticated),
+            Mode::Unauthenticated => Err(MiddlewareError::Unauthenticated),
             Mode::Authenticated { .. } | Mode::Impersonating { .. } => {
                 let user = user.expect("providing the request user is required when Mode::Authenticated or Mode::Impersonating");
                 Ok(State::Authenticated { user, roles })
