@@ -24,6 +24,9 @@ pub(in crate::views) enum MiddlewareError {
     #[error("user must be authenticated")]
     #[view_error(status = UNAUTHORIZED)]
     Unauthenticated,
+    #[error("forbidden")]
+    #[view_error(status = FORBIDDEN)]
+    Forbidden,
     #[error("user must be an admin to impersonate")]
     #[view_error(status = FORBIDDEN)]
     ForbiddenImpersonation,

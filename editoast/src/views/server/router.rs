@@ -1,9 +1,8 @@
 use std::collections::VecDeque;
 
 use axum::Extension;
-use axum::response::IntoResponse as _;
 
-use crate::views::AuthorizationError;
+use crate::views::middlewares::MiddlewareError;
 
 pub(in crate::views) struct RouteDocumentation {
     pub(in crate::views) http_methods: Vec<utoipa::openapi::path::HttpMethod>,
@@ -180,25 +179,24 @@ async fn verify_role(
     authn_state: crate::authentication::State,
     req: axum::extract::Request,
     next: axum::middleware::Next,
-) -> axum::response::Response {
+) -> Result<axum::response::Response, MiddlewareError> {
     use crate::authentication::State;
     match authn_state {
         State::Skip => {
             tracing::Span::current().record("decision", "skip");
-            next.run(req).await
+            Ok(next.run(req).await)
         }
         State::Authenticated { roles, .. } if roles.contains(&required_role) => {
             tracing::Span::current().record("decision", "allow");
-            next.run(req).await
+            Ok(next.run(req).await)
         }
         State::Authenticated { roles, .. } if roles.contains(&authz::Role::Admin) => {
             tracing::Span::current().record("decision", "admin");
-            next.run(req).await
+            Ok(next.run(req).await)
         }
         State::Authenticated { .. } => {
             tracing::Span::current().record("decision", "deny");
-            #[expect(deprecated, reason = "ViewError migration is ongoing")]
-            crate::error::InternalError::from(AuthorizationError::Forbidden).into_response()
+            Err(MiddlewareError::Forbidden)
         }
     }
 }
