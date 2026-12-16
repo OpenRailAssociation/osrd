@@ -531,42 +531,10 @@ where
     }
 }
 
-#[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
-pub enum DatabaseError {
-    #[error("database error: {0}")]
-    #[from(database::DatabaseError, models::Error)]
-    #[view_error(status = INTERNAL_SERVER_ERROR)]
-    Internal(models::Error),
-    #[error("database unavailable: {0}")]
-    #[view_error(status = SERVICE_UNAVAILABLE)]
-    Unavailable(#[from] database::DatabasePoolError),
-}
-
 #[derive(Debug, thiserror::Error, ViewError)]
 #[error("Core error: {0}")]
 #[view_error(status = INTERNAL_SERVER_ERROR)]
 struct CoreError(#[from] core_client::Error);
-
-#[derive(Debug, thiserror::Error, ViewError)]
-#[error("openfga error: {0}")]
-#[view_error(status = INTERNAL_SERVER_ERROR, path = openfga)] // prevents snake case underscore
-pub struct OpenFgaError(#[from] ::authz::authorizers::Error);
-
-impl From<::authz::v2::OpenFgaError> for OpenFgaError {
-    fn from(error: ::authz::v2::OpenFgaError) -> Self {
-        Self(error.into())
-    }
-}
-
-/// Convert an Infallible error into an OpenFgaError.
-/// Useful since the SystemAuthorizer uses Infallible as
-/// its rejection type, and using run() forces to handle
-/// the rejection type.
-impl From<std::convert::Infallible> for OpenFgaError {
-    fn from(_: std::convert::Infallible) -> Self {
-        unreachable!()
-    }
-}
 
 #[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
 enum AuthorizerError {

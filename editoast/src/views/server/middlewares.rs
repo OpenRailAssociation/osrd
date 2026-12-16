@@ -13,11 +13,11 @@ use core_client::CoreClient;
 use editoast_derive::ViewError;
 use models::authn::user::AddIdentitiesError;
 
+use super::DatabaseError;
+use super::FeatureFlag;
+use super::OpenFgaError;
 use crate::AppState;
 use crate::authentication::AuthenticationParameters;
-use crate::views::DatabaseError;
-use crate::views::OpenFgaError;
-use crate::views::server::FeatureFlag;
 
 #[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
 pub enum MiddlewareError {

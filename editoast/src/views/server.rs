@@ -21,6 +21,7 @@ use core_client::SharedCoreClient;
 use core_client::mq_client;
 use dashmap::DashMap;
 use database::DbConnectionPool;
+use editoast_derive::ViewError;
 use fga::client::Limits;
 use object_store::aws::AmazonS3;
 use object_store::aws::AmazonS3Builder;
@@ -50,6 +51,38 @@ use router::DocumentedRouter;
 // The code is produced by a build script (cf. build.rs) that reads a static file
 // shared between services.
 include!(concat!(env!("OUT_DIR"), "/speed_limit_tags.rs"));
+
+#[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
+pub enum DatabaseError {
+    #[error("database error: {0}")]
+    #[from(database::DatabaseError, models::Error)]
+    #[view_error(status = INTERNAL_SERVER_ERROR)]
+    Internal(models::Error),
+    #[error("database unavailable: {0}")]
+    #[view_error(status = SERVICE_UNAVAILABLE)]
+    Unavailable(#[from] database::DatabasePoolError),
+}
+
+#[derive(Debug, thiserror::Error, ViewError)]
+#[error("openfga error: {0}")]
+#[view_error(status = INTERNAL_SERVER_ERROR, path = openfga)] // prevents snake case underscore
+pub struct OpenFgaError(#[from] ::authz::authorizers::Error);
+
+impl From<::authz::v2::OpenFgaError> for OpenFgaError {
+    fn from(error: ::authz::v2::OpenFgaError) -> Self {
+        Self(error.into())
+    }
+}
+
+/// Convert an Infallible error into an OpenFgaError.
+/// Useful since the SystemAuthorizer uses Infallible as
+/// its rejection type, and using run() forces to handle
+/// the rejection type.
+impl From<std::convert::Infallible> for OpenFgaError {
+    fn from(_: std::convert::Infallible) -> Self {
+        unreachable!()
+    }
+}
 
 #[derive(Clone)]
 pub struct CoreConfig {
