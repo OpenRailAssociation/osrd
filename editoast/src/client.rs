@@ -38,9 +38,9 @@ pub use telemetry_config::TelemetryKind;
 use user::UserCommand;
 pub use valkey_config::ValkeyConfig;
 
-use crate::views::OpenApiRoot;
 use crate::views::legacy_error_schemas::add_legacy_error_schemas;
 use crate::views::service_router;
+use server::OpenApiRoot;
 
 #[derive(Parser, Debug)]
 #[command(author, version)]

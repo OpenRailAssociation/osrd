@@ -23,7 +23,7 @@ use std::result::Result as StdResult;
 use tracing::error;
 use utoipa::ToSchema;
 
-use crate::views::error::StatusCodeRemoteDef;
+use server::error::StatusCodeRemoteDef;
 
 #[deprecated(note = "use ViewError")]
 pub type Result<T> = StdResult<T, InternalError>;

@@ -15,9 +15,9 @@ use serde::Serialize;
 use thiserror::Error;
 use utoipa::ToSchema;
 
-use crate::AppState;
 use crate::views::path::properties::PathProperties;
 use crate::views::timetable::simulation::SimulationResponseSuccess;
+use server::AppState;
 
 #[derive(Debug, Error, ViewError)]
 pub(in crate::views) enum StdcmDebugError {

@@ -16,22 +16,22 @@ enum Wrapper {
 // Macro expansion
 // -----------------------------------------------------------------------------
 
-impl crate::views::error::ViewError for Wrapper {
+impl ::server::error::ViewError for Wrapper {
     fn label(&self) -> &'static str {
         match self {
-            Self::Transparent(_0) => crate::views::error::ViewError::label(_0),
+            Self::Transparent(_0) => ::server::error::ViewError::label(_0),
             Self::Own { detail: _detail } => "wrapper:own",
         }
     }
     fn status(&self) -> axum::http::StatusCode {
         match self {
-            Self::Transparent(_0) => crate::views::error::ViewError::status(_0),
+            Self::Transparent(_0) => ::server::error::ViewError::status(_0),
             Self::Own { detail: _detail } => axum::http::StatusCode::BAD_REQUEST,
         }
     }
     fn context(self) -> std::collections::HashMap<String, serde_json::Value> {
         match self {
-            Self::Transparent(_0) => crate::views::error::ViewError::context(_0),
+            Self::Transparent(_0) => ::server::error::ViewError::context(_0),
             Self::Own { detail: _detail } => {
                 std::collections::HashMap::from([
                     (
@@ -43,21 +43,21 @@ impl crate::views::error::ViewError for Wrapper {
             }
         }
     }
-    fn responses() -> Vec<crate::views::error::OpenApiResponse> {
+    fn responses() -> Vec<::server::error::OpenApiResponse> {
         let mut responses = Vec::from([
-            crate::views::error::OpenApiResponse {
+            ::server::error::OpenApiResponse {
                 label: "wrapper:own",
                 message_template: Some("own error: {detail}"),
                 status: axum::http::StatusCode::BAD_REQUEST,
                 context: Vec::from([
-                    crate::views::error::ContextEntry {
+                    ::server::error::ContextEntry {
                         key: "detail",
                         schema: <String as utoipa::PartialSchema>::schema(),
                     },
                 ]),
             },
         ]);
-        responses.extend(<InnerError as crate::views::error::ViewError>::responses());
+        responses.extend(<InnerError as ::server::error::ViewError>::responses());
         responses
     }
 }
@@ -66,11 +66,11 @@ impl utoipa::IntoResponses for Wrapper {
         String,
         utoipa::openapi::RefOr<utoipa::openapi::response::Response>,
     > {
-        <Self as crate::views::error::ViewError>::utoipa_responses().into()
+        <Self as ::server::error::ViewError>::utoipa_responses().into()
     }
 }
 impl axum::response::IntoResponse for Wrapper {
     fn into_response(self) -> axum::response::Response {
-        <Self as crate::views::error::ViewError>::into_response(self)
+        <Self as ::server::error::ViewError>::into_response(self)
     }
 }

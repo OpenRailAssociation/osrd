@@ -3,8 +3,6 @@ use fga::client::DEFAULT_OPENFGA_MAX_CHECKS_PER_BATCH_CHECK;
 use fga::client::DEFAULT_OPENFGA_MAX_TUPLES_PER_WRITE;
 use url::Url;
 
-use crate::views;
-
 #[derive(Args, Debug)]
 pub struct OpenfgaConfig {
     #[clap(long, env = "FGA_API_URL", default_value_t = Url::parse("http://localhost:8091").unwrap())]
@@ -17,7 +15,7 @@ pub struct OpenfgaConfig {
     pub(super) openfga_max_tuples_per_write: u64,
 }
 
-impl From<OpenfgaConfig> for views::OpenfgaConfig {
+impl From<OpenfgaConfig> for server::OpenfgaConfig {
     fn from(
         OpenfgaConfig {
             openfga_url,
@@ -26,7 +24,7 @@ impl From<OpenfgaConfig> for views::OpenfgaConfig {
             openfga_max_tuples_per_write,
         }: OpenfgaConfig,
     ) -> Self {
-        views::OpenfgaConfig {
+        server::OpenfgaConfig {
             url: openfga_url,
             store: openfga_store,
             max_checks_per_batch_check: openfga_max_checks_per_batch_check,
@@ -37,7 +35,7 @@ impl From<OpenfgaConfig> for views::OpenfgaConfig {
 
 impl OpenfgaConfig {
     pub async fn into_client(self) -> anyhow::Result<fga::Client> {
-        let config: views::OpenfgaConfig = self.into();
+        let config: server::OpenfgaConfig = self.into();
         tracing::info!(url = %config.url, "connecting to OpenFGA");
         match fga::Client::try_with_store(&config.store, config.as_settings()).await {
             Err(fga::client::InitializationError::NotFound(store)) => {

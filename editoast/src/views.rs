@@ -1,7 +1,6 @@
 mod authz;
 mod catalog_entry;
 pub mod electrical_profiles;
-pub(crate) mod error;
 mod files;
 pub mod health;
 pub mod infra;
@@ -18,7 +17,6 @@ pub mod round_trips;
 pub mod search;
 pub mod search_journey_environment;
 mod search_journeys;
-pub mod server;
 mod signaling_systems;
 pub mod stdcm_debug;
 pub mod stdcm_request;
@@ -31,12 +29,6 @@ mod version;
 pub mod work_schedules;
 mod worker_load;
 
-use editoast_derive::ViewError;
-pub use server::*;
-
-#[cfg(test)]
-mod test_app;
-
 use ::core::str;
 use std::convert::Infallible;
 
@@ -45,12 +37,9 @@ use axum::http::StatusCode;
 use axum::http::header;
 use axum::http::request::Parts;
 use editoast_derive::EditoastError;
+use editoast_derive::ViewError;
+use server::OpenFgaError;
 use thiserror::Error;
-
-pub use server::OpenApiRoot;
-
-#[cfg(test)]
-use crate::test_app;
 
 pub fn service_router() -> server::router::DocumentedRouter {
     use server::router::delete;

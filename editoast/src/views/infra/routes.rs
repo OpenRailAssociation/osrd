@@ -13,8 +13,6 @@ use std::collections::HashSet;
 use strum::Display;
 use utoipa::ToSchema;
 
-use crate::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
@@ -25,6 +23,8 @@ use infra_cache::Graph;
 use infra_cache::InfraCache;
 use models::Infra;
 use models::prelude::*;
+use server::AppState;
+use server::authentication;
 
 #[derive(Debug, Display, Clone, Copy, Deserialize, ToSchema)]
 enum WaypointType {
@@ -313,14 +313,14 @@ mod tests {
     use crate::views::infra::routes::RoutesFromNodesPositions;
     use crate::views::infra::routes::RoutesResponse;
     use crate::views::infra::routes::WaypointType;
-    use crate::views::test_app;
-    use crate::views::test_app::TestRequestExt as _;
     use infra_cache::operation::create::apply_create_operation;
     use schemas::infra::BufferStop;
     use schemas::infra::Detector;
     use schemas::infra::Route;
     use schemas::infra::TrackSection;
     use schemas::infra::Waypoint;
+    use server::test_app;
+    use server::test_app::TestRequestExt as _;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn get_routes_nodes() {

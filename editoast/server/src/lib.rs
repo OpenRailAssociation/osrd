@@ -1,7 +1,15 @@
+#![recursion_limit = "250"]
+
+extern crate self as server;
+
+pub mod authentication;
+pub mod error;
 mod feature_flags;
-pub(crate) mod middlewares;
+mod middlewares;
 mod openapi;
 pub mod router;
+#[cfg(feature = "test_app")]
+pub mod test_app;
 
 pub use feature_flags::FeatureFlag;
 pub use openapi::OpenApiRoot;

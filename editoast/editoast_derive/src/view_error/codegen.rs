@@ -17,13 +17,13 @@ impl ToTokens for Codegen {
                     String,
                     utoipa::openapi::RefOr<utoipa::openapi::response::Response>,
                 > {
-                    <Self as crate::views::error::ViewError>::utoipa_responses().into()
+                    <Self as ::server::error::ViewError>::utoipa_responses().into()
                 }
             }
 
             impl #impl_generics axum::response::IntoResponse for #ty #ty_generics #where_clause {
                 fn into_response(self) -> axum::response::Response {
-                    <Self as crate::views::error::ViewError>::into_response(self)
+                    <Self as ::server::error::ViewError>::into_response(self)
                 }
             }
         });
@@ -153,7 +153,7 @@ impl ToTokens for ViewErrorImpl {
 
         let maybe_mut = (!forwarded_view_errors.is_empty()).then_some(quote::quote! { mut });
         tokens.extend(quote::quote! {
-            impl #impl_generics crate::views::error::ViewError for #implementor #ty_generics #where_clause {
+            impl #impl_generics ::server::error::ViewError for #implementor #ty_generics #where_clause {
                 fn label(&self) -> &'static str {
                     match self {
                         #(#label_pat => #label_value),*
@@ -172,11 +172,11 @@ impl ToTokens for ViewErrorImpl {
                     }
                 }
 
-                fn responses() -> Vec<crate::views::error::OpenApiResponse> {
+                fn responses() -> Vec<::server::error::OpenApiResponse> {
                     let #maybe_mut responses = Vec::from([#(#openapi),*]);
                     #(
                         responses.extend(
-                            <#forwarded_view_errors as crate::views::error::ViewError>::responses()
+                            <#forwarded_view_errors as ::server::error::ViewError>::responses()
                         );
                     )*
                     responses
@@ -220,7 +220,7 @@ impl ToTokens for OpenApiResponse {
             .map(|message| quote::quote! { Some(#message) })
             .unwrap_or_else(|| quote::quote! { None });
         tokens.extend(quote::quote! {
-            crate::views::error::OpenApiResponse {
+            ::server::error::OpenApiResponse {
                 label: #label,
                 message_template: #message_template,
                 status: #status,
@@ -234,7 +234,7 @@ impl ToTokens for ContextEntrySpec {
     fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
         let Self { key, ty } = self;
         tokens.extend(quote::quote! {
-            crate::views::error::ContextEntry {
+            ::server::error::ContextEntry {
                 key: #key,
                 schema: <#ty as utoipa::PartialSchema>::schema(),
             }
@@ -247,7 +247,7 @@ impl<T: ToTokens> OrForwarded<T> {
         match self {
             OrForwarded::Value(value) => quote::quote! { #value },
             OrForwarded::Forwarded { binding } => {
-                quote::quote! { crate::views::error::ViewError::#method(#binding) }
+                quote::quote! { ::server::error::ViewError::#method(#binding) }
             }
         }
     }

@@ -289,13 +289,13 @@ mod tests {
     use tokio::runtime::Builder;
 
     use super::feature_flags_extraction_middleware;
-    use crate::views::FeatureFlag;
-    use crate::views::test_app;
-    use crate::views::test_app::TestApp;
+    use crate::FeatureFlag;
+    use crate::test_app;
+    use crate::test_app::TestApp;
 
     fn single_endpoint_app<H, T>(handler: H) -> TestApp
     where
-        H: Handler<T, crate::views::AppState>,
+        H: Handler<T, crate::AppState>,
         T: 'static,
     {
         let router = Router::new()

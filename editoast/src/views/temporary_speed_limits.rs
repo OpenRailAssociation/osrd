@@ -16,11 +16,11 @@ use std::sync::Arc;
 use thiserror::Error;
 use utoipa::ToSchema;
 
-use crate::views::DatabaseError;
 use authz::Role;
 use models::TemporarySpeedLimit;
 use models::TemporarySpeedLimitGroup;
 use models::temporary_speed_limits;
+use server::DatabaseError;
 
 #[derive(Deserialize, ToSchema)]
 #[serde(remote = "Self")]
@@ -155,11 +155,11 @@ pub(in crate::views) async fn create_temporary_speed_limit_group(
 mod tests {
     use super::*;
 
-    use crate::views::test_app::TestApp;
     use axum_test::TestRequest;
     use jiff::SignedDuration;
     use jiff::Timestamp;
     use models::TemporarySpeedLimitGroup;
+    use server::test_app::TestApp;
 
     use schemas::infra::Direction;
     use schemas::infra::DirectionalTrackRange;
@@ -167,8 +167,8 @@ mod tests {
     use uuid::Uuid;
 
     use crate::views::temporary_speed_limits::TemporarySpeedLimitCreateResponse;
-    use crate::views::test_app;
     use models::TemporarySpeedLimit;
+    use server::test_app;
 
     struct TimePeriod {
         start_date_time: Timestamp,

@@ -47,14 +47,14 @@ use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-use crate::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use authz::authorizers::SystemAuthorizer;
+use server::AppState;
+use server::authentication;
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct RollingStockWithLiveries {
@@ -202,7 +202,7 @@ pub(in crate::views) async fn get(
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Path(rolling_stock_id): Path<i64>,
 ) -> Result<Json<RollingStockWithLiveries>> {
     v2::rolling_stock_privilege_check(
@@ -237,7 +237,7 @@ pub(in crate::views) async fn get_by_name(
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Path(rolling_stock_name): Path<String>,
 ) -> Result<Json<RollingStockWithLiveries>> {
     let rolling_stock = retrieve_existing_rolling_stock(
@@ -305,7 +305,7 @@ pub(in crate::views) async fn create(
         openfga, db_pool, ..
     }): State<AppState>,
     Query(query_params): Query<PostRollingStockQueryParams>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Json(rolling_stock_form): Json<RollingStockForm>,
 ) -> Result<Json<RollingStock>> {
     let conn = &mut db_pool.get().await?;
@@ -349,7 +349,7 @@ pub(in crate::views) async fn update(
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Path(rolling_stock_id): Path<i64>,
     Json(rolling_stock_form): Json<RollingStockForm>,
 ) -> Result<Json<RollingStockWithLiveries>> {
@@ -423,7 +423,7 @@ pub(in crate::views) async fn delete(
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Path(rolling_stock_id): Path<i64>,
     Query(DeleteRollingStockQueryParams { force }): Query<DeleteRollingStockQueryParams>,
 ) -> Result<impl IntoResponse> {
@@ -495,7 +495,7 @@ pub(in crate::views) async fn update_locked(
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Path(rolling_stock_id): Path<i64>,
     Json(RollingStockLockedUpdateForm { locked }): Json<RollingStockLockedUpdateForm>,
 ) -> Result<impl IntoResponse> {
@@ -580,7 +580,7 @@ pub(in crate::views) async fn create_livery(
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Path(rolling_stock_id): Path<i64>,
     form: Multipart,
 ) -> Result<Json<schemas::rolling_stock::RollingStockLivery>> {
@@ -651,7 +651,7 @@ pub(in crate::views) async fn get_usage(
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Path(rolling_stock_id): Path<i64>,
 ) -> Result<Json<Vec<ScenarioReference>>> {
     v2::rolling_stock_privilege_check(
@@ -786,7 +786,7 @@ async fn create_compound_image(
 pub(in crate::views) async fn filter_readable_occurrences(
     train_occurrences: HashMap<String, Vec<(OccurrenceId, TrainOccurrence)>>,
     rolling_stocks: &[RollingStock],
-    authn_state: &crate::authentication::State,
+    authn_state: &server::authentication::State,
     openfga: &fga::Client,
 ) -> Result<Vec<(OccurrenceId, TrainOccurrence)>> {
     // The request bypasses authorization
@@ -852,10 +852,10 @@ pub mod tests {
     use crate::fixtures::create_timetable;
     use crate::fixtures::create_timetable_with_train_schedule_set;
     use crate::fixtures::simple_paced_train_changeset;
-    use crate::views::test_app;
-    use crate::views::test_app::TestApp;
-    use crate::views::test_app::TestRequestExt as _;
     use models::rolling_stock::RollingStock;
+    use server::test_app;
+    use server::test_app::TestApp;
+    use server::test_app::TestRequestExt as _;
 
     fn rolling_stock_create_request(
         app: &TestApp,

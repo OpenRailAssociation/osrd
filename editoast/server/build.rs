@@ -4,7 +4,7 @@ use std::fs;
 use std::path::PathBuf;
 
 const SPEED_LIMIT_TAGS_CONFIG: &str =
-    include_str!("../assets/static_resources/speed_limit_tags.json");
+    include_str!("../../assets/static_resources/speed_limit_tags.json");
 
 fn main() {
     let tags: BTreeMap<String, serde::de::IgnoredAny> =

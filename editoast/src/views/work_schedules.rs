@@ -445,7 +445,7 @@ pub mod tests {
 
     use super::*;
     use crate::fixtures::create_work_schedules_fixture_set;
-    use crate::views::test_app;
+    use server::test_app;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn work_schedule_create() {

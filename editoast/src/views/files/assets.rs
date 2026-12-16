@@ -5,8 +5,8 @@ use axum::response::IntoResponse;
 use tower::ServiceExt as _;
 use tower_http::services::ServeFile;
 
-use crate::AppState;
 use crate::views::files::FileNotFoundError;
+use server::AppState;
 
 #[editoast_derive::route]
 #[utoipa::path(
@@ -45,7 +45,7 @@ pub(in crate::views) async fn get(
 mod tests {
     use rstest::rstest;
 
-    use crate::views::test_app;
+    use server::test_app;
 
     #[rstest]
     #[case::icons_works(

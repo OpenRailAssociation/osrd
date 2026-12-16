@@ -1,4 +1,3 @@
-use crate::views::DatabaseError;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
@@ -21,6 +20,7 @@ use schemas::infra::OperationalPointStop;
 use serde::Deserialize;
 use serde::Serialize;
 use serde::de::Error as SerdeError;
+use server::DatabaseError;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::result::Result as StdResult;
@@ -324,7 +324,7 @@ pub mod tests {
     use models::stdcm_search_environment::fixtures::stdcm_search_env_fixtures;
 
     use super::*;
-    use crate::views::test_app;
+    use server::test_app;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn create_stdcm_search_env() {

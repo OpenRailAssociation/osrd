@@ -12,9 +12,9 @@ use models::notifications::NotificationError;
 use serde::Serialize;
 use utoipa::ToSchema;
 
-use crate::views::DatabaseError;
 use crate::views::operational_studies::hierarchy::scenario::ScenarioIdParam;
 use crate::views::operational_studies::macro_view::macro_notes::MacroNoteResponse;
+use server::DatabaseError;
 
 #[editoast_derive::title_variants]
 #[derive(Debug, Serialize, ToSchema)]

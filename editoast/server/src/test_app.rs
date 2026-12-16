@@ -263,18 +263,18 @@ impl TestAppBuilder {
             router = router
                 .route_layer(axum::middleware::from_fn_with_state(
                     app_state.clone(),
-                    crate::views::server::middlewares::authentication_validation_middleware,
+                    crate::middlewares::authentication_validation_middleware,
                 ))
                 .route_layer(axum::middleware::from_fn_with_state(
                     app_state.clone(),
-                    crate::views::server::middlewares::authentication_extraction_middleware,
+                    crate::middlewares::authentication_extraction_middleware,
                 ))
                 .route_layer(axum::middleware::from_fn_with_state(
                     app_state.clone(),
-                    crate::views::server::middlewares::core_client_building_middleware,
+                    crate::middlewares::core_client_building_middleware,
                 ))
                 .route_layer(axum::middleware::from_fn(
-                    crate::views::server::middlewares::feature_flags_extraction_middleware,
+                    crate::middlewares::feature_flags_extraction_middleware,
                 ))
                 .layer(OtelAxumLayer::default())
                 .layer(TraceLayer::new_for_http());
@@ -297,19 +297,23 @@ impl TestAppBuilder {
 /// Returns a test application builder for the supplied router, named after the current test.
 ///
 /// This **has** to be used in the test function directly to ensure that the test name is correctly set.
+#[expect(
+    clippy::crate_in_macro_def,
+    reason = "the default router belongs to the calling application"
+)]
 #[macro_export]
 macro_rules! test_app {
     // Compatibility for existing Editoast tests only. Remove this arm once all
     // callers pass their router explicitly.
     () => {
-        $crate::test_app!($crate::views::service_router())
+        $crate::test_app!(crate::views::service_router())
     };
     ($router:expr) => {{
         fn f() {}
         let function_name = std::any::type_name_of_val(&f);
         let function_name = function_name.strip_suffix("::f").unwrap();
 
-        $crate::views::test_app::TestAppBuilder::new(
+        $crate::test_app::TestAppBuilder::new(
             function_name
                 .split("::")
                 .filter(|x| *x != "{{closure}}")

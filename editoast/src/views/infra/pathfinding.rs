@@ -16,8 +16,6 @@ use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-use crate::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
@@ -33,6 +31,8 @@ use schemas::infra::Endpoint;
 use schemas::infra::TrackEndpoint;
 use schemas::primitives::Identifier;
 use schemas::primitives::ObjectType;
+use server::AppState;
+use server::authentication;
 
 const DEFAULT_NUMBER_OF_PATHS: u8 = 5;
 const MAX_NUMBER_OF_PATHS: u8 = 5;
@@ -429,13 +429,13 @@ mod tests {
     use crate::fixtures::create_empty_infra;
     use crate::views::infra::pathfinding::InfraPathfindingInput;
     use crate::views::infra::pathfinding::PathfindingTrackLocationInput;
-    use crate::views::test_app;
-    use crate::views::test_app::TestRequestExt as _;
     use infra_cache::Graph;
     use infra_cache::InfraCache;
     use schemas::infra::Direction;
     use schemas::infra::DirectionalTrackRange;
     use schemas::primitives::Identifier;
+    use server::test_app;
+    use server::test_app::TestRequestExt as _;
 
     fn expected_path() -> Vec<DirectionalTrackRange> {
         vec![

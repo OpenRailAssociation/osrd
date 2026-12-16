@@ -58,11 +58,11 @@ pub(in crate::views) async fn retrieve_latest(
 #[cfg(test)]
 pub mod tests {
     use super::*;
-    use crate::views::test_app;
     use models::SearchJourneyEnvironment;
     use models::prelude::*;
     use models::search_journey_environment::fixtures::search_journey_env_fixtures;
     use pretty_assertions::assert_eq;
+    use server::test_app;
     use std::collections::HashSet;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]

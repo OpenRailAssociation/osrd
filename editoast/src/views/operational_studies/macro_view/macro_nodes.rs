@@ -17,7 +17,6 @@ use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-use crate::views::DatabaseError;
 use crate::views::operational_studies::hierarchy::scenario::ScenarioError;
 use crate::views::operational_studies::hierarchy::scenario::ScenarioIdParam;
 use crate::views::operational_studies::hierarchy::scenario::ScenarioNotFound;
@@ -31,6 +30,7 @@ use models::prelude::*;
 use models::scenario::Scenario;
 use models::tags::Tags;
 use schemas::train_schedule::OperationalPointReference;
+use server::DatabaseError;
 
 #[derive(Debug, Error, ViewError)]
 #[error("Node '{node_id}', could not be found")]
@@ -479,7 +479,7 @@ pub mod test {
     use crate::fixtures::create_small_infra;
     use crate::fixtures::create_study;
     use crate::fixtures::create_timetable_with_train_schedule_set;
-    use crate::views::test_app;
+    use server::test_app;
 
     impl PartialEq<MacroNodeResponse> for MacroNode {
         fn eq(&self, other: &MacroNodeResponse) -> bool {

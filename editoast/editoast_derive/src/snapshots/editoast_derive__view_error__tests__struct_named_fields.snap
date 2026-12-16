@@ -19,7 +19,7 @@ where
 // Macro expansion
 // -----------------------------------------------------------------------------
 
-impl<'a, T: std::fmt::Display, const N: usize> crate::views::error::ViewError
+impl<'a, T: std::fmt::Display, const N: usize> ::server::error::ViewError
 for Named<'a, T, N>
 where
     T: std::fmt::Debug,
@@ -72,22 +72,22 @@ where
             }
         }
     }
-    fn responses() -> Vec<crate::views::error::OpenApiResponse> {
+    fn responses() -> Vec<::server::error::OpenApiResponse> {
         let responses = Vec::from([
-            crate::views::error::OpenApiResponse {
+            ::server::error::OpenApiResponse {
                 label: "named",
                 message_template: Some("named error"),
                 status: axum::http::StatusCode::INTERNAL_SERVER_ERROR,
                 context: Vec::from([
-                    crate::views::error::ContextEntry {
+                    ::server::error::ContextEntry {
                         key: "context",
                         schema: <&'a str as utoipa::PartialSchema>::schema(),
                     },
-                    crate::views::error::ContextEntry {
+                    ::server::error::ContextEntry {
                         key: "detail",
                         schema: <T as utoipa::PartialSchema>::schema(),
                     },
-                    crate::views::error::ContextEntry {
+                    ::server::error::ContextEntry {
                         key: "bytes",
                         schema: <[u8; N] as utoipa::PartialSchema>::schema(),
                     },
@@ -105,7 +105,7 @@ where
         String,
         utoipa::openapi::RefOr<utoipa::openapi::response::Response>,
     > {
-        <Self as crate::views::error::ViewError>::utoipa_responses().into()
+        <Self as ::server::error::ViewError>::utoipa_responses().into()
     }
 }
 impl<'a, T: std::fmt::Display, const N: usize> axum::response::IntoResponse
@@ -114,6 +114,6 @@ where
     T: std::fmt::Debug,
 {
     fn into_response(self) -> axum::response::Response {
-        <Self as crate::views::error::ViewError>::into_response(self)
+        <Self as ::server::error::ViewError>::into_response(self)
     }
 }

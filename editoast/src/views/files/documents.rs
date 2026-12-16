@@ -13,10 +13,10 @@ use std::sync::Arc;
 use utoipa::ToSchema;
 
 use crate::views::ContentType;
-use crate::views::DatabaseError;
 use database::DbConnectionPool;
 use models::Document;
 use models::prelude::*;
+use server::DatabaseError;
 
 #[derive(Debug, thiserror::Error, ViewError)]
 #[error("Document '{document_key}' not found")]
@@ -153,7 +153,7 @@ mod tests {
     use serde::Deserialize;
 
     use super::*;
-    use crate::views::test_app;
+    use server::test_app;
 
     #[derive(Deserialize, Clone, Debug)]
     struct PostDocumentResponse {

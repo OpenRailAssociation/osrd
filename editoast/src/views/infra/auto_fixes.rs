@@ -14,8 +14,6 @@ use thiserror::Error;
 use tracing::debug;
 use tracing::error;
 
-use crate::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::generated_data::generate_infra_errors;
@@ -37,6 +35,8 @@ use schemas::primitives::OSRDIdentified as _;
 use schemas::primitives::OSRDObject;
 use schemas::primitives::ObjectRef;
 use schemas::primitives::ObjectType;
+use server::AppState;
+use server::authentication;
 
 mod buffer_stop;
 mod detector;
@@ -363,9 +363,6 @@ mod tests {
     use crate::generated_data::InfraGeneratedData as _;
     use crate::generated_data::infra_error::InfraErrorType;
     use crate::views::infra::errors::query_errors;
-    use crate::views::test_app;
-    use crate::views::test_app::TestApp;
-    use crate::views::test_app::TestRequestExt as _;
     use infra_cache::CacheOperationError;
     use infra_cache::object_cache::BufferStopCache;
     use infra_cache::object_cache::DetectorCache;
@@ -393,6 +390,9 @@ mod tests {
     use schemas::primitives::Identifier;
     use schemas::primitives::ObjectRef;
     use schemas::primitives::ObjectType;
+    use server::test_app;
+    use server::test_app::TestApp;
+    use server::test_app::TestRequestExt as _;
 
     fn auto_fixes_request(app: &TestApp, infra_id: i64) -> axum_test::TestRequest {
         app.get(&format!("/infra/{infra_id}/auto_fixes"))

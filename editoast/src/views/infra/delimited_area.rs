@@ -1,5 +1,3 @@
-use crate::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
@@ -26,6 +24,8 @@ use schemas::infra::TrackEndpoint;
 use schemas::primitives::Identifier;
 use serde::Deserialize;
 use serde::Serialize;
+use server::AppState;
+use server::authentication;
 use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::collections::HashSet;
@@ -515,11 +515,11 @@ fn track_range_from_endpoint(
 mod tests {
     use crate::fixtures::create_small_infra;
     use crate::views::infra::delimited_area::DelimitedAreaResponse;
-    use crate::views::test_app;
-    use crate::views::test_app::TestRequestExt as _;
     use authz::InfraGrant;
     use authz::Role;
     use models::Infra;
+    use server::test_app;
+    use server::test_app::TestRequestExt as _;
 
     use schemas::infra::Direction;
     use schemas::infra::DirectionalTrackRange;

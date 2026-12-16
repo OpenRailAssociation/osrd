@@ -1,7 +1,7 @@
 use authz::Role;
 use authz::v2::Check;
 
-use crate::views::server::middlewares::MiddlewareError;
+use crate::middlewares::MiddlewareError;
 use authz::authorizers::SystemAuthorizer;
 use authz::authorizers::UserAuthorizer;
 

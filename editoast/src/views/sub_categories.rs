@@ -15,11 +15,11 @@ use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-use crate::views::DatabaseError;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
 use models::prelude::*;
+use server::DatabaseError;
 
 #[derive(Debug, Error, ViewError, derive_more::From)]
 #[view_error(path = sub_categories)]
@@ -188,8 +188,8 @@ pub mod tests {
     use crate::fixtures::simple_paced_train_changeset;
     use crate::fixtures::simple_sub_category;
     use crate::views::sub_categories::SubCategoryPage;
-    use crate::views::test_app;
     use models::prelude::*;
+    use server::test_app;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn sub_category_post() {

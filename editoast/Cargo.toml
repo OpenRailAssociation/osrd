@@ -23,6 +23,7 @@ members = [
   "profile_connection_scan",
   "schemas",
   "search",
+  "server",
   "similar_trains",
 ]
 
@@ -72,9 +73,20 @@ edition = "2024"
 license = "LGPL-3.0"
 
 [workspace.dependencies]
+anyhow = "1.0"
 approx = "0.7.0"
 authz = { path = "./authz" }
 aws-lc-rs = { version = "1.17.1", default-features = false }
+axum = { version = "0.8.7", default-features = false, features = [
+  "http1",
+  "json",
+  "tokio",
+  "tracing",
+] }
+axum-test = { version = "21.0", default-features = false }
+axum-tracing-opentelemetry = { version = "0.42.1", default-features = false, features = [
+  "tracing_level_info",
+] }
 base64 = "0.23.1"
 cache = { path = "./cache" }
 clap = { version = "4.6", features = ["derive", "env"] }
@@ -172,7 +184,9 @@ serde_norway = "0.9.42"
 serde_with = { version = "3.21.0", default-features = false, features = [
   "macros",
 ] }
+server = { path = "./server" }
 sha1 = "0.11"
+similar_trains = { path = "./similar_trains" }
 strum = { version = "0.28.0", features = ["derive"] }
 syn = "3.0"
 tempfile = "3.20.0" # redis-test (crate cache) isn't up to date
@@ -183,6 +197,8 @@ tokio-rustls = "0.26.4"
 tokio-stream = { version = "0.1.19", default-features = false, features = [
   "rt",
 ] }
+tower = "0.5.2"
+tower-http = "0.7"
 tracing = { version = "0.1.44", default-features = false, features = [
   "attributes",
   "log",
@@ -202,20 +218,11 @@ x509-cert = { version = "0.3.0", default-features = false, features = ["std"] }
 zstd = "0.14.0"
 
 [dependencies]
-anyhow = "1.0"
+anyhow.workspace = true
 authz.workspace = true
-axum = { version = "0.8.7", default-features = false, features = [
-  "http1",
-  "json",
-  "multipart",
-  "query",
-  "tracing",
-  "ws",
-] }
+axum = { workspace = true, features = ["multipart", "query", "ws"] }
 axum-streams = { version = "0.31", features = ["json"] }
-axum-tracing-opentelemetry = { version = "0.42.1", default-features = false, features = [
-  "tracing_level_info",
-] }
+axum-tracing-opentelemetry.workspace = true
 buildid = "1.0.4"
 cache.workspace = true
 clap.workspace = true
@@ -239,7 +246,6 @@ flate2.workspace = true
 futures.workspace = true
 futures-util.workspace = true
 geos.workspace = true
-heck.workspace = true
 image = { version = "0.25.9", default-features = false, features = [
   "bmp",
   "gif",
@@ -271,22 +277,15 @@ serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
 serde_norway.workspace = true
 serde_with.workspace = true
+server.workspace = true
 sha1.workspace = true
-similar_trains = { path = "./similar_trains" }
+similar_trains.workspace = true
 strum.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
 tokio-stream.workspace = true
-tower = "0.5.2"
-tower-http = { version = "0.7", features = [
-  "compression-full",
-  "cors",
-  "decompression-full",
-  "fs",
-  "limit",
-  "normalize-path",
-  "trace",
-] }
+tower.workspace = true
+tower-http = { workspace = true, features = ["fs"] }
 tracing.workspace = true
 tracing-subscriber.workspace = true
 unit_system.workspace = true
@@ -294,28 +293,20 @@ url.workspace = true
 utoipa.workspace = true
 uuid.workspace = true
 
-[build-dependencies]
-serde.workspace = true
-serde_json.workspace = true
-
 [dev-dependencies]
 approx.workspace = true
 authz = { workspace = true }
-axum = { version = "0.8.4", default-features = false, features = [
-  "macros",
-  "multipart",
-  "tracing",
-] }
-axum-test = { version = "21.0", default-features = false }
+axum = { workspace = true, features = ["macros"] }
+axum-test.workspace = true
 core_client = { workspace = true }
 database = { workspace = true, features = ["testing"] }
 fga = { path = "./fga", features = ["test_utilities"] }
 infra_cache = { workspace = true, features = ["fixtures"] }
 models = { workspace = true, features = ["testing"] }
 pretty_assertions.workspace = true
-proptest.workspace = true
 rstest.workspace = true
 schemas = { workspace = true, features = ["testing"] }
+server = { workspace = true, features = ["test_app"] }
 tempfile.workspace = true
 
 [patch.crates-io]

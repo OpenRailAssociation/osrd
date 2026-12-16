@@ -2,7 +2,6 @@
 #[macro_use]
 extern crate diesel;
 
-mod authentication;
 mod client;
 mod error;
 #[cfg(test)]
@@ -41,7 +40,6 @@ use std::process::exit;
 use std::sync::Arc;
 use tracing::error;
 use tracing_subscriber::util::SubscriberInitExt as _;
-pub use views::AppState;
 
 /// The mode editoast is running in
 ///

@@ -37,12 +37,12 @@ use similar_trains::new_train::InvalidTrain;
 use similar_trains::past_train;
 use utoipa::ToSchema;
 
-use crate::views::DatabaseError;
-use crate::views::server::SPEED_LIMIT_TAGS;
 use models::prelude::*;
 use models::rolling_stock::RollingStock;
+use server::DatabaseError;
+use server::SPEED_LIMIT_TAGS;
 
-use super::AppState;
+use server::AppState;
 
 #[derive(Debug, Deserialize, ToSchema)]
 #[cfg_attr(test, derive(Serialize, PartialEq))]
@@ -435,8 +435,8 @@ mod tests {
     use uuid::Uuid;
 
     use crate::fixtures::create_fast_rolling_stock;
-    use crate::views::test_app;
-    use crate::views::test_app::TestApp;
+    use server::test_app;
+    use server::test_app::TestApp;
 
     use super::*;
 

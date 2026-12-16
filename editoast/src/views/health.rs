@@ -9,9 +9,9 @@ use futures::TryFutureExt as _;
 use tracing::Instrument as _;
 use tracing::info_span;
 
-use crate::AppState;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
+use server::AppState;
 
 #[derive(Debug, thiserror::Error, EditoastError)]
 #[editoast_error(base_id = "app_health")]
@@ -97,7 +97,7 @@ pub async fn check_health(
 
 #[cfg(test)]
 mod tests {
-    use crate::views::test_app;
+    use server::test_app;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn health() {
