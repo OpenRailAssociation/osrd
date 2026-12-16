@@ -175,33 +175,29 @@ mod tests {
         end_date_time: Timestamp,
     }
 
-    impl TestApp {
-        fn create_temporary_speed_limit_group_request(
-            &self,
-            RequestParameters {
-                group_name,
-                obj_id,
-                time_period:
-                    TimePeriod {
-                        start_date_time,
-                        end_date_time,
-                    },
-                track_ranges,
-            }: RequestParameters,
-        ) -> TestRequest {
-            self.post("/temporary_speed_limit_group").json(&json!(
-                    {
-                        "speed_limit_group_name": group_name,
-                        "speed_limits": [                    {
-                            "start_date_time": start_date_time,
-                            "end_date_time": end_date_time,
-                            "track_ranges": track_ranges,
-                            "speed_limit": 80.,
-                            "obj_id": obj_id,
-                        }]
-                    }
-            ))
-        }
+    fn create_temporary_speed_limit_group_request(
+        app: &TestApp,
+        RequestParameters {
+            group_name,
+            obj_id,
+            time_period:
+                TimePeriod {
+                    start_date_time,
+                    end_date_time,
+                },
+            track_ranges,
+        }: RequestParameters,
+    ) -> TestRequest {
+        app.post("/temporary_speed_limit_group").json(&json!({
+            "speed_limit_group_name": group_name,
+            "speed_limits": [{
+                "start_date_time": start_date_time,
+                "end_date_time": end_date_time,
+                "track_ranges": track_ranges,
+                "speed_limit": 80.,
+                "obj_id": obj_id,
+            }]
+        }))
     }
 
     struct RequestParameters {
@@ -268,8 +264,9 @@ mod tests {
 
         // Speed limit group checks
 
-        let TemporarySpeedLimitCreateResponse { group_id } = app
-            .create_temporary_speed_limit_group_request(
+        let TemporarySpeedLimitCreateResponse { group_id } =
+            create_temporary_speed_limit_group_request(
+                &app,
                 RequestParameters::new()
                     .with_group_name(group_name.clone())
                     .with_obj_id(request_obj_id.clone()),
@@ -303,24 +300,23 @@ mod tests {
         let app = test_app!().skip_authz().build();
 
         let group_name = Uuid::new_v4().to_string();
-        let _ = app
-            .create_temporary_speed_limit_group_request(
-                RequestParameters::new().with_group_name(group_name.clone()),
-            )
+        let _ = create_temporary_speed_limit_group_request(
+            &app,
+            RequestParameters::new().with_group_name(group_name.clone()),
+        )
+        .await
+        .assert_status(StatusCode::CREATED);
+
+        let _ = create_temporary_speed_limit_group_request(&app, RequestParameters::new())
             .await
             .assert_status(StatusCode::CREATED);
 
-        let _ = app
-            .create_temporary_speed_limit_group_request(RequestParameters::new())
-            .await
-            .assert_status(StatusCode::CREATED);
-
-        let _ = app
-            .create_temporary_speed_limit_group_request(
-                RequestParameters::new().with_group_name(group_name.clone()),
-            )
-            .await
-            .assert_status_bad_request();
+        let _ = create_temporary_speed_limit_group_request(
+            &app,
+            RequestParameters::new().with_group_name(group_name.clone()),
+        )
+        .await
+        .assert_status_bad_request();
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -332,12 +328,12 @@ mod tests {
             end_date_time: Timestamp::now(),
         };
 
-        let _ = app
-            .create_temporary_speed_limit_group_request(
-                RequestParameters::new().with_time_period(time_period),
-            )
-            .await
-            .assert_status_unprocessable_entity();
+        let _ = create_temporary_speed_limit_group_request(
+            &app,
+            RequestParameters::new().with_time_period(time_period),
+        )
+        .await
+        .assert_status_unprocessable_entity();
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -345,11 +341,11 @@ mod tests {
     async fn create_ltv_with_no_tracks_fails() {
         let app = test_app!().skip_authz().build();
 
-        let _ = app
-            .create_temporary_speed_limit_group_request(
-                RequestParameters::new().with_track_ranges(vec![]),
-            )
-            .await
-            .assert_status_unprocessable_entity();
+        let _ = create_temporary_speed_limit_group_request(
+            &app,
+            RequestParameters::new().with_track_ranges(vec![]),
+        )
+        .await
+        .assert_status_unprocessable_entity();
     }
 }

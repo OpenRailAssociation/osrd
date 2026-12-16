@@ -857,17 +857,18 @@ pub mod tests {
     use crate::views::test_app::TestRequestExt as _;
     use models::rolling_stock::RollingStock;
 
-    impl TestApp {
-        fn rolling_stock_create_request(
-            &self,
-            rolling_stock_form: &RollingStockForm,
-        ) -> axum_test::TestRequest {
-            self.post("/rolling_stock").json(rolling_stock_form)
-        }
+    fn rolling_stock_create_request(
+        app: &TestApp,
+        rolling_stock_form: &RollingStockForm,
+    ) -> axum_test::TestRequest {
+        app.post("/rolling_stock").json(rolling_stock_form)
+    }
 
-        fn rolling_stock_get_by_id_request(&self, rolling_stock_id: i64) -> axum_test::TestRequest {
-            self.get(format!("/rolling_stock/{rolling_stock_id}").as_str())
-        }
+    fn rolling_stock_get_by_id_request(
+        app: &TestApp,
+        rolling_stock_id: i64,
+    ) -> axum_test::TestRequest {
+        app.get(&format!("/rolling_stock/{rolling_stock_id}"))
     }
 
     pub fn fast_rolling_stock_form(name: &str) -> RollingStockForm {
@@ -899,8 +900,7 @@ pub mod tests {
         let fast_rolling_stock_form = fast_rolling_stock_form(rs_name);
 
         // WHEN
-        let raw_response = app
-            .rolling_stock_create_request(&fast_rolling_stock_form)
+        let raw_response = rolling_stock_create_request(&app, &fast_rolling_stock_form)
             .by_user(user.as_ref())
             .await;
 
@@ -969,11 +969,11 @@ pub mod tests {
         let new_fast_rolling_stock_form = fast_rolling_stock_form(rs_name);
 
         #[expect(deprecated, reason = "ViewError migration is ongoing")]
-        let response: InternalError = app
-            .rolling_stock_create_request(&new_fast_rolling_stock_form)
-            .await
-            .assert_status_bad_request()
-            .json();
+        let response: InternalError =
+            rolling_stock_create_request(&app, &new_fast_rolling_stock_form)
+                .await
+                .assert_status_bad_request()
+                .json();
 
         #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let () = assert_eq!(
@@ -1061,8 +1061,7 @@ pub mod tests {
                 .with_roles([Role::OperationalStudies])
                 .create()
                 .await;
-            let RollingStock { id, .. } = app
-                .rolling_stock_create_request(&rolling_stock)
+            let RollingStock { id, .. } = rolling_stock_create_request(&app, &rolling_stock)
                 .by_user(user.as_ref())
                 .await
                 .assert_status_ok()
@@ -1087,7 +1086,8 @@ pub mod tests {
                 .create()
                 .await;
 
-            let create_rolling_stock_request = app.rolling_stock_create_request(
+            let create_rolling_stock_request = rolling_stock_create_request(
+                &app,
                 &fast_rolling_stock_form(&Uuid::new_v4().to_string()),
             );
             let rolling_stock: RollingStock = (create_rolling_stock_request)
@@ -1095,7 +1095,8 @@ pub mod tests {
                 .await
                 .assert_status_ok()
                 .json();
-            let create_other_rolling_stock_request = app.rolling_stock_create_request(
+            let create_other_rolling_stock_request = rolling_stock_create_request(
+                &app,
                 &fast_rolling_stock_form(&Uuid::new_v4().to_string()),
             );
             let other_rolling_stock: RollingStock = (create_other_rolling_stock_request)
@@ -1220,9 +1221,7 @@ pub mod tests {
         fast_rolling_stock_form.base_power_class = Some("".to_string());
 
         // WHEN
-        let raw_response = app
-            .rolling_stock_create_request(&fast_rolling_stock_form)
-            .await;
+        let raw_response = rolling_stock_create_request(&app, &fast_rolling_stock_form).await;
 
         // THEN
         #[expect(deprecated, reason = "ViewError migration is ongoing")]
@@ -1260,8 +1259,7 @@ pub mod tests {
         let rolling_stock_form = simple_etcs_level2_rolling_stock();
 
         // WHEN
-        let response: RollingStock = app
-            .rolling_stock_create_request(&rolling_stock_form)
+        let response: RollingStock = rolling_stock_create_request(&app, &rolling_stock_form)
             .await
             .assert_status_ok()
             .json();
@@ -1326,11 +1324,11 @@ pub mod tests {
             .create()
             .await;
 
-        app.rolling_stock_get_by_id_request(rolling_stock.id)
+        rolling_stock_get_by_id_request(&app, rolling_stock.id)
             .by_user(&user_restricted.info)
             .await
             .assert_status_forbidden();
-        app.rolling_stock_get_by_id_request(rolling_stock.id)
+        rolling_stock_get_by_id_request(&app, rolling_stock.id)
             .by_user(&user_reader.info)
             .await
             .assert_status_ok();

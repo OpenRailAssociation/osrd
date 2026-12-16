@@ -394,10 +394,8 @@ mod tests {
     use schemas::primitives::ObjectRef;
     use schemas::primitives::ObjectType;
 
-    impl TestApp {
-        fn auto_fixes_request(&self, infra_id: i64) -> axum_test::TestRequest {
-            self.get(format!("/infra/{infra_id}/auto_fixes").as_str())
-        }
+    fn auto_fixes_request(app: &TestApp, infra_id: i64) -> axum_test::TestRequest {
+        app.get(&format!("/infra/{infra_id}/auto_fixes"))
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -412,8 +410,7 @@ mod tests {
             .create()
             .await;
 
-        let operations: Vec<Operation> = app
-            .auto_fixes_request(small_infra_id)
+        let operations: Vec<Operation> = auto_fixes_request(&app, small_infra_id)
             .by_user(user.as_ref())
             .await
             .assert_status_ok()
@@ -429,7 +426,7 @@ mod tests {
         let small_infra = create_small_infra(&mut db_pool.get_ok()).await;
         let user = app.user("user", "User").create().await;
 
-        app.auto_fixes_request(small_infra.id)
+        auto_fixes_request(&app, small_infra.id)
             .by_user(user.as_ref())
             .await
             .assert_status_forbidden();
@@ -488,8 +485,7 @@ mod tests {
         assert!(before_fix_count > before_all_count);
 
         // WHEN
-        let operations: Vec<Operation> = app
-            .auto_fixes_request(small_infra_id)
+        let operations: Vec<Operation> = auto_fixes_request(&app, small_infra_id)
             .by_user(user.as_ref())
             .await
             .assert_status_ok()
@@ -538,8 +534,7 @@ mod tests {
             .await
             .expect("Failed to delete BufferStop");
 
-        let operations: Vec<Operation> = app
-            .auto_fixes_request(small_infra_id)
+        let operations: Vec<Operation> = auto_fixes_request(&app, small_infra_id)
             .by_user(user.as_ref())
             .await
             .assert_status_ok()
@@ -782,8 +777,7 @@ mod tests {
         .await
         .expect("Failed to create invalid_switch object");
 
-        let operations: Vec<Operation> = app
-            .auto_fixes_request(small_infra_id)
+        let operations: Vec<Operation> = auto_fixes_request(&app, small_infra_id)
             .by_user(user.as_ref())
             .await
             .assert_status_ok()
@@ -841,8 +835,7 @@ mod tests {
                 .expect("Failed to create object");
         }
 
-        let operations: Vec<Operation> = app
-            .auto_fixes_request(empty_infra_id)
+        let operations: Vec<Operation> = auto_fixes_request(&app, empty_infra_id)
             .by_user(user.as_ref())
             .await
             .assert_status_ok()
@@ -882,8 +875,7 @@ mod tests {
                 .expect("Failed to create object");
         }
 
-        let operations: Vec<Operation> = app
-            .auto_fixes_request(empty_infra_id)
+        let operations: Vec<Operation> = auto_fixes_request(&app, empty_infra_id)
             .by_user(user.as_ref())
             .await
             .assert_status_ok()
@@ -954,8 +946,7 @@ mod tests {
                 .expect("Failed to create object");
         }
 
-        let operations: Vec<Operation> = app
-            .auto_fixes_request(empty_infra_id)
+        let operations: Vec<Operation> = auto_fixes_request(&app, empty_infra_id)
             .by_user(user.as_ref())
             .await
             .assert_status_ok()
@@ -1023,8 +1014,7 @@ mod tests {
                 .expect("Failed to create object");
         }
 
-        let operations: Vec<Operation> = app
-            .auto_fixes_request(empty_infra_id)
+        let operations: Vec<Operation> = auto_fixes_request(&app, empty_infra_id)
             .by_user(user.as_ref())
             .await
             .assert_status_ok()
@@ -1087,8 +1077,7 @@ mod tests {
                 .expect("Failed to create object");
         }
 
-        let operations: Vec<Operation> = app
-            .auto_fixes_request(empty_infra_id)
+        let operations: Vec<Operation> = auto_fixes_request(&app, empty_infra_id)
             .by_user(user.as_ref())
             .await
             .assert_status_ok()
@@ -1129,8 +1118,7 @@ mod tests {
             .expect("Failed to create track section object");
 
         // WHEN
-        let operations: Vec<Operation> = app
-            .auto_fixes_request(empty_infra_id)
+        let operations: Vec<Operation> = auto_fixes_request(&app, empty_infra_id)
             .by_user(user.as_ref())
             .await
             .assert_status_ok()
