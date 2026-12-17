@@ -9,6 +9,7 @@ testing = []
 
 [dependencies]
 common.workspace = true
+derive_more.workspace = true
 diesel.workspace = true
 editoast_derive.workspace = true
 educe.workspace = true

@@ -31,19 +31,20 @@ use uuid::Uuid;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::generated_data;
-use crate::infra_cache::InfraCache;
-use crate::infra_cache::ObjectCache;
-use crate::infra_cache::operation::CacheOperation;
-use crate::infra_cache::operation::DeleteOperation;
-use crate::infra_cache::operation::Operation;
-use crate::infra_cache::operation::UpdateOperation;
 use crate::map;
 use crate::views::AuthorizationError;
 use crate::views::infra::InfraApiError;
 use crate::views::infra::InfraIdParam;
 use database::DbConnection;
+use infra_cache::InfraCache;
+use infra_cache::ObjectCache;
+use infra_cache::operation::CacheOperation;
+use infra_cache::operation::DeleteOperation;
+use infra_cache::operation::Operation;
+use infra_cache::operation::UpdateOperation;
 use models::Infra;
 use models::prelude::*;
 use schemas::infra::InfraObject;
@@ -68,6 +69,7 @@ use schemas::infra::InfraObject;
         (status = 200, body = Vec<InfraObject>, description = "The result of the operations")
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn edit(
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
     State(AppState {
@@ -125,6 +127,7 @@ pub(in crate::views) async fn edit(
         (status = 200, body = inline(Vec<String>), description = "ID of the trackSections created")
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn split_track_section(
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
     State(AppState {
@@ -868,6 +871,7 @@ fn get_split_patch_operations_for_ranges(
     patch_operations
 }
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 async fn apply_edit(
     connection: &mut DbConnection,
     infra: &mut Infra,

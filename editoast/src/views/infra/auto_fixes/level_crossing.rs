@@ -16,12 +16,12 @@ use super::Fix;
 use super::OrderedOperation;
 use crate::generated_data::infra_error::InfraError;
 use crate::generated_data::infra_error::InfraErrorType;
-use crate::infra_cache::ObjectCache;
-use crate::infra_cache::object_cache::LevelCrossingCache;
-use crate::infra_cache::operation::CacheOperation;
-use crate::infra_cache::operation::DeleteOperation;
-use crate::infra_cache::operation::Operation;
-use crate::infra_cache::operation::UpdateOperation;
+use infra_cache::ObjectCache;
+use infra_cache::object_cache::LevelCrossingCache;
+use infra_cache::operation::CacheOperation;
+use infra_cache::operation::DeleteOperation;
+use infra_cache::operation::Operation;
+use infra_cache::operation::UpdateOperation;
 
 fn invalid_part_to_ordered_operation(
     level_crossing: &LevelCrossingCache,
@@ -135,11 +135,11 @@ mod tests {
     use json_patch::Patch;
 
     use crate::generated_data::infra_error::InfraError;
-    use crate::infra_cache::ObjectCache;
-    use crate::infra_cache::object_cache::LevelCrossingCache;
-    use crate::infra_cache::object_cache::LevelCrossingPartCache;
-    use crate::infra_cache::operation::CacheOperation;
-    use crate::infra_cache::operation::Operation;
+    use infra_cache::ObjectCache;
+    use infra_cache::object_cache::LevelCrossingCache;
+    use infra_cache::object_cache::LevelCrossingPartCache;
+    use infra_cache::operation::CacheOperation;
+    use infra_cache::operation::Operation;
     use schemas::primitives::Identifier;
     use schemas::primitives::OSRDObject as _;
     use schemas::primitives::ObjectRef;
@@ -283,6 +283,6 @@ mod tests {
         };
         assert_eq!(lc.parts.len(), 2);
         assert_eq!(lc.parts[0].track.0, "track_section_id_1");
-        assert_eq!(lc.parts[0].position, 1000.0);
+        approx::assert_relative_eq!(lc.parts[0].position, 1000.0);
     }
 }

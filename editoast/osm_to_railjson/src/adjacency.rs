@@ -120,7 +120,7 @@ mod tests {
         let o = Coord { x: 0.0, y: 0.0 };
         let a = Coord { x: 1.0, y: 0.0 };
         let b = Coord { x: 0.0, y: 1.0 };
-        assert_eq!(90.0, angle(o, a, b).round());
+        approx::assert_relative_eq!(90.0, angle(o, a, b).round());
     }
 
     #[test]
@@ -139,8 +139,8 @@ mod tests {
             geometry: vec![Coord { x: 0., y: 0. }, Coord { x: 1., y: 1. }],
             ..Default::default()
         };
-        assert_eq!(1., reference_coord(NodeId(0), &edge).x);
-        assert_eq!(0., reference_coord(NodeId(1), &edge).x);
+        approx::assert_relative_eq!(1., reference_coord(NodeId(0), &edge).x);
+        approx::assert_relative_eq!(0., reference_coord(NodeId(1), &edge).x);
     }
 
     #[test]
@@ -154,7 +154,7 @@ mod tests {
             ],
             ..Default::default()
         };
-        assert_eq!(1., reference_coord(NodeId(0), &edge).x);
-        assert_eq!(0., reference_coord(NodeId(2), &edge).x);
+        approx::assert_relative_eq!(1., reference_coord(NodeId(0), &edge).x);
+        approx::assert_relative_eq!(0., reference_coord(NodeId(2), &edge).x);
     }
 }

@@ -6,14 +6,16 @@ import { debounce } from 'lodash';
 import { useTranslation } from 'react-i18next';
 
 import type { TrainScheduleSetFormData } from 'applications/operationalStudies/hooks/useScenarioTrainScheduleSet';
-import type { CatalogEntry, TrainScheduleSet } from 'common/api/osrdEditoastApi';
+import type { CatalogEntry } from 'common/api/osrdEditoastApi';
 import type { AsyncStatus } from 'common/types';
+
+import type { TrainScheduleSetTimetable } from '../utils';
 
 export type FieldName = 'name' | 'catalog' | 'description';
 
 type TrainScheduleSetFormProps = {
   formId: string;
-  trainScheduleSet?: TrainScheduleSet;
+  trainScheduleSet?: TrainScheduleSetTimetable;
   catalogEntries: CatalogEntry[];
   onSubmit: (data: TrainScheduleSetFormData) => Promise<void>;
   isCatalogEntryRequired?: boolean;

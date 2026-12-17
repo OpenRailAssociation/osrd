@@ -49,7 +49,9 @@ use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use authz::authorizers::SystemAuthorizer;
@@ -64,6 +66,7 @@ pub struct RollingStockWithLiveries {
 }
 
 impl RollingStockWithLiveries {
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     async fn try_fetch(conn: &mut DbConnection, rolling_stock: RollingStock) -> Result<Self> {
         let rolling_stock_id = rolling_stock.id;
         let liveries = RollingStockLivery::list(
@@ -194,6 +197,7 @@ pub struct RollingStockNameParam {
         (status = 200, body = RollingStockWithLiveries, description = "The requested rolling stock"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get(
     State(AppState {
         openfga, db_pool, ..
@@ -228,6 +232,7 @@ pub(in crate::views) async fn get(
         (status = 200, body = RollingStockWithLiveries, description = "The requested rolling stock"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_by_name(
     State(AppState {
         openfga, db_pool, ..
@@ -262,6 +267,7 @@ pub(in crate::views) async fn get_by_name(
         (status = 200, description = "Retrieve the power restrictions list", body = Vec<String>)
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_power_restrictions(
     State(db_pool): State<Arc<DbConnectionPool>>,
 ) -> Result<Json<Vec<String>>> {
@@ -293,6 +299,7 @@ pub(in crate::views) struct PostRollingStockQueryParams {
         (status = 200, description = "The created rolling stock", body = RollingStock)
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn create(
     State(AppState {
         openfga, db_pool, ..
@@ -337,6 +344,7 @@ pub(in crate::views) async fn create(
         (status = 200, description = "The created rolling stock", body = RollingStockWithLiveries)
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn update(
     State(AppState {
         openfga, db_pool, ..
@@ -351,6 +359,7 @@ pub(in crate::views) async fn update(
     )
     .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
     .await?;
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     let new_rolling_stock = db_pool
         .get()
         .await?
@@ -409,6 +418,7 @@ pub(in crate::views) struct DeleteRollingStockQueryParams {
         (status = 409, description = "The requested rolling stock is used"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delete(
     State(AppState {
         openfga, db_pool, ..
@@ -451,6 +461,7 @@ pub(in crate::views) async fn delete(
     .into())
 }
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 async fn delete_rolling_stock(conn: &mut DbConnection, rolling_stock_id: i64) -> Result<()> {
     RollingStock::delete_static_or_fail(conn, rolling_stock_id, || {
         RollingStockError::KeyNotFound {
@@ -479,6 +490,7 @@ pub(in crate::views) struct RollingStockLockedUpdateForm {
         (status = 204, description = "No content when successful")
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn update_locked(
     State(AppState {
         openfga, db_pool, ..
@@ -514,7 +526,7 @@ struct RollingStockLiveryCreateForm {
 
 async fn parse_multipart_content(
     mut form: Multipart,
-) -> Result<(String, Vec<MultipartImage>), LiveryMultipartError> {
+) -> std::result::Result<(String, Vec<MultipartImage>), LiveryMultipartError> {
     let mut name = None;
     let mut images = Vec::new();
     while let Some(field) = form.next_field().await? {
@@ -563,6 +575,7 @@ async fn parse_multipart_content(
     )
 )]
 // TODO update openapi: the request body description is wrong
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn create_livery(
     State(AppState {
         openfga, db_pool, ..
@@ -633,6 +646,7 @@ pub(in crate::views) async fn create_livery(
         (status = 404, description = "The requested rolling stock was not found"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_usage(
     State(AppState {
         openfga, db_pool, ..
@@ -661,7 +675,7 @@ pub(in crate::views) async fn get_usage(
 pub async fn retrieve_existing_rolling_stock(
     conn: &mut DbConnection,
     rolling_stock_key: RollingStockKey,
-) -> Result<RollingStock, RollingStockError> {
+) -> std::result::Result<RollingStock, RollingStockError> {
     match rolling_stock_key.clone() {
         RollingStockKey::Id(id) => {
             RollingStock::retrieve_or_fail(conn.clone(), id, || RollingStockError::KeyNotFound {
@@ -678,6 +692,7 @@ pub async fn retrieve_existing_rolling_stock(
     }
 }
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 fn assert_rolling_stock_unlocked(rolling_stock: &RollingStock) -> Result<()> {
     if rolling_stock.locked {
         return Err(RollingStockError::IsLocked {
@@ -700,6 +715,7 @@ struct FormattedImages {
     images: Vec<DynamicImage>,
 }
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 fn format_images(mut tmp_images: Vec<MultipartImage>) -> Result<FormattedImages> {
     let mut separated_images = vec![];
     let mut max_height: u32 = 0;
@@ -712,9 +728,8 @@ fn format_images(mut tmp_images: Vec<MultipartImage>) -> Result<FormattedImages>
             .with_guessed_format()
             .unwrap();
 
-        let image = match image.decode() {
-            Ok(image) => image,
-            Err(_) => return Err(RollingStockError::CannotReadImage.into()),
+        let Ok(image) = image.decode() else {
+            return Err(RollingStockError::CannotReadImage.into());
         };
         max_height = max_height.max(image.height());
         total_width += image.width();
@@ -729,6 +744,7 @@ fn format_images(mut tmp_images: Vec<MultipartImage>) -> Result<FormattedImages>
     })
 }
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 async fn create_compound_image(
     conn: &mut DbConnection,
     formatted_images: FormattedImages,
@@ -766,6 +782,7 @@ async fn create_compound_image(
 }
 
 /// Discards the occurrences whose rolling stock the user isn't allowed to read
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn filter_readable_occurrences(
     train_occurrences: HashMap<String, Vec<(OccurrenceId, TrainOccurrence)>>,
     rolling_stocks: &[RollingStock],
@@ -824,6 +841,7 @@ pub mod tests {
     use uuid::Uuid;
 
     use super::*;
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     use crate::error::InternalError;
     use crate::fixtures::create_fast_rolling_stock;
     use crate::fixtures::create_project;
@@ -950,13 +968,15 @@ pub mod tests {
         let _ = create_fast_rolling_stock(&mut db_pool.get_ok(), rs_name).await;
         let new_fast_rolling_stock_form = fast_rolling_stock_form(rs_name);
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .rolling_stock_create_request(&new_fast_rolling_stock_form)
             .await
             .assert_status_bad_request()
             .json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             response.error_type,
             "editoast:rollingstocks:NameAlreadyUsed"
         );
@@ -1126,7 +1146,7 @@ pub mod tests {
             )
             .await;
 
-            simple_paced_train_changeset(train_schedule_set_1.timetable_id)
+            simple_paced_train_changeset(train_schedule_set_1.id)
                 .rolling_stock_name(rolling_stock.name.clone())
                 .create(&mut db_pool.get_ok())
                 .await
@@ -1136,7 +1156,7 @@ pub mod tests {
                 .create(&mut db_pool.get_ok())
                 .await
                 .unwrap();
-            simple_paced_train_changeset(train_schedule_set_3.timetable_id)
+            simple_paced_train_changeset(train_schedule_set_3.id)
                 .rolling_stock_name(other_rolling_stock.name)
                 .create(&mut db_pool.get_ok())
                 .await
@@ -1205,9 +1225,11 @@ pub mod tests {
             .await;
 
         // THEN
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = raw_response.assert_status_bad_request().json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             response.error_type,
             "editoast:rollingstocks:BasePowerClassEmpty"
         );
@@ -1705,9 +1727,11 @@ pub mod tests {
             .await;
 
         // THEN
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = raw_response.assert_status_bad_request().json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             response.error_type,
             "editoast:rollingstocks:NameAlreadyUsed"
         );
@@ -1749,8 +1773,10 @@ pub mod tests {
             .await;
 
         // THEN
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = raw_response.assert_status_conflict().json();
-        assert_eq!(response.error_type, "editoast:rollingstocks:IsLocked");
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(response.error_type, "editoast:rollingstocks:IsLocked");
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -1982,8 +2008,8 @@ pub mod tests {
             .expect("Failed to convert power_restrictions to string");
         assert!(power_restrictions.contains(&"C2".to_string()));
         assert!(power_restrictions.contains(&"C5".to_string()));
-        assert!(response.contains(&"C2".to_string()));
-        assert!(response.contains(&"C5".to_string()));
+        assert!(response.iter().any(|i| i == "C2"));
+        assert!(response.iter().any(|i| i == "C5"));
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -2016,9 +2042,11 @@ pub mod tests {
             .await;
 
         // THEN
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = raw_response.assert_status_conflict().json();
 
-        assert_eq!(response.error_type, "editoast:rollingstocks:IsLocked");
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(response.error_type, "editoast:rollingstocks:IsLocked");
 
         let rolling_stock_exists =
             RollingStock::exists(&mut db_pool.get_ok(), locked_fast_rolling_stock.id)
@@ -2208,7 +2236,7 @@ pub mod tests {
         )
         .await;
 
-        simple_paced_train_changeset(train_schedule_set.timetable_id)
+        simple_paced_train_changeset(train_schedule_set.id)
             .rolling_stock_name(fast_rolling_stock.name.clone())
             .create(&mut db_pool.get_ok())
             .await
@@ -2220,8 +2248,10 @@ pub mod tests {
             .await;
 
         // THEN
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = raw_response.assert_status_conflict().json();
-        assert_eq!(response.error_type, "editoast:rollingstocks:IsUsed");
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(response.error_type, "editoast:rollingstocks:IsUsed");
 
         let rolling_stock_exists =
             RollingStock::exists(&mut db_pool.get_ok(), fast_rolling_stock.id)

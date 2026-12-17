@@ -205,7 +205,7 @@ const ScenarioContent = ({ activeBoards, toggleBoard }: ScenarioContentProps) =>
         await handleOperation({
           operation,
           netzgrafikDto,
-          trainScheduleSetId: sandboxId,
+          tssTimetableId: sandboxId,
           infraId,
           state: macroEditorState.current!,
           dispatch,

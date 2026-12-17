@@ -18,9 +18,9 @@ use super::utils::InvolvedObjects;
 use crate::diesel::ExpressionMethods as _;
 use crate::generated_data::sprite_config::SpriteConfig;
 use crate::generated_data::sprite_config::SpriteConfigs;
-use crate::infra_cache::InfraCache;
-use crate::infra_cache::object_cache::SignalCache;
-use crate::infra_cache::operation::CacheOperation;
+use infra_cache::InfraCache;
+use infra_cache::object_cache::SignalCache;
+use infra_cache::operation::CacheOperation;
 
 pub struct SignalLayer;
 
@@ -54,9 +54,8 @@ async fn generate_signaling_system_and_sprite<'a, T: Iterator<Item = &'a SignalC
     let mut group_by_sprite: HashMap<_, Vec<_>> = HashMap::new();
 
     for signal in updated_signals {
-        let logical_signal = match signal.logical_signals.first() {
-            Some(logical_signal) => logical_signal,
-            None => continue,
+        let Some(logical_signal) = signal.logical_signals.first() else {
+            continue;
         };
 
         let signaling_system = &logical_signal.signaling_system;

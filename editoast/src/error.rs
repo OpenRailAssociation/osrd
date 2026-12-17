@@ -1,3 +1,5 @@
+#![expect(deprecated, reason = "ViewError migration is ongoing")]
+
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
@@ -21,9 +23,11 @@ use std::result::Result as StdResult;
 use tracing::error;
 use utoipa::ToSchema;
 
-pub type Result<T, E = InternalError> = StdResult<T, E>;
+#[deprecated(note = "use ViewError")]
+pub type Result<T> = StdResult<T, InternalError>;
 
 /// Trait for all errors that can be returned by editoast
+#[deprecated(note = "use ViewError")]
 pub trait EditoastError: Error + Send + Sync {
     fn get_status(&self) -> StatusCode;
 
@@ -48,6 +52,7 @@ pub(crate) fn default_status_code() -> StatusCode {
     StatusCode::INTERNAL_SERVER_ERROR
 }
 
+#[deprecated(note = "use ViewError")]
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq)]
 pub struct InternalError {
     #[serde(with = "StatusCodeRemoteDef", default = "default_status_code")]
@@ -57,29 +62,6 @@ pub struct InternalError {
     pub error_type: String,
     pub context: HashMap<String, Value>,
     pub message: String,
-}
-
-impl InternalError {
-    pub fn get_type(&self) -> &str {
-        &self.error_type
-    }
-
-    pub fn get_status(&self) -> StatusCode {
-        self.status
-    }
-
-    pub fn set_status(&mut self, status: StatusCode) {
-        self.status = status;
-    }
-
-    pub fn get_context(&self) -> &HashMap<String, Value> {
-        &self.context
-    }
-
-    pub fn with_context<S: AsRef<str>, V: Into<Value>>(mut self, key: S, value: V) -> Self {
-        self.context.insert(key.as_ref().into(), value.into());
-        self
-    }
 }
 
 impl Error for InternalError {}
@@ -317,7 +299,7 @@ inventory::submit! {
     ErrorDefinition::new("editoast:cache_operation:DuplicateIdsProvided","DuplicateIdsProvided","CacheOperationError",404_u16,"{\"obj_id\":\"String\",\"obj_type\":\"String\"}")
 }
 
-impl EditoastError for crate::infra_cache::CacheOperationError {
+impl EditoastError for infra_cache::CacheOperationError {
     fn get_status(&self) -> axum::http::StatusCode {
         match self {
             Self::ObjectNotFound { .. } => axum::http::StatusCode::try_from(404)
@@ -375,7 +357,7 @@ inventory::submit! {
 inventory::submit! {
     ErrorDefinition::new("editoast:operation:InvalidPatch","InvalidPatch","OperationError",400_u16,"{\"error\":\"String\"}")
 }
-impl crate::error::EditoastError for crate::infra_cache::operation::OperationError {
+impl crate::error::EditoastError for infra_cache::operation::OperationError {
     fn get_status(&self) -> axum::http::StatusCode {
         match self {
             Self::ObjectNotFound { .. } => axum::http::StatusCode::try_from(404)

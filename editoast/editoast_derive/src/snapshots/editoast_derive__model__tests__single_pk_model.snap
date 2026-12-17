@@ -344,6 +344,9 @@ impl crate::prelude::RetrieveBatchUnchecked<(i64)> for Timetable {
         use futures_util::TryStreamExt;
         use std::ops::DerefMut;
         let ids = ids.into_iter().collect::<Vec<_>>();
+        if ids.is_empty() {
+            return Ok(C::default());
+        }
         tracing::Span::current().record("query_ids", tracing::field::debug(&ids));
         Ok({
             const LIBPQ_MAX_PARAMETERS: usize = 2_usize.pow(16) - 1;
@@ -394,6 +397,9 @@ impl crate::prelude::RetrieveBatchUnchecked<(i64)> for Timetable {
         use futures_util::TryStreamExt;
         use std::ops::DerefMut;
         let ids = ids.into_iter().collect::<Vec<_>>();
+        if ids.is_empty() {
+            return Ok(C::default());
+        }
         tracing::Span::current().record("query_ids", tracing::field::debug(&ids));
         Ok({
             const LIBPQ_MAX_PARAMETERS: usize = 2_usize.pow(16) - 1;

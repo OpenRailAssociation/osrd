@@ -282,14 +282,18 @@ function InfoInput({
 
 type UserEditFormProps = {
   initialState: UserEditFormState;
+  canDelete: boolean;
   onSubmit: (form: UserEditFormState) => void;
+  onDelete: () => void;
   isLoading: boolean;
   onCancel: () => void;
 };
 
 export default function UserEditForm({
   initialState,
+  canDelete,
   onSubmit,
+  onDelete,
   isLoading,
   onCancel,
 }: UserEditFormProps) {
@@ -321,7 +325,17 @@ export default function UserEditForm({
             onChange={(groups) => setState({ ...state, groups })}
           />
           <div className="user-edit-form-actions">
+            {state.mode === UserEditFormMode.Edit && (
+              <Button
+                label={t('deleteUser')}
+                variant="Destructive"
+                type="button"
+                isDisabled={isLoading || !canDelete}
+                onClick={onDelete}
+              />
+            )}
             <Button
+              className="user-edit-form-cancel"
               label={t('cancel')}
               variant="Cancel"
               type="button"

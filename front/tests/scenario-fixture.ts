@@ -3,8 +3,8 @@ import type {
   Project,
   Scenario,
   Study,
+  TimetableResult,
   TrainSchedule,
-  TrainScheduleSet,
 } from 'common/api/osrdEditoastApi';
 
 import { trainScheduleProjectName, trainScheduleStudyName } from './assets/constants/project-const';
@@ -20,7 +20,7 @@ export type ScenarioContext = {
   study: Study;
   infra: Infra;
   scenarioItems: Scenario;
-  trainScheduleSet: TrainScheduleSet;
+  trainScheduleSet: TimetableResult;
 };
 
 export type ScenarioFixtureOptions = {

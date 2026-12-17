@@ -60,7 +60,9 @@
     },
     "cache_operation": {
       "DuplicateIdsProvided": "{{obj_type}} {{obj_id}}: ein Duplikat existiert bereits",
-      "ObjectNotFound": "{{obj_type}} {{obj_id}} konnte nirgends im Infrastruktur-Cache gefunden werden"
+      "ObjectNotFound": "{{obj_type}} {{obj_id}} konnte nirgends im Infrastruktur-Cache gefunden werden",
+      "duplicate_ids_provided": "{{obj_type}} {{obj_id}}: ein Duplikat existiert bereits",
+      "object_not_found": "{{obj_type}} {{obj_id}} konnte nirgends im Infrastruktur-Cache gefunden werden"
     },
     "catalog_entry": {
       "not_found": "Katalogeintrag '{{catalog_entry_id}}' nicht gefunden"
@@ -132,15 +134,10 @@
       "TrainBatchNotFound": "'{{count}}' Dienstleistung(en) nicht gefunden."
     },
     "macro_node": {
-      "Database": "Interner Fehler",
-      "NotFound": "Knoten {{node_id}} nicht gefunden.",
-      "ScenarioNotFound": "Szenario '{{scenario_id}}' nicht gefunden"
+      "not_found": "Knoten {{node_id}} nicht gefunden."
     },
     "macro_note": {
-      "Database": "Interner Fehler (Datenbank)",
-      "NotFound": "Notiz '{{note_id}}' nicht gefunden.",
-      "ScenarioNotFound": "Szenario '{{scenario_id}}' nicht gefunden",
-      "WrongScenario": "Die Notiz '{note_id}' gehört nicht zum Szenario '{scenario_id}'"
+      "not_found": "Notiz '{{note_id}}' nicht gefunden."
     },
     "model": {
       "ModelError": "Interner Fehler (Datenbankabfrage)"
@@ -174,13 +171,12 @@
       "Username": "Ungültiger Benutzername"
     },
     "project": {
-      "Database": "Interner Fehler",
-      "ImageError": "Das bereitgestellte Bild ist ungültig",
-      "ImageNotFound": "Bild '{{document_key}}' nicht gefunden",
-      "NotFound": "Projekt '{{project_id}}' nicht gefunden"
+      "image_not_found": "Bild '{{document_key}}' nicht gefunden",
+      "invalid_image": "Das bereitgestellte Bild ist ungültig",
+      "not_found": "Projekt '{{project_id}}' nicht gefunden"
     },
     "railjson": {
-      "UnsupportedVersion": "Nicht unterstützte RailJSON-Version"
+      "unsupported_version": "Nicht unterstützte RailJSON-Version"
     },
     "rollingstocks": {
       "BasePowerClassEmpty": "Die Standard-Leistungsklasse darf nicht leer sein",
@@ -197,10 +193,7 @@
       "duplicate_train_ids": "Die übermittelten Daten enthalten doppelte Zug-IDs, was nicht erlaubt ist"
     },
     "scenario": {
-      "Database": "Interner Fehler (Datenbank)",
-      "InfraNotFound": "Infrastruktur '{{infra_id}}' nicht gefunden",
-      "NotFound": "Szenario nicht gefunden",
-      "StudyNotFound": "Studie '{{study_id}}' nicht gefunden"
+      "not_found": "Szenario nicht gefunden"
     },
     "search": {
       "ArgMissing": "Erwartetes Argument vom Typ {{expected}} an Position {{arg_pos}} fehlt",
@@ -242,10 +235,7 @@
       "not_found": "STDCM-Suchumgebung '{{env_id}}' nicht gefunden"
     },
     "study": {
-      "Database": "Interner Fehler (Datenbank)",
-      "NotFound": "Studie '{{study_id}}' nicht gefunden",
-      "ProjectNotFound": "Projekt '{{project_id}}' nicht gefunden",
-      "StartDateAfterEndDate": "Das Startdatum der Studie muss vor dem Enddatum liegen"
+      "not_found": "Studie '{{study_id}}' nicht gefunden"
     },
     "sub_categories": {
       "code_already_used": "Der Code der Unterkategorie '{{code}}' wird bereits verwendet",
@@ -264,7 +254,6 @@
       "InvalidOuter": "Fahrplan '{{timetable_id}}' ist ein Zugpaket: er kann keine anderen Fahrpläne enthalten",
       "NotFound": "Fahrplan '{{timetable_id}}' nicht gefunden",
       "ParseError": "train_id konnte nicht analysiert werden: '{{train_id}}'",
-      "TrainScheduleSetsNotFound": "'{{ids}}' Zugpakete nicht gefunden",
       "not_found": "Fahrplan '{{timetable_id}}' nicht gefunden",
       "similar_trains": {
         "empty_trains_traffic": "Die Verkehrsdaten sind leer",
@@ -285,7 +274,7 @@
       "PathfindingFailed": "Wegefindung für Zugfahrplan '{{train_schedule_id}}' fehlgeschlagen",
       "RollingStockNotFound": "Schienenfahrzeug '{{rolling_stock_name}}' nicht gefunden",
       "SimulationFailed": "Simulation für Zugfahrplan '{{train_schedule_id}}' fehlgeschlagen",
-      "TrainScheduleSetNotFound": "Zugpaket '{{train_schedule_set_id}}' nicht gefunden"
+      "TimetableNotFound": "Fahrplan '{{timetable_id}}' nicht gefunden"
     },
     "train_schedule_exception": {
       "batch_not_found": "'{{count}}' Zugfahrplan-Ausnahme(n) nicht gefunden",
@@ -306,9 +295,8 @@
       "Url": "Ungültige URL '{{url}}'"
     },
     "work_schedule": {
-      "Database": "Interner Fehler (Datenbank)",
-      "NameAlreadyUsed": "Eine Gruppe von Bauarbeiten mit dem Namen '{{name}}' existiert bereits",
-      "WorkScheduleGroupNotFound": "Bauarbeiten-Gruppe mit ID '{{id}}' existiert nicht"
+      "name_already_used": "Eine Gruppe von Bauarbeiten mit dem Namen '{{name}}' existiert bereits",
+      "work_schedule_group_not_found": "Bauarbeiten-Gruppe mit ID '{{id}}' existiert nicht"
     }
   },
   "pageNotFound": "Die gesuchte Seite existiert nicht."

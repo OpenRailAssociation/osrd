@@ -1,0 +1,185 @@
+use std::collections::HashMap;
+
+use crate::InfraCache;
+use crate::object_cache::SwitchCache;
+use schemas::infra::TrackEndpoint;
+use schemas::primitives::Identifier;
+
+#[derive(Default, Clone, Debug)]
+pub struct Graph<'a> {
+    /// The graph of links between `TrackEndpoint`.
+    /// The first key is the source `TrackEndpoint`.
+    /// The second key is the group of the link.
+    /// The group is the group of the switch.
+    links: HashMap<&'a TrackEndpoint, HashMap<&'a Identifier, &'a TrackEndpoint>>,
+    switches: HashMap<&'a TrackEndpoint, &'a SwitchCache>,
+}
+
+impl<'a> Graph<'a> {
+    /// Add a new link to the graph given two `TrackEndpoint`.
+    fn link(&mut self, group: &'a Identifier, src: &'a TrackEndpoint, dst: &'a TrackEndpoint) {
+        self.links.entry(src).or_default().insert(group, dst);
+    }
+
+    /// Create a graph from an `InfraCache`.
+    pub fn load(infra_cache: &'a InfraCache) -> Self {
+        let mut graph = Self::default();
+
+        for switch in infra_cache.switches().values() {
+            let switch = switch.unwrap_switch();
+            let switch_type = match infra_cache.switch_types().get(&switch.switch_type) {
+                Some(switch_type) => switch_type.unwrap_switch_type(),
+                None => continue,
+            };
+            for (group, connections) in switch_type.groups.iter() {
+                for connection in connections {
+                    let Some(src) = switch.ports.get::<String>(&connection.src) else {
+                        continue;
+                    };
+                    let Some(dst) = switch.ports.get::<String>(&connection.dst) else {
+                        continue;
+                    };
+                    graph.link(group, src, dst);
+                    graph.link(group, dst, src);
+                    graph.switches.insert(src, switch);
+                    graph.switches.insert(dst, switch);
+                }
+            }
+        }
+        graph
+    }
+
+    /// Check if a track endpoint has neighbors.
+    pub fn has_neighbor(&'a self, track_endpoint: &TrackEndpoint) -> bool {
+        self.links.contains_key(&track_endpoint)
+    }
+
+    /// Return the switch linked to the given endpoint.
+    pub fn get_switch(&'a self, track_endpoint: &TrackEndpoint) -> Option<&'a SwitchCache> {
+        self.switches.get(&track_endpoint).copied()
+    }
+
+    /// Given an endpoint and a group retrieve the neighbor endpoint.
+    pub fn get_neighbor(
+        &'a self,
+        track_endpoint: &TrackEndpoint,
+        group: &Identifier,
+    ) -> Option<&'a TrackEndpoint> {
+        self.links
+            .get(&track_endpoint)
+            .and_then(|groups| groups.get(&group).copied())
+    }
+
+    /// Given an endpoint return a list of groups.
+    /// If the endpoint has no neighbors return an empty `Vec`.
+    /// Otherwise returns a `Vec` with all the switch groups.
+    pub fn get_neighbor_groups(&'a self, track_endpoint: &'a TrackEndpoint) -> Vec<&'a Identifier> {
+        self.links
+            .get(&track_endpoint)
+            .map(|groups| groups.keys().copied().collect())
+            .unwrap_or_default()
+    }
+
+    /// Given an endpoint return all its neighbors indiscriminately
+    /// of their group.
+    pub fn get_all_neighbors(&'a self, track_endpoint: &TrackEndpoint) -> Vec<&'a TrackEndpoint> {
+        let groups = self.links.get(track_endpoint);
+        if let Some(groups) = groups {
+            groups.values().copied().collect::<Vec<_>>()
+        } else {
+            Vec::new()
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+
+    use super::Graph;
+    use crate::InfraCache;
+    use schemas::infra::Endpoint;
+    use schemas::infra::TrackEndpoint;
+    use schemas::primitives::Identifier;
+
+    #[test]
+    fn create_empty_graph() {
+        let empty_infra_cache = InfraCache::default();
+        let empty_graph = Graph::load(&empty_infra_cache);
+        assert_eq!(empty_graph.links, HashMap::new());
+    }
+
+    #[test]
+    fn create_small_graph() {
+        let infra_cache = InfraCache::small();
+        let graph = Graph::load(&infra_cache);
+
+        let track_a_end = TrackEndpoint::new("A", Endpoint::End);
+        let track_b_begin = TrackEndpoint::new("B", Endpoint::Begin);
+        let track_b_end = TrackEndpoint::new("B", Endpoint::End);
+        let track_c_begin = TrackEndpoint::new("C", Endpoint::Begin);
+        let track_d_begin = TrackEndpoint::new("D", Endpoint::Begin);
+
+        let link: Identifier = "LINK".into();
+        let left: Identifier = "A_B1".into();
+        let right: Identifier = "A_B2".into();
+
+        let res = HashMap::from([
+            ((&track_a_end, &link), &track_b_begin),
+            ((&track_b_begin, &link), &track_a_end),
+            ((&track_b_end, &left), &track_c_begin),
+            ((&track_b_end, &right), &track_d_begin),
+            ((&track_c_begin, &left), &track_b_end),
+            ((&track_d_begin, &right), &track_b_end),
+        ]);
+
+        for track in 'A'..='D' {
+            for endpoint in [Endpoint::Begin, Endpoint::End] {
+                for group in [&link, &left, &right] {
+                    let track_endpoint = TrackEndpoint::new(track.to_string(), endpoint);
+                    let branch = graph.get_neighbor(&track_endpoint, group);
+                    let expected_branch = res.get(&(&track_endpoint, group)).copied();
+                    assert_eq!(expected_branch, branch);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn get_switch() {
+        let infra_cache = InfraCache::small();
+        let graph = Graph::load(&infra_cache);
+
+        let track_b_end = TrackEndpoint::new("B", Endpoint::End);
+        let switch = graph.get_switch(&track_b_end).unwrap();
+        assert_eq!(switch.obj_id, "switch".to_string());
+
+        let track_a_begin = TrackEndpoint::new("A", Endpoint::Begin);
+        assert!(graph.get_switch(&track_a_begin).is_none());
+
+        let track_a_end = TrackEndpoint::new("A", Endpoint::End);
+        let link = graph.get_switch(&track_a_end).unwrap();
+        assert_eq!(link.obj_id, "link".to_string());
+    }
+
+    #[test]
+    fn get_neighbor_groups() {
+        let infra_cache = InfraCache::small();
+        let graph = Graph::load(&infra_cache);
+
+        let track_b_end = TrackEndpoint::new("B", Endpoint::End);
+        let groups = graph.get_neighbor_groups(&track_b_end);
+        assert_eq!(groups.len(), 2);
+        assert!(groups.contains(&&"A_B1".into()));
+        assert!(groups.contains(&&"A_B2".into()));
+
+        let track_a_begin = TrackEndpoint::new("A", Endpoint::Begin);
+        let groups = graph.get_neighbor_groups(&track_a_begin);
+        assert_eq!(groups.len(), 0);
+
+        let track_a_end = TrackEndpoint::new("A", Endpoint::End);
+        let groups = graph.get_neighbor_groups(&track_a_end);
+        assert_eq!(groups.len(), 1);
+        assert!(groups.contains(&&"LINK".into()));
+    }
+}

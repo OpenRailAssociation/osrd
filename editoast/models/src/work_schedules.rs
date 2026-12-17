@@ -1,5 +1,5 @@
-use crate::Timestamp;
 use editoast_derive::Model;
+use jiff::Timestamp;
 use schemas::infra::TrackRange;
 use serde::Deserialize;
 use serde::Serialize;
@@ -66,9 +66,9 @@ pub struct WorkSchedule {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Timestamp;
     use crate::prelude::*;
     use database::DbConnectionPool;
+    use jiff::Timestamp;
 
     #[tokio::test(flavor = "multi_thread")]
     async fn unique_group_name() {

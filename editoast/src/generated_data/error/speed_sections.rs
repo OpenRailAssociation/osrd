@@ -7,9 +7,9 @@ use super::GlobalErrorGenerator;
 use super::NoContext;
 use crate::generated_data::error::ObjectErrorGenerator;
 use crate::generated_data::infra_error::InfraError;
-use crate::infra_cache::Graph;
-use crate::infra_cache::InfraCache;
-use crate::infra_cache::ObjectCache;
+use infra_cache::Graph;
+use infra_cache::InfraCache;
+use infra_cache::ObjectCache;
 use schemas::infra::ApplicableDirections;
 use schemas::infra::Direction;
 use schemas::primitives::OSRDIdentified as _;
@@ -148,21 +148,23 @@ mod tests {
     use super::InfraError;
     use super::check_speed_section_track_ranges;
     use crate::generated_data::error::speed_sections::check_overlapping;
-    use crate::infra_cache::Graph;
-    use crate::infra_cache::tests::create_small_infra_cache;
-    use crate::infra_cache::tests::create_speed_section_cache;
+    use infra_cache::Graph;
+    use infra_cache::InfraCache;
+    use infra_cache::ObjectCache;
     use schemas::infra::Speed;
     use schemas::primitives::ObjectRef;
     use schemas::primitives::ObjectType;
 
     #[test]
     fn invalid_ref() {
-        let mut infra_cache = create_small_infra_cache();
+        let mut infra_cache = InfraCache::small();
         let track_ranges_error = vec![("A", 20., 500.), ("E", 0., 500.), ("B", 0., 250.)];
-        let speed_section = create_speed_section_cache("SP_error", track_ranges_error);
-        infra_cache.add(&speed_section).unwrap();
+        let speed_section: ObjectCache = infra_cache
+            .add_speed_section("SP_error", track_ranges_error, None, Default::default())
+            .clone()
+            .into();
         let errors = check_speed_section_track_ranges(
-            &speed_section.clone().into(),
+            &speed_section,
             &infra_cache,
             &Graph::load(&infra_cache),
         );
@@ -175,12 +177,14 @@ mod tests {
 
     #[test]
     fn out_of_range() {
-        let mut infra_cache = create_small_infra_cache();
+        let mut infra_cache = InfraCache::small();
         let track_ranges_error = vec![("A", 20., 530.), ("B", 0., 250.)];
-        let speed_section = create_speed_section_cache("SP_error", track_ranges_error);
-        infra_cache.add(&speed_section).unwrap();
+        let speed_section: ObjectCache = infra_cache
+            .add_speed_section("SP_error", track_ranges_error, None, Default::default())
+            .clone()
+            .into();
         let errors = check_speed_section_track_ranges(
-            &speed_section.clone().into(),
+            &speed_section,
             &infra_cache,
             &Graph::load(&infra_cache),
         );
@@ -198,15 +202,21 @@ mod tests {
 
     #[test]
     fn overlapping_default() {
-        let mut infra_cache = create_small_infra_cache();
+        let mut infra_cache = InfraCache::small();
         let track_ranges_1 = vec![("A", 20., 220.)];
-        let mut speed_section_1 = create_speed_section_cache("SP_error_1", track_ranges_1);
-        speed_section_1.speed_limit = Some(Speed(42.));
-        infra_cache.add(&speed_section_1).unwrap();
+        infra_cache.add_speed_section(
+            "SP_error_1",
+            track_ranges_1,
+            Some(Speed(42.)),
+            Default::default(),
+        );
         let track_ranges_2 = vec![("A", 100., 150.), ("A", 200., 480.)];
-        let mut speed_section_2 = create_speed_section_cache("SP_error_2", track_ranges_2);
-        speed_section_2.speed_limit = Some(Speed(100.));
-        infra_cache.add(&speed_section_2).unwrap();
+        infra_cache.add_speed_section(
+            "SP_error_2",
+            track_ranges_2,
+            Some(Speed(100.)),
+            Default::default(),
+        );
         let errors = check_overlapping(&infra_cache, &Graph::load(&infra_cache));
         assert_eq!(1, errors.len());
         let infra_error = InfraError::new_overlapping_speed_sections("SP_error_1", "SP_error_2");
@@ -215,19 +225,21 @@ mod tests {
 
     #[test]
     fn overlapping_tags() {
-        let mut infra_cache = create_small_infra_cache();
+        let mut infra_cache = InfraCache::small();
         let track_ranges_1 = vec![("A", 20., 220.)];
-        let mut speed_section_1 = create_speed_section_cache("SP_error_1", track_ranges_1);
-        speed_section_1
-            .speed_limit_by_tag
-            .insert("my_tag".into(), Speed(42.));
-        infra_cache.add(&speed_section_1).unwrap();
+        infra_cache.add_speed_section(
+            "SP_error_1",
+            track_ranges_1,
+            None,
+            [("my_tag".into(), Speed(42.))].into(),
+        );
         let track_ranges_2 = vec![("A", 100., 150.), ("A", 200., 480.)];
-        let mut speed_section_2 = create_speed_section_cache("SP_error_2", track_ranges_2);
-        speed_section_2
-            .speed_limit_by_tag
-            .insert("my_tag".into(), Speed(100.));
-        infra_cache.add(&speed_section_2).unwrap();
+        infra_cache.add_speed_section(
+            "SP_error_2",
+            track_ranges_2,
+            None,
+            [("my_tag".into(), Speed(100.))].into(),
+        );
         let errors = check_overlapping(&infra_cache, &Graph::load(&infra_cache));
         assert_eq!(1, errors.len());
         let infra_error = InfraError::new_overlapping_speed_sections("SP_error_1", "SP_error_2");
@@ -236,20 +248,21 @@ mod tests {
 
     #[test]
     fn overlapping_pass() {
-        let mut infra_cache = create_small_infra_cache();
+        let mut infra_cache = InfraCache::small();
         let track_ranges_1 = vec![("A", 20., 220.)];
-        let mut speed_section_1 = create_speed_section_cache("SP_error_1", track_ranges_1);
-        speed_section_1.speed_limit = Some(Speed(42.));
-        speed_section_1
-            .speed_limit_by_tag
-            .insert("my_tag_2".into(), Speed(42.));
-        infra_cache.add(&speed_section_1).unwrap();
+        infra_cache.add_speed_section(
+            "SP_error_1",
+            track_ranges_1,
+            Some(Speed(42.)),
+            [("my_tag_2".into(), Speed(42.))].into(),
+        );
         let track_ranges_2 = vec![("A", 100., 150.), ("A", 200., 480.)];
-        let mut speed_section_2 = create_speed_section_cache("SP_error_2", track_ranges_2);
-        speed_section_2
-            .speed_limit_by_tag
-            .insert("my_tag".into(), Speed(100.));
-        infra_cache.add(&speed_section_2).unwrap();
+        infra_cache.add_speed_section(
+            "SP_error_2",
+            track_ranges_2,
+            None,
+            [("my_tag".into(), Speed(100.))].into(),
+        );
         let errors = check_overlapping(&infra_cache, &Graph::load(&infra_cache));
         assert_eq!(0, errors.len());
     }

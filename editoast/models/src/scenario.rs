@@ -11,11 +11,11 @@ use utoipa::ToSchema;
 use database::DbConnection;
 use editoast_derive::Model;
 
-use crate::Timestamp;
 use crate::prelude::*;
 use crate::project::Project;
 use crate::study::Study;
 use crate::tags::Tags;
+use jiff::Timestamp;
 
 #[derive(Debug, Clone, Model, Deserialize, Serialize, ToSchema)]
 #[model(table = database::tables::scenario)]

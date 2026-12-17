@@ -26,7 +26,6 @@ pub mod stdcm_search_environment;
 pub mod sub_categories;
 pub mod temporary_speed_limits;
 pub mod timetable;
-mod train_schedule_set;
 mod version;
 pub mod work_schedules;
 mod worker_load;
@@ -112,6 +111,7 @@ fn service_router() -> server::router::DocumentedRouter {
                             .route("/", put!(authz::create_group))
                             .nests("/{group_id}", |path| {
                                 path.route("/", delete!(authz::delete_group))
+                                    .route("/", patch!(authz::update_group))
                             })
                     })
             })
@@ -204,14 +204,6 @@ fn service_router() -> server::router::DocumentedRouter {
                             .route("/", patch!(timetable::patch))
                             .route("/inners", put!(timetable::set_inner_timetables))
                             .route(
-                                "/train_schedule_sets",
-                                get!(timetable::get_train_schedule_sets_from_timetable),
-                            )
-                            .route(
-                                "/train_schedule_sets",
-                                post!(timetable::set_included_train_schedule_sets),
-                            )
-                            .route(
                                 "/train_schedule_exception",
                                 post!(timetable::train_schedule_exceptions::create_train_schedule_exception),
                             )
@@ -253,7 +245,7 @@ fn service_router() -> server::router::DocumentedRouter {
                 path.route(
                         "/move",
                         patch!(
-                            timetable::train_schedule::move_train_schedules_to_another_train_schedule_set
+                            timetable::train_schedule::move_train_schedules
                         ))
                     .route(
                         "/simulation_summary",
@@ -439,22 +431,8 @@ fn service_router() -> server::router::DocumentedRouter {
                     })
             })
             //
-            // train schedule sets & catalog entries
+            // catalog entries
             //
-            .nests("/train_schedule_sets", |path| {
-                path.route("/", get!(train_schedule_set::get))
-                    .route("/", post!(train_schedule_set::post))
-                    .nests("/{id}", |path| {
-                        path.route("/", get!(train_schedule_set::get_by_id))
-                            .route("/", put!(train_schedule_set::put))
-                            .route("/", delete!(train_schedule_set::delete))
-                            .route("/train_schedules", get!(train_schedule_set::get_train_schedules))
-                            .route(
-                                "/train_schedules",
-                                post!(train_schedule_set::post_train_schedule),
-                            )
-                    })
-            })
             .nests("/catalog_entries", |path| {
                 path.route("/", get!(catalog_entry::list_paginated))
                     .route("/", post!(catalog_entry::post))
@@ -496,12 +474,6 @@ pub enum AuthorizationError {
     #[error("Forbidden (403) — cannot revoke ownership from the last owner.")]
     #[editoast_error(status = 403)]
     ForbiddenRevokeLastOwner,
-    #[error("Forbidden (403) — user must be an admin to impersonate")]
-    #[editoast_error(status = 403)]
-    ForbiddenImpersonation,
-    #[error("Not Found (404) — impersonated user '{identity}' not found")]
-    #[editoast_error(status = 404)]
-    ImpersonatedUserNotFound { identity: String },
     #[error(transparent)]
     OpenFga(#[from] fga::client::Error),
     #[error(transparent)]
@@ -560,7 +532,7 @@ struct CoreError(#[from] core_client::Error);
 
 #[derive(Debug, thiserror::Error, ViewError)]
 #[error("openfga error: {0}")]
-#[view_error(status = INTERNAL_SERVER_ERROR, path = authorization::OpenFga)]
+#[view_error(status = INTERNAL_SERVER_ERROR, path = openfga)] // prevents snake case underscore
 struct OpenFgaError(#[from] ::authz::authorizers::Error);
 
 impl From<::authz::v2::OpenFgaError> for OpenFgaError {

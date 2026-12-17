@@ -66,7 +66,7 @@ private fun addConstSlowdownBrakingCurves(
     val cursor = EnvelopeCursor.backward(envelope)
     var lastPosition = envelope.endPos
     while (cursor.findPartTransition(::increase)) {
-        if (cursor.position > lastPosition) {
+        if (cursor.getPosition() > lastPosition) {
             // The next braking curve already covers this point, this braking curve is hidden
             cursor.nextPart()
             continue
@@ -79,8 +79,8 @@ private fun addConstSlowdownBrakingCurves(
                 SpeedConstraint(0.0, EnvelopePartConstraintType.FLOOR),
                 EnvelopeConstraint(envelope, EnvelopePartConstraintType.CEILING),
             )
-        val startSpeed = cursor.speed
-        val startPosition = cursor.position
+        val startSpeed = cursor.getSpeed()
+        val startPosition = cursor.getPosition()
         // TODO: link directionSign to cursor boolean reverse
         EnvelopeDeceleration.decelerate(context, startPosition, startSpeed, overlayBuilder, -1.0)
         builder.addPart(partBuilder.build())

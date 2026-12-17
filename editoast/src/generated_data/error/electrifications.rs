@@ -7,9 +7,9 @@ use super::GlobalErrorGenerator;
 use super::NoContext;
 use crate::generated_data::error::ObjectErrorGenerator;
 use crate::generated_data::infra_error::InfraError;
-use crate::infra_cache::Graph;
-use crate::infra_cache::InfraCache;
-use crate::infra_cache::ObjectCache;
+use infra_cache::Graph;
+use infra_cache::InfraCache;
+use infra_cache::ObjectCache;
 use schemas::primitives::OSRDIdentified as _;
 use schemas::primitives::ObjectRef;
 use schemas::primitives::ObjectType;
@@ -121,21 +121,23 @@ mod tests {
     use super::InfraError;
     use super::check_electrification_track_ranges;
     use crate::generated_data::error::electrifications::check_overlapping;
-    use crate::infra_cache::Graph;
-    use crate::infra_cache::tests::create_electrification_cache;
-    use crate::infra_cache::tests::create_small_infra_cache;
+    use infra_cache::Graph;
+    use infra_cache::InfraCache;
+    use infra_cache::ObjectCache;
     use rstest::rstest;
     use schemas::primitives::ObjectRef;
     use schemas::primitives::ObjectType;
 
     #[test]
     fn invalid_ref() {
-        let mut infra_cache = create_small_infra_cache();
+        let mut infra_cache = InfraCache::small();
         let track_ranges_error = vec![("A", 20., 500.), ("E", 0., 500.), ("B", 0., 250.)];
-        let electrification = create_electrification_cache("Cat_error", track_ranges_error);
-        infra_cache.add(&electrification).unwrap();
+        let electrification: ObjectCache = infra_cache
+            .add_electrification("Cat_error", track_ranges_error, "1500V")
+            .clone()
+            .into();
         let errors = check_electrification_track_ranges(
-            &electrification.clone().into(),
+            &electrification,
             &infra_cache,
             &Graph::load(&infra_cache),
         );
@@ -148,12 +150,14 @@ mod tests {
 
     #[test]
     fn out_of_range() {
-        let mut infra_cache = create_small_infra_cache();
+        let mut infra_cache = InfraCache::small();
         let track_ranges_error = vec![("A", 20., 530.), ("B", 0., 250.)];
-        let electrification = create_electrification_cache("Cat_error", track_ranges_error);
-        infra_cache.add(&electrification).unwrap();
+        let electrification: ObjectCache = infra_cache
+            .add_electrification("Cat_error", track_ranges_error, "1500V")
+            .clone()
+            .into();
         let errors = check_electrification_track_ranges(
-            &electrification.clone().into(),
+            &electrification,
             &infra_cache,
             &Graph::load(&infra_cache),
         );
@@ -174,17 +178,13 @@ mod tests {
     #[case::subset(100., 150.)]
     #[case::overlap_at_boundary(200., 480.)]
     fn overlapping_different_voltage(#[case] start: f64, #[case] end: f64) {
-        let mut infra_cache = create_small_infra_cache();
+        let mut infra_cache = InfraCache::small();
 
         let track_ranges_1 = vec![("A", 20., 220.)];
-        let mut electrification_1 = create_electrification_cache("Cat_error_1", track_ranges_1);
-        electrification_1.voltage = "1500V".into();
-        infra_cache.add(&electrification_1).unwrap();
+        infra_cache.add_electrification("Cat_error_1", track_ranges_1, "1500V");
 
         let track_ranges_2 = vec![("A", start, end)];
-        let mut electrification_2 = create_electrification_cache("Cat_error_2", track_ranges_2);
-        electrification_2.voltage = "25000V".into();
-        infra_cache.add(&electrification_2).unwrap();
+        infra_cache.add_electrification("Cat_error_2", track_ranges_2, "25000V");
 
         let errors = check_overlapping(&infra_cache, &Graph::load(&infra_cache));
         assert_eq!(0, errors.len());
@@ -195,17 +195,13 @@ mod tests {
     #[case::subset(100., 150.)]
     #[case::overlap_at_boundary(200., 480.)]
     fn overlapping_same_voltage(#[case] start: f64, #[case] end: f64) {
-        let mut infra_cache = create_small_infra_cache();
+        let mut infra_cache = InfraCache::small();
 
         let track_ranges_1 = vec![("A", 20., 220.)];
-        let mut electrification_1 = create_electrification_cache("Cat_error_1", track_ranges_1);
-        electrification_1.voltage = "1500V".into();
-        infra_cache.add(&electrification_1).unwrap();
+        infra_cache.add_electrification("Cat_error_1", track_ranges_1, "1500V");
 
         let track_ranges_2 = vec![("A", start, end)];
-        let mut electrification_2 = create_electrification_cache("Cat_error_2", track_ranges_2);
-        electrification_2.voltage = "1500V".into();
-        infra_cache.add(&electrification_2).unwrap();
+        infra_cache.add_electrification("Cat_error_2", track_ranges_2, "1500V");
 
         let errors = check_overlapping(&infra_cache, &Graph::load(&infra_cache));
         let expected = InfraError::new_overlapping_electrifications("Cat_error_1", "Cat_error_2");

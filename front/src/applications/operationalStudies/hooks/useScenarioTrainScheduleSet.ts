@@ -8,7 +8,6 @@ import {
   type CatalogEntry,
   type TrainSchedule,
   type TrainScheduleResponse,
-  type TrainScheduleSet,
 } from 'common/api/osrdEditoastApi';
 import {
   createExceptions,
@@ -18,44 +17,54 @@ import type { TrainScheduleWithDetails } from 'modules/trainSchedule/types';
 import { useAppDispatch, type AppDispatch } from 'store';
 
 import type { TrainScheduleSetImportType } from '../views/Scenario/components/ImportTrainScheduleSets/types';
-import { sortTrainScheduleSets } from '../views/Scenario/components/Timetable/utils';
+import {
+  isTrainScheduleSet,
+  sortTrainScheduleSets,
+  type TrainScheduleSetTimetable,
+} from '../views/Scenario/components/Timetable/utils';
 import { useScenarioContext } from './useScenarioContext';
 
 // The timetable type is not part of the form: a train schedule set inherits it from the timetable
 // it is created in, and it can never be updated afterwards (a set must stay homogeneous).
-export type TrainScheduleSetFormData = Omit<
-  TrainScheduleSet,
-  'catalog_entry_id' | 'id' | 'type' | 'timetable_id'
+export type TrainScheduleSetFormData = Pick<
+  TrainScheduleSetTimetable,
+  'name' | 'description' | 'published'
 > & {
   catalog?: { id: number; type: 'selected' } | { name: string; type: 'create' };
 };
 
 export type ImportTrainScheduleSetsPayload = Array<{
   type: TrainScheduleSetImportType;
-  trainScheduleSet: TrainScheduleSet;
+  trainScheduleSet: TrainScheduleSetTimetable;
 }>;
 
 export type TrainSchedulesByTrainScheduleSet = {
-  trainScheduleSet: TrainScheduleSet;
+  trainScheduleSet: TrainScheduleSetTimetable;
   trains: TrainScheduleWithDetails[];
   catalog?: CatalogEntry;
 };
 
 export type TrainScheduleSetManager = {
   createSet: (data: TrainScheduleSetFormData) => Promise<void>;
-  publishSet: (trainScheduleSet: TrainScheduleSet, data: TrainScheduleSetFormData) => Promise<void>;
-  getSetByCatalogAndName: (name: string, catalogId: number) => TrainScheduleSet | null;
-  localCopySet: (trainScheduleSet: TrainScheduleSet) => Promise<void>;
-  updateSet: (trainScheduleSet: TrainScheduleSet, data: TrainScheduleSetFormData) => Promise<void>;
-  removeSet: (trainScheduleSet: TrainScheduleSet) => Promise<void>;
+  publishSet: (
+    trainScheduleSet: TrainScheduleSetTimetable,
+    data: TrainScheduleSetFormData
+  ) => Promise<void>;
+  getSetByCatalogAndName: (name: string, catalogId: number) => TrainScheduleSetTimetable | null;
+  localCopySet: (trainScheduleSet: TrainScheduleSetTimetable) => Promise<void>;
+  updateSet: (
+    trainScheduleSet: TrainScheduleSetTimetable,
+    data: TrainScheduleSetFormData
+  ) => Promise<void>;
+  removeSet: (trainScheduleSet: TrainScheduleSetTimetable) => Promise<void>;
 };
 
 /**
- * Copy train schedules with their exceptions into a train schedule set.
+ * Copy train schedules with their exceptions into a timetable.
  */
 async function copyTrainSchedules(
   dispatch: AppDispatch,
-  trainScheduleSetId: number,
+  timetableId: number,
   sourceTrainSchedules: TrainScheduleResponse[]
 ): Promise<TrainScheduleResponse[]> {
   const trainsToCopy: TrainSchedule[] = sourceTrainSchedules.map(
@@ -63,7 +72,7 @@ async function copyTrainSchedules(
     ({ id: _id, timetable_id: _timetable_id, ...train }) => train
   );
 
-  const createdTrains = await createTrainSchedules(dispatch, trainScheduleSetId, trainsToCopy);
+  const createdTrains = await createTrainSchedules(dispatch, timetableId, trainsToCopy);
 
   // The RTK response is frozen, so the trains with their exceptions go in a new array
   const copiedTrains: TrainScheduleResponse[] = [];
@@ -116,8 +125,19 @@ export default function useScenarioTrainScheduleSet(
   const { timetableId, timetableType } = useScenarioContext();
   const { trainSchedules, upsertTrainSchedules, removeTrainSchedules } = useTimetableContext();
 
-  const { currentData: trainScheduleSets } =
-    osrdEditoastApi.endpoints.getTimetableByIdTrainScheduleSets.useQuery({ id: timetableId });
+  const { currentData: timetable } = osrdEditoastApi.endpoints.getTimetableById.useQuery({
+    id: timetableId,
+  });
+
+  const innerTimetableIds = useMemo(
+    () => timetable?.inners.map(({ timetable: inner }) => inner.id),
+    [timetable]
+  );
+
+  const trainScheduleSets = useMemo(
+    () => timetable?.inners.map(({ timetable: inner }) => inner).filter(isTrainScheduleSet),
+    [timetable]
+  );
 
   const { currentData: catalogEntries } = osrdEditoastApi.endpoints.getAllCatalogEntries.useQuery(
     {}
@@ -127,17 +147,16 @@ export default function useScenarioTrainScheduleSet(
 
   const [createCatalogEntryMutation] = osrdEditoastApi.endpoints.postCatalogEntries.useMutation();
 
-  const [createTrainScheduleSetMutation] =
-    osrdEditoastApi.endpoints.postTrainScheduleSets.useMutation();
+  const [createTrainScheduleSetMutation] = osrdEditoastApi.endpoints.postTimetable.useMutation();
 
   const [updateTrainScheduleSetMutation] =
-    osrdEditoastApi.endpoints.putTrainScheduleSetsById.useMutation();
+    osrdEditoastApi.endpoints.patchTimetableById.useMutation();
 
   const [linkTrainScheduleSetToTimetable] =
-    osrdEditoastApi.endpoints.postTimetableByIdTrainScheduleSets.useMutation();
+    osrdEditoastApi.endpoints.putTimetableByIdInners.useMutation();
 
-  const [getTrainScheduleSetTrainSchedules] =
-    osrdEditoastApi.endpoints.getTrainScheduleSetsByIdTrainSchedules.useLazyQuery();
+  const [getAllTimetableTrainSchedules] =
+    osrdEditoastApi.endpoints.getAllTimetableByIdTrainSchedules.useLazyQuery();
 
   const createTrainScheduleSet = useCallback(
     async (data: TrainScheduleSetFormData): Promise<void> => {
@@ -159,19 +178,20 @@ export default function useScenarioTrainScheduleSet(
       }
 
       const newTss = await createTrainScheduleSetMutation({
-        trainScheduleSetForm: {
+        timetableForm: {
           ...trainScheduleSetData,
+          is_train_schedule_set: true,
           catalog_entry_id: catalogEntryId,
           type: timetableType,
         },
       }).unwrap();
 
-      // When linking tss to a timetable, we need to provide the full list of tss ids otherwise
-      // the missing ones are unlinked (needed when removing a local tss from a timetable)
+      // When linking tss to a timetable, we need to provide the full list of already linked inner timetable ids
+      // otherwise the missing ones are unlinked (needed when removing a local tss from a timetable)
       await linkTrainScheduleSetToTimetable({
         id: timetableId,
         body: {
-          train_schedule_set_ids: [...(trainScheduleSets?.map((tss) => tss.id) ?? []), newTss.id],
+          inner_timetable_ids: [...(innerTimetableIds ?? []), newTss.id],
         },
       }).unwrap();
     },
@@ -180,21 +200,21 @@ export default function useScenarioTrainScheduleSet(
       createCatalogEntryMutation,
       linkTrainScheduleSetToTimetable,
       timetableId,
-      trainScheduleSets,
+      innerTimetableIds,
       timetableType,
     ]
   );
 
   const removeTrainScheduleSet = useCallback(
-    async ({ id, timetable_id }: TrainScheduleSet): Promise<void> => {
-      // When linking train schedule sets to a timetable, the backend expects the full list of IDs.
+    async ({ id: timetableToRemoveId }: TrainScheduleSetTimetable): Promise<void> => {
+      // When linking train schedule sets to a timetable, the backend expects the full list of inner timetables IDs.
       // Any ID not provided is automatically unlinked, so when removing one train schedule set
       // we must explicitly send all remaining IDs to avoid unlinking the others.
       await linkTrainScheduleSetToTimetable({
         id: timetableId,
         body: {
-          train_schedule_set_ids:
-            trainScheduleSets?.map((tss) => tss.id).filter((tssId) => tssId !== id) ?? [],
+          inner_timetable_ids:
+            innerTimetableIds?.filter((innerId) => innerId !== timetableToRemoveId) ?? [],
         },
       }).unwrap();
 
@@ -202,13 +222,13 @@ export default function useScenarioTrainScheduleSet(
       // dropped explicitly, otherwise they stay displayed until the page is reloaded.
       removeTrainSchedules(
         [...trainSchedules.values()]
-          .filter((trainSchedule) => trainSchedule.timetable_id === timetable_id)
+          .filter((trainSchedule) => trainSchedule.timetable_id === timetableToRemoveId)
           .map((trainSchedule) => trainSchedule.id)
       );
     },
     [
       timetableId,
-      trainScheduleSets,
+      innerTimetableIds,
       linkTrainScheduleSetToTimetable,
       trainSchedules,
       removeTrainSchedules,
@@ -216,7 +236,10 @@ export default function useScenarioTrainScheduleSet(
   );
 
   const updateTrainScheduleSet = useCallback(
-    async (trainScheduleSet: TrainScheduleSet, data: TrainScheduleSetFormData): Promise<void> => {
+    async (
+      trainScheduleSet: TrainScheduleSetTimetable,
+      data: TrainScheduleSetFormData
+    ): Promise<void> => {
       let catalogEntryId = trainScheduleSet.catalog_entry_id;
 
       const { catalog, ...trainScheduleSetData } = data;
@@ -237,7 +260,7 @@ export default function useScenarioTrainScheduleSet(
 
       await updateTrainScheduleSetMutation({
         id: trainScheduleSet.id,
-        trainScheduleSetUpdateForm: {
+        timetablePatchForm: {
           ...trainScheduleSetData,
           catalog_entry_id: catalogEntryId,
         },
@@ -247,21 +270,19 @@ export default function useScenarioTrainScheduleSet(
   );
 
   const localCopyTrainScheduleSet = useCallback(
-    async (trainScheduleSet: TrainScheduleSet) => {
+    async (trainScheduleSet: TrainScheduleSetTimetable) => {
       // create a copy of the published train schedule set as unpublished
       const { id: _id, ...tssWithoutId } = trainScheduleSet;
       const newTss = await createTrainScheduleSetMutation({
-        trainScheduleSetForm: { ...tssWithoutId, published: false },
+        timetableForm: { ...tssWithoutId, published: false },
       }).unwrap();
 
       // link the new tss to the timetable and unlink the old published one
       await linkTrainScheduleSetToTimetable({
         id: timetableId,
         body: {
-          train_schedule_set_ids: [
-            ...(trainScheduleSets
-              ?.filter((tss) => tss.id !== trainScheduleSet.id)
-              .map((tss) => tss.id) ?? []),
+          inner_timetable_ids: [
+            ...(innerTimetableIds?.filter((innerId) => innerId !== trainScheduleSet.id) ?? []),
             newTss.id,
           ],
         },
@@ -269,7 +290,7 @@ export default function useScenarioTrainScheduleSet(
 
       // copy all the trains that were attached to the old published tss
       const sourceTrainSchedules = [...trainSchedules.values()].filter(
-        (trainSchedule) => trainSchedule.timetable_id === trainScheduleSet.timetable_id
+        (trainSchedule) => trainSchedule.timetable_id === trainScheduleSet.id
       );
 
       // create the trains and attach them to the new local tss
@@ -281,7 +302,7 @@ export default function useScenarioTrainScheduleSet(
       createTrainScheduleSetMutation,
       linkTrainScheduleSetToTimetable,
       timetableId,
-      trainScheduleSets,
+      innerTimetableIds,
       trainSchedules,
       dispatch,
       upsertTrainSchedules,
@@ -293,13 +314,16 @@ export default function useScenarioTrainScheduleSet(
       const found = trainScheduleSets?.find(
         (tss) => tss.catalog_entry_id === catalogId && tss.name === name && tss.published
       );
-      return found || null;
+      return found ?? null;
     },
     [trainScheduleSets]
   );
 
   const publishTrainScheduleSet = useCallback(
-    async (trainScheduleSet: TrainScheduleSet, data: TrainScheduleSetFormData): Promise<void> => {
+    async (
+      trainScheduleSet: TrainScheduleSetTimetable,
+      data: TrainScheduleSetFormData
+    ): Promise<void> => {
       // Do some checks
       if (trainScheduleSet.published) {
         throw new Error(t('alreadyPublished'));
@@ -328,11 +352,11 @@ export default function useScenarioTrainScheduleSet(
 
   const importTrainScheduleSets = useCallback(
     async (data: ImportTrainScheduleSetsPayload) => {
-      if (!trainScheduleSets) {
+      if (!innerTimetableIds) {
         throw new Error('Timetable train schedule sets not loaded');
       }
 
-      const existingIds = trainScheduleSets.map((tss) => tss.id);
+      const existingIds = innerTimetableIds;
 
       const newIds = [];
       const allTrainsToUpsert = [];
@@ -344,19 +368,20 @@ export default function useScenarioTrainScheduleSet(
             newIds.push(item.trainScheduleSet.id);
           }
 
-          const referencedTrainSchedules = await getTrainScheduleSetTrainSchedules({
-            id: item.trainScheduleSet.id,
+          const referencedTrainSchedules = await getAllTimetableTrainSchedules({
+            timetableId: item.trainScheduleSet.id,
           }).unwrap();
 
           allTrainsToUpsert.push(...referencedTrainSchedules);
         } else {
           // For copy imports, create a new train schedule set and copy the trains
-          const sourceTrainSchedules = await getTrainScheduleSetTrainSchedules({
-            id: item.trainScheduleSet.id,
+          const sourceTrainSchedules = await getAllTimetableTrainSchedules({
+            timetableId: item.trainScheduleSet.id,
           }).unwrap();
 
           const newTss = await createTrainScheduleSetMutation({
-            trainScheduleSetForm: {
+            timetableForm: {
+              is_train_schedule_set: true,
               name: item.trainScheduleSet.name,
               catalog_entry_id: item.trainScheduleSet.catalog_entry_id,
               published: false,
@@ -378,7 +403,7 @@ export default function useScenarioTrainScheduleSet(
       await linkTrainScheduleSetToTimetable({
         id: timetableId,
         body: {
-          train_schedule_set_ids: mergedIds,
+          inner_timetable_ids: mergedIds,
         },
       }).unwrap();
 
@@ -387,8 +412,8 @@ export default function useScenarioTrainScheduleSet(
       }
     },
     [
-      trainScheduleSets,
-      getTrainScheduleSetTrainSchedules,
+      innerTimetableIds,
+      getAllTimetableTrainSchedules,
       createTrainScheduleSetMutation,
       linkTrainScheduleSetToTimetable,
       timetableId,
@@ -415,11 +440,6 @@ export default function useScenarioTrainScheduleSet(
       }
     }
 
-    const trainScheduleSetsById = new Map<number, TrainScheduleSet>();
-    for (const trainScheduleSet of trainScheduleSets) {
-      trainScheduleSetsById.set(trainScheduleSet.id, trainScheduleSet);
-    }
-
     const catalogEntriesIndex = new Map<number, CatalogEntry>();
     if (catalogEntries) {
       for (const catalogEntry of catalogEntries) {
@@ -427,11 +447,11 @@ export default function useScenarioTrainScheduleSet(
       }
     }
 
-    return Array.from(trainScheduleSetsById.values())
+    return [...trainScheduleSets]
       .sort((a, b) => sortTrainScheduleSets(a, b, catalogEntriesIndex))
       .map((trainScheduleSet): TrainSchedulesByTrainScheduleSet => ({
         trainScheduleSet,
-        trains: trainsByTimetableId.get(trainScheduleSet.timetable_id) || [],
+        trains: trainsByTimetableId.get(trainScheduleSet.id) || [],
         catalog: trainScheduleSet.catalog_entry_id
           ? catalogEntriesIndex.get(trainScheduleSet.catalog_entry_id)
           : undefined, // can happen if it's the sandbox

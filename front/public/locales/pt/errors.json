@@ -64,7 +64,9 @@
     },
     "cache_operation": {
       "DuplicateIdsProvided": "{{obj_type}} {{obj_id}} : um duplicado já existe",
-      "ObjectNotFound": "{{obj_type}} {{obj_id}} não foi encontrado em nenhum lugar na cache da infraestrutura"
+      "ObjectNotFound": "{{obj_type}} {{obj_id}} não foi encontrado em nenhum lugar na cache da infraestrutura",
+      "duplicate_ids_provided": "{{obj_type}} {{obj_id}} : um duplicado já existe",
+      "object_not_found": "{{obj_type}} {{obj_id}} não foi encontrado em nenhum lugar na cache da infraestrutura"
     },
     "catalog_entry": {
       "not_found": "Entrada do catálogo '{{catalog_entry_id}}' não encontrada"
@@ -135,15 +137,10 @@
       "UnsupportedTimetableType": "As grelhas horárias não são suportadas."
     },
     "macro_node": {
-      "Database": "Erro interno",
-      "NotFound": "Nó {{node_id}} não encontrado.",
-      "ScenarioNotFound": "Cenário '{{scenario_id}}' não encontrado"
+      "not_found": "Nó {{node_id}} não encontrado."
     },
     "macro_note": {
-      "Database": "Erro interno (base de dados)",
-      "NotFound": "Nó '{{note_id}}' não encontrado.",
-      "ScenarioNotFound": "Cenário '{{scenario_id}}' não encontrado",
-      "WrongScenario": "A nota '{note_id}' não pertence ao cenário '{scenario_id}'"
+      "not_found": "Nó '{{note_id}}' não encontrado."
     },
     "model": {
       "ModelError": "Erro interno (consulta de base de dados)"
@@ -165,13 +162,12 @@
       "Username": "Identificador inválido"
     },
     "project": {
-      "Database": "Erro interno",
-      "ImageError": "A imagem fornecida é inválida",
-      "ImageNotFound": "Imagem '{{document_key}}' não encontrada",
-      "NotFound": "Projeto '{{project_id}}' não encontrado"
+      "image_not_found": "Imagem '{{document_key}}' não encontrada",
+      "invalid_image": "A imagem fornecida é inválida",
+      "not_found": "Projeto '{{project_id}}' não encontrado"
     },
     "railjson": {
-      "UnsupportedVersion": "Versão do railjson não suportada"
+      "unsupported_version": "Versão do railjson não suportada"
     },
     "rollingstocks": {
       "BasePowerClassEmpty": "A classe de potência de base não pode estar vazia",
@@ -187,10 +183,7 @@
       "duplicate_train_ids": "As informações transmitidas contêm identificadores de comboio duplicados, o que não é permitido"
     },
     "scenario": {
-      "Database": "Erro interno (base de dados)",
-      "InfraNotFound": "Infraestrutura '{{infra_id}}' não encontrada",
-      "NotFound": "Cenário não encontrado",
-      "StudyNotFound": "Estudo '{{study_id}}' não encontrado"
+      "not_found": "Cenário não encontrado"
     },
     "search": {
       "ArgMissing": "Argumento do tipo {{expected}} em falta na posição {{arg_pos}}",

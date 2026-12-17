@@ -1,5 +1,6 @@
 use itertools::Itertools as _;
 use osm4routing::NodeId;
+use osm4routing::osmpbfreader::Node;
 use osm4routing::osmpbfreader::OsmPbfReader;
 use osm4routing::osmpbfreader::Relation;
 use schemas::infra::OperationalPoint;
@@ -117,6 +118,13 @@ struct NodeMetadata {
     local_ref: Option<NonBlankString>,
 }
 
+fn get_tag_value(node: &Node, key: &str) -> Option<NonBlankString> {
+    node.tags
+        .get(key)
+        .filter(|&s| !s.is_empty())
+        .map(|tag| NonBlankString::from(tag.to_string()))
+}
+
 /// Find all nodes that have a `railway:ref` and `uic_ref` tag and create a mapping from their id to their metadata.
 fn map_node_id_to_metadata(
     pbf: &mut OsmPbfReader<std::fs::File>,
@@ -127,23 +135,14 @@ fn map_node_id_to_metadata(
             osm4routing::osmpbfreader::OsmObj::Node(node) => Some(node),
             _ => None,
         })
-        .filter_map(|node| {
-            let main_code = node
-                .tags
-                .get("railway:ref")
-                .map(|tag| NonBlankString::from(tag.to_string()));
+        .filter_map(|ref node| {
+            let main_code = get_tag_value(node, "railway:ref");
+            let ref_code = get_tag_value(node, "ref");
+            let local_ref = get_tag_value(node, "local_ref");
             let uic = node
                 .tags
                 .get("uic_ref")
                 .and_then(|tag| tag.parse::<u32>().ok());
-            let ref_code = node
-                .tags
-                .get("ref")
-                .map(|tag| NonBlankString::from(tag.to_string()));
-            let local_ref = node
-                .tags
-                .get("local_ref")
-                .map(|tag| NonBlankString::from(tag.to_string()));
             if uic.is_none() && main_code.is_none() && ref_code.is_none() && local_ref.is_none() {
                 None
             } else {

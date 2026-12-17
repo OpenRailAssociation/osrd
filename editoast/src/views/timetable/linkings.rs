@@ -425,6 +425,7 @@ mod tests {
     use serde_json::json;
     use unit_system::units::millisecond;
 
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     use crate::error::InternalError;
     use crate::fixtures::create_hourly_timetable_with_train_schedule_set;
     use crate::fixtures::create_simple_paced_train;
@@ -449,10 +450,8 @@ mod tests {
             .await;
 
         let (timetable, train_schedule_set) = create_timetable_with_train_schedule_set(conn).await;
-        let train_schedule_1 =
-            create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
-        let train_schedule_2 =
-            create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
+        let train_schedule_1 = create_simple_paced_train(conn, train_schedule_set.id).await;
+        let train_schedule_2 = create_simple_paced_train(conn, train_schedule_set.id).await;
         let linking_1 = TrainScheduleLinking::changeset()
             .timetable_id(timetable.id)
             .source_train_schedule_id(train_schedule_1.id)
@@ -539,10 +538,8 @@ mod tests {
             .await;
 
         let (timetable, train_schedule_set) = create_timetable_with_train_schedule_set(conn).await;
-        let train_schedule_1 =
-            create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
-        let train_schedule_2 =
-            create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
+        let train_schedule_1 = create_simple_paced_train(conn, train_schedule_set.id).await;
+        let train_schedule_2 = create_simple_paced_train(conn, train_schedule_set.id).await;
 
         let source = LinkingOccurrenceId::PacedOccurrence {
             train_schedule_id: train_schedule_1.id,
@@ -642,12 +639,12 @@ mod tests {
         } else {
             create_timetable_with_train_schedule_set(conn).await
         };
-        let train_schedule_1 = simple_paced_train_changeset(train_schedule_set.timetable_id)
+        let train_schedule_1 = simple_paced_train_changeset(train_schedule_set.id)
             .start_time(millisecond::i64::new(0))
             .create(conn)
             .await
             .expect("Failed to create paced train");
-        let train_schedule_2 = simple_paced_train_changeset(train_schedule_set.timetable_id)
+        let train_schedule_2 = simple_paced_train_changeset(train_schedule_set.id)
             .start_time(millisecond::i64::new(0))
             .time_window(Some(PgInterval::from_microseconds(
                 SignedDuration::from_hours(target_time_window_hours).as_micros() as i64,
@@ -668,6 +665,7 @@ mod tests {
                 .expect("Failed to create a linking");
         }
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .post(format!("/timetable/{}/train_schedule_linkings", timetable.id).as_str())
             .json(&json!(vec![LinkingCreateForm {
@@ -688,7 +686,8 @@ mod tests {
             .assert_status(expected_status)
             .json();
 
-        assert_eq!(&response.error_type, expected_error_type);
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.error_type, expected_error_type);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -704,10 +703,8 @@ mod tests {
             .await;
 
         let (timetable, train_schedule_set) = create_timetable_with_train_schedule_set(conn).await;
-        let train_schedule_1 =
-            create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
-        let train_schedule_2 =
-            create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
+        let train_schedule_1 = create_simple_paced_train(conn, train_schedule_set.id).await;
+        let train_schedule_2 = create_simple_paced_train(conn, train_schedule_set.id).await;
         let linking_1 = TrainScheduleLinking::changeset()
             .timetable_id(timetable.id)
             .source_train_schedule_id(train_schedule_1.id)
@@ -753,10 +750,8 @@ mod tests {
             .await;
 
         let (timetable, train_schedule_set) = create_timetable_with_train_schedule_set(conn).await;
-        let train_schedule_1 =
-            create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
-        let train_schedule_2 =
-            create_simple_paced_train(conn, train_schedule_set.timetable_id).await;
+        let train_schedule_1 = create_simple_paced_train(conn, train_schedule_set.id).await;
+        let train_schedule_2 = create_simple_paced_train(conn, train_schedule_set.id).await;
 
         let linking = TrainScheduleLinking::changeset()
             .timetable_id(timetable.id)
@@ -768,6 +763,7 @@ mod tests {
             .await
             .expect("Failed to create a linking");
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .post("/train_schedules/linkings/delete")
             .json(&json!(vec![linking.id, linking.id + 1]))
@@ -776,10 +772,12 @@ mod tests {
             .assert_status(StatusCode::NOT_FOUND)
             .json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             &response.error_type,
             "editoast:train_schedule_linking:not_found_in_batch"
         );
-        assert_eq!(&response.context["count"], 1);
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.context["count"], 1);
     }
 }

@@ -1,5 +1,9 @@
 {
   "addUser": "Add",
+  "deleteConfirmation": {
+    "message": "Are you sure you want to remove {{name}}? This will revoke their access.",
+    "title": "Caution"
+  },
   "roles": {
     "Admin": "Admin",
     "OperationalStudies": "Operational Studies",
@@ -7,12 +11,15 @@
   },
   "userCreated": "User created",
   "userCreatedMessage": "{{name}} was added to the user list.",
+  "userDeleted": "User removed",
+  "userDeletedMessage": "User was removed from the user list.",
   "userForm": {
     "addIdentity": "Add an identity",
     "addUser": "Add user",
     "cancel": "Cancel",
     "chooseProvider": "Choose",
     "deleteIdentity": "Delete identity",
+    "deleteUser": "Remove user",
     "groups": "Groups",
     "identifier": "Identifier",
     "name": "Name",

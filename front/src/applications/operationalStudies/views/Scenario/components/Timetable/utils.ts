@@ -8,7 +8,7 @@ import type {
   SubCategory,
   TrainMainCategory,
   RoundTrips,
-  TrainScheduleSet,
+  Timetable,
   CatalogEntry,
   TrainScheduleResponse,
   TimetableType,
@@ -212,7 +212,17 @@ export const isValidPathfinding = (summaryTrain: SimulationSummary | undefined) 
   return true;
 };
 
-export const isSandbox = (trainScheduleSet: TrainScheduleSet) => !trainScheduleSet.name;
+// TODO: rename to TrainScheduleSet once the legacy TrainScheduleSet type is removed from the API
+export type TrainScheduleSetTimetable = Timetable & {
+  is_train_schedule_set: true;
+};
+
+export const isTrainScheduleSet = <T extends Timetable>(
+  timetable: T
+): timetable is T & TrainScheduleSetTimetable => timetable.is_train_schedule_set;
+
+export const isSandbox = (timetable: Timetable): boolean =>
+  isTrainScheduleSet(timetable) && !timetable.name;
 
 export const computeTrainScheduleSetName = (
   trainScheduleSetName: string,
@@ -220,8 +230,8 @@ export const computeTrainScheduleSetName = (
 ): string => (catalogName ? `${catalogName} | ${trainScheduleSetName}` : trainScheduleSetName);
 
 export const sortTrainScheduleSets = (
-  set1: TrainScheduleSet,
-  set2: TrainScheduleSet,
+  set1: TrainScheduleSetTimetable,
+  set2: TrainScheduleSetTimetable,
   catalogEntryNameById: Map<number, CatalogEntry>
 ): number => {
   const set1CatalogId = set1.catalog_entry_id;

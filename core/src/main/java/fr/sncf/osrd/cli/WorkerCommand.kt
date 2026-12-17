@@ -199,7 +199,18 @@ class WorkerCommand : CliCommand {
         if (!ALL_INFRA) {
             try {
                 val infra = infraManager.load(infraId, null)
-                if (timetableId != null) timetableCache.load(infra, timetableId)
+                if (timetableId != null) {
+                    try {
+                        timetableCache.load(infra, timetableId)
+                    } catch (e: Exception) {
+                        // Currently best effort: we don't want to stop the worker if the timetable
+                        // can't be preloaded
+                        // This allows the worker to start and process requests, instead of letting
+                        // them clog up osrdyne
+                        // on hard errors (eg. the timetable doesn't exist anymore)
+                        logger.warn("Failed to preload timetable $timetableId", e)
+                    }
+                }
             } catch (e: OSRDError) {
                 val isInfraLoadError =
                     setOf(ErrorType.InfraHardLoadingError, ErrorType.InfraSoftLoadingError)

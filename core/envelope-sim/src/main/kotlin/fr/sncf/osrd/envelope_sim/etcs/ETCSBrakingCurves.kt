@@ -15,6 +15,7 @@ import fr.sncf.osrd.envelope_sim.PhysicsRollingStock
 import fr.sncf.osrd.envelope_sim.TrainPhysicsIntegrator
 import fr.sncf.osrd.envelope_sim.etcs.BrakingType.*
 import fr.sncf.osrd.envelope_sim.overlays.EnvelopeDeceleration
+import fr.sncf.osrd.utils.SelfTypeHolder
 import fr.sncf.osrd.utils.units.meters
 import java.util.*
 import kotlin.math.max
@@ -566,7 +567,7 @@ private fun getIntersectingPartUnderOverlay(
     beginPos: Double,
 ): EnvelopePart? {
     val partBuilder = EnvelopePartBuilder()
-    partBuilder.setAttr(brakingCurvePart.getAttr(EnvelopeProfile::class.java))
+    partBuilder.setAttr(brakingCurvePart.getAttr(EnvelopeProfile::class.java) as SelfTypeHolder)
     val overlayBuilder =
         ConstrainedEnvelopePartBuilder(
             partBuilder,

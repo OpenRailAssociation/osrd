@@ -1,5 +1,5 @@
 use super::pagination::PaginatedList as _;
-use crate::error::Result;
+use crate::views::DatabaseError;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
 use crate::views::path::projection::Intersection;
@@ -12,8 +12,9 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use database::DbConnectionPool;
-use editoast_derive::EditoastError;
 
+use editoast_derive::ViewError;
+use jiff::Timestamp;
 use models::WorkSchedule;
 use models::WorkScheduleGroup;
 use models::prelude::*;
@@ -37,34 +38,11 @@ pub(in crate::views) struct WorkScheduleGroupIdParam {
     id: i64,
 }
 
-#[derive(Debug, Error, EditoastError, derive_more::From)]
-#[editoast_error(base_id = "work_schedule")]
-enum WorkScheduleError {
-    #[error("Name '{name}' already used")]
-    #[editoast_error(status = 400)]
-    NameAlreadyUsed { name: String },
-    #[error("Work schedule group '{id}' not found")]
-    #[editoast_error(status = 404)]
-    WorkScheduleGroupNotFound { id: i64 },
-    #[error(transparent)]
-    #[editoast_error(status = 500)]
-    Database(models::Error),
-}
-
-impl From<WsGroupError> for WorkScheduleError {
-    fn from(e: WsGroupError) -> Self {
-        match e {
-            WsGroupError::NameAlreadyUsed { name } => WorkScheduleError::NameAlreadyUsed { name },
-            WsGroupError::Database(e) => WorkScheduleError::Database(e),
-        }
-    }
-}
-
 #[derive(Serialize, Deserialize, ToSchema)]
 #[serde(remote = "Self")]
 pub(in crate::views) struct WorkScheduleItemForm {
-    pub start_date_time: jiff::Timestamp,
-    pub end_date_time: jiff::Timestamp,
+    pub start_date_time: Timestamp,
+    pub end_date_time: Timestamp,
     pub track_ranges: Vec<TrackRange>,
     pub obj_id: String,
     #[schema(inline)]
@@ -103,8 +81,8 @@ impl WorkScheduleItemForm {
         work_schedule_group_id: i64,
     ) -> Changeset<WorkSchedule> {
         WorkSchedule::changeset()
-            .start_date_time(self.start_date_time.into())
-            .end_date_time(self.end_date_time.into())
+            .start_date_time(self.start_date_time)
+            .end_date_time(self.end_date_time)
             .track_ranges(self.track_ranges)
             .obj_id(self.obj_id)
             .work_schedule_type(self.work_schedule_type)
@@ -124,6 +102,28 @@ pub(in crate::views) struct WorkScheduleCreateResponse {
     work_schedule_group_id: i64,
 }
 
+#[derive(Debug, Error, ViewError, derive_more::From)]
+#[view_error(path = work_schedule)]
+pub(in crate::views) enum CreateWorkScheduleError {
+    #[error("Name '{name}' already used")]
+    #[view_error(status = BAD_REQUEST, context)]
+    NameAlreadyUsed { name: String },
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
+impl From<WsGroupError> for CreateWorkScheduleError {
+    fn from(e: WsGroupError) -> Self {
+        match e {
+            WsGroupError::NameAlreadyUsed { name } => {
+                CreateWorkScheduleError::NameAlreadyUsed { name }
+            }
+            WsGroupError::Database(e) => CreateWorkScheduleError::from(e),
+        }
+    }
+}
+
 #[editoast_derive::route]
 #[utoipa::path(
     post, path = "",
@@ -131,6 +131,7 @@ pub(in crate::views) struct WorkScheduleCreateResponse {
     request_body = inline(WorkScheduleCreateForm),
     responses(
         (status = 201, body = inline(WorkScheduleCreateResponse), description = "The id of the created work schedule group"),
+        CreateWorkScheduleError,
     )
 )]
 pub(in crate::views) async fn create(
@@ -139,7 +140,7 @@ pub(in crate::views) async fn create(
         work_schedule_group_name,
         work_schedules,
     }): Json<WorkScheduleCreateForm>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, CreateWorkScheduleError> {
     // Create the group (using the method for the create group endpoint)
     let work_schedule_group = create_group(
         State(db_pool.clone()),
@@ -183,9 +184,9 @@ pub(in crate::views) struct WorkScheduleProjection {
     /// The type of the work schedule.
     pub work_schedule_type: WorkScheduleType,
     /// The date and time when the work schedule takes effect.
-    pub start_date_time: jiff::Timestamp,
+    pub start_date_time: Timestamp,
     /// The date and time when the work schedule ends.
-    pub end_date_time: jiff::Timestamp,
+    pub end_date_time: Timestamp,
     /// a list of intervals `(a, b)` that represent the projections of the work schedule track ranges:
     /// - `a` is the distance from the beginning of the path to the beginning of the track range
     /// - `b` is the distance from the beginning of the path to the end of the track range
@@ -203,6 +204,7 @@ pub(in crate::views) struct WorkScheduleProjection {
             body = inline(Vec<WorkScheduleProjection>),
             description = "Returns a list of work schedules whose track ranges intersect the given path"
         ),
+        DatabaseError,
     )
 )]
 pub(in crate::views) async fn project_path(
@@ -211,7 +213,7 @@ pub(in crate::views) async fn project_path(
         work_schedule_group_id,
         path_track_ranges,
     }): Json<WorkScheduleProjectForm>,
-) -> Result<Json<Vec<WorkScheduleProjection>>> {
+) -> Result<Json<Vec<WorkScheduleProjection>>, DatabaseError> {
     // get all work_schedule of the group
     let conn = &mut db_pool.get().await?;
     let settings: SelectionSettings<WorkSchedule> = SelectionSettings::new()
@@ -243,8 +245,8 @@ pub(in crate::views) async fn project_path(
             } else {
                 Some(WorkScheduleProjection {
                     work_schedule_type: ws.work_schedule_type,
-                    start_date_time: ws.start_date_time.into(),
-                    end_date_time: ws.end_date_time.into(),
+                    start_date_time: ws.start_date_time,
+                    end_date_time: ws.end_date_time,
                     path_position_ranges,
                 })
             }
@@ -263,6 +265,17 @@ pub(in crate::views) struct WorkScheduleGroupCreateResponse {
     work_schedule_group_id: i64,
 }
 
+#[derive(Debug, Error, ViewError, derive_more::From)]
+#[view_error(path = work_schedule)]
+pub(in crate::views) enum WorkScheduleGroupError {
+    #[error("Work schedule group '{id}' not found")]
+    #[view_error(status = NOT_FOUND, context)]
+    WorkScheduleGroupNotFound { id: i64 },
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
 #[editoast_derive::route(Role::Stdcm)]
 #[utoipa::path(
     post, path = "",
@@ -270,6 +283,7 @@ pub(in crate::views) struct WorkScheduleGroupCreateResponse {
     request_body = inline(WorkScheduleGroupCreateForm),
     responses(
         (status = 200, body = inline(WorkScheduleGroupCreateResponse), description = "The id of the created work schedule group"),
+        CreateWorkScheduleError
     )
 )]
 pub(in crate::views) async fn create_group(
@@ -277,17 +291,16 @@ pub(in crate::views) async fn create_group(
     Json(WorkScheduleGroupCreateForm {
         work_schedule_group_name,
     }): Json<WorkScheduleGroupCreateForm>,
-) -> Result<Json<WorkScheduleGroupCreateResponse>> {
+) -> Result<Json<WorkScheduleGroupCreateResponse>, CreateWorkScheduleError> {
     let conn = &mut db_pool.get().await?;
     let group_name = work_schedule_group_name.unwrap_or(Uuid::new_v4().to_string());
 
     // Create the work_schedule_group
     let work_schedule_group = WorkScheduleGroup::changeset()
         .name(group_name.clone())
-        .creation_date(models::Timestamp::now())
+        .creation_date(Timestamp::now())
         .create(conn)
-        .await
-        .map_err(WorkScheduleError::from)?;
+        .await?;
 
     Ok(Json(WorkScheduleGroupCreateResponse {
         work_schedule_group_id: work_schedule_group.id,
@@ -301,16 +314,16 @@ pub(in crate::views) async fn create_group(
     params(WorkScheduleGroupIdParam),
     responses(
         (status = 204, description = "The work schedule group has been deleted"),
-        (status = 404, description = "The work schedule group does not exist"),
+        WorkScheduleGroupError,
     )
 )]
 pub(in crate::views) async fn delete_group(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(WorkScheduleGroupIdParam { id: group_id }): Path<WorkScheduleGroupIdParam>,
-) -> Result<impl IntoResponse> {
+) -> Result<impl IntoResponse, WorkScheduleGroupError> {
     let conn = &mut db_pool.get().await?;
     WorkScheduleGroup::delete_static_or_fail(conn, group_id, || {
-        WorkScheduleError::WorkScheduleGroupNotFound { id: group_id }
+        WorkScheduleGroupError::WorkScheduleGroupNotFound { id: group_id }
     })
     .await?;
 
@@ -323,11 +336,12 @@ pub(in crate::views) async fn delete_group(
     tag = "work_schedules",
     responses(
         (status = 200, body = Vec<i64>, description = "The existing work schedule group ids"),
+        DatabaseError,
     )
 )]
 pub(in crate::views) async fn list_groups(
     State(db_pool): State<Arc<DbConnectionPool>>,
-) -> Result<Json<Vec<i64>>> {
+) -> Result<Json<Vec<i64>>, DatabaseError> {
     let conn = &mut db_pool.get().await?;
 
     let selection_setting = SelectionSettings::new();
@@ -348,21 +362,21 @@ pub(in crate::views) async fn list_groups(
     params(WorkScheduleGroupIdParam),
     responses(
         (status = 200, description = "The work schedules have been created", body = Vec<WorkSchedule>),
-        (status = 404, description = "Work schedule group not found"),
+        WorkScheduleGroupError,
     )
 )]
 pub(in crate::views) async fn put_in_group(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(WorkScheduleGroupIdParam { id: group_id }): Path<WorkScheduleGroupIdParam>,
     Json(work_schedules): Json<Vec<WorkScheduleItemForm>>,
-) -> Result<Json<Vec<WorkSchedule>>> {
+) -> Result<Json<Vec<WorkSchedule>>, WorkScheduleGroupError> {
     let conn = &mut db_pool.get().await?;
 
     conn.transaction(|conn| {
         Box::pin(async move {
             // Check that the group exists
             WorkScheduleGroup::retrieve_or_fail(conn.clone(), group_id, || {
-                WorkScheduleError::WorkScheduleGroupNotFound { id: group_id }
+                WorkScheduleGroupError::WorkScheduleGroupNotFound { id: group_id }
             })
             .await?;
 
@@ -396,14 +410,14 @@ pub(in crate::views) struct GroupContentResponse {
     params(PaginationQueryParams<100>, WorkScheduleGroupIdParam),
     responses(
         (status = 200, description = "The work schedules in the group", body = inline(GroupContentResponse)),
-        (status = 404, description = "Work schedule group not found"),
+        WorkScheduleGroupError,
     )
 )]
 pub(in crate::views) async fn get_group(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(WorkScheduleGroupIdParam { id: group_id }): Path<WorkScheduleGroupIdParam>,
     Query(pagination_params): Query<PaginationQueryParams<100>>,
-) -> Result<Json<GroupContentResponse>> {
+) -> Result<Json<GroupContentResponse>, WorkScheduleGroupError> {
     let settings = pagination_params
         .into_selection_settings()
         .filter(move || WorkSchedule::WORK_SCHEDULE_GROUP_ID.eq(group_id))
@@ -413,7 +427,7 @@ pub(in crate::views) async fn get_group(
 
     // Check that the group exists
     WorkScheduleGroup::retrieve_or_fail(conn.clone(), group_id, || {
-        WorkScheduleError::WorkScheduleGroupNotFound { id: group_id }
+        WorkScheduleGroupError::WorkScheduleGroupNotFound { id: group_id }
     })
     .await?;
 
@@ -427,10 +441,12 @@ pub(in crate::views) async fn get_group(
 
 #[cfg(test)]
 pub mod tests {
+    use jiff::Timestamp;
     use jiff::civil::DateTime;
     use jiff::tz::TimeZone;
     use pretty_assertions::assert_eq;
     use rstest::rstest;
+    use serde_json::Value;
     use serde_json::json;
 
     use super::*;
@@ -496,12 +512,12 @@ pub mod tests {
 
         WorkScheduleGroup::changeset()
             .name("duplicated work schedule group name".to_string())
-            .creation_date(models::Timestamp::now())
+            .creation_date(Timestamp::now())
             .create(&mut pool.get_ok())
             .await
             .expect("Failed to create work schedule group");
 
-        let work_schedule_response = app
+        let work_schedule_response: Value = app
             .post("/work_schedules")
             .json(&json!({
                 "work_schedule_group_name": "duplicated work schedule group name",
@@ -515,11 +531,11 @@ pub mod tests {
             }))
             .await
             .assert_status_bad_request()
-            .json::<crate::error::InternalError>();
+            .json();
 
-        assert_eq!(
-            &work_schedule_response.error_type,
-            "editoast:work_schedule:NameAlreadyUsed"
+        let () = assert_eq!(
+            work_schedule_response["type"],
+            "editoast:work_schedule:name_already_used"
         );
     }
 
@@ -587,15 +603,13 @@ pub mod tests {
                         .unwrap()
                         .to_zoned_datetime(TimeZone::UTC)
                         .unwrap()
-                        .timestamp()
-                        .into();
+                        .timestamp();
                 let end_date_time =
                     DateTime::new(2024, 1, (index + 2).try_into().unwrap(), 0, 0, 0, 0)
                         .unwrap()
                         .to_zoned_datetime(TimeZone::UTC)
                         .unwrap()
-                        .timestamp()
-                        .into();
+                        .timestamp();
                 WorkSchedule::changeset()
                     .start_date_time(start_date_time)
                     .end_date_time(end_date_time)
@@ -649,8 +663,8 @@ pub mod tests {
             .enumerate()
             .map(|(index, position_ranges)| WorkScheduleProjection {
                 work_schedule_type: work_schedules[index].work_schedule_type,
-                start_date_time: work_schedules[index].start_date_time.into(),
-                end_date_time: work_schedules[index].end_date_time.into(),
+                start_date_time: work_schedules[index].start_date_time,
+                end_date_time: work_schedules[index].end_date_time,
                 path_position_ranges: position_ranges
                     .into_iter()
                     .map(Intersection::from)

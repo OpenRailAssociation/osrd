@@ -50,14 +50,14 @@ fun addAccelerationAndConstantSpeedParts(
     while (!cursor.hasReachedEnd()) {
         if (cursor.checkPart(::maxEffortPlateau)) {
             var partBuilder = EnvelopePartBuilder()
-            partBuilder.setAttr<EnvelopeProfile>(EnvelopeProfile.CONSTANT_SPEED)
+            partBuilder.setAttr(EnvelopeProfile.CONSTANT_SPEED)
             var startSpeed = cursor.stepBeginSpeed
             var startPosition = cursor.getPosition()
             var overlayBuilder =
                 ConstrainedEnvelopePartBuilder(
                     partBuilder,
                     SpeedConstraint(startSpeed, EnvelopePartConstraintType.EQUAL),
-                    PositionConstraint(cursor.getPart().beginPos, cursor.getPart().endPos),
+                    PositionConstraint(cursor.part.beginPos, cursor.part.endPos),
                 )
             EnvelopeMaintain.maintain(context, startPosition, startSpeed, overlayBuilder, 1.0)
 
@@ -71,9 +71,9 @@ fun addAccelerationAndConstantSpeedParts(
 
             // if the cursor didn't reach the end of the constant speed part,
             // that means the train was slowed down by a steep ramp
-            if (cursor.getPosition() < cursor.getPart().endPos) {
+            if (cursor.getPosition() < cursor.part.endPos) {
                 partBuilder = EnvelopePartBuilder()
-                partBuilder.setAttr<EnvelopeProfile>(EnvelopeProfile.CATCHING_UP)
+                partBuilder.setAttr(EnvelopeProfile.CATCHING_UP)
                 overlayBuilder =
                     ConstrainedEnvelopePartBuilder(
                         partBuilder,
@@ -103,7 +103,7 @@ fun addAccelerationAndConstantSpeedParts(
                     // otherwise skip this position as the train isn't really being slowed down
                     // and step 1m further
                     val maxPosition =
-                        cursor.getPart().endPos // We don't want to skip further than the part
+                        cursor.part.endPos // We don't want to skip further than the part
                     if (cursor.getPosition() < maxPosition)
                         cursor.findPosition(min(maxPosition, cursor.getPosition() + 1))
                 }
@@ -129,7 +129,7 @@ private fun accelerate(
     cursor: EnvelopeCursor,
 ) {
     val partBuilder = EnvelopePartBuilder()
-    partBuilder.setAttr<EnvelopeProfile>(EnvelopeProfile.ACCELERATING)
+    partBuilder.setAttr(EnvelopeProfile.ACCELERATING)
     val overlayBuilder =
         ConstrainedEnvelopePartBuilder(
             partBuilder,
@@ -142,14 +142,14 @@ private fun accelerate(
         // The train stopped before reaching the end
         val err = OSRDError(ErrorType.ImpossibleSimulationError)
         val offset = cursor.getPosition()
-        err.context.put("offset", String.format("%.0fm", offset))
+        err.context["offset"] = String.format("%.0fm", offset)
         val headPosition = min(max(0.0, offset), context.path.length)
         val tailPosition =
             min(max(0.0, headPosition - context.rollingStock.length), context.path.length)
         val grade = context.path.getAverageGrade(headPosition, tailPosition)
-        err.context.put("grade", String.format("%.2fm/km", grade))
+        err.context["grade"] = String.format("%.2fm/km", grade)
         val map = context.tractiveEffortCurveMap.get(cursor.getPosition().meters)!!
-        err.context.put("traction_force", String.format("%.2fN", map[0].maxEffort))
+        err.context["traction_force"] = String.format("%.2fN", map[0].maxEffort)
         throw err
     }
     builder.addPart(partBuilder.build())

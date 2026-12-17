@@ -19,7 +19,7 @@ use models::TrackSectionModel;
 
 use super::pathfinding::PathfindingFailure;
 
-type TrackOffsetResult = std::result::Result<Vec<Vec<TrackOffset>>, PathfindingFailure>;
+type TrackOffsetResult = Result<Vec<Vec<TrackOffset>>, PathfindingFailure>;
 
 /// Gather information about several path items, factorizing db calls.
 #[derive(Default, Debug)]

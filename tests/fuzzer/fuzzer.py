@@ -44,6 +44,12 @@ Generates random tests, running pathfinding + simulations on random paths.
 Usage: `FUZZER_FORCED_OP_STOPS=path/to/forced_op_stops.json FUZZER_INFRA_ID=19 FUZZER_ROLLING_STOCK_NAME=Thomas FUZZER_SEED=42 FUZZER_N_TESTS=10 uv run python -m fuzzer.fuzzer`
 """
 
+EXPECTED_VALID_STDCM_RESULTS = {
+    "success",
+    "path_not_found",
+    "preprocessing_simulation_error",
+}
+
 
 def run(
     editoast_url: str,
@@ -156,26 +162,33 @@ def get_infra(editoast_url: str, infra_name: str, session: Session) -> int:
 
 def create_scenario(editoast_url: str, infra_id: int, session: Session) -> Scenario:
     # Create the timetable
-    r = _post_with_timeout(
-        session, editoast_url + "/timetable/", json={"type": "CALENDAR"}
+    r = _raise_if_error(
+        _post_with_timeout(
+            session, editoast_url + "/timetable/", json={"type": "CALENDAR"}
+        )
     )
     timetable_id = r.json()["id"]
-    r = _post_with_timeout(
-        session,
-        editoast_url + "/train_schedule_sets/",
-        json={
-            "catalog_entry_id": None,
-            "name": None,
-            "published": False,
-            "description": "",
-            "type": "CALENDAR",
-        },
+    r = _raise_if_error(
+        _post_with_timeout(
+            session,
+            editoast_url + "/timetable/",
+            json={
+                "is_train_schedule_set": True,
+                "catalog_entry_id": None,
+                "name": None,
+                "published": False,
+                "description": "",
+                "type": "CALENDAR",
+            },
+        )
     )
     train_schedule_set_id = r.json()["id"]
-    _resp = _post_with_timeout(
-        session,
-        editoast_url + "/timetable/{timetable_id}/train_schedule_sets/",
-        json=[train_schedule_set_id],
+    _raise_if_error(
+        _put_with_timeout(
+            session,
+            editoast_url + f"/timetable/{timetable_id}/inners/",
+            json={"inner_timetable_ids": [train_schedule_set_id]},
+        )
     )
     return Scenario(-1, -1, -1, infra_id, timetable_id, train_schedule_set_id)
 
@@ -256,6 +269,19 @@ def _make_error(
     )
 
 
+def get_stdcm_completed_data(r: Response) -> dict | None:
+    """
+    Parse the streamed stdcm response, returns the data of the "completed" event (None if missing)
+    """
+    for line in r.iter_lines():
+        if not line:
+            continue
+        event = json.loads(line)
+        if event.get("event") == "completed":
+            return event["data"]
+    return None
+
+
 def _run_test(
     infra: _InfraGraph,
     editoast_url: str,
@@ -312,8 +338,7 @@ def _test_new_train(
     schedule_payload = _make_payload_schedule(path, rolling_stock_name)
     r = _post_with_timeout(
         session,
-        editoast_url
-        + f"/train_schedule_sets/{scenario.train_schedule_set}/train_schedules/",
+        editoast_url + f"/timetable/{scenario.train_schedule_set}/train_schedules/",
         json=schedule_payload,
     )
     if r.status_code // 100 != 2:
@@ -366,10 +391,6 @@ def _test_stdcm(
         json=stdcm_payload,
     )
     if r.status_code // 100 != 2:
-        content = r.content.decode("utf-8")
-        if r.status_code // 100 == 4 and "No path could be found" in content:
-            print("ignore: no path found")
-            return
         _make_error(
             _ErrorType.STDCM,
             r,
@@ -377,7 +398,19 @@ def _test_stdcm(
             stdcm_payload=stdcm_payload,
             prelude=prelude,
         )
-    print("test PASSED")
+    data = get_stdcm_completed_data(r)
+    if data is None or data.get("status") not in EXPECTED_VALID_STDCM_RESULTS:
+        print(f"test FAILED: {None if data is None else data.get('status')}")
+        _make_error(
+            _ErrorType.STDCM,
+            r,
+            scenario.infra,
+            stdcm_payload=stdcm_payload,
+            prelude=prelude,
+            error=data or "stream ended without a 'completed' event",
+        )
+    else:
+        print(f"test PASSED: {data['status']}")
 
 
 def _make_stdcm_payload(
@@ -390,8 +423,6 @@ def _make_stdcm_payload(
     """
 
     steps = [_convert_stop_stdcm(stop) for stop in path]
-    for idx in [0, -1]:
-        steps[idx]["pathfinding_item"]["can_backtrack"] = False
 
     res = {
         "start_time": datetime.datetime.fromtimestamp(
@@ -617,26 +648,33 @@ def _reset_timetable(
     )
 
     # Create a timetable
-    r = _post_with_timeout(
-        session, editoast_url + "/timetable/", json={"type": "CALENDAR"}
+    r = _raise_if_error(
+        _post_with_timeout(
+            session, editoast_url + "/timetable/", json={"type": "CALENDAR"}
+        )
     )
     timetable_id = r.json()["id"]
-    r = _post_with_timeout(
-        session,
-        editoast_url + "/train_schedule_sets/",
-        json={
-            "catalog_entry_id": None,
-            "name": None,
-            "published": False,
-            "description": "",
-            "timetable_type": "CALENDAR",
-        },
+    r = _raise_if_error(
+        _post_with_timeout(
+            session,
+            editoast_url + "/timetable/",
+            json={
+                "is_train_schedule_set": True,
+                "catalog_entry_id": None,
+                "name": None,
+                "published": False,
+                "description": "",
+                "type": "CALENDAR",
+            },
+        )
     )
     train_schedule_set_id = r.json()["id"]
-    _resp = _post_with_timeout(
-        session,
-        editoast_url + f"/timetable/{timetable_id}/train_schedule_sets",
-        json=[train_schedule_set_id],
+    _raise_if_error(
+        _put_with_timeout(
+            session,
+            editoast_url + f"/timetable/{timetable_id}/inners/",
+            json={"inner_timetable_ids": [train_schedule_set_id]},
+        )
     )
     return Scenario(
         scenario.project,
@@ -714,6 +752,10 @@ def _post_with_timeout(session: Session, *args, **kwargs) -> Response:
     return _request_with_timeout("post", session, *args, **kwargs)
 
 
+def _put_with_timeout(session: Session, *args, **kwargs) -> Response:
+    return _request_with_timeout("put", session, *args, **kwargs)
+
+
 def _get_with_timeout(session: Session, *args, **kwargs) -> Response:
     return _request_with_timeout("get", session, *args, **kwargs)
 
@@ -731,6 +773,8 @@ def _request_with_timeout(
             return session.get(*args, timeout=_TIMEOUT, **kwargs)
         elif request_type == "delete":
             return session.delete(*args, timeout=_TIMEOUT, **kwargs)
+        elif request_type == "put":
+            return session.put(*args, timeout=_TIMEOUT, **kwargs)
         else:
             raise ValueError(f"Unsupported request type {request_type}")
     except Timeout:

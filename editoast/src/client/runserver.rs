@@ -3,13 +3,13 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use clap::Args;
+use similar_trains::trains_traffic::TrainsTrafficPool;
 use tokio::sync::RwLock;
 use tracing::Instrument as _;
 use url::Url;
 
 use crate::client::trains_traffic;
 use crate::views;
-use crate::views::timetable::similar_trains::trains_traffic::TrainsTrafficPool;
 
 use super::PostgresConfig;
 use super::ValkeyConfig;

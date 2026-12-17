@@ -176,10 +176,10 @@ async fn set_stdcm_search_env_from_scenario(
         .electrical_profile_set_id(scenario.electrical_profile_set_id)
         .work_schedule_group_id(args.work_schedule_group_id)
         .timetable_id(timetable_id)
-        .search_window_begin(begin.into())
-        .search_window_end(end.into())
-        .enabled_from(Timestamp::now().into())
-        .enabled_until((Timestamp::now() + SignedDuration::from_hours(1000 * 24)).into())
+        .search_window_begin(begin)
+        .search_window_end(end)
+        .enabled_from(Timestamp::now())
+        .enabled_until(Timestamp::now() + SignedDuration::from_hours(1000 * 24))
         .allowed_tracks(parse_allowed_tracks(args.allowed_tracks_json_path)?)
         .speed_limit_tags(parse_speed_limit_tags(args.speed_limit_tags)?)
         .default_speed_limit_tag(args.default_speed_limit_tag)
@@ -265,10 +265,10 @@ async fn set_stdcm_search_env_from_scratch(
         .electrical_profile_set_id(args.electrical_profile_set_id)
         .work_schedule_group_id(args.work_schedule_group_id)
         .timetable_id(args.timetable_id)
-        .search_window_begin(begin.into())
-        .search_window_end(end.into())
-        .enabled_from(Timestamp::now().into())
-        .enabled_until((Timestamp::now() + SignedDuration::from_hours(1000 * 24)).into())
+        .search_window_begin(begin)
+        .search_window_end(end)
+        .enabled_from(Timestamp::now())
+        .enabled_until(Timestamp::now() + SignedDuration::from_hours(1000 * 24))
         .operational_points(args.operational_points.unwrap_or_default())
         .operational_points_id_filtered(args.operational_points_id_filtered.unwrap_or_default())
         .allowed_tracks(parse_allowed_tracks(args.allowed_tracks_json_path)?)
@@ -428,12 +428,8 @@ mod tests {
             ms_since_epoch("2000-01-19T17:00:00Z"),
         ];
 
-        create_trains_from_start_times(
-            train_schedule_set_start_times,
-            train_schedule_set.timetable_id,
-            conn,
-        )
-        .await;
+        create_trains_from_start_times(train_schedule_set_start_times, train_schedule_set.id, conn)
+            .await;
         create_trains_from_start_times(own_start_times, timetable.id, conn).await;
 
         let (begin, end) =
@@ -481,7 +477,7 @@ mod tests {
             ms_since_epoch("2000-02-02T00:00:01Z"),
         ];
 
-        create_trains_from_start_times(start_times, train_schedule_set.timetable_id, conn).await;
+        create_trains_from_start_times(start_times, train_schedule_set.id, conn).await;
 
         assert!(
             resolve_search_window(timetable.id, search_window_begin, search_window_end, conn)
@@ -507,7 +503,7 @@ mod tests {
 
         create_trains_from_start_times(
             start_times,
-            scenario_fixture_set.train_schedule_set.timetable_id,
+            scenario_fixture_set.train_schedule_set.id,
             conn,
         )
         .await;
@@ -550,11 +546,11 @@ mod tests {
 
         assert_eq!(
             search_env.search_window_begin,
-            make_datetime("2000-01-01 12:00:00Z").into()
+            make_datetime("2000-01-01 12:00:00Z")
         );
         assert_eq!(
             search_env.search_window_end,
-            make_datetime("2000-02-03 08:00:00Z").into()
+            make_datetime("2000-02-03 08:00:00Z")
         );
 
         assert_eq!(search_env.allowed_tracks, Some(allowed_tracks));
@@ -590,7 +586,7 @@ mod tests {
             ms_since_epoch("2000-02-02T08:00:00Z"),
         ];
 
-        create_trains_from_start_times(start_times, train_schedule_set.timetable_id, conn).await;
+        create_trains_from_start_times(start_times, train_schedule_set.id, conn).await;
         let operational_points = Vec::from([1, 2, 3, 4]);
         let operational_points_id_filtered =
             Vec::from(["uuid-1".to_string(), "uuid-2".to_string()]);
@@ -622,11 +618,11 @@ mod tests {
 
         assert_eq!(
             search_env.search_window_begin,
-            make_datetime("2000-01-01 12:00:00Z").into()
+            make_datetime("2000-01-01 12:00:00Z")
         );
         assert_eq!(
             search_env.search_window_end,
-            make_datetime("2000-02-03 08:00:00Z").into()
+            make_datetime("2000-02-03 08:00:00Z")
         );
 
         assert_eq!(search_env.operational_points.to_vec(), operational_points);
@@ -663,7 +659,7 @@ mod tests {
 
         create_trains_from_start_times(
             start_times,
-            scenario_fixture_set.train_schedule_set.timetable_id,
+            scenario_fixture_set.train_schedule_set.id,
             conn,
         )
         .await;
@@ -714,11 +710,11 @@ mod tests {
 
         assert_eq!(
             search_env.search_window_begin,
-            make_datetime("2000-01-01 12:00:00Z").into()
+            make_datetime("2000-01-01 12:00:00Z")
         );
         assert_eq!(
             search_env.search_window_end,
-            make_datetime("2000-02-03 08:00:00Z").into()
+            make_datetime("2000-02-03 08:00:00Z")
         );
 
         assert_eq!(search_env.forced_op_stops, Some(forced_op_stops));

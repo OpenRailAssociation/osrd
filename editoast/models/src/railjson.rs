@@ -2,10 +2,10 @@ use schemas::infra::RAILJSON_VERSION;
 use schemas::infra::RailJson;
 use schemas::infra::major_version;
 
-use crate::Timestamp;
 use crate::infra_objects::*;
 use crate::prelude::*;
 use database::DbConnection;
+use jiff::Timestamp;
 
 use super::Infra;
 

@@ -23,6 +23,7 @@ use axum::response::IntoResponse;
 use common::geometry::GeoJsonPoint;
 use database::DbConnection;
 use database::DbConnectionPool;
+use derive_more::From;
 use editoast_derive::EditoastError;
 use editoast_derive::ViewError;
 use geos::Geom as _;
@@ -43,19 +44,22 @@ use super::pagination::PaginationStats;
 use crate::AppState;
 use crate::Arc;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::generated_data::InfraGeneratedData as _;
 use crate::generated_data::operational_point::OperationalPointLayer;
-use crate::generated_data::speed_limit_tags_config::SpeedLimitTagIds;
-use crate::infra_cache::InfraCache;
 use crate::map;
 use crate::views::AuthorizationError;
+use crate::views::DatabaseError;
+use crate::views::ValkeyError;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::params;
 use crate::views::path::operational_point_cache::OperationalPointCache;
+use crate::views::server::SPEED_LIMIT_TAGS;
 use authz::authorizers::SystemAuthorizer;
 use authz::authorizers::UserAuthorizer;
+use infra_cache::InfraCache;
 use models::Infra;
 use models::SwitchTypeModel;
 use schemas::infra::OperationalPoint;
@@ -68,6 +72,39 @@ use schemas::train_schedule::OperationalPointReference;
 #[view_error(status = NOT_FOUND, context, path = infra::not_found)]
 pub(in crate::views) struct InfraNotFound {
     pub infra_id: i64,
+}
+
+#[derive(Debug, Error, ViewError, From)]
+#[view_error(path = cache_operation)]
+pub(in crate::views) enum CacheOperationError {
+    #[error("{obj_type} '{obj_id}', could not be found anywhere in the infrastructure cache")]
+    #[view_error(status = NOT_FOUND, context)]
+    ObjectNotFound { obj_type: String, obj_id: String },
+    #[error("{obj_type} '{obj_id}', a duplicate already exists")]
+    #[view_error(status = BAD_REQUEST, context)]
+    DuplicateIdsProvided { obj_type: String, obj_id: String },
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+    #[error(transparent)]
+    #[from(deadpool_redis::PoolError, cache::RedisError)]
+    Valkey(#[view_error] ValkeyError),
+}
+
+impl From<infra_cache::CacheOperationError> for CacheOperationError {
+    fn from(err: infra_cache::CacheOperationError) -> Self {
+        match err {
+            infra_cache::CacheOperationError::ObjectNotFound { obj_type, obj_id } => {
+                Self::ObjectNotFound { obj_type, obj_id }
+            }
+            infra_cache::CacheOperationError::DuplicateIdsProvided { obj_type, obj_id } => {
+                Self::DuplicateIdsProvided { obj_type, obj_id }
+            }
+            infra_cache::CacheOperationError::DatabaseError(e) => Self::from(e),
+            infra_cache::CacheOperationError::ValkeyError(e) => Self::from(e),
+            infra_cache::CacheOperationError::ValkeyPoolError(e) => Self::from(e),
+        }
+    }
 }
 
 #[derive(Debug, Error, EditoastError)]
@@ -119,6 +156,7 @@ pub(in crate::views) struct RefreshResponse {
         (status = 404, description = "Invalid infra ID query parameters"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn refresh(
     State(AppState {
         db_pool,
@@ -191,6 +229,7 @@ pub(in crate::views) struct InfraListResponse {
         (status = 200, description = "All infras, paginated", body = inline(InfraListResponse))
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list(
     State(AppState {
         db_pool, openfga, ..
@@ -249,6 +288,7 @@ pub(in crate::views) struct InfraIdParam {
         (status = 404, description = "Infra ID not found"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get(
     State(AppState {
         db_pool, openfga, ..
@@ -296,6 +336,7 @@ impl InfraCreateForm {
         (status = 201, description = "The created infra", body = Infra),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn create(
     State(AppState {
         db_pool, openfga, ..
@@ -340,6 +381,7 @@ pub(in crate::views) struct CloneQuery {
         (status = 404, description = "Infra ID not found"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn clone(
     Extension(authn_state): Extension<authentication::State>,
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
@@ -394,6 +436,7 @@ pub(in crate::views) async fn clone(
         (status = 404, description = "Infra ID not found"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delete(
     State(AppState {
         db_pool, openfga, ..
@@ -436,6 +479,7 @@ impl InfraPatchForm {
         (status = 404, description = "Infra ID not found"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn put(
     Extension(authn_state): Extension<authentication::State>,
     State(AppState {
@@ -469,6 +513,7 @@ pub(in crate::views) async fn put(
         (status = 404, description = "Infra ID not found"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn bbox(
     Extension(authn_state): Extension<authentication::State>,
     State(AppState {
@@ -500,6 +545,7 @@ pub(in crate::views) async fn bbox(
         (status = 404, description = "The infra was not found"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_switch_types(
     State(AppState {
         db_pool, openfga, ..
@@ -548,13 +594,13 @@ pub(in crate::views) async fn get_switch_types(
         (status = 404, description = "The infra was not found"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_speed_limit_tags(
     Extension(authn_state): Extension<authentication::State>,
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
     State(AppState {
         db_pool, openfga, ..
     }): State<AppState>,
-    State(builtin_tags): State<Arc<SpeedLimitTagIds>>,
 ) -> Result<Json<HashSet<String>>> {
     let mut conn = db_pool.get().await?;
 
@@ -571,7 +617,7 @@ pub(in crate::views) async fn get_speed_limit_tags(
     let union_tags: HashSet<String> = infra_tags
         .into_iter()
         .map(|el| el.tag)
-        .chain(builtin_tags.0.clone())
+        .chain(SPEED_LIMIT_TAGS.into_iter().map(str::to_owned))
         .collect();
     Ok(Json(union_tags))
 }
@@ -595,6 +641,7 @@ pub(in crate::views) struct GetVoltagesQueryParams {
         (status = 404, description = "The infra was not found",),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_voltages(
     Extension(authn_state): Extension<authentication::State>,
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
@@ -629,6 +676,7 @@ pub(in crate::views) async fn get_voltages(
         (status = 404, description = "The infra was not found",),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_all_voltages(
     State(db_pool): State<Arc<DbConnectionPool>>,
 ) -> Result<Json<Vec<String>>> {
@@ -636,6 +684,7 @@ pub(in crate::views) async fn get_all_voltages(
     Ok(Json(voltages.into_iter().map(|el| el.voltage).collect()))
 }
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 async fn set_locked(mut conn: DbConnection, infra_id: i64, locked: bool) -> Result<()> {
     let mut infra = Infra::retrieve_or_fail(conn.clone(), infra_id, || InfraApiError::NotFound {
         infra_id,
@@ -658,6 +707,7 @@ async fn set_locked(mut conn: DbConnection, infra_id: i64, locked: bool) -> Resu
         (status = 404, description = "The infra was not found",),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn lock(
     Extension(authn_state): Extension<authentication::State>,
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
@@ -684,6 +734,7 @@ pub(in crate::views) async fn lock(
         (status = 404, description = "The infra was not found",),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn unlock(
     Extension(authn_state): Extension<authentication::State>,
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
@@ -758,6 +809,7 @@ operational point that it matches on a given infrastructure.
 ", body = inline(MatchOperationalPointsResponse))
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn match_operational_points(
     State(AppState {
         db_pool, openfga, ..
@@ -847,6 +899,7 @@ fn build_related_operational_point(
     }
 }
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 async fn populate_op_geo(
     conn: &mut DbConnection,
     infra_id: i64,
@@ -896,9 +949,9 @@ pub mod tests {
     use crate::fixtures::create_rolling_stock_with_energy_sources;
     use crate::fixtures::create_small_infra;
     use crate::generated_data;
-    use crate::infra_cache::operation::create::apply_create_operation;
     use crate::views::test_app;
     use crate::views::test_app::TestRequestExt as _;
+    use infra_cache::operation::create::apply_create_operation;
     use models::infra::DEFAULT_INFRA_VERSION;
     use models::infra_objects::get_geometry_layer_table;
     use models::infra_objects::get_table;
@@ -1387,7 +1440,6 @@ pub mod tests {
         #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
         async fn get_speed_limit_tags() {
             let app = test_app!().build();
-            let builtin_tags = app.speed_limit_tag_ids();
             let db_pool = app.db_pool();
             let infra_id = create_empty_infra(&mut db_pool.get_ok()).await.id;
             let user = app
@@ -1405,17 +1457,19 @@ pub mod tests {
                 .await
                 .expect("Failed to create speed section object");
 
-            let mut speed_limit_tags: Vec<String> = app
+            let speed_limit_tags: HashSet<String> = app
                 .get(format!("/infra/{}/speed_limit_tags/", infra_id).as_str())
                 .by_user(user.as_ref())
                 .await
                 .assert_status_ok()
                 .json();
 
-            let mut test_tags = builtin_tags.0.clone();
-            test_tags.push("test_tag".to_string());
-
-            assert_eq!(speed_limit_tags.sort(), test_tags.sort());
+            let expected = SPEED_LIMIT_TAGS
+                .into_iter()
+                .chain(["test_tag"])
+                .map(str::to_owned)
+                .collect::<HashSet<_>>();
+            assert_eq!(speed_limit_tags, expected);
         }
 
         #[tokio::test(flavor = "multi_thread", worker_threads = 1)]

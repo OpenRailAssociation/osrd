@@ -68,7 +68,7 @@ data class STDCMTemporarySpeedLimit(
     @Json(name = "track_ranges") val trackRanges: List<DirectionalTrackRange>,
 )
 
-class STDCMPathItem(
+data class STDCMPathItem(
     @Json(name = "path_item") val pathItem: PathItem,
     @Json(name = "stop_duration") var stopDuration: Duration?,
     @Json(name = "step_timing_data") val stepTimingData: StepTimingData?,

@@ -18,6 +18,7 @@ use std::hash::Hasher as _;
 use std::sync::Arc;
 use utoipa::ToSchema;
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::timetable::simulation;
 use crate::views::timetable::simulation::train_simulation_ordered_batch;
@@ -95,6 +96,7 @@ pub(in crate::views) struct OccupancyBlockForm {
 }
 
 /// Compute the signal updates of a list of train schedules
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(super) async fn compute_batch_signal_updates<'a>(
     core: CoreClient,
     infra: &Infra,
@@ -128,6 +130,7 @@ pub(super) async fn compute_batch_signal_updates<'a>(
     clippy::too_many_arguments,
     reason = "by design of the function: 1 to 1 mapping of the API"
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(super) async fn compute_occupancy_blocks<T: TrainScheduleLike>(
     conn: &mut DbConnection,
     core_client: CoreClient,

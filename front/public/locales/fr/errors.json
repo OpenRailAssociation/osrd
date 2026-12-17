@@ -68,7 +68,9 @@
     },
     "cache_operation": {
       "DuplicateIdsProvided": "{{obj_type}} {{obj_id}} : un doublon existe déjà",
-      "ObjectNotFound": "{{obj_type}} {{obj_id}} n'a pu être trouvé nulle part dans le cache de l'infrastructure"
+      "ObjectNotFound": "{{obj_type}} {{obj_id}} n'a pu être trouvé nulle part dans le cache de l'infrastructure",
+      "duplicate_ids_provided": "{{obj_type}} {{obj_id}} : un doublon existe déjà",
+      "object_not_found": "{{obj_type}} {{obj_id}} n'a pu être trouvé nulle part dans le cache de l'infrastructure"
     },
     "catalog_entry": {
       "not_found": "Entrée de catalogue '{{catalog_entry_id}}' non trouvée"
@@ -151,18 +153,10 @@
       "UnsupportedTimetableType": "Les trames ne sont pas gérées."
     },
     "macro_node": {
-      "Database": "Erreur interne",
-      "NotFound": "Noeud {{node_id}} non trouvé.",
-      "ScenarioNotFound": "Scénario '{{scenario_id}}' non trouvé"
+      "not_found": "Noeud {{node_id}} non trouvé."
     },
     "macro_note": {
-      "Database": "Erreur interne (base de données)",
-      "NotFound": "Note '{{note_id}}' non trouvée.",
-      "ScenarioNotFound": "Scénario '{{scenario_id}}' non trouvé",
-      "WrongScenario": "La note '{note_id}' n'appartient pas au scénario '{scenario_id}'"
-    },
-    "match_macro_nodes": {
-      "scenario_not_found": "Scénario '{{scenario_id}}' non trouvé"
+      "not_found": "Note '{{note_id}}' non trouvée."
     },
     "model": {
       "ModelError": "Erreur interne (requêtage base de données)"
@@ -184,13 +178,12 @@
       "Username": "Identifiant invalide"
     },
     "project": {
-      "Database": "Erreur interne",
-      "ImageError": "L'image fournie est invalide",
-      "ImageNotFound": "Image '{{document_key}}' non trouvée",
-      "NotFound": "Projet '{{project_id}}' non trouvé"
+      "image_not_found": "Image '{{document_key}}' non trouvée",
+      "invalid_image": "L'image fournie est invalide",
+      "not_found": "Projet '{{project_id}}' non trouvé"
     },
     "railjson": {
-      "UnsupportedVersion": "Version de railjson non supportée"
+      "unsupported_version": "Version de railjson non supportée"
     },
     "rollingstocks": {
       "BasePowerClassEmpty": "La classe de puissance par défaut ne peut être vide",
@@ -207,10 +200,7 @@
       "duplicate_train_ids": "Les informations transmises contiennent des identifiants de train en double, ce qui n'est pas autorisé"
     },
     "scenario": {
-      "Database": "Erreur interne (base de données)",
-      "InfraNotFound": "Infrastructure '{{infra_id}}' non trouvée",
-      "NotFound": "Scénario non trouvé",
-      "StudyNotFound": "Étude '{{study_id}}' non trouvée"
+      "not_found": "Scénario non trouvé"
     },
     "search": {
       "ArgMissing": "Argument de type {{expected}} manquant à la position {{arg_pos}}",
@@ -274,10 +264,7 @@
       "not_found": "Environnement de recherche stdcm '{{env_id}}' non trouvé"
     },
     "study": {
-      "Database": "Erreur interne (base de données)",
-      "NotFound": "Etude '{{study_id}}' non trouvée",
-      "ProjectNotFound": "Projet '{{project_id}}' non trouvé",
-      "StartDateAfterEndDate": "La date de début de l'étude doit commencer avant sa date de fin"
+      "not_found": "Etude '{{study_id}}' non trouvée"
     },
     "sub_categories": {
       "code_already_used": "Le code de la sous-catégorie '{{code}}' est déjà utilisé",
@@ -303,7 +290,6 @@
       "ParseError": "Impossible de parser train_id : '{{train_id}}'",
       "Timeout": "Le serveur n'a pas répondu à temps",
       "TrainScheduleNotFound": "Circulation '{{id}}' non trouvée",
-      "TrainScheduleSetsNotFound": "'{{ids}}' paquets de circulation non trouvés",
       "not_found": "Grille horaire '{{timetable_id}}' non trouvée",
       "similar_trains": {
         "empty_trains_traffic": "Les données de circulation sont vides",
@@ -325,7 +311,7 @@
       "PathfindingFailed": "La recherche de chemin n'a pas abouti pour la circulation '{{train_schedule_id}}'",
       "RollingStockNotFound": "Matériel roulant '{{rolling_stock_name}}' non trouvé",
       "SimulationFailed": "La simulation n'a pas abouti pour la circulation '{{train_schedule_id}}'",
-      "TrainScheduleSetNotFound": "Paquet de train '{{train_schedule_set_id}}' non trouvé"
+      "TimetableNotFound": "Grille horaire '{{timetable_id}}' non trouvée"
     },
     "train_schedule_exception": {
       "batch_not_found": "'{{count}}' exception(s) non trouvée(s)",
@@ -353,9 +339,8 @@
       "Url": "Url invalide '{{url}}'"
     },
     "work_schedule": {
-      "Database": "Erreur interne (base de données)",
-      "NameAlreadyUsed": "Un groupe de planches travaux avec le nom '{{name}}' existe déjà",
-      "WorkScheduleGroupNotFound": "Le groupe de planche travaux avec l'id {{id}} n'existe pas"
+      "name_already_used": "Un groupe de planches travaux avec le nom '{{name}}' existe déjà",
+      "work_schedule_group_not_found": "Le groupe de planche travaux avec l'id {{id}} n'existe pas"
     }
   },
   "pageNotFound": "La page que vous recherchez n'existe pas."

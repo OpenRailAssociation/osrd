@@ -36,11 +36,15 @@ pub(in crate::views) trait ViewError:
             .into_group_map_by(|res| res.status)
             .into_iter()
             .map(|(code, responses)| {
-                let schema = responses
-                    .into_iter()
-                    .fold(OneOfBuilder::new(), |builder, response| {
-                        builder.item(response.as_schema(code.as_str()))
-                    });
+                let schema = match responses.as_slice() {
+                    [response] => response.as_schema(),
+                    _ => responses
+                        .into_iter()
+                        .fold(OneOfBuilder::new(), |builder, response| {
+                            builder.item(response.as_schema())
+                        })
+                        .into(),
+                };
                 let response = ResponseBuilder::new()
                     .content(
                         "application/json",
@@ -99,7 +103,7 @@ pub(in crate::views) struct ContextEntry {
 }
 
 impl OpenApiResponse {
-    fn as_schema(&self, status: &str) -> RefOr<Schema> {
+    fn as_schema(&self) -> RefOr<Schema> {
         let context = self
             .context
             .iter()
@@ -125,7 +129,7 @@ impl OpenApiResponse {
                     ObjectBuilder::new()
                         .schema_type(SchemaType::Type(Type::Integer))
                         .format(Some(SchemaFormat::KnownFormat(KnownFormat::Int32)))
-                        .enum_values(Some([status])),
+                        .enum_values(Some([self.status.as_u16()])),
                 )
                 .required("status")
                 .property(

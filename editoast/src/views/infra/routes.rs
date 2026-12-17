@@ -15,13 +15,14 @@ use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
-use crate::infra_cache::Graph;
-use crate::infra_cache::InfraCache;
 use crate::views::AuthorizationError;
 use crate::views::infra::InfraApiError;
 use crate::views::infra::InfraIdParam;
 use crate::views::params::List;
+use infra_cache::Graph;
+use infra_cache::InfraCache;
 use models::Infra;
 use models::prelude::*;
 
@@ -58,6 +59,7 @@ pub(in crate::views) struct RoutesResponse {
         (status = 200, body = inline(RoutesResponse), description = "All routes that starting and ending by the given waypoint")
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_routes_from_waypoint(
     Path(path): Path<RoutesFromWaypointParams>,
     State(AppState {
@@ -138,6 +140,7 @@ pub(in crate::views) struct RoutesFromNodesPositions {
         )
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_routes_track_ranges(
     State(AppState {
         db_pool,
@@ -208,6 +211,7 @@ pub(in crate::views) async fn get_routes_track_ranges(
         (status = 200, body = inline(RoutesFromNodesPositions), description = "A list of route IDs along with available positions for each specified node")
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_routes_nodes(
     State(AppState {
         db_pool,
@@ -306,12 +310,12 @@ mod tests {
 
     use crate::fixtures::create_empty_infra;
     use crate::fixtures::create_small_infra;
-    use crate::infra_cache::operation::create::apply_create_operation;
     use crate::views::infra::routes::RoutesFromNodesPositions;
     use crate::views::infra::routes::RoutesResponse;
     use crate::views::infra::routes::WaypointType;
     use crate::views::test_app;
     use crate::views::test_app::TestRequestExt as _;
+    use infra_cache::operation::create::apply_create_operation;
     use schemas::infra::BufferStop;
     use schemas::infra::Detector;
     use schemas::infra::Route;

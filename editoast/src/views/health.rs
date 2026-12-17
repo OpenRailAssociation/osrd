@@ -10,6 +10,7 @@ use tracing::Instrument as _;
 use tracing::info_span;
 
 use crate::AppState;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 
 #[derive(Debug, thiserror::Error, EditoastError)]
@@ -34,6 +35,7 @@ pub enum AppHealthError {
         (status = 200, description = "Check if Editoast is running correctly", body = String)
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn health(
     State(AppState {
         db_pool,
@@ -54,6 +56,7 @@ pub(in crate::views) async fn health(
 }
 
 #[tracing::instrument(skip_all)]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub async fn check_health(
     db_pool: Arc<DbConnectionPool>,
     valkey_client: Arc<cache::Client>,

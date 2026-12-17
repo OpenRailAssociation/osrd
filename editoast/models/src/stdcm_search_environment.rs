@@ -10,8 +10,8 @@ use std::collections::HashSet;
 use std::ops::DerefMut as _;
 use utoipa::ToSchema;
 
-use crate::Timestamp;
 use crate::prelude::*;
+use jiff::Timestamp;
 
 #[derive(Clone, Debug, Serialize, Model, ToSchema)]
 #[model(table = database::tables::stdcm_search_environment)]
@@ -109,9 +109,9 @@ pub mod fixtures {
     use crate::ElectricalProfileSet;
     use crate::Infra;
     use crate::TemporarySpeedLimitGroup;
-    use crate::Timestamp;
     use crate::WorkScheduleGroup;
     use crate::timetable::Timetable;
+    use jiff::Timestamp;
 
     pub async fn stdcm_search_env_fixtures(
         conn: &mut DbConnection,
@@ -197,20 +197,20 @@ mod tests {
             .work_schedule_group_id(Some(work_schedule_group.id))
             .temporary_speed_limit_group_id(Some(temporary_speed_limit_group.id))
             .timetable_id(timetable.id)
-            .search_window_begin(Timestamp::from_str("2024-01-01T00:00:00Z").unwrap().into())
-            .search_window_end(Timestamp::from_str("2024-01-02T00:00:00Z").unwrap().into())
-            .enabled_from((Timestamp::now() - SignedDuration::from_hours(3 * 24)).into())
-            .enabled_until((Timestamp::now() - SignedDuration::from_hours(2 * 24)).into());
+            .search_window_begin(Timestamp::from_str("2024-01-01T00:00:00Z").unwrap())
+            .search_window_end(Timestamp::from_str("2024-01-02T00:00:00Z").unwrap())
+            .enabled_from(Timestamp::now() - SignedDuration::from_hours(3 * 24))
+            .enabled_until(Timestamp::now() - SignedDuration::from_hours(2 * 24));
 
         let too_young = too_old
             .clone()
-            .enabled_from((Timestamp::now() + SignedDuration::from_hours(2 * 24)).into())
-            .enabled_until((Timestamp::now() + SignedDuration::from_hours(3 * 24)).into());
+            .enabled_from(Timestamp::now() + SignedDuration::from_hours(2 * 24))
+            .enabled_until(Timestamp::now() + SignedDuration::from_hours(3 * 24));
 
         let enabled_but_not_last = too_old
             .clone()
-            .enabled_from((Timestamp::now() - SignedDuration::from_hours(1)).into())
-            .enabled_until((Timestamp::now() + SignedDuration::from_hours(1)).into());
+            .enabled_from(Timestamp::now() - SignedDuration::from_hours(1))
+            .enabled_until(Timestamp::now() + SignedDuration::from_hours(1));
 
         let enabled_from = Timestamp::now()
             .round(
@@ -231,8 +231,8 @@ mod tests {
 
         let the_best = too_old
             .clone()
-            .enabled_from(enabled_from.into())
-            .enabled_until(enabled_until.into());
+            .enabled_from(enabled_from)
+            .enabled_until(enabled_until);
 
         for changeset in [
             too_old,
@@ -251,8 +251,8 @@ mod tests {
             .await
             .expect("Failed to retrieve latest search environment");
 
-        assert_eq!(result.enabled_from, enabled_from.into());
-        assert_eq!(result.enabled_until, enabled_until.into());
+        assert_eq!(result.enabled_from, enabled_from);
+        assert_eq!(result.enabled_until, enabled_until);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]

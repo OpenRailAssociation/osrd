@@ -215,7 +215,7 @@ where
 }
 
 /// Variant of [`PositiveDuration`] that also requires the duration to be at least 1 millisecond.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, derive_more::Display)]
 pub struct StrictlyPositiveDuration(JiffDuration);
 
 impl utoipa::PartialSchema for StrictlyPositiveDuration {

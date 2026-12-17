@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import type { CatalogEntry } from 'common/api/osrdEditoastApi';
 
-import type { CartManagement, EnhancedTrainScheduleSet, TrainScheduleSetImportType } from './types';
+import type { TrainScheduleSetTimetable } from '../Timetable/utils';
+import type { CartManagement, TrainScheduleSetImportType } from './types';
 
 const TRAINSCHEDULESET_IMPORT_TYPE: TrainScheduleSetImportType[] = ['reference', 'copy'];
 
@@ -16,7 +17,7 @@ const renderOptionIcon = (set: TrainScheduleSetImportType) => {
 };
 
 type TrainScheduleSetCartItemProps = CartManagement & {
-  trainScheduleSet: EnhancedTrainScheduleSet;
+  trainScheduleSet: TrainScheduleSetTimetable;
   catalogEntry: CatalogEntry;
   importType: TrainScheduleSetImportType;
 };

@@ -509,6 +509,26 @@ fun buildTemporarySpeedLimitManager(
     return TemporarySpeedLimitManager(outputSpeedLimits)
 }
 
+fun pathItemsInitialCleanup(pathItems: List<STDCMPathItem>): List<STDCMPathItem> {
+    return pathItems.mapIndexed { index, it ->
+        // Any direction is possible at the start or end, so backtracking makes no sense.
+        // Remove it right away to avoid later guards
+        val canBacktrack =
+            if (index == 0 || index == pathItems.size - 1) false else it.pathItem.canBacktrack
+
+        // Semantically a stop at the start location doesn't change anything,
+        // it's not *wrong* so there's no error, but it's easier to consider
+        // that it's not a stop.
+        // TODO: it may imply some requirement later (when train doesn't "appear from a portal")
+        val stopDuration = if (index == 0) null else it.stopDuration
+
+        it.copy(
+            pathItem = it.pathItem.copy(canBacktrack = canBacktrack),
+            stopDuration = stopDuration,
+        )
+    }
+}
+
 /**
  * Returns the block locations corresponding to the input stdcm path items.
  *
@@ -538,18 +558,15 @@ fun parseSteps(
         throw OSRDError(ErrorType.InvalidSTDCMStepWithTimingData)
     }
 
-    // Semantically a stop at the start location doesn't change anything,
-    // it's not *wrong* so there's no error, but it's easier to consider
-    // that it's not a stop.
-    pathItems.first().stopDuration = null
+    val cleanedPathItems = pathItemsInitialCleanup(pathItems)
 
-    val trackLocations = pathItems.map {
+    val trackLocations = cleanedPathItems.map {
         it.pathItem.locations.map { parseRJSTrackLocation(infra.rawInfra, it) }
     }
-    return pathItems
+    return cleanedPathItems
         .mapIndexed { index, it ->
             ExplorerStep(
-                if (index != 0 && index != pathItems.size - 1) {
+                if (index != 0 && index != cleanedPathItems.size - 1) {
                     val destinationBlocks =
                         infra.blockInfra.findTrackLocationBlocks(
                             infra.rawInfra,

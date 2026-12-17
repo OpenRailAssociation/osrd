@@ -68,7 +68,9 @@
     },
     "cache_operation": {
       "DuplicateIdsProvided": "{{obj_type}} {{obj_id}} : a duplicate already exists",
-      "ObjectNotFound": "{{obj_type}} {{obj_id}} could not be found everywhere in the infrastructure cache"
+      "ObjectNotFound": "{{obj_type}} {{obj_id}} could not be found anywhere in the infrastructure cache",
+      "duplicate_ids_provided": "{{obj_type}} {{obj_id}} : a duplicate already exists",
+      "object_not_found": "{{obj_type}} {{obj_id}} could not be found anywhere in the infrastructure cache"
     },
     "catalog_entry": {
       "not_found": "Catalog entry '{{catalog_entry_id}}' could not be found"
@@ -132,7 +134,7 @@
       }
     },
     "infra_cache": {
-      "ObjectNotFound": "{{obj_type}} '{{obj_id}}', could not be found everywhere in the infrastructure cache"
+      "ObjectNotFound": "{{obj_type}} '{{obj_id}}', could not be found anywhere in the infrastructure cache"
     },
     "infra_state": {
       "FetchError": "Error while fetching the infrastructure loading status"
@@ -150,18 +152,10 @@
       "UnsupportedTimetableType": "Hourly timetables are not supported."
     },
     "macro_node": {
-      "Database": "Internal error",
-      "NotFound": "Node {{node_id}} not found.",
-      "ScenarioNotFound": "Scenario '{{scenario_id}}' not found"
+      "not_found": "Node {{node_id}} not found."
     },
     "macro_note": {
-      "Database": "Internal error (database)",
-      "NotFound": "Note '{{note_id}}' not found.",
-      "ScenarioNotFound": "Scenario '{{scenario_id}}' not found",
-      "WrongScenario": "Note '{note_id}' does not belong to scenario '{scenario_id}'"
-    },
-    "match_macro_nodes": {
-      "scenario_not_found": "Scenario '{{scenario_id}}' not found"
+      "not_found": "Note '{{note_id}}' not found."
     },
     "model": {
       "ModelError": "Internal error (database query)"
@@ -183,13 +177,12 @@
       "Username": "Invalid username"
     },
     "project": {
-      "Database": "Internal error",
-      "ImageError": "The provided image is not valid",
-      "ImageNotFound": "Image document '{{document_key}}' not found",
-      "NotFound": "Project '{{project_id}}', could not be found"
+      "image_not_found": "Image document '{{document_key}}' not found",
+      "invalid_image": "The provided image is not valid",
+      "not_found": "Project '{{project_id}}', could not be found"
     },
     "railjson": {
-      "UnsupportedVersion": "Unsupported railjson version"
+      "unsupported_version": "Unsupported railjson version"
     },
     "rollingstocks": {
       "BasePowerClassEmpty": "Base power class is an empty string",
@@ -206,10 +199,7 @@
       "duplicate_train_ids": "The payload contains duplicate train IDs which is not allowed"
     },
     "scenario": {
-      "Database": "Internal error (database)",
-      "InfraNotFound": "Infrastructure '{{infra_id}}' not found",
-      "NotFound": "Scenario not found",
-      "StudyNotFound": "Study '{{study_id}}' not found"
+      "not_found": "Scenario not found"
     },
     "search": {
       "ArgMissing": "Expected argument of type {{expected}} at position {{arg_pos}} is missing",
@@ -273,10 +263,7 @@
       "not_found": "Stdcm search environment '{{env_id}}' could not be found"
     },
     "study": {
-      "Database": "Internal error (database)",
-      "NotFound": "Study '{{study_id}}' could not be found",
-      "ProjectNotFound": "Project '{{project_id}}' not found",
-      "StartDateAfterEndDate": "The study start date must be before the end date"
+      "not_found": "Study '{{study_id}}' could not be found"
     },
     "sub_categories": {
       "code_already_used": "The code of the sub-category '{{code}}' is already used",
@@ -302,7 +289,6 @@
       "ParseError": "Failed to parse train_id: '{{train_id}}'",
       "Timeout": "Request timed out",
       "TrainScheduleNotFound": "Train schedule '{{id}}' could not be found",
-      "TrainScheduleSetsNotFound": "'{{ids}}' train schedule sets not found",
       "not_found": "Timetable '{{timetable_id}}' could not be found",
       "similar_trains": {
         "empty_trains_traffic": "Trains traffic data are empty",
@@ -324,7 +310,7 @@
       "PathfindingFailed": "Pathfinding failed for train schedule '{{train_schedule_id}}'",
       "RollingStockNotFound": "Rolling Stock '{{rolling_stock_name}}' could not be found",
       "SimulationFailed": "Simulation failed for train schedule '{{train_schedule_id}}'",
-      "TrainScheduleSetNotFound": "Train schedule set '{{train_schedule_set_id}}' could not be found"
+      "TimetableNotFound": "Timetable '{{timetable_id}}' could not be found"
     },
     "train_schedule_exception": {
       "batch_not_found": "'{{count}}' train schedule exception(s) could not be found",
@@ -352,9 +338,8 @@
       "Url": "Invalid url '{{url}}'"
     },
     "work_schedule": {
-      "Database": "Internal error (database)",
-      "NameAlreadyUsed": "A group of work schedules with '{{name}}' already exists",
-      "WorkScheduleGroupNotFound": "No such work schedule group with id '{{id}}'"
+      "name_already_used": "A group of work schedules with '{{name}}' already exists",
+      "work_schedule_group_not_found": "No such work schedule group with id '{{id}}'"
     }
   },
   "pageNotFound": "The page you are looking for does not exist."

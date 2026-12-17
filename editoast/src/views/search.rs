@@ -243,6 +243,7 @@ use strum::FromRepr;
 use utoipa::ToSchema;
 
 use crate::AppState;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::pagination::PaginationQueryParams;
@@ -363,6 +364,7 @@ struct SearchDBResult {
         (status = 200, body = Vec<SearchResultItem>, description = "The search results"),
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn search(
     State(AppState {
         db_pool, openfga, ..
@@ -431,6 +433,7 @@ pub(in crate::views) async fn search(
 ///
 /// The filtering happens after the query: the number of results of a page is bounded,
 /// unlike the number of projects or infras a user can access.
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 async fn filter_authorized_results(
     results: Vec<JsonValue>,
     object: &SearchObjectType,
@@ -1015,9 +1018,9 @@ pub mod tests {
     use crate::fixtures::create_timetable_with_train_schedule_set;
     use crate::fixtures::create_train_schedule_set;
     use crate::generated_data::InfraGeneratedData as _;
-    use crate::infra_cache::InfraCache;
     use crate::views::test_app;
     use crate::views::test_app::TestRequestExt as _;
+    use infra_cache::InfraCache;
     use models::scenario_timetable::ScenarioTimetable;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -1029,8 +1032,7 @@ pub mod tests {
         let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
 
         // Add a train_schedule in the database
-        let train =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+        let train = create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
 
         // The body
         let response: Vec<SearchResultItemTrainSchedule> = app
@@ -1038,7 +1040,7 @@ pub mod tests {
             .json(&json!({
                 "object": "trainschedule",
                 "query": ["and", ["=", ["train_name"], train.train_name],
-                                 ["=", ["timetable_id"], train_schedule_set.timetable_id]],
+                                 ["=", ["timetable_id"], train_schedule_set.id]],
             }))
             .await
             .assert_status_ok()
@@ -1057,7 +1059,7 @@ pub mod tests {
         let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
 
         // Add a train_schedule in the database
-        create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+        create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
 
         let train_name = "NonExistingTrain";
 
@@ -1067,7 +1069,7 @@ pub mod tests {
             .json(&json!({
                 "object": "trainschedule",
                 "query": ["and", ["=", ["train_name"], train_name],
-                                 ["=", ["timetable_id"], train_schedule_set.timetable_id]],
+                                 ["=", ["timetable_id"], train_schedule_set.id]],
             }))
             .await
             .assert_status_ok()
@@ -1082,8 +1084,7 @@ pub mod tests {
         let pool = app.db_pool();
 
         let fixtures = create_scenario_fixtures_set(&mut pool.get_ok(), "search_scenario").await;
-        create_simple_paced_train(&mut pool.get_ok(), fixtures.train_schedule_set.timetable_id)
-            .await;
+        create_simple_paced_train(&mut pool.get_ok(), fixtures.train_schedule_set.id).await;
 
         // Link a second timetable (with its own train) to the same scenario
         let (timetable, train_schedule_set) =
@@ -1094,7 +1095,7 @@ pub mod tests {
             .create(&mut pool.get_ok())
             .await
             .expect("Failed to link scenario to timetable");
-        create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+        create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
 
         // Add a train directly in the timetable of the scenario
         create_simple_paced_train(&mut pool.get_ok(), fixtures.timetable.id).await;
@@ -1121,8 +1122,7 @@ pub mod tests {
 
         let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
         // Fixture train has start_time = 2023-12-21T08:51:30Z
-        let train =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+        let train = create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
 
         let day_start = Timestamp::from_str("2023-12-21T00:00:00Z")
             .unwrap()
@@ -1136,7 +1136,7 @@ pub mod tests {
             .json(&json!({
                 "object": "trainschedule",
                 "query": ["and",
-                    ["=", ["timetable_id"], train_schedule_set.timetable_id],
+                    ["=", ["timetable_id"], train_schedule_set.id],
                     [">=", ["start_time"], day_start],
                     ["<",  ["start_time"], next_day],
                 ],
@@ -1153,7 +1153,7 @@ pub mod tests {
             .json(&json!({
                 "object": "trainschedule",
                 "query": ["and",
-                    ["=", ["timetable_id"], train_schedule_set.timetable_id],
+                    ["=", ["timetable_id"], train_schedule_set.id],
                     [">=", ["start_time"], next_day],
                 ],
             }))

@@ -17,11 +17,13 @@ members = [
   "fga",
   "fga_derive",
   "fga_migrations",
+  "infra_cache",
   "models",
   "osm_to_railjson",
   "profile_connection_scan",
   "schemas",
   "search",
+  "similar_trains",
 ]
 
 [workspace.lints.rust]
@@ -41,6 +43,7 @@ get_unwrap = "deny"
 large_include_file = "deny"
 large_types_passed_by_value = "deny"
 lossy_float_literal = "deny"
+manual_let_else = "deny"
 map_with_unused_argument_over_ranges = "deny"
 mem_forget = "deny"
 mixed_read_write_in_expression = "deny"
@@ -69,7 +72,7 @@ edition = "2024"
 license = "LGPL-3.0"
 
 [workspace.dependencies]
-approx = "0.5.1"
+approx = "0.7.0"
 authz = { path = "./authz" }
 aws-lc-rs = { version = "1.17.1", default-features = false }
 base64 = "0.23.1"
@@ -96,13 +99,14 @@ derive_more = { version = "2.1.1", features = [
   "from",
   "from_str",
 ] }
-diesel = { version = "2.3", default-features = false, features = [
+diesel = { version = "2.4.1", default-features = false, features = [
   "32-column-tables",
+  "jiff",
   "postgres",
   "serde_json",
   "uuid",
 ] }
-diesel-async = { version = "0.9", default-features = false, features = [
+diesel-async = { version = "0.10.1", default-features = false, features = [
   "deadpool",
   "migrations",
   "postgres",
@@ -117,12 +121,16 @@ flate2 = "1.1.9"
 futures = "0.3.32"
 futures-util = "0.3.30"
 geos = { version = "11.1.1", features = ["json"] }
+heck = "0.5.0"
 hostname = "0.4.2"
 http = "1.4"
 indexmap = "2.13"
+infra_cache = { path = "./infra_cache" }
 itertools = "0.15.0"
-jiff = { version = "1.0.2", default-features = false, features = ["serde"] }
-jiff-diesel = { version = "1.0.0", features = ["postgres"] }
+jiff = { version = "1.1.0", default-features = false, features = ["serde"] }
+json-patch = { version = "5.0.0", default-features = false, features = [
+  "utoipa",
+] }
 lapin = { version = "4.7.4", default-features = false, features = ["tokio"] }
 linkme = "0.3.36"
 models = { path = "./models" }
@@ -204,7 +212,7 @@ axum = { version = "0.8.7", default-features = false, features = [
   "tracing",
   "ws",
 ] }
-axum-streams = { version = "0.30", features = ["json"] }
+axum-streams = { version = "0.31", features = ["json"] }
 axum-tracing-opentelemetry = { version = "0.42.1", default-features = false, features = [
   "tracing_level_info",
 ] }
@@ -231,6 +239,7 @@ flate2.workspace = true
 futures.workspace = true
 futures-util.workspace = true
 geos.workspace = true
+heck.workspace = true
 image = { version = "0.25.9", default-features = false, features = [
   "bmp",
   "gif",
@@ -239,12 +248,11 @@ image = { version = "0.25.9", default-features = false, features = [
   "tiff",
   "webp",
 ] }
+infra_cache.workspace = true
 inventory = "0.3"
 itertools.workspace = true
 jiff.workspace = true
-json-patch = { version = "5.0.0", default-features = false, features = [
-  "utoipa",
-] }
+json-patch.workspace = true
 linkme.workspace = true
 models.workspace = true
 object_store.workspace = true
@@ -252,7 +260,6 @@ opentelemetry-otlp.workspace = true
 opentelemetry_sdk.workspace = true
 ordered-float.workspace = true
 pathfinding = "4.14.0"
-petgraph = "0.8.2"
 phf.workspace = true
 postgis_diesel.workspace = true
 profile_connection_scan = { path = "./profile_connection_scan" }
@@ -265,6 +272,7 @@ serde_json.workspace = true
 serde_norway.workspace = true
 serde_with.workspace = true
 sha1.workspace = true
+similar_trains = { path = "./similar_trains" }
 strum.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
@@ -286,6 +294,10 @@ url.workspace = true
 utoipa.workspace = true
 uuid.workspace = true
 
+[build-dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
 [dev-dependencies]
 approx.workspace = true
 authz = { workspace = true }
@@ -298,6 +310,7 @@ axum-test = { version = "21.0", default-features = false }
 core_client = { workspace = true }
 database = { workspace = true, features = ["testing"] }
 fga = { path = "./fga", features = ["test_utilities"] }
+infra_cache = { workspace = true, features = ["fixtures"] }
 models = { workspace = true, features = ["testing"] }
 pretty_assertions.workspace = true
 proptest.workspace = true

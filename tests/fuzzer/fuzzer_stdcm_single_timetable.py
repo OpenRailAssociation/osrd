@@ -11,12 +11,15 @@ from requests import Session
 
 import conftest
 from fuzzer.fuzzer import (
+    EXPECTED_VALID_STDCM_RESULTS,
     _get_random_rolling_stock,
+    _get_rolling_stock,
     _random_set_element,
     _RollingStock,
     _to_ms,
     get_forced_op_stops,
     get_infra,
+    get_stdcm_completed_data,
 )
 from tests.scenario import Scenario
 
@@ -50,6 +53,7 @@ class STDCMException(Exception):
     error: str | dict
     status_code: int | None = None
     payload: dict | None = None
+    trace_id: str | None = None
 
 
 @dataclass
@@ -71,6 +75,7 @@ def run(
     n_test: int = 1000,
     log_folder: Path | None = None,
     seed: int | None = None,
+    rolling_stock_name: str | None = None,
 ):
     """
     Run the given number of tests, logging errors in the given folder as json files
@@ -94,6 +99,7 @@ def run(
                 session,
                 towed_rs,
                 forced_op_stops,
+                rolling_stock_name,
             )
         except STDCMException as e:
             if log_folder is None:
@@ -107,6 +113,8 @@ def run(
                             {
                                 "error": e.error,
                                 "payload": e.payload,
+                                "trace_id": e.trace_id,
+                                "status_code": e.status_code,
                             },
                             indent=4,
                             default=lambda o: "<not serializable>",
@@ -181,13 +189,19 @@ def _test_stdcm(
     session: Session,
     towed_rs: list[int],
     forced_op_stops: list[Any],
+    rolling_stock_name: str | None = None,
 ):
     """
     Run a single test instance
     """
     stdcm_payload = None
+    trace_id = None
     try:
-        rolling_stock = _get_random_rolling_stock(editoast_url, session)
+        rolling_stock = (
+            _get_rolling_stock(editoast_url, rolling_stock_name, session)
+            if rolling_stock_name is not None
+            else _get_random_rolling_stock(editoast_url, session)
+        )
         stdcm_payload = _make_stdcm_payload(
             op_list, rolling_stock, timetable_range, towed_rs, forced_op_stops
         )
@@ -197,6 +211,8 @@ def _test_stdcm(
             json=stdcm_payload,
             timeout=_TIMEOUT,
         )
+        trace_parent = r.headers.get("traceparent")
+        trace_id = trace_parent.split("-")[1] if trace_parent else None
         if r.status_code // 100 != 2:
             is_json = "application/json" in r.headers.get("Content-Type", "")
             if is_json:
@@ -207,13 +223,22 @@ def _test_stdcm(
             raise STDCMException(
                 error=r.json() if is_json else str(r.content),
                 status_code=r.status_code,
+                trace_id=trace_id,
             )
+        data = get_stdcm_completed_data(r)
+        if data is None or data.get("status") not in EXPECTED_VALID_STDCM_RESULTS:
+            print(f"test FAILED: {None if data is None else data.get('status')}")
+            raise STDCMException(
+                error=data or "stream ended without a 'completed' event",
+                status_code=r.status_code,
+                trace_id=trace_id,
+            )
+        print(f"test PASSED: {data['status']}")
     except STDCMException as e:
         e.payload = stdcm_payload
         raise
     except Exception as e:  # noqa: BLE001
-        raise STDCMException(error=str(e), payload=stdcm_payload)
-    print("test PASSED")
+        raise STDCMException(error=str(e), payload=stdcm_payload, trace_id=trace_id)
 
 
 def _make_stdcm_payload(

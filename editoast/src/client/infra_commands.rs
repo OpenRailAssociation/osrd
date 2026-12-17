@@ -11,9 +11,9 @@ use database::DbConnectionPool;
 use schemas::infra::RailJson;
 
 use crate::generated_data::InfraGeneratedData as _;
-use crate::infra_cache::InfraCache;
 use crate::map;
 use cache;
+use infra_cache::InfraCache;
 use models::Infra;
 use models::prelude::*;
 
@@ -92,14 +92,11 @@ pub async fn import_railjson(
     args: ImportRailjsonArgs,
     db_pool: Arc<DbConnectionPool>,
 ) -> anyhow::Result<()> {
-    let railjson_file = match File::open(args.railjson_path.clone()) {
-        Ok(file) => file,
-        Err(_) => {
-            anyhow::bail!(
-                "Railjson file not found, Path: {}",
-                args.railjson_path.to_string_lossy()
-            );
-        }
+    let Ok(railjson_file) = File::open(args.railjson_path.clone()) else {
+        anyhow::bail!(
+            "Railjson file not found, Path: {}",
+            args.railjson_path.to_string_lossy()
+        );
     };
 
     let infra_name = args.infra_name.clone().bold();

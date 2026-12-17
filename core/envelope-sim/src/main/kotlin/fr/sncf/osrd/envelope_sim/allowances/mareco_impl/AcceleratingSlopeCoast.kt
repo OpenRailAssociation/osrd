@@ -132,7 +132,7 @@ private constructor(
             val res = ArrayList<AcceleratingSlopeCoast>()
             val cursor = EnvelopeCursor.forward(envelope)
             // scan until maintain speed envelope parts
-            while (cursor.findPart(::maxEffortPlateau)) {
+            while (cursor.findPart { maxEffortPlateau(it) }) {
                 // constant parameters on this plateau
                 val speed = cursor.stepBeginSpeed
                 // no coasting will be triggered if the speed is below vf
@@ -149,8 +149,8 @@ private constructor(
                 val envelopePart = cursor.part
                 val positionStep = context.timeStep * speed
 
-                while (!cursor.hasReachedEnd() && cursor.position <= envelopePart.endPos) {
-                    val position = cursor.position
+                while (!cursor.hasReachedEnd() && cursor.getPosition() <= envelopePart.endPos) {
+                    val position = cursor.getPosition()
                     val naturalAcceleration = getNaturalAcceleration(context, position, speed)
                     if (naturalAcceleration > 0) {
                         // Accelerating slope

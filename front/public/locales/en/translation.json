@@ -902,7 +902,7 @@
     },
     "computedArrivalTime": "computed arrival time",
     "computedBaseArrival": "computed base arrival",
-    "computedDepartureTime": "computed departure time",
+    "computedDepartureTime": "computed depart. time",
     "computedPosition": "computed distance",
     "computedTheoreticalMargin": "computed theoretical margin",
     "dayCounter": "D+{{count}}",

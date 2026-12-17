@@ -52,7 +52,9 @@ abstract class VisitedRange {
             if (!areTimesEqual(bestTravelTimeEstimation, other.bestTravelTimeEstimation)) {
                 return bestTravelTimeEstimation.compareTo(other.bestTravelTimeEstimation)
             }
-            return totalStopDuration.compareTo(other.totalStopDuration)
+            if (!areTimesEqual(totalStopDuration, other.totalStopDuration))
+                return totalStopDuration.compareTo(other.totalStopDuration)
+            return 0
         }
     }
 }

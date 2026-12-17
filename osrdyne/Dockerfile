@@ -3,7 +3,7 @@
 ##############
 # Cargo chef #
 ##############
-FROM lukemathwalker/cargo-chef:0.1.78-rust-1.100.0-alpine3.24 AS chef
+FROM lukemathwalker/cargo-chef:0.1.78-rust-1.100.1-alpine3.25 AS chef
 WORKDIR /osrdyne
 ENV CARGO_HOME=/cargo_osrdyne
 ENV PATH="/cargo_editoast/bin:$PATH"
@@ -47,8 +47,8 @@ COPY . .
 #######################
 # Running env : build #
 #######################
-FROM alpine:3.24 AS running_env
-RUN apk add --no-cache curl ca-certificates bind-tools
+FROM alpine:3.25 AS running_env
+RUN apk add --no-cache curl bind-tools
 COPY --from=run_builder /cargo_osrdyne/bin/osrdyne /usr/local/bin/osrdyne
 
 ARG OSRD_GIT_DESCRIBE

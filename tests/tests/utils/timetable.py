@@ -33,8 +33,9 @@ def create_scenario(
     timetable_id = r.json()["id"]
 
     r = session.post(
-        editoast_url + "/train_schedule_sets/",
+        editoast_url + "/timetable/",
         json={
+            "is_train_schedule_set": True,
             "catalog_entry_id": None,
             "name": None,
             "published": False,
@@ -47,9 +48,9 @@ def create_scenario(
         raise RuntimeError(err)
     train_schedule_set_id = r.json()["id"]
 
-    r = session.post(
-        editoast_url + f"/timetable/{timetable_id}/train_schedule_sets/",
-        json={"train_schedule_set_ids": [train_schedule_set_id]},
+    r = session.put(
+        editoast_url + f"/timetable/{timetable_id}/inners/",
+        json={"inner_timetable_ids": [train_schedule_set_id]},
     )
     r.raise_for_status()
 

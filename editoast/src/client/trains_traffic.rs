@@ -1,9 +1,9 @@
-use crate::views::timetable::similar_trains::trains_traffic::TrainOperationalPoint;
-use crate::views::timetable::similar_trains::trains_traffic::TrainTraffic;
-use crate::views::timetable::similar_trains::trains_traffic::TrainsTrafficPool;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use serde::Deserialize;
+use similar_trains::trains_traffic::TrainOperationalPoint;
+use similar_trains::trains_traffic::TrainTraffic;
+use similar_trains::trains_traffic::TrainsTrafficPool;
 use std::fs::File;
 use std::io::BufRead as _;
 use std::io::BufReader;
@@ -45,20 +45,18 @@ pub async fn import_trains_traffic(
                         err
                     )
                 })?;
-            traffic
-                .add_train_traffic(TrainTraffic::new(
-                    index,
-                    json_train.train_name,
-                    json_train
-                        .date
-                        .to_zoned_datetime(TimeZone::UTC)
-                        .unwrap()
-                        .timestamp(),
-                    json_train.rolling_stock_name,
-                    json_train.speed_limit_tag,
-                    json_train.operational_points,
-                ))
-                .map_err(|err| anyhow::anyhow!("Failed to add train traffic: {}", err))?;
+            traffic.add_train_traffic(TrainTraffic::new(
+                index,
+                json_train.train_name,
+                json_train
+                    .date
+                    .to_zoned_datetime(TimeZone::UTC)
+                    .unwrap()
+                    .timestamp(),
+                json_train.rolling_stock_name,
+                json_train.speed_limit_tag,
+                json_train.operational_points,
+            ));
         }
     }
 
@@ -78,10 +76,10 @@ pub mod tests {
     use std::sync::Arc;
 
     use jiff::Timestamp;
+    use similar_trains::trains_traffic::TrainsTrafficPool;
     use tokio::sync::RwLock;
 
     use crate::client::trains_traffic::import_trains_traffic;
-    use crate::views::timetable::similar_trains::trains_traffic::TrainsTrafficPool;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn load_traffic_file() {

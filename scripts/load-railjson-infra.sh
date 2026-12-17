@@ -11,6 +11,19 @@ set -eu
 infra_name="${1:?missing infrastructure name}"
 infra_path="${2:?missing path to RailJSON infrastructure}"
 
+case "${3:-}" in
+    "")
+        container=osrd-editoast
+        ;;
+    -p|--pr)
+        container=osrd-editoast-pr-tests
+        ;;
+    *)
+        echo "unknown argument: $3" >&2
+        exit 1
+        ;;
+esac
+
 echo "Loading infrastructure $infra_path"
-docker cp "${infra_path}" osrd-editoast:tmp/infra.json
-docker exec osrd-editoast editoast infra import-railjson -g "${infra_name}" //tmp/infra.json
+docker cp "${infra_path}" "$container":tmp/infra.json
+docker exec "$container" editoast infra import-railjson -g "${infra_name}" //tmp/infra.json

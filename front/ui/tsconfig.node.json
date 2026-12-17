@@ -1,5 +1,5 @@
 {
-  "include": ["**/tsdown.config.ts", "**/scripts/*.ts"],
+  "include": ["**/tsdown.config.ts", "ui-icons/svgToReact.ts"],
   "compilerOptions": {
     "allowImportingTsExtensions": true,
     "composite": true,

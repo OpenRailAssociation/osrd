@@ -17,6 +17,7 @@ tracing-subscriber.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+approx.workspace = true
 rstest.workspace = true
 tempfile.workspace = true
 

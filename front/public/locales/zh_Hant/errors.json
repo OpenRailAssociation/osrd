@@ -68,7 +68,9 @@
     },
     "cache_operation": {
       "DuplicateIdsProvided": "{{obj_type}} {{obj_id}}：已存在重複項目",
-      "ObjectNotFound": "在基礎設施快取的所有位置中皆找不到 {{obj_type}} {{obj_id}}"
+      "ObjectNotFound": "在基礎設施快取的所有位置中皆找不到 {{obj_type}} {{obj_id}}",
+      "duplicate_ids_provided": "{{obj_type}} {{obj_id}}：已存在重複項目",
+      "object_not_found": "在基礎設施快取的所有位置中皆找不到 {{obj_type}} {{obj_id}}"
     },
     "catalog_entry": {
       "not_found": "找不到目錄項目「{{catalog_entry_id}}」"
@@ -143,18 +145,10 @@
       "UnsupportedTimetableType": "不支援整點時刻表。"
     },
     "macro_node": {
-      "Database": "內部錯誤",
-      "NotFound": "找不到節點 {{node_id}}。",
-      "ScenarioNotFound": "找不到情境「{{scenario_id}}」"
+      "not_found": "找不到節點 {{node_id}}。"
     },
     "macro_note": {
-      "Database": "內部錯誤（資料庫）",
-      "NotFound": "找不到註記「{{note_id}}」。",
-      "ScenarioNotFound": "找不到情境「{{scenario_id}}」",
-      "WrongScenario": "註記「{note_id}」不屬於情境「{scenario_id}」"
-    },
-    "match_macro_nodes": {
-      "scenario_not_found": "找不到情境「{{scenario_id}}」"
+      "not_found": "找不到註記「{{note_id}}」。"
     },
     "model": {
       "ModelError": "內部錯誤（資料庫查詢）"
@@ -176,13 +170,12 @@
       "Username": "無效的使用者名稱"
     },
     "project": {
-      "Database": "內部錯誤",
-      "ImageError": "提供的圖片無效",
-      "ImageNotFound": "找不到圖片文件「{{document_key}}」",
-      "NotFound": "找不到專案「{{project_id}}」"
+      "image_not_found": "找不到圖片文件「{{document_key}}」",
+      "invalid_image": "提供的圖片無效",
+      "not_found": "找不到專案「{{project_id}}」"
     },
     "railjson": {
-      "UnsupportedVersion": "不支援的 railjson 版本"
+      "unsupported_version": "不支援的 railjson 版本"
     },
     "rollingstocks": {
       "BasePowerClassEmpty": "基準動力等級不得為空字串（或「基準動力等級為空字串」）",
@@ -201,10 +194,7 @@
       "TimetableNotFound": "找不到時刻表「{{timetable_id}}」"
     },
     "scenario": {
-      "Database": "內部錯誤（資料庫）",
-      "InfraNotFound": "找不到基礎設施「{{infra_id}}」",
-      "NotFound": "找不到情境",
-      "StudyNotFound": "找不到研究「{{study_id}}」"
+      "not_found": "找不到情境"
     },
     "search": {
       "ArgMissing": "位置 {{arg_pos}} 缺少預期的 {{expected}} 類型引數",
@@ -271,10 +261,7 @@
       "not_found": "找不到 stdcm 搜尋環境「{{env_id}}」"
     },
     "study": {
-      "Database": "內部錯誤（資料庫）",
-      "NotFound": "找不到研究「{{study_id}}」",
-      "ProjectNotFound": "找不到專案「{{project_id}}」",
-      "StartDateAfterEndDate": "研究開始日期必須早於結束日期"
+      "not_found": "找不到研究「{{study_id}}」"
     },
     "sub_categories": {
       "code_already_used": "子類別代碼「{{code}}」已被使用",
@@ -316,7 +303,7 @@
       "PathfindingFailed": "列車時刻表「{{train_schedule_id}}」的路徑搜尋失敗",
       "RollingStockNotFound": "找不到車輛「{{rolling_stock_name}}」",
       "SimulationFailed": "列車時刻表「{{train_schedule_id}}」的模擬失敗",
-      "TrainScheduleSetNotFound": "找不到列車時刻表集合「{{train_schedule_set_id}}」"
+      "TimetableNotFound": "找不到時刻表「{{timetable_id}}」"
     },
     "train_schedule_exception": {
       "batch_not_found": "找不到「{{count}}」筆列車時刻表例外",
@@ -344,9 +331,8 @@
       "Url": "無效的網址「{{url}}」"
     },
     "work_schedule": {
-      "Database": "內部錯誤（資料庫）",
-      "NameAlreadyUsed": "已存在名稱為「{{name}}」的施工排程群組",
-      "WorkScheduleGroupNotFound": "找不到編號為「{{id}}」的施工排程群組"
+      "name_already_used": "已存在名稱為「{{name}}」的施工排程群組",
+      "work_schedule_group_not_found": "找不到編號為「{{id}}」的施工排程群組"
     }
   },
   "pageNotFound": "您所尋找的頁面不存在。"

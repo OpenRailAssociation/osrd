@@ -1,5 +1,6 @@
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::path::pathfinding::PathfindingResult;
@@ -98,6 +99,7 @@ pub(in crate::views) struct LevelCrossingOccupancy {
         (status = 200, description = "Occupancy periods of the given level crossings", body = inline(HashMap<Identifier, Vec<LevelCrossingOccupancy>>)),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn occupancy(
     State(AppState {
         config,
@@ -581,7 +583,7 @@ mod tests {
             .await
             .expect("Failed to create level crossing");
 
-        let train = create_train(app, train_schedule_set.timetable_id, &rolling_stock.name).await;
+        let train = create_train(app, train_schedule_set.id, &rolling_stock.name).await;
 
         let form = LevelCrossingOccupancyForm {
             train_ids: vec![train.id],

@@ -24,7 +24,9 @@ use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::path::operational_point_cache::OperationalPointCache;
@@ -53,17 +55,8 @@ pub(in crate::views) struct JourneySearchQuery {
     /// Until daily patterns are supported, timetables must be calendar anchored on 1970-01-01 UTC.
     timetable_ids: HashSet<i64>,
 
-    /// Amount of milliseconds from 1970-01-01 00:00:00 UTC to the center of the start window.
-    ///
-    /// The start window is defined as the time between
-    /// `start_sec - start_tolerance` and `start_sec + start_tolerance`.
+    /// Desired departure time in milliseconds from 1970-01-01 00:00:00 UTC.
     start_ms: u32,
-
-    /// Half the time of the start window in milliseconds.
-    ///
-    /// The start window is defined as the time between
-    /// `start_sec - start_tolerance` and `start_sec + start_tolerance`.
-    start_tolerance: u32,
 
     origin: OperationalPointPartReference,
     destination: OperationalPointPartReference,
@@ -153,6 +146,7 @@ struct PathIndexedConnection {
         (status = 200, description = "A list of journey proposals that match the input search query", body = JourneyProposals),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn search_journeys(
     State(AppState {
         db_pool, openfga, ..
@@ -162,7 +156,6 @@ pub(in crate::views) async fn search_journeys(
         infra_id,
         timetable_ids,
         start_ms,
-        start_tolerance,
         origin,
         destination,
         search_whole_stations,
@@ -187,6 +180,7 @@ pub(in crate::views) async fn search_journeys(
                     })?;
                 }
 
+                #[expect(deprecated, reason = "ViewError migration is ongoing")]
                 Ok::<_, InternalError>(train_schedules)
             }
             .instrument(span),
@@ -204,6 +198,7 @@ pub(in crate::views) async fn search_journeys(
     .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
     .await?;
 
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     let train_schedules: Vec<_> = JoinSetStream::new(train_schedule_futs)
         // Converts `Result<Result<_, InternalError>, JoinError>` into `Result<_, InternalError>`
         .map(|fut| fut?)
@@ -339,12 +334,6 @@ pub(in crate::views) async fn search_journeys(
                         departure_path_index: departure.path_index,
                         arrival_path_index: arrival.path_index,
                     })
-                    .filter(|path_indexed_connection| {
-                        // Simple filter to reduce the size of the problem.
-                        // The connection isn't too early for the traveler to take it
-                        (start_ms as i64 - start_tolerance as i64)
-                            <= path_indexed_connection.connection.departure_ms as i64
-                    })
             })
             .collect();
 
@@ -364,7 +353,6 @@ pub(in crate::views) async fn search_journeys(
                 trip_count: train_schedule_ids.len(),
                 connections,
                 start_ms,
-                start_tolerance,
                 start: origin_indices,
                 end: destination_indices,
                 transfer_ms,

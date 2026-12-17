@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 use std::sync::Arc;
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::DatabaseError;
 use crate::views::OpenFgaError;
@@ -121,6 +122,7 @@ pub(in crate::views) struct WhoamiResponse {
         body = inline(WhoamiResponse),
     ))
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn whoami(
     Extension(authn_state): Extension<crate::authentication::State>,
     Extension(user): Extension<Option<models::User>>,
@@ -150,6 +152,7 @@ pub(in crate::views) async fn whoami(
         body = inline(Vec<Group>),
     ))
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn user_groups(
     Extension(authn_state): Extension<crate::authentication::State>,
     State(AppState {
@@ -165,6 +168,7 @@ pub(in crate::views) async fn user_groups(
 }
 
 /// Returns the groups the user belongs to
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn retrieve_user_groups(
     user: authz::User,
     authn_state: &crate::authentication::State,
@@ -243,6 +247,7 @@ pub(in crate::views) struct GroupInfo {
         body = inline(Vec<UserInfo>),
     ))
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn users_info(
     State(AppState {
         openfga, db_pool, ..
@@ -374,6 +379,7 @@ pub(in crate::views) struct ResourcePrivileges {
         body = inline(HashMap<ResourceType, Vec<ResourcePrivileges>>)
     )),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn user_privileges(
     State(AppState {
         db_pool, openfga, ..
@@ -558,6 +564,7 @@ pub(in crate::views) struct UserResourceGrant {
         body = inline(HashMap<ResourceType, Vec<UserResourceGrant>>)
     )),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn user_grants(
     State(AppState {
         db_pool, openfga, ..
@@ -679,6 +686,7 @@ pub(in crate::views) struct ResourceGrantedUserQueryParam {
         (status = 200, description = "List of users and groups that have a grant on the resource.", body = inline(Vec<SubjectGrant>)),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn resource_granted_users(
     Extension(authn_state): Extension<crate::authentication::State>,
     State(AppState {
@@ -789,6 +797,7 @@ pub(in crate::views) async fn resource_granted_users(
     let subjects_id = subjects_grant.keys().copied().collect_vec();
 
     // Query subject details from the database
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     let (mut users, mut groups) = db_pool
         .get()
         .await?
@@ -885,6 +894,7 @@ pub(in crate::views) enum BodyUpdateGrants {
         (status = 204, description = "Successful revoking"),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn update_grants(
     State(AppState {
         db_pool, openfga, ..
@@ -1003,7 +1013,7 @@ impl GrantBody {
     fn into_protected(
         self,
         subjects: &HashMap<i64, authz::Subject>,
-    ) -> Result<authz::v2::Protected<()>, AuthzError> {
+    ) -> std::result::Result<authz::v2::Protected<()>, AuthzError> {
         let Self {
             resource_type,
             resource_id,
@@ -1037,7 +1047,7 @@ impl RevokeBody {
     fn into_protected(
         self,
         subjects: &HashMap<i64, authz::Subject>,
-    ) -> Result<authz::v2::Protected<bool>, AuthzError> {
+    ) -> std::result::Result<authz::v2::Protected<bool>, AuthzError> {
         let Self {
             resource_type,
             resource_id,
@@ -1067,6 +1077,7 @@ impl RevokeBody {
         body = inline(Vec<Group>),
     ))
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list_groups(
     State(db_pool): State<Arc<DbConnectionPool>>,
 ) -> Result<Json<Vec<Group>>> {
@@ -1152,7 +1163,7 @@ pub(in crate::views) async fn create_user(
         groups,
         roles,
     }): Json<CreateUserForm>,
-) -> Result<(StatusCode, Json<UserInfo>), CreateUserError> {
+) -> std::result::Result<(StatusCode, Json<UserInfo>), CreateUserError> {
     let mut conn = db_pool.get().await.map_err(DatabaseError::from)?;
 
     if identities.is_empty() {
@@ -1240,7 +1251,7 @@ pub(in crate::views) async fn create_group(
         db_pool, openfga, ..
     }): State<AppState>,
     Json(CreateGroupForm { name, roles }): Json<CreateGroupForm>,
-) -> Result<(StatusCode, Json<GroupInfo>), CreateGroupError> {
+) -> std::result::Result<(StatusCode, Json<GroupInfo>), CreateGroupError> {
     let conn = db_pool.get().await?;
     let group_info = conn
         .transaction::<_, CreateGroupError, _, _>(async |conn| {
@@ -1284,7 +1295,7 @@ pub(in crate::views) enum DeleteGroupError {
 pub(in crate::views) async fn delete_group(
     State(AppState { db_pool, .. }): State<AppState>,
     Path(GroupIdParam { group_id }): Path<GroupIdParam>,
-) -> Result<impl IntoResponse, DeleteGroupError> {
+) -> std::result::Result<impl IntoResponse, DeleteGroupError> {
     let mut conn = db_pool.get().await?;
     if models::Group::delete_static(&mut conn, group_id).await? {
         Ok(StatusCode::NO_CONTENT)
@@ -1323,7 +1334,7 @@ pub(in crate::views) async fn list_users(
     State(AppState {
         db_pool, openfga, ..
     }): State<AppState>,
-) -> Result<Json<Vec<FullUserInfo>>, ListUsersError> {
+) -> std::result::Result<Json<Vec<FullUserInfo>>, ListUsersError> {
     let user_with_identities = UserWithIdentities::stream(db_pool.get().await?)
         .await?
         .try_collect::<Vec<_>>()
@@ -1425,7 +1436,7 @@ pub(in crate::views) struct UserIdParam {
 pub(in crate::views) async fn delete_user(
     State(AppState { db_pool, .. }): State<AppState>,
     Path(UserIdParam { user_id }): Path<UserIdParam>,
-) -> Result<impl IntoResponse, DeleteUserError> {
+) -> std::result::Result<impl IntoResponse, DeleteUserError> {
     let mut conn = db_pool.get().await?;
     if User::delete_static(&mut conn, user_id).await? {
         Ok(StatusCode::NO_CONTENT)
@@ -1498,7 +1509,7 @@ pub(in crate::views) async fn update_user(
         groups,
         roles,
     }): Json<CreateUserForm>,
-) -> Result<(StatusCode, Json<UserInfo>), UpdateUserError> {
+) -> std::result::Result<(StatusCode, Json<UserInfo>), UpdateUserError> {
     if identities.is_empty() {
         return Err(UpdateUserError::NoIdentityProvided);
     }
@@ -1585,6 +1596,77 @@ pub(in crate::views) async fn update_user(
     Ok((StatusCode::OK, Json(user_info)))
 }
 
+#[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
+pub(in crate::views) enum UpdateGroupError {
+    #[error(transparent)]
+    GroupNotFound(
+        #[from]
+        #[view_error]
+        GroupNotFound,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+    #[error(transparent)]
+    OpenFgaError(
+        #[from]
+        #[view_error]
+        OpenFgaError,
+    ),
+}
+
+#[editoast_derive::route(Role::Admin)]
+#[utoipa::path(
+    patch,
+    path = "",
+    tag = "authz",
+    params(GroupIdParam),
+    request_body(
+        content = inline(CreateGroupForm),
+        description = "Group to update with its roles",
+    ),
+    responses((status = 200, description = "Group updated", body = inline(GroupInfo)), UpdateGroupError),
+)]
+pub(in crate::views) async fn update_group(
+    State(AppState {
+        db_pool, openfga, ..
+    }): State<AppState>,
+    Path(GroupIdParam { group_id }): Path<GroupIdParam>,
+    Json(CreateGroupForm { name, roles }): Json<CreateGroupForm>,
+) -> std::result::Result<Json<GroupInfo>, UpdateGroupError> {
+    let conn = db_pool.get().await.map_err(DatabaseError::from)?;
+    let group_info = conn
+        .transaction::<_, UpdateGroupError, _, _>(async move |mut conn| {
+            // Update the existing group in postgres to match the provided input:
+            let models::Group { id, name } = models::Group::changeset()
+                .name(name)
+                .update_or_fail(&mut conn, group_id, || {
+                    UpdateGroupError::GroupNotFound(GroupNotFound { group_id })
+                })
+                .await?;
+
+            // Add the missing roles to the group in OpenFGA and remove its extra roles:
+            let system_authorizer = SystemAuthorizer::new_infallible(&openfga);
+            let group = authz::Subject::group(id);
+            let current_roles = v2::subject_roles(group)
+                .run::<OpenFgaError, _>(&system_authorizer)
+                .await?
+                .into_iter()
+                .collect::<HashSet<_>>();
+            let roles_to_add = roles.difference(&current_roles).copied().collect();
+            let roles_to_remove = current_roles.difference(&roles).copied().collect();
+            v2::add_roles(group, roles_to_add)
+                .zip(v2::remove_roles(group, roles_to_remove))
+                .run::<OpenFgaError, _>(&system_authorizer)
+                .await?;
+
+            Ok(GroupInfo { id, name, roles })
+        })
+        .await?;
+
+    Ok(Json(group_info))
+}
+
 #[cfg(test)]
 mod tests {
     use authz::ProjectGrant;
@@ -1598,6 +1680,7 @@ mod tests {
     use std::collections::HashSet;
 
     use super::*;
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     use crate::error::InternalError;
     use crate::fixtures::create_empty_infra;
     use crate::fixtures::create_fast_rolling_stock;
@@ -2131,6 +2214,7 @@ mod tests {
         let infra_id_larger = i64::MAX - 1;
         let rolling_stock_id = i64::MAX;
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .post("/authz/grants")
             .by_user(owner.as_ref())
@@ -2169,11 +2253,13 @@ mod tests {
         // Check that:
         // - The infra resource has the highest priority.
         // - The lowest identifier value of a resource type is returned in priority.
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             response.context["resource_id"],
             serde_json::Value::from(infra_id_smaller)
         );
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .post("/authz/grants")
             .by_user(owner.as_ref())
@@ -2198,7 +2284,8 @@ mod tests {
             .json();
 
         // Check that rolling stocks are prioritized over projects:
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             response.context["resource_id"],
             serde_json::Value::from(rolling_stock_id)
         );
@@ -4642,6 +4729,126 @@ mod tests {
             name: created_group.name,
         };
         assert_eq!(registered_group, expected_group);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn update_group() {
+        let app = test_app!().build();
+        let admin = app
+            .user("admin", "Admin")
+            .with_roles([Role::Admin])
+            .create()
+            .await;
+        let group = app
+            .group("Sharknado Fanclub")
+            .with_roles([Role::Stdcm, Role::OperationalStudies])
+            .create()
+            .await;
+        let update_group_form = CreateGroupForm {
+            name: "Mortal Kombat Fanclub".to_string(),
+            roles: HashSet::from([Role::OperationalStudies]),
+        };
+
+        let updated_group = app
+            .patch(&format!("/authz/groups/{}", group.id))
+            .by_user(admin.as_ref())
+            .json(&update_group_form)
+            .await
+            .assert_status_ok()
+            .json::<GroupInfo>();
+
+        // The endpoint response body should match the provided input:
+        assert_eq!(
+            updated_group,
+            GroupInfo {
+                id: group.id,
+                name: update_group_form.name.clone(),
+                roles: update_group_form.roles.clone(),
+            }
+        );
+
+        // The group should have been correctly persisted in the postgres database:
+        let group_from_db = models::Group::retrieve(app.db_pool().get_ok(), group.id)
+            .await
+            .expect("database error while retrieving the updated group")
+            .expect("the updated group has not been persisted in the database");
+        assert_eq!(
+            group_from_db,
+            Group {
+                id: group.id,
+                name: update_group_form.name,
+            }
+        );
+
+        // the group roles should have been correctly written in OpenFGA:
+        assert_eq!(
+            app.openfga()
+                .subject_roles(&authz::Subject::group(group.id))
+                .await,
+            update_group_form.roles
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn update_group_requires_admin_role() {
+        let app = test_app!().build();
+        let regular_user = app.user("bill", "Bill").create().await;
+        let group = app
+            .group("Blizzard")
+            .with_roles([Role::Stdcm])
+            .create()
+            .await;
+
+        // The endpoint should return a 403 Forbidden:
+        app.patch(&format!("/authz/groups/{}", group.id))
+            .by_user(regular_user.as_ref())
+            .json(&CreateGroupForm {
+                name: "Microsoft".to_string(),
+                roles: HashSet::from([Role::OperationalStudies]),
+            })
+            .await
+            .assert_status_forbidden();
+
+        // The group should not have been updated in the database:
+        let group_from_db = models::Group::retrieve(app.db_pool().get_ok(), group.id)
+            .await
+            .expect("database error while retrieving the group")
+            .expect("the group does not exist in the database");
+        assert_eq!(
+            group_from_db,
+            Group {
+                id: group.id,
+                name: group.info.name,
+            }
+        );
+
+        // The group roles in OpenFGA should not have been updated either:
+        assert_eq!(
+            app.openfga()
+                .subject_roles(&authz::Subject::group(group.id))
+                .await,
+            HashSet::from([Role::Stdcm])
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn update_group_not_found() {
+        let app = test_app!().build();
+        let admin = app
+            .user("admin", "Admin")
+            .with_roles([Role::Admin])
+            .create()
+            .await;
+        let missing_group_id = i64::MAX;
+
+        app.patch(&format!("/authz/groups/{missing_group_id}"))
+            .by_user(admin.as_ref())
+            .json(&CreateGroupForm {
+                name: "No such group".to_string(),
+                roles: HashSet::from([Role::Stdcm]),
+            })
+            .await
+            .assert_status(StatusCode::NOT_FOUND);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]

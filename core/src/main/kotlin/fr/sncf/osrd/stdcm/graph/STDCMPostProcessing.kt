@@ -278,21 +278,15 @@ private fun makeConsistChanges(
 ): List<ConsistChange> {
     // Inconsistent inputs
     assert(rollingStocksPerStep.size == finalPathSteps.nSeenInputSteps)
-    assert(finalPathSteps.getSeenSteps()[0].travelledPathOffset.distance == 0.meters)
+    val seenInputSteps = finalPathSteps.getSeenInputSteps()
+    assert(seenInputSteps.first().travelledPathOffset.distance == 0.meters)
     val consistsPerStep =
         rollingStocksPerStep.slice(0..rollingStocksPerStep.size - 2).mapIndexed {
             index,
             rollingStock ->
             ConsistChange(
                 rollingStock,
-                finalPathSteps
-                    .iterateSeenStepsBackwards()
-                    .toList()
-                    .reversed()
-                    .filter { it.travelledPathOffset.distance != 0.meters }
-                    .filter { it.originalStep.isInput }
-                    .elementAt(index)
-                    .travelledPathOffset,
+                seenInputSteps.elementAt(index + 1).travelledPathOffset,
             )
         }
     return consistsPerStep

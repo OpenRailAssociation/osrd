@@ -15,6 +15,7 @@ use thiserror::Error;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::generated_data::InfraErrorLevel;
 use crate::generated_data::InfraGeneratedData as _;
@@ -69,6 +70,7 @@ pub(in crate::views) struct InfraErrorResponse {
          (status = 200, body = inline(ErrorListResponse), description = "A paginated list of errors"),
      ),
  )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list_errors(
     State(AppState {
         db_pool, openfga, ..

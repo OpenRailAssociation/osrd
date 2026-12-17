@@ -27,6 +27,7 @@ use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::infra::InfraIdQueryParam;
@@ -80,6 +81,7 @@ pub struct Conflict {
 impl Conflict {
     /// This function processes train ids from Core Response
     ///  and maps them to either a `train_schedule_id` or a `paced_train_occurrence_id` based on the provided key mapping.
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     pub(super) fn from_core_response(
         conflict: CoreConflict,
         trains_map: &HashMap<Uuid, OccurrenceId>,
@@ -103,7 +105,7 @@ impl Conflict {
                     train_id: id.clone(),
                 })
             })
-            .collect::<Result<Vec<_>, _>>()?;
+            .collect::<std::result::Result<Vec<_>, _>>()?;
 
         Ok(Self {
             train_ids,
@@ -118,6 +120,7 @@ impl Conflict {
 
 type Interval = (u64, u64);
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn retrieve_trains(
     mut conn: DbConnection,
     timetable_id: i64,
@@ -337,6 +340,7 @@ fn split_routing(period: u64, requirements: &[RoutingRequirement]) -> Vec<Routin
         (status = 200, description = "List of conflicts", body = Vec<Conflict>),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn conflicts(
     State(AppState {
         config,
@@ -437,7 +441,7 @@ pub(in crate::views) async fn conflicts(
             let authorized_rolling_stock_names: HashSet<String> = v2::Access::access_all(accesses)
                 .await?
                 .into_iter()
-                .filter_map(Result::ok)
+                .filter_map(std::result::Result::ok)
                 .collect();
 
             train_schedules_with_exceptions
@@ -501,8 +505,6 @@ pub(in crate::views) async fn conflicts(
 
     let mut linkings_spacing_requirements: Vec<Vec<SpacingRequirement>> =
         vec![vec![]; occurrence_ids.len()];
-    let mut linkings_routing_requirements: Vec<Vec<RoutingRequirement>> =
-        vec![vec![]; occurrence_ids.len()];
 
     let linkings =
         get_linkings_from_train_schedules(&mut conn.clone(), timetable_id, occurrence_ids.as_ref())
@@ -530,16 +532,15 @@ pub(in crate::views) async fn conflicts(
         })
         .collect();
 
-    // Populate linkings_spacing_requirements and linkings_routing_requirements
+    // Populate linkings_spacing_requirements
     valid_linkings.iter().for_each(|&&linking| {
-        let (spacing_requirements, routing_requirements) = get_linking_requirements(
+        let spacing_requirements = get_linking_requirements(
             &occurrence_trains,
             &occurrence_simulations,
             linking,
             occurrence_time_window_ms(linking.0),
         );
         linkings_spacing_requirements[linking.0] = spacing_requirements;
-        linkings_routing_requirements[linking.0] = routing_requirements;
     });
 
     let request_items = izip!(
@@ -547,16 +548,9 @@ pub(in crate::views) async fn conflicts(
         occurrence_trains,
         occurrence_simulations,
         linkings_spacing_requirements,
-        linkings_routing_requirements
     )
     .filter_map(
-        |(
-            train_id,
-            train_schedule,
-            simulation,
-            occurrence_linking_spacing_requirements,
-            occurrence_linking_routing_requirements,
-        )| {
+        |(train_id, train_schedule, simulation, occurrence_linking_spacing_requirements)| {
             let super::simulation::Response::Success(simulation) = simulation.as_ref() else {
                 return None;
             };
@@ -572,16 +566,13 @@ pub(in crate::views) async fn conflicts(
             let mut spacing_requirements = simulation.final_output.spacing_requirements.clone();
             // Add linking spacing requirements
             spacing_requirements.extend(occurrence_linking_spacing_requirements);
-            let mut routing_requirements = simulation.final_output.routing_requirements.clone();
-            // Add linking routing requirements
-            routing_requirements.extend(occurrence_linking_routing_requirements);
 
             Some((
                 train_id,
                 super::make_requirements_absolute(
                     train_schedule.start_time(),
                     spacing_requirements,
-                    routing_requirements,
+                    simulation.final_output.routing_requirements.clone(),
                 ),
             ))
         },
@@ -617,6 +608,7 @@ pub(in crate::views) async fn conflicts(
         .fetch(&core_client, Headers::default())
         .await?;
     let conflicts = conflict_detection_response.conflicts;
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     let conflicts_response: Result<Vec<Conflict>> = conflicts
         .into_iter()
         .map(|response| Conflict::from_core_response(response, &trains_ids_map))
@@ -761,22 +753,23 @@ fn is_linking_valid(
 /// In an hourly timetable, occurrences repeat every `time_window_ms`: the target may start before the
 /// source arrives within the same time window, so we use the first repetition of the target starting
 /// after the source's arrival.
+///
+/// Note: We don't take into account routing requirements for linkings requirements.
 fn get_linking_requirements(
     occurrence_trains: &[TrainOccurrence],
     occurrence_simulations: &[Arc<super::simulation::Response>],
     (source_index, target_index): (usize, usize),
     time_window_ms: Option<u64>,
-) -> (Vec<SpacingRequirement>, Vec<RoutingRequirement>) {
+) -> Vec<SpacingRequirement> {
     let super::simulation::Response::Success(source_simulation) =
         occurrence_simulations[source_index].as_ref()
     else {
-        return (vec![], vec![]);
+        return vec![];
     };
     let source_occurrence = &occurrence_trains[source_index];
     let target_occurrence = &occurrence_trains[target_index];
     let final_output = &source_simulation.final_output;
     let spacing_requirements = final_output.spacing_requirements.clone();
-    let routing_requirements = final_output.routing_requirements.clone();
 
     // The origin for the times is the beginning of the source occurrence
     let source_end_time = *final_output
@@ -799,48 +792,18 @@ fn get_linking_requirements(
         .into_iter()
         // The requirement's end time must be close (within 10 ms) to the simulation end time
         .filter(|requirement| source_end_time.abs_diff(requirement.end_time) <= 10);
-    let occurrence_linking_spacing_requirements = final_spacing_requirements
+    final_spacing_requirements
         .map(|mut requirement| {
             requirement.begin_time = source_end_time;
             requirement.end_time = target_start_time;
             requirement
         })
-        .collect();
-
-    let final_routing_requirements: Vec<_> = routing_requirements
-        .into_iter()
-        .map(|mut requirement| {
-            requirement
-                .zones
-                // The zone's end time must be close (within 10 ms) to the simulation end time
-                .retain(|zone| source_end_time.abs_diff(zone.end_time) <= 10);
-            requirement
-        })
-        .filter(|requirement| !requirement.zones.is_empty())
-        .collect();
-    let occurrence_linking_routing_requirements: Vec<_> = final_routing_requirements
-        .into_iter()
-        .map(|mut requirement| {
-            requirement.begin_time = source_end_time;
-            requirement.zones = requirement
-                .zones
-                .into_iter()
-                .map(|mut zone| {
-                    zone.end_time = target_start_time;
-                    zone
-                })
-                .collect();
-            requirement
-        })
-        .collect();
-    (
-        occurrence_linking_spacing_requirements,
-        occurrence_linking_routing_requirements,
-    )
+        .collect()
 }
 
 #[cfg(test)]
 mod tests {
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     use crate::error::InternalError;
     use crate::fixtures::create_fast_rolling_stock;
     use crate::fixtures::create_hourly_timetable_with_train_schedule_set;
@@ -1085,8 +1048,7 @@ mod tests {
             .await;
 
         // Period = 5 * 7 = 35h, the second train schedule being owned directly by the timetable
-        for (time_window, timetable_id) in [(5, train_schedule_set.timetable_id), (7, timetable.id)]
-        {
+        for (time_window, timetable_id) in [(5, train_schedule_set.id), (7, timetable.id)] {
             let mut base = simple_paced_train_base();
             base.train_occurrence.start_time = units::millisecond::i64::new(0);
             base.paced.as_mut().unwrap().time_window =
@@ -1100,6 +1062,7 @@ mod tests {
                 .expect("Failed to create paced train");
         }
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(
                 format!(
@@ -1112,7 +1075,8 @@ mod tests {
             .await
             .assert_status(StatusCode::UNPROCESSABLE_ENTITY)
             .json();
-        assert_eq!(response.error_type, "editoast:timetable:InvalidPeriod");
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(response.error_type, "editoast:timetable:InvalidPeriod");
     }
 
     /// Only the trains and the exceptions whose rolling stock the user can read are simulated
@@ -1149,22 +1113,21 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut pool.get_ok()).await;
 
-        let train_schedule_authorized =
-            simple_paced_train_changeset(train_schedule_set.timetable_id)
-                .train_name("train_schedule_authorized".into())
-                .rolling_stock_name(rs_authorized.name.clone())
-                .path(vec![
-                    PathItem::new_operational_point("Mid_West_station"),
-                    PathItem::new_operational_point("Mid_East_station"),
-                ])
-                .schedule(vec![])
-                .margins(Margins::default())
-                .power_restrictions(vec![])
-                .create(&mut pool.get_ok())
-                .await
-                .expect("failed to create train schedule");
+        let train_schedule_authorized = simple_paced_train_changeset(train_schedule_set.id)
+            .train_name("train_schedule_authorized".into())
+            .rolling_stock_name(rs_authorized.name.clone())
+            .path(vec![
+                PathItem::new_operational_point("Mid_West_station"),
+                PathItem::new_operational_point("Mid_East_station"),
+            ])
+            .schedule(vec![])
+            .margins(Margins::default())
+            .power_restrictions(vec![])
+            .create(&mut pool.get_ok())
+            .await
+            .expect("failed to create train schedule");
         // Filtered out: its rolling stock is not readable by the user
-        simple_paced_train_changeset(train_schedule_set.timetable_id)
+        simple_paced_train_changeset(train_schedule_set.id)
             .train_name("train_schedule_no_grant".into())
             .rolling_stock_name(rs_no_grant.name.clone())
             .path(vec![
@@ -1394,7 +1357,7 @@ mod tests {
             ],
         }];
 
-        let (spacing_requirements, routing_requirements) = get_linking_requirements(
+        let spacing_requirements = get_linking_requirements(
             &[source_occurrence, target_occurrence],
             &[
                 Arc::new(Response::Success(simulation)),
@@ -1407,14 +1370,6 @@ mod tests {
         assert_eq!(
             spacing_requirements,
             vec![spacing("handoff_zone", 4000, expected_end_time)]
-        );
-        assert_eq!(
-            routing_requirements,
-            vec![RoutingRequirement {
-                route: "handoff_route".into(),
-                begin_time: 4000,
-                zones: vec![routing_zone("handoff_zone", expected_end_time)],
-            }]
         );
     }
 }

@@ -29,8 +29,11 @@ dependencies {
     // Use JUnit Jupiter API for testing.
     testImplementation libs.junit.jupiter.api
 
-    // YAML
-    implementation libs.kaml
+    // JSON parsing
+    api libs.kotlinx.serialization.json
+    api libs.moshi
+    api libs.moshi.adapters
+    api libs.moshi.kotlin
 }
 
 // to get KSP generated-stuff to be recognised

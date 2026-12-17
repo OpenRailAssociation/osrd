@@ -1,4 +1,6 @@
 .user-edit-form {
+  --ui-feedback-left-padding: 16px;
+
   display: grid;
   grid-template-columns: auto 1fr;
   grid-template-rows: 1fr auto;
@@ -10,7 +12,7 @@
 }
 
 .user-info-input {
-  padding-left: 16px;
+  padding-left: var(--ui-feedback-left-padding);
   width: 520px;
 
   .add-identity-button {
@@ -63,7 +65,13 @@
 
 .user-edit-form-actions {
   grid-column: 1 / span 2;
-  display: flex;
-  justify-content: end;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  justify-items: start;
   gap: 24px;
+  margin-left: var(--ui-feedback-left-padding);
+
+  .user-edit-form-cancel {
+    grid-column: 3;
+  }
 }

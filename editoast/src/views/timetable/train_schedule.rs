@@ -60,7 +60,9 @@ use utoipa::ToSchema;
 
 use super::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::EditoastError as _;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::infra::InfraIdQueryParam;
@@ -92,7 +94,7 @@ use crate::views::timetable::track_occupancy;
 use crate::views::timetable::track_occupancy::PathItemRelativeLocation;
 use authz::authorizers::SystemAuthorizer;
 use models::Infra;
-use models::TrainScheduleSetWithTimetable;
+use models::Timetable;
 use models::rolling_stock::RollingStock;
 use models::train_schedule::OccurrenceId;
 use models::train_schedule::TrainScheduleChangeset;
@@ -121,9 +123,9 @@ enum TrainScheduleError {
     #[error("Simulation failed for train schedule '{train_schedule_id}'")]
     #[editoast_error(status = 404)]
     SimulationFailed { train_schedule_id: i64 },
-    #[error("Train schedule set '{train_schedule_set_id}', could not be found")]
+    #[error("Timetable '{timetable_id}', could not be found")]
     #[editoast_error(status = 404)]
-    TrainScheduleSetNotFound { train_schedule_set_id: i64 },
+    TimetableNotFound { timetable_id: i64 },
     #[error(
         "Invalid path portion: start index '{begin}' and end index '{end}' are inconsistent with the path items count ('{path_items_count}')"
     )]
@@ -173,6 +175,7 @@ pub(in crate::views) struct TrainScheduleIdParam {
         (status = 200, body = TrainScheduleResponse, description = "The requested train schedule")
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_by_id(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(TrainScheduleIdParam {
@@ -206,6 +209,7 @@ pub(in crate::views) async fn get_by_id(
         (status = 204, description = "The paced train has been updated")
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn update_train_schedule(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Path(TrainScheduleIdParam {
@@ -262,6 +266,7 @@ pub(in crate::views) struct TrainScheduleIds {
         (status = 204, description = "All train schedules have been deleted")
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn delete(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Json(TrainScheduleIds {
@@ -337,6 +342,7 @@ struct SimulationContext {
         (status = 200, description = "Associate each train schedule id with its simulation summaries", body = HashMap<i64, TrainScheduleSummaryResponse>),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn simulation_summary(
     State(AppState {
         db_pool,
@@ -543,6 +549,7 @@ pub(in crate::views) async fn simulation_summary(
                         });
                     SummaryResponse::from_simulation_output(simulation_output, train_occurrence)
                 }
+                #[expect(deprecated, reason = "ViewError migration is ongoing")]
                 Err(error) => SummaryResponse::SimulationFailed {
                     error_type: error.get_type().to_owned(),
                 },
@@ -643,6 +650,7 @@ pub(in crate::views) struct PathPortionQueryParam {
         (status = 400, description = "Invalid path portion queried")
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_path(
     State(AppState {
         db_pool,
@@ -801,6 +809,7 @@ pub struct ElectricalProfileSetIdQueryParam {
         (status = 200, description = "Simulation Output", body = simulation::Response),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn simulation(
     State(AppState {
         valkey_client,
@@ -955,6 +964,7 @@ pub(in crate::views) async fn simulation(
     ),
 )]
 // TODO test the endpoint
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn etcs_braking_curves(
     State(AppState {
         config,
@@ -1128,6 +1138,7 @@ pub struct ProjectPathTrainScheduleResult {
     responses(
         (status = 200, description = "Project Path Output", body = HashMap<i64, ProjectPathTrainScheduleResult>)),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn project_path(
     State(AppState {
         db_pool,
@@ -1309,6 +1320,7 @@ pub(in crate::views) async fn project_path(
         (status = 200, description = "Project train schedules on a list of operational points.", body = HashMap<i64,ProjectPathTrainScheduleResult>),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn project_path_op(
     State(AppState {
         db_pool,
@@ -1546,6 +1558,7 @@ pub struct OccupancyBlocksTrainScheduleResult {
         (status = 200, body = HashMap<i64, OccupancyBlocksTrainScheduleResult>),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn occupancy_blocks(
     State(AppState {
         db_pool,
@@ -1651,7 +1664,7 @@ pub(in crate::views) async fn occupancy_blocks(
             let Ok(authorized_rs) = authz::v2::Access::access_all(accesses)
                 .await?
                 .into_iter()
-                .collect::<Result<Vec<_>, Infallible>>();
+                .collect::<std::result::Result<Vec<_>, Infallible>>();
             authorized_rs.into_iter().flatten().collect::<HashSet<_>>()
         }
     };
@@ -1810,6 +1823,7 @@ pub(in crate::views) struct TrackSectionOccupancy {
          body = inline(Vec<TrackSectionOccupancy>)),
     ),
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn track_occupancy(
     State(AppState {
         config,
@@ -1993,6 +2007,7 @@ struct TrackOccupancySimulationParams<'a> {
     app_version: Option<&'a str>,
 }
 
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 async fn find_track_occupancy_for_known_operational_point_with_simulation(
     train_ids: Vec<OccurrenceId>,
     train_occurrences: Vec<schemas::TrainOccurrence>,
@@ -2161,31 +2176,30 @@ fn find_track_occupancy_unknown_operational_point(
 #[derive(Deserialize, ToSchema)]
 pub(in crate::views) struct MoveTrainSchedulesForm {
     pub train_schedule_ids: Vec<i64>,
-    pub train_schedule_set_id: i64,
+    pub timetable_id: i64,
 }
 
 #[editoast_derive::route(authz::Role::OperationalStudies)]
 #[utoipa::path(
     patch, path = "",
-    tag = "train_schedule",
+    tags = ["train_schedule", "timetable"],
     request_body = inline(MoveTrainSchedulesForm),
     responses(
-        (status = 204, description = "The train schedule set is updated with the train schedules"),
+        (status = 204, description = "The timetable is updated with the train schedules"),
     ),
 )]
-pub(in crate::views) async fn move_train_schedules_to_another_train_schedule_set(
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
+pub(in crate::views) async fn move_train_schedules(
     State(db_pool): State<Arc<DbConnectionPool>>,
     Json(MoveTrainSchedulesForm {
         train_schedule_ids,
-        train_schedule_set_id,
+        timetable_id,
     }): Json<MoveTrainSchedulesForm>,
 ) -> Result<impl IntoResponse> {
-    let train_schedule_set =
-        TrainScheduleSetWithTimetable::retrieve(&mut db_pool.get().await?, train_schedule_set_id)
-            .await?
-            .ok_or(TrainScheduleError::TrainScheduleSetNotFound {
-                train_schedule_set_id,
-            })?;
+    Timetable::exists_or_fail(&mut db_pool.get().await?, timetable_id, || {
+        TrainScheduleError::TimetableNotFound { timetable_id }
+    })
+    .await?;
 
     let train_schedules: Vec<_> = models::TrainSchedule::retrieve_batch_or_fail(
         &mut db_pool.get().await?,
@@ -2196,11 +2210,11 @@ pub(in crate::views) async fn move_train_schedules_to_another_train_schedule_set
     )
     .await?;
 
-    // Filter train schedules ids to remove ones that are already in the provided train schedule set
+    // Filter train schedules ids to remove ones that are already in the provided timetable
     let train_schedule_ids = train_schedules
         .into_iter()
         .filter_map(|train_schedule| {
-            if train_schedule.timetable_id != train_schedule_set.timetable_id {
+            if train_schedule.timetable_id != timetable_id {
                 Some(train_schedule.id)
             } else {
                 None
@@ -2236,9 +2250,9 @@ pub(in crate::views) async fn move_train_schedules_to_another_train_schedule_set
         .get()
         .await?
         .transaction(async move |tx| {
-            // Move the train schedules to the timetable of the train schedule set
+            // Move the train schedules to the timetable
             let _: (Vec<_>, _) = models::TrainSchedule::changeset()
-                .timetable_id(train_schedule_set.timetable_id)
+                .timetable_id(timetable_id)
                 .update_batch(&mut tx.clone(), train_schedule_ids.clone())
                 .await?;
 
@@ -2246,10 +2260,11 @@ pub(in crate::views) async fn move_train_schedules_to_another_train_schedule_set
             TrainScheduleException::move_exceptions_to_timetable(
                 &mut tx.clone(),
                 &train_schedule_ids,
-                train_schedule_set.timetable_id,
+                timetable_id,
             )
             .await?;
 
+            #[expect(deprecated, reason = "ViewError migration is ongoing")]
             Ok::<_, crate::error::InternalError>(())
         })
         .await?;
@@ -2278,7 +2293,6 @@ mod tests {
     use jiff::SignedDuration;
     use models::TrainScheduleException;
 
-    use models::TrainScheduleSet;
     use models::rolling_stock::TrainMainCategory;
     use models::timetable::Timetable;
     use models::train_schedule_linking::TrainScheduleLinkingChangeset;
@@ -2308,10 +2322,11 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+    #[expect(deprecated, reason = "ViewError migration is ongoing")]
     use crate::error::InternalError;
 
     use crate::fixtures::create_fast_rolling_stock;
-    use crate::fixtures::create_hourly_train_schedule_set;
+    use crate::fixtures::create_hourly_timetable;
     use crate::fixtures::create_rolling_stock_with_energy_sources;
     use crate::fixtures::create_simple_paced_train;
     use crate::fixtures::create_small_infra;
@@ -2369,13 +2384,7 @@ mod tests {
         // Insert train schedule
 
         let response: Vec<TrainScheduleResponse> = app
-            .post(
-                format!(
-                    "/train_schedule_sets/{}/train_schedules",
-                    train_schedule_set.id
-                )
-                .as_str(),
-            )
+            .post(format!("/timetable/{}/train_schedules", train_schedule_set.id).as_str())
             .json(&json!(vec![train_schedule]))
             .await
             .assert_status(StatusCode::CREATED)
@@ -2405,13 +2414,7 @@ mod tests {
         // Insert train schedule
 
         let response: Vec<TrainScheduleResponse> = app
-            .post(
-                format!(
-                    "/train_schedule_sets/{}/train_schedules",
-                    train_schedule_set.id
-                )
-                .as_str(),
-            )
+            .post(format!("/timetable/{}/train_schedules", train_schedule_set.id).as_str())
             .json(&json!(vec![train_schedule]))
             .await
             .assert_status(StatusCode::CREATED)
@@ -2448,7 +2451,7 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut pool.get_ok()).await;
 
-        let simple_train_schedule = simple_paced_train_changeset(train_schedule_set.timetable_id);
+        let simple_train_schedule = simple_paced_train_changeset(train_schedule_set.id);
         let train_schedule = simple_train_schedule
             .create(&mut pool.get_ok())
             .await
@@ -2514,9 +2517,9 @@ mod tests {
             create_timetable_with_train_schedule_set(&mut pool.get_ok()).await;
 
         let source_train_schedule =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
         let target_train_schedule =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
 
         TrainScheduleLinkingChangeset::default()
             .timetable_id(timetable.id)
@@ -2555,7 +2558,7 @@ mod tests {
         let (_, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
 
         let mut paced_train_base = simple_paced_train_base();
         paced_train_base.paced.as_mut().unwrap().time_window =
@@ -2586,7 +2589,7 @@ mod tests {
 
         let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
         let train_schedule =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
 
         let _ = app
             .delete("/train_schedules/")
@@ -2604,13 +2607,15 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn get_not_found_train_schedule() {
         let app = test_app!().skip_authz().build();
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(&format!("/train_schedules/{}", 0))
             .await
             .assert_status_not_found()
             .json();
 
-        assert_eq!(&response.error_type, "editoast:train_schedule:NotFound")
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.error_type, "editoast:train_schedule:NotFound");
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -2620,7 +2625,7 @@ mod tests {
 
         let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
 
         let response = app
             .get(&format!("/train_schedules/{}", paced_train.id))
@@ -2628,7 +2633,7 @@ mod tests {
             .assert_status_ok()
             .json::<TrainScheduleResponse>();
 
-        assert_eq!(response.timetable_id, train_schedule_set.timetable_id);
+        assert_eq!(response.timetable_id, train_schedule_set.id);
         assert_eq!(
             response.train_schedule,
             train_schedule_schema_from_model(paced_train, vec![])
@@ -2666,7 +2671,7 @@ mod tests {
         };
         let train_schedule: TrainScheduleChangeset = train_schedule_base.into();
         let train_schedule = train_schedule
-            .timetable_id(train_schedule_set.timetable_id)
+            .timetable_id(train_schedule_set.id)
             .create(&mut db_pool.get_ok())
             .await
             .expect("Failed to create paced train");
@@ -2747,6 +2752,7 @@ mod tests {
             .with_roles([authz::Role::OperationalStudies])
             .create()
             .await;
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(
                 format!(
@@ -2760,10 +2766,11 @@ mod tests {
             .assert_status_not_found()
             .json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             &response.error_type,
             "editoast:train_schedule:ExceptionNotFound"
-        )
+        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -2873,6 +2880,7 @@ mod tests {
             .expect("Fail to update exception");
 
         // WHEN
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(
                 format!(
@@ -2887,7 +2895,8 @@ mod tests {
             .json();
 
         // THEN
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             &response.error_type,
             "editoast:train_schedule:RollingStockNotFound"
         );
@@ -2908,6 +2917,7 @@ mod tests {
             .with_roles([authz::Role::OperationalStudies])
             .create()
             .await;
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(format!("/train_schedules/{}/simulation/?infra_id={}", 0, infra_id).as_str())
             .by_user(&user.info)
@@ -2915,7 +2925,8 @@ mod tests {
             .assert_status_not_found()
             .json();
 
-        assert_eq!(&response.error_type, "editoast:train_schedule:NotFound")
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.error_type, "editoast:train_schedule:NotFound");
     }
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn paced_train_simulation_with_privilege_and_no_roles() {
@@ -3280,7 +3291,7 @@ mod tests {
         };
         let train_schedule: TrainScheduleChangeset = train_schedule.into();
         let train_schedule = train_schedule
-            .timetable_id(train_schedule_set.timetable_id)
+            .timetable_id(train_schedule_set.id)
             .create(&mut db_pool.get_ok())
             .await
             .expect("Failed to create train schedule");
@@ -3483,7 +3494,7 @@ mod tests {
         };
         let train_schedule: TrainScheduleChangeset = train_schedule.into();
         let train_schedule = train_schedule
-            .timetable_id(train_schedule_set.timetable_id)
+            .timetable_id(train_schedule_set.id)
             .create(&mut db_pool.get_ok())
             .await
             .expect("Failed to create train schedule");
@@ -3644,6 +3655,7 @@ mod tests {
             .with_roles([authz::Role::OperationalStudies])
             .create()
             .await;
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .post("/train_schedules/simulation_summary")
             .json(&json!({
@@ -3656,10 +3668,11 @@ mod tests {
             .assert_status_not_found()
             .json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             &response.error_type,
             "editoast:train_schedule:BatchNotFound"
-        )
+        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -3668,9 +3681,10 @@ mod tests {
         let pool = app.db_pool();
         let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
         let user_no_grant = app.user("user", "User").create().await;
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(&format!(
                 "/train_schedules/{}/path?infra_id={}",
@@ -3681,10 +3695,11 @@ mod tests {
             .assert_status_not_found()
             .json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             &response.error_type,
             "editoast:train_schedule:InfraNotFound"
-        )
+        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -3698,6 +3713,7 @@ mod tests {
             .create()
             .await;
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(&format!(
                 "/train_schedules/{}/path?infra_id={}",
@@ -3708,7 +3724,8 @@ mod tests {
             .assert_status_not_found()
             .json();
 
-        assert_eq!(&response.error_type, "editoast:train_schedule:NotFound");
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.error_type, "editoast:train_schedule:NotFound");
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -3718,7 +3735,8 @@ mod tests {
         let small_infra = create_small_infra(&mut pool.get_ok()).await;
         let train_schedule_set = create_train_schedule_set(&mut pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut pool.get_ok(), train_schedule_set.id).await;
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(
                 format!(
@@ -3731,10 +3749,11 @@ mod tests {
             .assert_status_not_found()
             .json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             &response.error_type,
             "editoast:train_schedule:ExceptionNotFound"
-        )
+        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -3759,7 +3778,7 @@ mod tests {
 
         let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         let rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
         let small_infra = create_small_infra(&mut db_pool.get_ok()).await;
@@ -3822,7 +3841,7 @@ mod tests {
         let rolling_stock = create_fast_rolling_stock(&mut db_pool.get_ok(), "R2D2").await;
         let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
         let mut paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         paced_train.rolling_stock_name = rolling_stock.name;
         let small_infra = create_small_infra(&mut db_pool.get_ok()).await;
 
@@ -3910,7 +3929,7 @@ mod tests {
 
         let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         let rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
         let small_infra = create_small_infra(&mut db_pool.get_ok()).await;
@@ -3943,7 +3962,7 @@ mod tests {
 
         let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
         let mut paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         let rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
         paced_train.rolling_stock_name = rolling_stock.name;
@@ -3955,6 +3974,7 @@ mod tests {
             .create()
             .await;
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .get(&format!(
                 "/train_schedules/{}/path?infra_id={}&begin_index={}&end_index={}",
@@ -3965,10 +3985,11 @@ mod tests {
             .assert_status_bad_request()
             .json();
 
-        assert_eq!(
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(
             &response.error_type,
             "editoast:train_schedule:InvalidPathPortion"
-        )
+        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -3992,7 +4013,7 @@ mod tests {
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
 
         let train_schedule =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         let rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), &train_schedule.rolling_stock_name)
                 .await;
@@ -4070,7 +4091,7 @@ mod tests {
         create_fast_rolling_stock(&mut db_pool.get_ok(), "R2D2").await;
 
         let train_schedule =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
 
         let change_train_name_exception = create_train_schedule_exception(
             &mut db_pool.get_ok(),
@@ -4121,11 +4142,11 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train_valid =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         let rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train_valid.rolling_stock_name)
                 .await;
-        let paced_train_fail = simple_paced_train_changeset(train_schedule_set.timetable_id)
+        let paced_train_fail = simple_paced_train_changeset(train_schedule_set.id)
             .rolling_stock_name("fail".to_string())
             .start_time(millisecond::i64::new(0))
             .create(&mut db_pool.get_ok())
@@ -4185,7 +4206,7 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
 
         // a user that can read the infra, but not the rolling stock of the train
@@ -4247,7 +4268,7 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
 
         // a user that can read the infra, but not the rolling stock of the train
@@ -4295,7 +4316,7 @@ mod tests {
         let (timetable, train_schedule_set) =
             create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
         let paced_train =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.id).await;
         create_fast_rolling_stock(&mut db_pool.get_ok(), &paced_train.rolling_stock_name).await;
 
         // the very same user as above, without any grant on the rolling stock of the train
@@ -4344,13 +4365,13 @@ mod tests {
             create_fast_rolling_stock(&mut db_pool.get_ok(), "readable_rolling_stock").await;
         let unreadable_rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), "unreadable_rolling_stock").await;
-        let readable_train = simple_paced_train_changeset(train_schedule_set.timetable_id)
+        let readable_train = simple_paced_train_changeset(train_schedule_set.id)
             .train_name("readable".into())
             .rolling_stock_name(readable_rolling_stock.name.clone())
             .create(&mut db_pool.get_ok())
             .await
             .expect("failed to create train schedule");
-        let unreadable_train = simple_paced_train_changeset(train_schedule_set.timetable_id)
+        let unreadable_train = simple_paced_train_changeset(train_schedule_set.id)
             .train_name("unreadable".into())
             .rolling_stock_name(unreadable_rolling_stock.name.clone())
             .create(&mut db_pool.get_ok())
@@ -4445,13 +4466,13 @@ mod tests {
             create_fast_rolling_stock(&mut db_pool.get_ok(), "readable_rolling_stock").await;
         let unreadable_rolling_stock =
             create_fast_rolling_stock(&mut db_pool.get_ok(), "unreadable_rolling_stock").await;
-        let readable_train = simple_paced_train_changeset(train_schedule_set.timetable_id)
+        let readable_train = simple_paced_train_changeset(train_schedule_set.id)
             .train_name("readable".into())
             .rolling_stock_name(readable_rolling_stock.name.clone())
             .create(&mut db_pool.get_ok())
             .await
             .expect("failed to create train schedule");
-        let unreadable_train = simple_paced_train_changeset(train_schedule_set.timetable_id)
+        let unreadable_train = simple_paced_train_changeset(train_schedule_set.id)
             .train_name("unreadable".into())
             .rolling_stock_name(unreadable_rolling_stock.name.clone())
             .create(&mut db_pool.get_ok())
@@ -4677,7 +4698,7 @@ mod tests {
         let user = user_builder.create().await;
         let train_schedule = models::TrainSchedule::default()
             .into_changeset()
-            .timetable_id(train_schedule_set.timetable_id)
+            .timetable_id(train_schedule_set.id)
             .rolling_stock_name(rolling_stock.name)
             .path(path)
             .schedule(schedule)
@@ -4867,18 +4888,17 @@ mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn move_train_schedules_to_another_train_schedule_set() {
+    async fn move_train_schedules_to_another_timetable() {
         let app = test_app!().skip_authz().build();
         let db_pool = app.db_pool();
-        let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
-        let train_schedule =
-            create_simple_paced_train(&mut db_pool.get_ok(), train_schedule_set.timetable_id).await;
+        let timetable = create_timetable(&mut db_pool.get_ok()).await;
+        let train_schedule = create_simple_paced_train(&mut db_pool.get_ok(), timetable.id).await;
 
-        let train_schedule_set_to_move = create_train_schedule_set(&mut db_pool.get_ok()).await;
+        let timetable_to_move = create_timetable(&mut db_pool.get_ok()).await;
 
         let move_form = MoveTrainSchedulesForm {
             train_schedule_ids: vec![train_schedule.id],
-            train_schedule_set_id: train_schedule_set_to_move.id,
+            timetable_id: timetable_to_move.id,
         };
         app.patch("/train_schedules/move")
             .json(&move_form)
@@ -4888,10 +4908,7 @@ mod tests {
         let train_schedule = models::TrainSchedule::retrieve(db_pool.get_ok(), train_schedule.id)
             .await
             .expect("Failed to retrieve train schedule");
-        assert_eq!(
-            train_schedule.unwrap().timetable_id,
-            train_schedule_set_to_move.timetable_id
-        );
+        assert_eq!(train_schedule.unwrap().timetable_id, timetable_to_move.id);
 
         let response = app
             .get(&format!(
@@ -4901,10 +4918,7 @@ mod tests {
             .await
             .assert_status_ok()
             .json::<TrainScheduleResponse>();
-        assert_eq!(
-            response.timetable_id,
-            train_schedule_set_to_move.timetable_id
-        );
+        assert_eq!(response.timetable_id, timetable_to_move.id);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
@@ -4912,21 +4926,13 @@ mod tests {
         let app = test_app!().skip_authz().build();
         let db_pool = app.db_pool();
 
-        // A scenario timetable including a sandbox
-        let (_, sandbox) = create_timetable_with_train_schedule_set(&mut db_pool.get_ok()).await;
+        let timetable_a = create_timetable(&mut db_pool.get_ok()).await;
+        let timetable_b = create_timetable(&mut db_pool.get_ok()).await;
 
-        let train_schedule_set = TrainScheduleSet::create_with_timetable(
-            &mut db_pool.get_ok(),
-            Timetable::changeset().name(Some("train_schedule_set_1".into())),
-        )
-        .await
-        .expect("Failed to create train_schedule_set");
-
-        let train_schedule =
-            create_simple_paced_train(&mut db_pool.get_ok(), sandbox.timetable_id).await;
+        let train_schedule = create_simple_paced_train(&mut db_pool.get_ok(), timetable_a.id).await;
         let exception = create_train_schedule_exception(
             &mut db_pool.get_ok(),
-            sandbox.timetable_id,
+            timetable_a.id,
             train_schedule.id,
             Some(1),
             None,
@@ -4934,11 +4940,11 @@ mod tests {
         )
         .await;
 
-        // Sandbox -> ts_set: the exception goes to the timetable of the set
+        // A -> B: the exception follows the train
         app.patch("/train_schedules/move")
             .json(&MoveTrainSchedulesForm {
                 train_schedule_ids: vec![train_schedule.id],
-                train_schedule_set_id: train_schedule_set.id,
+                timetable_id: timetable_b.id,
             })
             .await
             .assert_status_no_content();
@@ -4946,13 +4952,13 @@ mod tests {
             .await
             .expect("Failed to retrieve exception")
             .expect("The exception should still exist");
-        assert_eq!(moved.timetable_id, train_schedule_set.timetable_id);
+        assert_eq!(moved.timetable_id, timetable_b.id);
 
-        // ts_set -> sandbox: the exception goes back to the timetable of the sandbox
+        // B -> A: the exception goes back to the first timetable
         app.patch("/train_schedules/move")
             .json(&MoveTrainSchedulesForm {
                 train_schedule_ids: vec![train_schedule.id],
-                train_schedule_set_id: sandbox.id,
+                timetable_id: timetable_a.id,
             })
             .await
             .assert_status_no_content();
@@ -4960,43 +4966,44 @@ mod tests {
             .await
             .expect("Failed to retrieve exception")
             .expect("The exception should still exist");
-        assert_eq!(moved.timetable_id, sandbox.timetable_id);
+        assert_eq!(moved.timetable_id, timetable_a.id);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-    async fn move_unique_train_schedule_to_hourly_train_schedule_set() {
+    async fn move_unique_train_schedule_to_hourly_timetable() {
         let app = test_app!().skip_authz().build();
         let db_pool = app.db_pool();
-        let train_schedule_set = create_train_schedule_set(&mut db_pool.get_ok()).await;
+        let timetable = create_timetable(&mut db_pool.get_ok()).await;
         let unique_train_schedule = TrainSchedule {
             train_occurrence: TrainOccurrence::fake(),
             paced: None,
         };
         let train_schedule = TrainScheduleChangeset::from(unique_train_schedule)
-            .timetable_id(train_schedule_set.timetable_id)
+            .timetable_id(timetable.id)
             .create(&mut db_pool.get_ok())
             .await
             .expect("Failed to create train schedule");
-        let hourly_train_schedule_set =
-            create_hourly_train_schedule_set(&mut db_pool.get_ok()).await;
+        let hourly_timetable = create_hourly_timetable(&mut db_pool.get_ok()).await;
 
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let response: InternalError = app
             .patch("/train_schedules/move")
             .json(&MoveTrainSchedulesForm {
                 train_schedule_ids: vec![train_schedule.id],
-                train_schedule_set_id: hourly_train_schedule_set.id,
+                timetable_id: hourly_timetable.id,
             })
             .await
             .assert_status_internal_server_error()
             .json();
 
         // Only paced train schedules can be in an hourly train schedule set
-        assert_eq!(&response.error_type, "editoast:ModelError");
+        #[expect(deprecated, reason = "ViewError migration is ongoing")]
+        let () = assert_eq!(&response.error_type, "editoast:ModelError");
         let train_schedule = models::TrainSchedule::retrieve(db_pool.get_ok(), train_schedule.id)
             .await
             .expect("Failed to retrieve train schedule")
             .expect("The train schedule should still exist");
-        assert_eq!(train_schedule.timetable_id, train_schedule_set.timetable_id);
+        assert_eq!(train_schedule.timetable_id, timetable.id);
     }
 
     #[rstest]

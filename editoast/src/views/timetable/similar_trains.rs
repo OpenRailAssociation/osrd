@@ -14,11 +14,6 @@
 //!
 //! The result is a list of similar train segments with their train ids and start times.
 
-mod graph;
-mod new_train;
-mod past_train;
-pub mod trains_traffic;
-
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::ops::Deref as _;
@@ -28,29 +23,26 @@ use authz::Role;
 use axum::Json;
 use axum::extract::State;
 use database::DbConnection;
-use derive_more::Deref;
-use derive_more::Display;
 use derive_more::From;
 use editoast_derive::ViewError;
 use jiff::Timestamp;
 use serde::Deserialize;
 use serde::Serialize;
+use similar_trains::OperationalPoint;
+use similar_trains::graph;
+use similar_trains::graph::AdvancementError;
+use similar_trains::graph::AdvancementErrorKind;
+use similar_trains::new_train;
+use similar_trains::new_train::InvalidTrain;
+use similar_trains::past_train;
 use utoipa::ToSchema;
 
-use crate::generated_data::speed_limit_tags_config::SpeedLimitTagIds;
 use crate::views::DatabaseError;
-use crate::views::timetable::similar_trains::graph::AdvancementError;
-use crate::views::timetable::similar_trains::graph::AdvancementErrorKind;
-use crate::views::timetable::similar_trains::new_train::InvalidTrain;
-use crate::views::timetable::similar_trains::past_train::PastTrain;
+use crate::views::server::SPEED_LIMIT_TAGS;
 use models::prelude::*;
 use models::rolling_stock::RollingStock;
 
 use super::AppState;
-
-// Simulation layer struct, not a view struct, to move in some mod.rs when the simulation crate will be there
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Display, Deref)]
-struct OperationalPoint(Arc<str>);
 
 #[derive(Debug, Deserialize, ToSchema)]
 #[cfg_attr(test, derive(Serialize, PartialEq))]
@@ -61,7 +53,7 @@ struct RollingStockCharacteristics {
 }
 
 impl<'de> Deserialize<'de> for RollingStockCharacteristics {
-    fn deserialize<D>(deserializer: D) -> std::result::Result<RollingStockCharacteristics, D::Error>
+    fn deserialize<D>(deserializer: D) -> Result<RollingStockCharacteristics, D::Error>
     where
         D: serde::Deserializer<'de>,
     {
@@ -79,7 +71,7 @@ impl<'de> Deserialize<'de> for RollingStockCharacteristics {
 
 #[cfg(test)]
 impl Serialize for RollingStockCharacteristics {
-    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: serde::Serializer,
     {
@@ -174,7 +166,6 @@ pub(in crate::views) enum SimilarTrainsError {
 pub(in crate::views) async fn similar_trains(
     State(AppState {
         db_pool,
-        speed_limit_tag_ids,
         trains_traffic,
         ..
     }): State<AppState>,
@@ -194,7 +185,7 @@ pub(in crate::views) async fn similar_trains(
 
     // Step 1: input validation and preprocessing
     // ------------------------------------------
-    validate_rolling_stock_input(&mut conn, &rolling_stock, &speed_limit_tag_ids).await?;
+    validate_rolling_stock_input(&mut conn, &rolling_stock).await?;
 
     // Step 2: create a new train instance
     // -----------------------------------
@@ -267,12 +258,9 @@ pub(in crate::views) async fn similar_trains(
         let begin = segment.begin().clone();
         let end = segment.end().clone();
 
-        let mut state = match graph::MatchingState::try_new(segment, graph) {
-            Ok(state) => state,
-            Err(()) => {
-                trains.push(((begin, end), HashSet::new()));
-                continue;
-            }
+        let Ok(mut state) = graph::MatchingState::try_new(segment, graph) else {
+            trains.push(((begin, end), HashSet::new()));
+            continue;
         };
         loop {
             match state.advance() {
@@ -369,7 +357,6 @@ async fn validate_rolling_stock_input(
         name,
         speed_limit_tag,
     }: &RollingStockCharacteristics,
-    speed_limit_tag_ids: &SpeedLimitTagIds,
 ) -> Result<(), SimilarTrainsError> {
     if let Some(name) = name
         && !RollingStock::exists(conn, name.clone()).await?
@@ -379,12 +366,11 @@ async fn validate_rolling_stock_input(
         });
     }
 
-    if speed_limit_tag
-        .as_ref()
-        .is_some_and(|tag| !speed_limit_tag_ids.contains(tag))
+    if let Some(tag) = speed_limit_tag
+        && !SPEED_LIMIT_TAGS.contains(&tag.as_str())
     {
         return Err(SimilarTrainsError::SpeedLimitNotFound {
-            speed_limit_tag: speed_limit_tag.as_ref().cloned().unwrap(),
+            speed_limit_tag: tag.clone(),
         });
     }
 
@@ -444,12 +430,13 @@ mod tests {
     use jiff::SignedDuration;
     use pretty_assertions::assert_eq;
     use rstest::rstest;
+    use similar_trains::past_train::PastTrain;
+    use similar_trains::trains_traffic::TrainTraffic;
     use uuid::Uuid;
 
     use crate::fixtures::create_fast_rolling_stock;
     use crate::views::test_app::TestApp;
     use crate::views::test_app::test_app;
-    use crate::views::timetable::similar_trains::trains_traffic::TrainTraffic;
 
     use super::*;
 

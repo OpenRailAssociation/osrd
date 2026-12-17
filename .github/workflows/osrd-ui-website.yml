@@ -39,7 +39,7 @@ jobs:
 
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: "26"
+          node-version-file: "front/.nvmrc"
           package-manager-cache: false
 
       - name: Build
@@ -61,7 +61,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: OpenRailAssociation/web-deployment-action@v1.4.1
+      - uses: OpenRailAssociation/web-deployment-action@v1.4.2
         with:
           artifact_name: ${{ env.artifact_name }}
           condition_production: ${{ startsWith(github.ref, 'refs/tags/ui-v') }}

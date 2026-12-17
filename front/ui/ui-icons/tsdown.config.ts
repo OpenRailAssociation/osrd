@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { defineConfig } from 'tsdown';
 
 /* eslint-disable-next-line import/extensions */
-import svgToReact from './scripts/svgToReact.ts';
+import svgToReact from './svgToReact.ts';
 
 export default defineConfig({
   entry: 'src/index.ts',

@@ -3,11 +3,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { Select } from '@osrd-project/ui-core';
 import { useTranslation } from 'react-i18next';
 
-import type { CatalogEntry, TrainScheduleSet } from 'common/api/osrdEditoastApi';
+import type { CatalogEntry } from 'common/api/osrdEditoastApi';
+
+import type { TrainScheduleSetTimetable } from '../utils';
 
 type TrainScheduleSetSelectProps = {
   formId: string;
-  trainScheduleSets: TrainScheduleSet[];
+  trainScheduleSets: TrainScheduleSetTimetable[];
   setTrainScheduleSetIdSelected: (id: number | undefined) => void;
   trainScheduleSetIdSelected: number | undefined;
   catalogEntries: CatalogEntry[];
@@ -26,7 +28,7 @@ const TrainScheduleSetSelect = ({
     keyPrefix: 'main.timetable.trainScheduleSets',
   });
 
-  const [catalogEntry, setCatalogEntry] = useState<TrainScheduleSet['catalog_entry_id']>();
+  const [catalogEntry, setCatalogEntry] = useState<TrainScheduleSetTimetable['catalog_entry_id']>();
 
   const catalogSorted = useMemo(
     () => [...catalogEntries].sort((a, b) => (a.name && b.name ? a.name.localeCompare(b.name) : 0)),
@@ -90,7 +92,7 @@ const TrainScheduleSetSelect = ({
 
       {/* Train Schedule Set */}
       <div className="train-schedule-set-id">
-        <Select<TrainScheduleSet>
+        <Select<TrainScheduleSetTimetable>
           id="train-schedule-set-id"
           label={t('package')}
           placeholder={t('choose')}

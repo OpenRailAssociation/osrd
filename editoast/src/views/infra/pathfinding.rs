@@ -18,12 +18,13 @@ use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::authentication;
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
-use crate::infra_cache::Graph;
-use crate::infra_cache::InfraCache;
 use crate::views::AuthorizationError;
 use crate::views::infra::InfraApiError;
 use crate::views::infra::InfraIdParam;
+use infra_cache::Graph;
+use infra_cache::InfraCache;
 use models::Infra;
 use models::prelude::*;
 use schemas::infra::Direction;
@@ -86,6 +87,7 @@ pub(in crate::views) struct QueryParam {
         (status = 200, description = "A list of shortest paths between starting and ending track locations", body = Vec<PathfindingOutput>)
     )
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn pathfinding_view(
     State(AppState {
         db_pool,
@@ -425,12 +427,12 @@ mod tests {
 
     use super::compute_path;
     use crate::fixtures::create_empty_infra;
-    use crate::infra_cache::Graph;
-    use crate::infra_cache::tests::create_small_infra_cache;
     use crate::views::infra::pathfinding::InfraPathfindingInput;
     use crate::views::infra::pathfinding::PathfindingTrackLocationInput;
     use crate::views::test_app;
     use crate::views::test_app::TestRequestExt as _;
+    use infra_cache::Graph;
+    use infra_cache::InfraCache;
     use schemas::infra::Direction;
     use schemas::infra::DirectionalTrackRange;
     use schemas::primitives::Identifier;
@@ -451,7 +453,7 @@ mod tests {
 
     #[test]
     fn compute_path_works() {
-        let infra_cache = create_small_infra_cache();
+        let infra_cache = InfraCache::small();
         let graph = Graph::load(&infra_cache);
         let input = InfraPathfindingInput {
             starting: PathfindingTrackLocationInput {
@@ -491,7 +493,7 @@ mod tests {
 
     #[test]
     fn compute_path_opposite_direction() {
-        let infra_cache = create_small_infra_cache();
+        let infra_cache = InfraCache::small();
         let graph = Graph::load(&infra_cache);
         let input = InfraPathfindingInput {
             starting: PathfindingTrackLocationInput {

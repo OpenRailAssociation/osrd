@@ -14,10 +14,12 @@ import {
   generatedEditoastApi,
   type CatalogEntry,
   type CoreEtcsBrakingCurvesResponse,
+  type GetTimetableApiArg,
   type GetLightRollingStockApiResponse,
   type GetSpritesSignalingSystemsApiResponse,
   type MacroNodeResponse,
   type OperationalPointReference,
+  type TimetableResponse,
   type TrainScheduleResponse,
   type PathfindingResult,
   type PostInfraRailjsonApiArg,
@@ -68,6 +70,34 @@ const compressedQuery = async <Response>(
 const osrdEditoastApi = generatedEditoastApi
   .injectEndpoints({
     endpoints: (builder) => ({
+      getAllTimetables: builder.query<
+        TimetableResponse[],
+        Omit<GetTimetableApiArg, 'page' | 'pageSize'>
+      >({
+        queryFn: async (args, { dispatch }) => {
+          const pageSize = 200;
+          let page = 1;
+          let reachEnd = false;
+          const result: TimetableResponse[] = [];
+          while (!reachEnd) {
+            const data = await dispatch(
+              osrdEditoastApi.endpoints.getTimetable.initiate(
+                {
+                  ...args,
+                  pageSize,
+                  page,
+                },
+                { subscribe: false }
+              )
+            ).unwrap();
+            result.push(...data.results);
+            reachEnd = isNil(data.next);
+            page += 1;
+          }
+          return { data: result };
+        },
+        providesTags: ['timetable'],
+      }),
       getAllTimetableByIdTrainSchedules: builder.query<
         TrainScheduleResponse[],
         { timetableId: number }
@@ -307,15 +337,14 @@ const osrdEditoastApi = generatedEditoastApi
       deleteTrainSchedules: {
         invalidatesTags: ['timetable', 'scenarios'],
       },
-      postTrainScheduleSetsByIdTrainSchedules: {
-        invalidatesTags: ['train_schedule_set', 'scenarios', 'timetable'],
+      postTimetableByIdTrainSchedules: {
+        invalidatesTags: ['scenarios', 'timetable'],
       },
       getTimetableByIdTrainSchedules: {
         providesTags: ['timetable', 'train_schedule', 'train_schedule_exceptions'],
       },
-      // Only refetch the scenario which contains the timetables and their names.
       patchTimetableById: {
-        invalidatesTags: ['scenarios'],
+        invalidatesTags: ['scenarios', 'timetable'],
       },
       deleteTimetableById: {
         invalidatesTags: ['scenarios'],
@@ -440,39 +469,9 @@ const osrdEditoastApi = generatedEditoastApi
           )[args.searchPayload.object] ?? [],
       },
 
-      // Train schedule sets handling
-      getTimetableByIdTrainScheduleSets: {
-        providesTags: (result) => [
-          { type: 'train_schedule_set', id: 'LIST' },
-          ...(result || []).map(({ id }) => ({
-            type: 'train_schedule_set' as const,
-            id,
-          })),
-        ],
-      },
-      postTimetableByIdTrainScheduleSets: {
-        invalidatesTags: () => [{ type: 'train_schedule_set', id: 'LIST' }, 'timetable'],
-      },
-      getTrainScheduleSets: {
-        providesTags: (result) => [
-          { type: 'train_schedule_set', id: 'LIST' },
-          ...(result || []).map(({ id }) => ({
-            type: 'train_schedule_set' as const,
-            id,
-          })),
-        ],
-      },
-      getTrainScheduleSetsById: {
-        providesTags: (_result, _error, args) => [{ type: 'train_schedule_set', id: args.id }],
-      },
-      postTrainScheduleSets: {
-        invalidatesTags: () => [{ type: 'train_schedule_set', id: 'LIST' }],
-      },
-      putTrainScheduleSetsById: {
-        invalidatesTags: (_result, _error, args) => [{ type: 'train_schedule_set', id: args.id }],
-      },
-      deleteTrainScheduleSetsById: {
-        invalidatesTags: () => [{ type: 'train_schedule_set', id: 'LIST' }, 'timetable'],
+      // Inner timetables handling
+      putTimetableByIdInners: {
+        invalidatesTags: ['timetable'],
       },
     },
   });

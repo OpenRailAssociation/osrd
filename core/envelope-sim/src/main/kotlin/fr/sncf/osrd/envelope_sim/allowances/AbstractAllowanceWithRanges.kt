@@ -347,7 +347,7 @@ protected constructor(
             DoubleBinarySearch(initialLowBound, initialHighBound, targetTime, tolerance, true)
         var lastTime = 0.0
         var i = 1
-        while (i < 30 && !search.complete()) {
+        while (i < 30 && !search.isComplete) {
             val input = search.input
             try {
                 res =
@@ -379,7 +379,7 @@ protected constructor(
             i++
         }
 
-        if (!search.complete()) {
+        if (!search.isComplete) {
             if (res != null && abs(lastTime - targetTime) <= context.timeStep) {
                 // We couldn't match the distributed tolerance, but we're still within one timestep.
                 // This sometimes happen when the path is very long with many scheduled points. Most

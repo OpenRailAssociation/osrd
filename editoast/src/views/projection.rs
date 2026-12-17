@@ -1,3 +1,4 @@
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use core_client::CoreClient;
 use core_client::pathfinding::TrackRange;
@@ -339,6 +340,7 @@ pub fn interpolate_arrival_time(position: u64, report_train: &ReportTrain) -> i6
     clippy::too_many_arguments,
     reason = "by design of the function: 1 to 1 mapping of the API"
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub async fn compute_projected_train_paths<T: TrainScheduleLike>(
     conn: &mut DbConnection,
     core_client: CoreClient,
@@ -650,7 +652,7 @@ impl OperationalPointProjection {
         op_refs: Vec<OperationalPointReference>,
         distances: Vec<u64>,
         op_cache: &OperationalPointCache,
-    ) -> Result<Self, OperationalPointProjectionError> {
+    ) -> std::result::Result<Self, OperationalPointProjectionError> {
         if op_refs.len() < 2 {
             return Err(OperationalPointProjectionError::InvalidNumberOfRefs);
         }
@@ -711,6 +713,7 @@ impl OperationalPointProjection {
     clippy::too_many_arguments,
     reason = "by design of the function: 1 to 1 mapping of the API"
 )]
+#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub async fn compute_projected_train_path_op<T: TrainScheduleLike>(
     conn: &mut DbConnection,
     valkey_client: Arc<cache::Client>,

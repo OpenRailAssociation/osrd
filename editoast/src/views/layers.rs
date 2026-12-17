@@ -137,9 +137,8 @@ pub(in crate::views) async fn layer_view(
     Path((layer_slug, view_slug)): Path<(String, String)>,
     Query(InfraQueryParam { infra: infra_id }): Query<InfraQueryParam>,
 ) -> Result<Json<ViewMetadata>, ViewLayersError> {
-    let layer = match MAP_LAYERS.layers.get(layer_slug.as_str()) {
-        Some(layer) => layer,
-        None => return Err(ViewLayersError::new_layer_not_found(layer_slug)),
+    let Some(layer) = MAP_LAYERS.layers.get(layer_slug.as_str()) else {
+        return Err(ViewLayersError::new_layer_not_found(layer_slug));
     };
 
     if !ALLOWED_VIEWS.contains(&view_slug.as_str()) {
@@ -203,9 +202,8 @@ pub(in crate::views) async fn cache_and_get_mvt_tile(
     Query(InfraQueryParam { infra: infra_id }): Query<InfraQueryParam>,
     Extension(authn_state): Extension<authentication::State>,
 ) -> Result<impl IntoResponse, LayersError> {
-    let layer = match MAP_LAYERS.layers.get(layer_slug.as_str()) {
-        Some(layer) => layer,
-        None => return Err(ViewLayersError::new_layer_not_found(layer_slug).into()),
+    let Some(layer) = MAP_LAYERS.layers.get(layer_slug.as_str()) else {
+        return Err(ViewLayersError::new_layer_not_found(layer_slug).into());
     };
 
     v2::infra_privilege_check(authz::Infra(infra_id), InfraPrivilege::CanRestrictedRead)

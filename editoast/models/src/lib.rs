@@ -1,6 +1,5 @@
 pub mod authn;
 pub mod catalog_entry;
-pub mod civil_date;
 pub mod document;
 pub mod electrical_profiles;
 pub mod infra;
@@ -27,7 +26,6 @@ pub mod study;
 pub mod sub_category;
 pub mod tags;
 pub mod temporary_speed_limits;
-pub mod timestamp;
 pub mod timetable;
 pub mod timetable_inheritance;
 pub mod timetable_type;
@@ -35,14 +33,12 @@ pub mod towed_rolling_stock;
 pub mod train_schedule;
 pub mod train_schedule_exception;
 pub mod train_schedule_linking;
-pub mod train_schedule_set;
 pub mod work_schedules;
 
 // Export all Model at crate root
 pub use authn::group::Group;
 pub use authn::user::User;
 pub use catalog_entry::CatalogEntry;
-pub use civil_date::CivilDate;
 pub use document::Document;
 pub use electrical_profiles::ElectricalProfileSet;
 pub use electrical_profiles::LightElectricalProfileSet;
@@ -66,15 +62,12 @@ pub use sub_category::SubCategory;
 pub use tags::Tags;
 pub use temporary_speed_limits::TemporarySpeedLimit;
 pub use temporary_speed_limits::TemporarySpeedLimitGroup;
-pub use timestamp::Timestamp;
 pub use timetable::Timetable;
 pub use timetable_inheritance::TimetableInheritance;
 pub use towed_rolling_stock::TowedRollingStock;
 pub use train_schedule::TrainSchedule;
 pub use train_schedule_exception::TrainScheduleException;
 pub use train_schedule_linking::TrainScheduleLinking;
-pub use train_schedule_set::TrainScheduleSet;
-pub use train_schedule_set::TrainScheduleSetWithTimetable;
 pub use work_schedules::WorkSchedule;
 pub use work_schedules::WorkScheduleGroup;
 

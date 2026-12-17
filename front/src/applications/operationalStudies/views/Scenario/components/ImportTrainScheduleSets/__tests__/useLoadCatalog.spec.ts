@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import { mockOsrdEditoastEndpoints } from 'common/api/__mocks__/osrdEditoastApi';
 import type { ApiError } from 'common/api/baseGeneratedApis';
-import type { CatalogEntry, GetTrainScheduleSetsApiResponse } from 'common/api/osrdEditoastApi';
+import type { CatalogEntry, TimetableResponse } from 'common/api/osrdEditoastApi';
 
 import useLoadCatalog from '../useLoadCatalog';
 
@@ -18,34 +18,43 @@ vi.mock('applications/operationalStudies/hooks/useScenarioContext', () => ({
   useScenarioContext: mockUseScenarioContext,
 }));
 
-const { getAllCatalogEntries, getTrainScheduleSets, getTimetableByIdTrainScheduleSets } =
-  mockOsrdEditoastEndpoints;
+const { getAllCatalogEntries, getAllTimetables, getTimetableById } = mockOsrdEditoastEndpoints;
 
 const catalogEntryWithTrainScheduleSets: CatalogEntry = { id: 1, name: 'Catalog entry 1' };
 const catalogEntryWithoutTrainScheduleSets: CatalogEntry = { id: 2, name: 'Catalog entry 2' };
 
-type TrainScheduleSetItem = GetTrainScheduleSetsApiResponse[number];
-
-const trainScheduleSet1: TrainScheduleSetItem = {
+const trainScheduleSet1: TimetableResponse = {
   id: 10,
   catalog_entry_id: catalogEntryWithTrainScheduleSets.id,
   description: 'TrainScheduleSet 1',
   name: 'TrainScheduleSet 1',
+  is_train_schedule_set: true,
   published: true,
   type: 'CALENDAR',
-  train_schedule_count: 5,
-  timetable_id: 2,
+  inners: [],
+  train_schedules_count: 5,
 };
 
-const trainScheduleSet2: TrainScheduleSetItem = {
+const trainScheduleSet2: TimetableResponse = {
   id: 11,
   catalog_entry_id: catalogEntryWithTrainScheduleSets.id,
   description: 'TrainScheduleSet 2',
   name: 'TrainScheduleSet 2',
+  is_train_schedule_set: true,
   published: true,
   type: 'CALENDAR',
-  train_schedule_count: 2,
-  timetable_id: 3,
+  inners: [],
+  train_schedules_count: 2,
+};
+
+const scenarioTimetable: TimetableResponse = {
+  id: TIMETABLE_ID,
+  description: 'Scenario Timetable',
+  is_train_schedule_set: false,
+  published: false,
+  type: 'CALENDAR',
+  inners: [],
+  train_schedules_count: 0,
 };
 
 describe('useLoadCatalog', () => {
@@ -60,9 +69,9 @@ describe('useLoadCatalog', () => {
     getAllCatalogEntries.mockResolvedValue({
       data: [catalogEntryWithTrainScheduleSets, catalogEntryWithoutTrainScheduleSets],
     });
-    getTimetableByIdTrainScheduleSets.mockResolvedValue({ data: [] });
+    getTimetableById.mockResolvedValue({ data: scenarioTimetable });
 
-    getTrainScheduleSets.mockImplementation(({ catalogEntryId }) => {
+    getAllTimetables.mockImplementation(({ catalogEntryId }) => {
       if (catalogEntryId === catalogEntryWithTrainScheduleSets.id) {
         return { data: [trainScheduleSet1, trainScheduleSet2] };
       }
@@ -77,13 +86,15 @@ describe('useLoadCatalog', () => {
 
     expect(result.current.loading).toBe(false);
 
-    expect(getTrainScheduleSets).toHaveBeenCalledWith({
+    expect(getAllTimetables).toHaveBeenCalledWith({
+      isTrainScheduleSet: true,
       catalogEntryId: catalogEntryWithTrainScheduleSets.id,
       published: true,
       type: 'CALENDAR',
     });
 
-    expect(getTrainScheduleSets).toHaveBeenCalledWith({
+    expect(getAllTimetables).toHaveBeenCalledWith({
+      isTrainScheduleSet: true,
       catalogEntryId: catalogEntryWithoutTrainScheduleSets.id,
       published: true,
       type: 'CALENDAR',
@@ -120,37 +131,30 @@ describe('useLoadCatalog', () => {
 
     await waitFor(() => expect(result.current.data).not.toBeNull());
 
-    expect(getTrainScheduleSets).toHaveBeenCalledWith({
+    expect(getAllTimetables).toHaveBeenCalledWith({
+      isTrainScheduleSet: true,
       catalogEntryId: catalogEntryWithTrainScheduleSets.id,
       published: true,
       type: 'HOURLY',
     });
 
-    expect(getTrainScheduleSets).not.toHaveBeenCalledWith(
+    expect(getAllTimetables).not.toHaveBeenCalledWith(
       expect.objectContaining({ type: 'CALENDAR' })
+    );
+    expect(getAllTimetables).not.toHaveBeenCalledWith(
+      expect.objectContaining({ isTrainScheduleSet: false })
     );
   });
 
   it('should mark train schedule sets already linked to the timetable as already imported', async () => {
-    getTimetableByIdTrainScheduleSets.mockResolvedValue({
-      data: [
-        {
-          id: trainScheduleSet1.id,
-          catalog_entry_id: catalogEntryWithTrainScheduleSets.id,
-          description: 'TrainScheduleSet 1',
-          published: true,
-          type: 'CALENDAR',
-          timetable_id: 1,
-        },
-        {
-          id: trainScheduleSet2.id,
-          catalog_entry_id: null,
-          description: 'TrainScheduleSet 2',
-          published: true,
-          type: 'CALENDAR',
-          timetable_id: 2,
-        },
-      ],
+    getTimetableById.mockResolvedValue({
+      data: {
+        ...scenarioTimetable,
+        inners: [
+          { timetable: trainScheduleSet1 },
+          { timetable: { ...trainScheduleSet2, catalog_entry_id: null } },
+        ],
+      },
     });
 
     const { result } = renderHookWithStore(() => useLoadCatalog());
@@ -167,7 +171,7 @@ describe('useLoadCatalog', () => {
       status: 500,
       data: { type: 'InternalError', message: 'Api error', context: {} },
     };
-    getTrainScheduleSets.mockResolvedValue({ error: someApiError });
+    getAllTimetables.mockResolvedValue({ error: someApiError });
 
     const { result } = renderHookWithStore(() => useLoadCatalog());
 
@@ -186,7 +190,7 @@ describe('useLoadCatalog', () => {
 
     const { result } = renderHookWithStore(() => useLoadCatalog());
 
-    expect(getTrainScheduleSets).not.toHaveBeenCalled();
+    expect(getAllTimetables).not.toHaveBeenCalled();
 
     expect(result.current.loading).toBe(false);
 

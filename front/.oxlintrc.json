@@ -192,7 +192,8 @@
           "**/tests/**",
           "**/vite.config.ts",
           "**/vitest.config.mts",
-          "**/vitest.setup.ts"
+          "**/vitest.setup.ts",
+          "**/ui-icons/svgToReact.ts"
         ]
       }
     ]

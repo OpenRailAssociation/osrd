@@ -22,6 +22,7 @@ use database::DbConnectionPool;
 use fga::client::Limits;
 use object_store::aws::AmazonS3;
 use object_store::aws::AmazonS3Builder;
+use similar_trains::trains_traffic::TrainsTrafficPool;
 use tokio::sync::RwLock;
 use tower::Layer as _;
 use tower_http::compression::CompressionLayer;
@@ -37,10 +38,16 @@ use tracing::info;
 use tracing::warn;
 use url::Url;
 
-use crate::generated_data::speed_limit_tags_config::SpeedLimitTagIds;
-use crate::infra_cache::InfraCache;
 use crate::views::service_router;
-use crate::views::timetable;
+use infra_cache::InfraCache;
+
+// Defines
+//
+//      pub(crate) const SPEED_LIMIT_TAGS: [&str; N] = {...};
+//
+// The code is produced by a build script (cf. build.rs) that reads a static file
+// shared between services.
+include!(concat!(env!("OUT_DIR"), "/speed_limit_tags.rs"));
 
 #[derive(Clone)]
 pub struct CoreConfig {
@@ -86,7 +93,7 @@ pub struct ServerConfig {
     pub dynamic_assets_path: PathBuf,
     pub app_version: Option<String>,
     pub s3_config: Option<S3Config>,
-    pub trains_traffic: Arc<RwLock<timetable::similar_trains::trains_traffic::TrainsTrafficPool>>,
+    pub trains_traffic: Arc<RwLock<TrainsTrafficPool>>,
 }
 
 pub struct Server {
@@ -103,23 +110,16 @@ pub struct AppState {
     pub db_pool: Arc<DbConnectionPool>,
     pub valkey_client: Arc<cache::Client>,
     pub infra_caches: Arc<DashMap<i64, InfraCache>>,
-    pub speed_limit_tag_ids: Arc<SpeedLimitTagIds>,
     pub core_client: Arc<SharedCoreClient>,
     pub health_check_timeout: Duration,
     pub openfga: fga::Client,
-    pub trains_traffic: Arc<RwLock<timetable::similar_trains::trains_traffic::TrainsTrafficPool>>,
+    pub trains_traffic: Arc<RwLock<TrainsTrafficPool>>,
     pub s3_client: Option<Arc<AmazonS3>>,
 }
 
 impl FromRef<AppState> for Arc<DbConnectionPool> {
     fn from_ref(input: &AppState) -> Self {
         input.db_pool.clone()
-    }
-}
-
-impl FromRef<AppState> for Arc<SpeedLimitTagIds> {
-    fn from_ref(input: &AppState) -> Self {
-        input.speed_limit_tag_ids.clone()
     }
 }
 
@@ -193,7 +193,6 @@ impl AppState {
 
         // Synchronous operations
         let infra_caches = DashMap::<i64, InfraCache>::default().into();
-        let speed_limit_tag_ids = Arc::new(SpeedLimitTagIds::load());
         let valkey_client = Arc::new(cache::Client::new(
             config.valkey_config.clone(),
             config.app_version.as_deref().unwrap_or("NO_APP_VERSION"),
@@ -213,7 +212,6 @@ impl AppState {
             db_pool,
             infra_caches,
             core_client,
-            speed_limit_tag_ids,
             health_check_timeout: config.health_check_timeout,
             trains_traffic: config.trains_traffic.clone(),
             s3_client,

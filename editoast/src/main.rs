@@ -8,7 +8,6 @@ mod error;
 #[cfg(test)]
 mod fixtures;
 mod generated_data;
-mod infra_cache;
 mod map;
 mod views;
 

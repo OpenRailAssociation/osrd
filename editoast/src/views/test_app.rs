@@ -39,18 +39,17 @@ use opentelemetry_sdk::error::OTelSdkResult;
 use opentelemetry_sdk::trace::SpanData;
 use opentelemetry_sdk::trace::SpanExporter;
 use serde::de::DeserializeOwned;
+use similar_trains::trains_traffic::TrainTraffic;
+use similar_trains::trains_traffic::TrainsTrafficPool;
 use tower_http::trace::TraceLayer;
 use url::Url;
 
 use crate::AppState;
-use crate::generated_data::speed_limit_tags_config::SpeedLimitTagIds;
-use crate::infra_cache::InfraCache;
 use crate::views::service_router;
-use crate::views::timetable::similar_trains::trains_traffic::TrainTraffic;
-use crate::views::timetable::similar_trains::trains_traffic::TrainsTrafficPool;
 use authz::authorizers::SystemAuthorizer;
 use fga::client::DEFAULT_OPENFGA_MAX_CHECKS_PER_BATCH_CHECK;
 use fga::client::DEFAULT_OPENFGA_MAX_TUPLES_PER_WRITE;
+use infra_cache::InfraCache;
 
 use super::CoreConfig;
 use super::OpenfgaConfig;
@@ -134,9 +133,7 @@ impl TestAppBuilder {
 
     pub fn with_trains_traffic(mut self, trains_traffic: Vec<TrainTraffic>) -> Self {
         for train in trains_traffic {
-            if let Err(e) = self.trains_traffic.add_train_traffic(train) {
-                panic!("Failed to add train traffic: {:?}", e);
-            }
+            self.trains_traffic.add_train_traffic(train);
         }
         tracing::debug!(
             nb_traffic = self.trains_traffic.len(),
@@ -210,9 +207,6 @@ impl TestAppBuilder {
         // Setup infra cache map
         let infra_caches = DashMap::<i64, InfraCache>::default().into();
 
-        // Load speed limit tag config
-        let speed_limit_tag_ids = Arc::new(SpeedLimitTagIds::load());
-
         // Build Core client
         let core_client = Arc::new(
             self.core_client
@@ -255,7 +249,6 @@ impl TestAppBuilder {
             valkey_client: valkey,
             openfga,
             infra_caches,
-            speed_limit_tag_ids,
             health_check_timeout: config.health_check_timeout,
             trains_traffic: config.trains_traffic.clone(),
             config: Arc::new(config),
@@ -351,10 +344,6 @@ impl TestApp {
 
     pub fn openfga(&self) -> &fga::Client {
         &self.app_state.openfga
-    }
-
-    pub fn speed_limit_tag_ids(&self) -> Arc<SpeedLimitTagIds> {
-        self.app_state.speed_limit_tag_ids.clone()
     }
 
     pub fn config(&self) -> &ServerConfig {

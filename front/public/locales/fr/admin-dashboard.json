@@ -1,5 +1,9 @@
 {
   "addUser": "Ajouter",
+  "deleteConfirmation": {
+    "message": "Êtes-vous sûr de vouloir supprimer {{name}} ? Cela révoquera ses accès.",
+    "title": "Attention"
+  },
   "roles": {
     "Admin": "Admin",
     "OperationalStudies": "Études d'exploitation",
@@ -7,12 +11,15 @@
   },
   "userCreated": "Utilisateur créé",
   "userCreatedMessage": "{{name}} a été ajouté à la liste des utilisateurs.",
+  "userDeleted": "Utilisateur supprimé",
+  "userDeletedMessage": "Utilisateur supprimé de la liste des utilisateurs.",
   "userForm": {
     "addIdentity": "Ajouter une identité",
     "addUser": "Ajouter un utilisateur",
     "cancel": "Annuler",
     "chooseProvider": "Choisir",
     "deleteIdentity": "Supprimer l’identité",
+    "deleteUser": "Supprimer l'utilisateur",
     "groups": "Groupes",
     "identifier": "Identifiant",
     "name": "Nom",
