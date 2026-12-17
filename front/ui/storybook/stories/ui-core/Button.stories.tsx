@@ -64,6 +64,14 @@ export const Counter: Story = {
   },
 };
 
+export const Normal: Story = {
+  args: {
+    label: 'Click me',
+    variant: 'Normal',
+    isLoading: false,
+  },
+};
+
 export const Quiet: Story = {
   args: {
     label: 'Quiet',
