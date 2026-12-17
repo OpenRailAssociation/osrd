@@ -24,6 +24,7 @@ import { useMapSettings, useMapSettingsActions } from 'reducers/commonMap';
 import type { MapSettings, Viewport } from 'reducers/commonMap/types';
 import {
   restoreStdcmConfig,
+  reverseItinerary,
   updateInitialConsist,
   updateStdcmPathStep,
 } from 'reducers/osrdconf/stdcmConf';
@@ -260,6 +261,10 @@ const StdcmConfig = ({
     );
   };
 
+  const handleReverseItinerary = () => {
+    dispatch(reverseItinerary());
+  };
+
   const onItineraryChange = () => setSkipPathfindingStatusMessage(false);
 
   const updatedFormErrors = useMemo((): StdcmConfigErrors | undefined => {
@@ -368,6 +373,14 @@ const StdcmConfig = ({
             linkedOpKey={destination.key}
           />
 
+          <div className="stdcm-reverse-itinerary-button">
+            <Button
+              label={t('reverseItinerary')}
+              size="small"
+              onClick={handleReverseItinerary}
+              variant="Normal"
+            />
+          </div>
           <div
             className={cx('stdcm-launch-request', {
               'wizz-effect': pathfinding?.status !== 'success' || effectiveFormErrors,

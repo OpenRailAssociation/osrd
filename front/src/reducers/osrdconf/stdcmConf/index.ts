@@ -353,6 +353,9 @@ export const stdcmConfSlice = createSlice({
       state.selectedSimulationIndex = stdcmConfInitialState.selectedSimulationIndex;
       state.simulations = stdcmConfInitialState.simulations;
     },
+    reverseItinerary(state: Draft<OsrdStdcmConfState>) {
+      // TODO
+    },
   },
 });
 
@@ -380,6 +383,7 @@ export const {
   addStdcmSimulations,
   resetStdcmSimulations,
   updateMapSettings,
+  reverseItinerary,
 } = stdcmConfSlice.actions;
 
 export type StdcmConfSlice = typeof stdcmConfSlice;
