@@ -67,7 +67,7 @@ class FailureExplainer(
                     .getOperationalPointParts()
                     .asSequence()
                     .map { rawInfra.getOperationalPointPartOpId(it.value) }
-                    .last()
+                    .lastOrNull() ?: "No OP reached"
             val geoLineString = reachedTrainPath.getGeo()
             val pathGeometry =
                 RJSLineString(
