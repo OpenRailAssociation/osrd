@@ -133,10 +133,13 @@ const StdcmOperationalPoint = ({
   useEffect(() => {
     if (operationalPoint) {
       setSearchTerm(operationalPoint.name);
-      // Clear the list of CH suggestions if the location has changed to avoid showing outated suggestions
+      // Clear the list of CH suggestions if the location has changed to avoid showing outdated suggestions.
       if (
         !chSuggestions.some(
-          (suggestion) => suggestion.secondaryCode === operationalPoint.secondaryCode
+          (suggestion) =>
+            suggestion.name === operationalPoint.name &&
+            suggestion.mainCode === operationalPoint.mainCode &&
+            suggestion.secondaryCode === operationalPoint.secondaryCode
         )
       ) {
         setChSuggestions([]);
