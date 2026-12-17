@@ -68,7 +68,7 @@ test.describe('Scenario management', { tag: ['@op', '@scenario', '@management'] 
       await scenarioPage.validateScenarioData({
         name: scenarioName,
         description: SCENARIO_DATA.description,
-        infraName: infrastructureName,
+        infraId: infra.id,
       });
     });
   });
@@ -106,7 +106,7 @@ test.describe('Scenario management', { tag: ['@op', '@scenario', '@management'] 
       await scenarioPage.validateScenarioData({
         name: updatedScenarioName,
         description: UPDATED_SCENARIO_DATA.description,
-        infraName: infrastructureName,
+        infraId: scenario.infra_id,
         isUpdating: true,
       });
     });
@@ -124,7 +124,7 @@ test.describe('Scenario management', { tag: ['@op', '@scenario', '@management'] 
       await scenarioPage.validateScenarioData({
         name: updatedScenarioName,
         description: UPDATED_SCENARIO_DATA.description,
-        infraName: infrastructureName,
+        infraId: scenario.infra_id,
       });
     });
   });

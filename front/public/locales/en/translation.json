@@ -709,7 +709,6 @@
     "adminDashboard": "Admin dashboard",
     "disconnect": "Sign out",
     "featureFlags": {
-      "multipleTimetables": "Enable multiple timetables per scenario",
       "unrecognizedWaypoints": "Enable unrecognized waypoints in itinerary modal"
     },
     "help": "Help",

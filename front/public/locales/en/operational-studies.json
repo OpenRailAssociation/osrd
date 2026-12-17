@@ -75,10 +75,6 @@
       "text_other": "Trains cut",
       "title": "Timetables deletion"
     },
-    "description": {
-      "electricalProfileWithId": "Electrical profiles: ID{{id}}",
-      "electricalProfileWithName": "Electrical profiles: {{name}} | ID{{id}}"
-    },
     "editScenario": "Edit scenario",
     "electricalProfileSet": "Electrical profiles set",
     "errorMessages": {
@@ -86,9 +82,6 @@
       "unableToDeleteScenarioMessage": "Unable to delete a scenario"
     },
     "filterPlaceholder": "Filter, tags",
-    "infrastructure": {
-      "label": "Infrastructure:"
-    },
     "lessDetails": "Display less details",
     "linearMode": "Linear",
     "loadingConflicts": "Loading conflicts…",

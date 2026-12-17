@@ -19,7 +19,7 @@ class ScenarioPage extends CommonPage {
   private readonly scenarioName: Locator;
   private readonly scenarioNameContainer: Locator;
   private readonly scenarioDescription: Locator;
-  private readonly scenarioInfraName: Locator;
+  private readonly scenarioInfraSelect: Locator;
   private readonly addScenarioButton: Locator;
   private readonly createScenarioButton: Locator;
   private readonly scenarioTagsLabel: Locator;
@@ -35,7 +35,7 @@ class ScenarioPage extends CommonPage {
 
   constructor(page: Page) {
     super(page);
-    this.scenarioUpdateButton = page.getByTestId('edit-scenario');
+    this.scenarioUpdateButton = page.getByTestId('edit-scenario-name');
     this.scenarioEditionModal = page.getByTestId('scenario-edition-modal');
     this.scenarioDeleteButton = this.scenarioEditionModal.getByTestId('delete-scenario');
     this.addScenarioButton = page.getByTestId('add-scenario-button');
@@ -48,7 +48,7 @@ class ScenarioPage extends CommonPage {
     this.scenarioName = page.getByTestId('scenario-name-label');
     this.scenarioNameContainer = page.getByTestId('scenario-name-container');
     this.scenarioDescription = page.getByTestId('scenario-details-description');
-    this.scenarioInfraName = page.getByTestId('scenario-infra-name');
+    this.scenarioInfraSelect = page.getByTestId('scenario-infra-select');
     this.scenarioConfirmUpdateButton = this.scenarioEditionModal.getByTestId('update-scenario');
     this.createScenarioButton = page.getByTestId('create-scenario');
     this.scenarioTagsLabel = page.getByTestId('scenario-details-tag');
@@ -106,14 +106,14 @@ class ScenarioPage extends CommonPage {
   async validateScenarioData({
     name,
     description,
-    infraName,
+    infraId,
     tags,
     isUpdating = false,
-  }: ScenarioDetails & { isUpdating?: boolean }) {
+  }: Omit<ScenarioDetails, 'infraName'> & { infraId?: number; isUpdating?: boolean }) {
     if (!isUpdating) await this.scenarioNameContainer.click();
     await expect(this.scenarioName).toContainText(name);
     await expect(this.scenarioDescription).toContainText(description);
-    if (infraName) await expect(this.scenarioInfraName).toContainText(infraName);
+    if (infraId) await expect(this.scenarioInfraSelect).toHaveValue(String(infraId));
     if (tags) await expect(this.scenarioTagsLabel).toContainText(tags.join(''));
   }
 
