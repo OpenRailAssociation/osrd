@@ -47,7 +47,7 @@
     "@turf/length": "^7.4.0",
     "@turf/line-intersect": "^7.4.0",
     "@turf/line-slice": "^7.4.0",
-    "@turf/line-slice-along": "^7.4.0",
+    "@turf/line-slice-along": "^7.5.1",
     "@turf/line-split": "^7.4.0",
     "@turf/nearest-point": "^7.4.0",
     "@turf/simplify": "^7.4.0",
