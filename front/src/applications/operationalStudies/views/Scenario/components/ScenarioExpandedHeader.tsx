@@ -134,6 +134,7 @@ const ScenarioExpandedHeader = ({
       aria-label={t('main.editScenario')}
       title={t('main.editScenario')}
       onClick={() => onEditScenario(field)}
+      data-testid={`edit-scenario-${field}`}
     >
       <Pencil />
     </button>
@@ -147,7 +148,10 @@ const ScenarioExpandedHeader = ({
         </DetailsSection>
 
         <DetailsSection title={t('main.scenarioDescription')} icons={getEditButton('description')}>
-          <p className={cx('details-section-text', { empty: !scenario.description })}>
+          <p
+            className={cx('details-section-text', { empty: !scenario.description })}
+            data-testid="scenario-details-description"
+          >
             {scenario.description || t('main.scenarioNoDescription')}
           </p>
         </DetailsSection>
@@ -165,6 +169,7 @@ const ScenarioExpandedHeader = ({
           <Select
             key={selectsKey}
             id="scenario-expanded-header-infra"
+            testIdPrefix="scenario-infra-select"
             small
             narrow
             value={infraSelectOptions.find((infra) => infra.id === scenario.infra_id)}
@@ -180,7 +185,7 @@ const ScenarioExpandedHeader = ({
 
         <DetailsSection title={t('main.scenarioTags')} icons={getEditButton('tags')}>
           {scenario.tags.length > 0 ? (
-            <ul className="details-section-tags">
+            <ul className="details-section-tags" data-testid="scenario-details-tags">
               {scenario.tags.map((tag, index) => (
                 <li key={`${tag}-${index}`} className="details-section-tag">
                   {tag}
@@ -262,6 +267,7 @@ const ScenarioExpandedHeader = ({
           <Select
             key={selectsKey}
             id="scenario-expanded-header-electrical-profile-set"
+            testIdPrefix="scenario-electrical-profile"
             small
             narrow
             value={electricalProfileSetOptions.find(

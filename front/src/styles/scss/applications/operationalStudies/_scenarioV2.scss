@@ -18,7 +18,7 @@
     background-color: var(--ambientB10);
     min-width: 780px;
 
-    &:not(:has(~ .scenario-details, ~ .scenario-expanded-header)) {
+    &:not(:has(~ .scenario-expanded-header)) {
       box-shadow:
         0 1px 2px rgba(0, 0, 0, 0.16),
         0 2px 2px -1px rgba(255, 171, 88, 0.27);
@@ -274,46 +274,6 @@
     }
 
     // END HANDLE SCENARIO NAME AND USER NAME HOVER WHEN TRUNCATED
-  }
-}
-
-.scenario-details {
-  display: flex;
-  flex-direction: column;
-  background-color: var(--ambientB10);
-  color: var(--grey80);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.16),
-    0 2px 2px -1px rgba(255, 171, 88, 0.27);
-  padding: 30px 32px;
-  width: 100%;
-  font-size: 0.875rem;
-  overflow-wrap: break-word;
-  max-height: 224px;
-  overflow-y: auto;
-  position: relative;
-  z-index: 4;
-
-  .scenario-description {
-    display: inline;
-    max-width: 480px;
-    margin-bottom: 28px;
-    white-space: pre-line;
-  }
-
-  .scenario-details-infra-name {
-    display: flex;
-    flex-direction: row;
-    margin-bottom: 4px;
-  }
-
-  .edit-scenario-container {
-    margin-top: 28px;
-    color: var(--primary60);
-
-    button:focus {
-      outline: none;
-    }
   }
 }
 

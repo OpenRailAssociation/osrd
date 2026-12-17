@@ -75,10 +75,6 @@
       "text_other": "Circulations coupées",
       "title": "Supression de circulations"
     },
-    "description": {
-      "electricalProfileWithId": "Profils électriques : ID{{id}}",
-      "electricalProfileWithName": "Profils électriques : {{name}} | ID{{id}}"
-    },
     "editScenario": "Modifier le scénario",
     "electricalProfileSet": "Set de profils électriques",
     "errorMessages": {
@@ -86,9 +82,6 @@
       "unableToDeleteScenarioMessage": "Impossible de supprimer le scénario"
     },
     "filterPlaceholder": "Filtre, étiquettes",
-    "infrastructure": {
-      "label": "Infrastructure :"
-    },
     "lessDetails": "Afficher moins de détails",
     "linearMode": "Linéaire",
     "loadingConflicts": "Chargement des conflits…",

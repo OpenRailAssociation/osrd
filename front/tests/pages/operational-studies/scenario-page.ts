@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 import { SCENARIO_URLS } from '../../assets/operation-studies/scenario-const';
 import { STUDY_URLS } from '../../assets/operation-studies/study-const';
-import type { ScenarioDetails } from '../../utils/types';
+import type { ScenarioDetails, ScenarioValidationDetails } from '../../utils/types';
 import CommonPage from '../common-page';
 
 class ScenarioPage extends CommonPage {
@@ -19,7 +19,8 @@ class ScenarioPage extends CommonPage {
   private readonly scenarioName: Locator;
   private readonly scenarioNameContainer: Locator;
   private readonly scenarioDescription: Locator;
-  private readonly scenarioInfraName: Locator;
+  private readonly scenarioInfraSelect: Locator;
+  private readonly headerElectricalProfileSelect: Locator;
   private readonly addScenarioButton: Locator;
   private readonly createScenarioButton: Locator;
   private readonly scenarioTagsLabel: Locator;
@@ -35,7 +36,7 @@ class ScenarioPage extends CommonPage {
 
   constructor(page: Page) {
     super(page);
-    this.scenarioUpdateButton = page.getByTestId('edit-scenario');
+    this.scenarioUpdateButton = page.getByTestId('edit-scenario-name');
     this.scenarioEditionModal = page.getByTestId('scenario-edition-modal');
     this.scenarioDeleteButton = this.scenarioEditionModal.getByTestId('delete-scenario');
     this.addScenarioButton = page.getByTestId('add-scenario-button');
@@ -48,10 +49,11 @@ class ScenarioPage extends CommonPage {
     this.scenarioName = page.getByTestId('scenario-name-label');
     this.scenarioNameContainer = page.getByTestId('scenario-name-container');
     this.scenarioDescription = page.getByTestId('scenario-details-description');
-    this.scenarioInfraName = page.getByTestId('scenario-infra-name');
+    this.scenarioInfraSelect = page.getByTestId('scenario-infra-select');
+    this.headerElectricalProfileSelect = page.getByTestId('scenario-electrical-profile');
     this.scenarioConfirmUpdateButton = this.scenarioEditionModal.getByTestId('update-scenario');
     this.createScenarioButton = page.getByTestId('create-scenario');
-    this.scenarioTagsLabel = page.getByTestId('scenario-details-tag');
+    this.scenarioTagsLabel = page.getByTestId('scenario-details-tags');
     this.scenarioConfirmDeleteButton = page.getByTestId('confirm-delete-button');
     this.conflictsButton = page.getByTestId('conflicts-button');
     this.trainsButton = page.getByTestId('trains-button');
@@ -106,15 +108,17 @@ class ScenarioPage extends CommonPage {
   async validateScenarioData({
     name,
     description,
-    infraName,
+    infraId,
     tags,
+    electricalProfileId,
     isUpdating = false,
-  }: ScenarioDetails & { isUpdating?: boolean }) {
+  }: ScenarioValidationDetails) {
     if (!isUpdating) await this.scenarioNameContainer.click();
     await expect(this.scenarioName).toContainText(name);
     await expect(this.scenarioDescription).toContainText(description);
-    if (infraName) await expect(this.scenarioInfraName).toContainText(infraName);
-    if (tags) await expect(this.scenarioTagsLabel).toContainText(tags.join(''));
+    await expect(this.scenarioInfraSelect).toHaveValue(String(infraId));
+    await expect(this.scenarioTagsLabel).toContainText(tags.join(''));
+    await expect(this.headerElectricalProfileSelect).toHaveValue(String(electricalProfileId ?? ''));
   }
 
   async expectScenarioTags(scenarioName: string, expectedTags: string) {
