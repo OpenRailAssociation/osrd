@@ -105,13 +105,13 @@ pub async fn runserver(
             async move { trains_traffic::import_trains_traffic(trains_traffic, traffic_file).await }
         }.in_current_span());
     }
-    let config = views::ServerConfig {
+    let config = server::ServerConfig {
         port,
         address,
         health_check_timeout: Duration::from_millis(health_check_timeout_ms),
         map_layers_max_zoom: map_layers_config.max_zoom as u8,
         postgres_config: postgres.into(),
-        core_config: views::CoreConfig {
+        core_config: server::CoreConfig {
             mq_url,
             timeout: Duration::from_secs(core_timeout),
             single_worker: core_single_worker,
@@ -127,12 +127,13 @@ pub async fn runserver(
         s3_config: build_s3_config(s3),
     };
 
-    let server = views::Server::new(config).await?;
+    let router = tracing::debug_span!("router initialization").in_scope(views::service_router);
+    let server = server::Server::new(config, router).await?;
     Ok(server.start().await?)
 }
 
-fn build_s3_config(s3: S3Args) -> Option<views::S3Config> {
-    Some(views::S3Config {
+fn build_s3_config(s3: S3Args) -> Option<server::S3Config> {
+    Some(server::S3Config {
         endpoint: s3.endpoint,
         bucket_name: s3.bucket_name?,
         access_key_id: s3.access_key_id,

@@ -40,18 +40,18 @@ use tracing::info;
 use unit_system::units;
 use utoipa::ToSchema;
 
-use crate::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizerError;
 use crate::views::CoreError;
-use crate::views::DatabaseError;
 use crate::views::infra::InfraNotFound;
 use crate::views::path::operational_point_cache::OperationalPointCache;
 use crate::views::timetable::PhysicsConsistParameters;
 use models::Infra;
 use models::prelude::*;
+use server::AppState;
+use server::DatabaseError;
+use server::authentication;
 
 #[derive(Debug, Error, ViewError, From)]
 pub(in crate::views) enum PathfindingError {
@@ -62,7 +62,7 @@ pub(in crate::views) enum PathfindingError {
         InfraNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
     #[error(transparent)]
     Authorizer(
@@ -565,7 +565,7 @@ pub mod tests {
     use crate::views::path::pathfinding::PathfindingInput;
     use crate::views::path::pathfinding::PathfindingItem;
     use crate::views::path::pathfinding::PathfindingResult;
-    use crate::views::test_app;
+    use server::test_app;
 
     fn pathfinding_input(path_items: Vec<PathfindingItem>) -> PathfindingInput {
         PathfindingInput {

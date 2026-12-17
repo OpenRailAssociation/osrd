@@ -9,7 +9,6 @@ use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-use crate::views::DatabaseError;
 use crate::views::timetable::train_schedule::TrainScheduleResponse;
 use axum::extract::Json;
 use axum::extract::Path;
@@ -22,6 +21,7 @@ use models::TrainScheduleSetWithTimetable;
 use models::train_schedule::TrainScheduleChangeset;
 use serde::Deserialize;
 use serde::Serialize;
+use server::DatabaseError;
 use std::sync::Arc;
 
 #[derive(Debug, Error, ViewError, From)]
@@ -30,7 +30,7 @@ pub enum TrainScheduleSetError {
     #[view_error(status = NOT_FOUND, context)]
     NotFound { train_schedule_set_id: i64 },
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -215,7 +215,6 @@ mod tests {
     use crate::fixtures::create_catalog_entry;
     use crate::fixtures::create_train_schedule_set;
     use crate::fixtures::simple_paced_train_base;
-    use crate::views::test_app;
     use crate::views::timetable::train_schedule::TrainScheduleResponse;
     use crate::views::train_schedule_set::TrainScheduleSetForm;
     use crate::views::train_schedule_set::TrainScheduleSetResponse;
@@ -226,6 +225,7 @@ mod tests {
     use models::TrainScheduleSet;
     use models::TrainScheduleSetWithTimetable;
     use models::prelude::*;
+    use server::test_app;
     use unit_system::units::second;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]

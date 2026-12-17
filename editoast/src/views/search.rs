@@ -242,11 +242,11 @@ use strum::Display;
 use strum::FromRepr;
 use utoipa::ToSchema;
 
-use crate::AppState;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::pagination::PaginationQueryParams;
+use server::AppState;
 
 #[derive(Debug, thiserror::Error, EditoastError)]
 #[editoast_error(base_id = "search")]
@@ -369,7 +369,7 @@ pub(in crate::views) async fn search(
     State(AppState {
         db_pool, openfga, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Query(PaginationQueryParams { page, page_size }): Query<PaginationQueryParams<1000>>,
     Json(SearchPayload { object, query, dry }): Json<SearchPayload>,
 ) -> Result<Json<serde_json::Value>> {
@@ -387,7 +387,7 @@ pub(in crate::views) async fn search(
     };
 
     if let Some(required_role) = required_role
-        && !matches!(authn_state, crate::authentication::State::Skip)
+        && !matches!(authn_state, server::authentication::State::Skip)
         && !authn_state.roles().contains(&required_role)
         && !authn_state.roles().contains(&Role::Admin)
     {
@@ -437,10 +437,10 @@ pub(in crate::views) async fn search(
 async fn filter_authorized_results(
     results: Vec<JsonValue>,
     object: &SearchObjectType,
-    authn_state: &crate::authentication::State,
+    authn_state: &server::authentication::State,
     openfga: &fga::Client,
 ) -> Result<Vec<JsonValue>> {
-    let crate::authentication::State::Authenticated { user, .. } = authn_state else {
+    let server::authentication::State::Authenticated { user, .. } = authn_state else {
         return Ok(results);
     };
     let authorizer = authn_state.authorizer(openfga);
@@ -1018,10 +1018,10 @@ pub mod tests {
     use crate::fixtures::create_timetable_with_train_schedule_set;
     use crate::fixtures::create_train_schedule_set;
     use crate::generated_data::InfraGeneratedData as _;
-    use crate::views::test_app;
-    use crate::views::test_app::TestRequestExt as _;
     use infra_cache::InfraCache;
     use models::scenario_timetable::ScenarioTimetable;
+    use server::test_app;
+    use server::test_app::TestRequestExt as _;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn search_trainschedule_post_found() {

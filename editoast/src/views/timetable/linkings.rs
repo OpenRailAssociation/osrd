@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use super::AppState;
 use axum::Json;
 use axum::extract::Path;
 use axum::extract::State;
@@ -17,12 +16,13 @@ use models::train_schedule_linking::TrainScheduleLinkingChangeset;
 use schemas::timetable_type::TimetableType;
 use serde::Deserialize;
 use serde::Serialize;
+use server::AppState;
 use thiserror::Error;
 use utoipa::ToSchema;
 
-use crate::views::DatabaseError;
 use crate::views::timetable::TimetableIdParam;
 use crate::views::timetable::TimetableNotFound;
+use server::DatabaseError;
 
 #[editoast_derive::title_variants]
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize, ToSchema)]
@@ -157,7 +157,7 @@ pub(in crate::views) enum ListLinkingsError {
         TimetableNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -233,7 +233,7 @@ pub(in crate::views) enum DeleteLinkingsError {
     #[view_error(status = NOT_FOUND, context)]
     NotFoundInBatch { count: usize },
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -432,8 +432,8 @@ mod tests {
     use crate::fixtures::create_timetable;
     use crate::fixtures::create_timetable_with_train_schedule_set;
     use crate::fixtures::simple_paced_train_changeset;
-    use crate::views::test_app::TestRequestExt as _;
-    use crate::views::test_app::test_app;
+    use server::test_app;
+    use server::test_app::TestRequestExt as _;
 
     use super::*;
 

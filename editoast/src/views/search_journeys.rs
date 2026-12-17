@@ -22,8 +22,6 @@ use tokio_stream::wrappers::JoinSetStream;
 use tracing::Instrument as _;
 use utoipa::ToSchema;
 
-use crate::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
@@ -31,6 +29,8 @@ use crate::error::Result;
 use crate::views::AuthorizationError;
 use crate::views::path::operational_point_cache::OperationalPointCache;
 use crate::views::timetable::conflicts::retrieve_trains;
+use server::AppState;
+use server::authentication;
 
 #[derive(Debug, thiserror::Error, EditoastError)]
 #[editoast_error(base_id = "search_journeys")]

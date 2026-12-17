@@ -38,7 +38,9 @@ pub use telemetry_config::TelemetryKind;
 use user::UserCommand;
 pub use valkey_config::ValkeyConfig;
 
-use crate::views::OpenApiRoot;
+use crate::views::legacy_error_schemas::add_legacy_error_schemas;
+use crate::views::service_router;
+use server::OpenApiRoot;
 
 #[derive(Parser, Debug)]
 #[command(author, version)]
@@ -120,7 +122,7 @@ pub enum Commands {
 
 /// Prints the OpenApi to stdout
 pub fn print_openapi() {
-    let openapi = OpenApiRoot::build_openapi();
+    let openapi = OpenApiRoot(service_router()).build(add_legacy_error_schemas);
     print!("{}", serde_norway::to_string(&openapi).unwrap());
 }
 

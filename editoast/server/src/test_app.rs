@@ -45,7 +45,6 @@ use tower_http::trace::TraceLayer;
 use url::Url;
 
 use crate::AppState;
-use crate::views::service_router;
 use authz::authorizers::SystemAuthorizer;
 use fga::client::DEFAULT_OPENFGA_MAX_CHECKS_PER_BATCH_CHECK;
 use fga::client::DEFAULT_OPENFGA_MAX_TUPLES_PER_WRITE;
@@ -80,20 +79,21 @@ impl SpanExporter for NoopSpanExporter {
 /// Currently it allows setting the database connection pool (v1 or v2) and the core client.
 ///
 /// The `db_pool_v1` parameter is only relevant while the pool migration is ongoing.
-pub(crate) struct TestAppBuilder {
+pub struct TestAppBuilder {
     test_name: String,
     db_pool: Option<DbConnectionPool>,
     core_client: Option<SharedCoreClient>,
     enable_authorization: bool,
     enable_telemetry: bool,
     root_url: Option<Url>,
-    router: Option<Router>,
+    router: Router<AppState>,
+    with_default_middlewares: bool,
     trains_traffic: TrainsTrafficPool,
 }
 
 impl TestAppBuilder {
-    /// Prefer using [`test_app!`] macro instead
-    pub fn new(test_name: String) -> Self {
+    /// Prefer using the [`test_app!`](crate::test_app!) macro instead.
+    pub fn new(test_name: String, default_router: impl Into<Router<AppState>>) -> Self {
         Self {
             test_name,
             db_pool: None,
@@ -101,7 +101,8 @@ impl TestAppBuilder {
             enable_authorization: true,
             enable_telemetry: true,
             root_url: None,
-            router: None,
+            router: default_router.into(),
+            with_default_middlewares: true,
             trains_traffic: TrainsTrafficPool::new(),
         }
     }
@@ -126,8 +127,9 @@ impl TestAppBuilder {
         self
     }
 
-    pub fn router(mut self, router: Router) -> Self {
-        self.router = Some(router);
+    #[cfg(test)]
+    pub(crate) fn without_default_middlewares(mut self) -> Self {
+        self.with_default_middlewares = false;
         self
     }
 
@@ -256,28 +258,28 @@ impl TestAppBuilder {
         };
 
         // Configure the axum router
-        let router: Router<()> = self.router.unwrap_or(
-            axum::Router::<AppState>::new()
-                .merge(service_router().router)
+        let mut router: Router<AppState> = axum::Router::new().merge(self.router);
+        if self.with_default_middlewares {
+            router = router
                 .route_layer(axum::middleware::from_fn_with_state(
                     app_state.clone(),
-                    crate::views::server::middlewares::authentication_validation_middleware,
+                    crate::middlewares::authentication_validation_middleware,
                 ))
                 .route_layer(axum::middleware::from_fn_with_state(
                     app_state.clone(),
-                    crate::views::server::middlewares::authentication_extraction_middleware,
+                    crate::middlewares::authentication_extraction_middleware,
                 ))
                 .route_layer(axum::middleware::from_fn_with_state(
                     app_state.clone(),
-                    crate::views::server::middlewares::core_client_building_middleware,
+                    crate::middlewares::core_client_building_middleware,
                 ))
                 .route_layer(axum::middleware::from_fn(
-                    crate::views::server::middlewares::feature_flags_extraction_middleware,
+                    crate::middlewares::feature_flags_extraction_middleware,
                 ))
                 .layer(OtelAxumLayer::default())
-                .layer(TraceLayer::new_for_http())
-                .with_state(app_state.clone()),
-        );
+                .layer(TraceLayer::new_for_http());
+        }
+        let router: Router<()> = router.with_state(app_state.clone());
 
         // Run server
         let server = TestServer::new(router);
@@ -292,32 +294,41 @@ impl TestAppBuilder {
     }
 }
 
-/// Returns a default [TestAppBuilder] with the [TestAppBuilder::test_name] set to the current test name
+/// Returns a test application builder for the supplied router, named after the current test.
 ///
 /// This **has** to be used in the test function directly to ensure that the test name is correctly set.
+#[expect(
+    clippy::crate_in_macro_def,
+    reason = "the default router belongs to the calling application"
+)]
+#[macro_export]
 macro_rules! test_app {
-    () => {{
+    // Compatibility for existing Editoast tests only. Remove this arm once all
+    // callers pass their router explicitly.
+    () => {
+        $crate::test_app!(crate::views::service_router())
+    };
+    ($router:expr) => {{
         fn f() {}
         let function_name = std::any::type_name_of_val(&f);
         let function_name = function_name.strip_suffix("::f").unwrap();
 
-        $crate::views::test_app::TestAppBuilder::new(
+        $crate::test_app::TestAppBuilder::new(
             function_name
                 .split("::")
                 .filter(|x| *x != "{{closure}}")
                 .collect::<Vec<_>>()
                 .join("-"),
+            $router,
         )
     }};
 }
-
-pub(crate) use test_app;
 
 /// Wraps an underlying, fully configured, axum service
 ///
 /// It also holds a reference to the database connection pool and the core client,
 /// which can be accessed through the [TestApp] methods.
-pub(crate) struct TestApp {
+pub struct TestApp {
     test_name: String,
     server: TestServer,
     app_state: AppState,

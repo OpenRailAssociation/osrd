@@ -10,8 +10,6 @@ use editoast_derive::EditoastError;
 use serde::Deserialize;
 use thiserror::Error;
 
-use crate::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
@@ -20,6 +18,8 @@ use infra_cache::InfraCache;
 use models::Infra;
 use models::prelude::*;
 use schemas::primitives::ObjectType;
+use server::AppState;
+use server::authentication;
 
 /// Objects types that can be attached to a track
 const ATTACHED_OBJECTS_TYPES: &[ObjectType] = &[
@@ -124,8 +124,6 @@ pub(in crate::views) async fn attached(
 mod tests {
     use std::collections::HashMap;
 
-    use crate::views::test_app;
-    use crate::views::test_app::TestRequestExt as _;
     use authz::InfraGrant;
     use infra_cache::operation::create::apply_create_operation;
     use models::Infra;
@@ -134,6 +132,8 @@ mod tests {
     use schemas::infra::TrackSection;
     use schemas::primitives::OSRDIdentified as _;
     use schemas::primitives::ObjectType;
+    use server::test_app;
+    use server::test_app::TestRequestExt as _;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn get_attached_detector() {

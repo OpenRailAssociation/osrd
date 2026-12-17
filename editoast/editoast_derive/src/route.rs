@@ -41,9 +41,9 @@ pub(super) fn route(attr: TokenStream, input: &ItemFn) -> darling::Result<TokenS
     let path_name = Ident::new(&format!("__path_{name}"), name.span());
     Ok(quote::quote! {
         #[doc(hidden)]
-        #[linkme::distributed_slice(crate::views::router::OPENAPI_ROUTES)]
-        static #static_name: crate::views::router::OpenApiRouteSliceItem = |type_name: &str| {
-            (type_name == std::any::type_name_of_val(&#name)).then_some(crate::views::router::RouteMetadata {
+        #[linkme::distributed_slice(::server::router::OPENAPI_ROUTES)]
+        static #static_name: ::server::router::OpenApiRouteSliceItem = |type_name: &str| {
+            (type_name == std::any::type_name_of_val(&#name)).then_some(::server::router::RouteMetadata {
                 required_role: #required_role,
                 documentation: || {
                     use utoipa::Path;
@@ -53,7 +53,7 @@ pub(super) fn route(attr: TokenStream, input: &ItemFn) -> darling::Result<TokenS
                     let mut schemas = Vec::new();
                     <#path_name as SchemaReferences>::schemas(&mut schemas);
 
-                    crate::views::router::RouteDocumentation {
+                    ::server::router::RouteDocumentation {
                         http_methods: <#path_name as Path>::methods(),
                         operation: <#path_name as Path>::operation(),
                         tags: <#path_name as Tags>::tags(),

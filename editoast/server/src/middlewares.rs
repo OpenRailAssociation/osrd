@@ -13,17 +13,20 @@ use core_client::CoreClient;
 use editoast_derive::ViewError;
 use models::authn::user::AddIdentitiesError;
 
+use super::DatabaseError;
+use super::FeatureFlag;
+use super::OpenFgaError;
 use crate::AppState;
 use crate::authentication::AuthenticationParameters;
-use crate::views::DatabaseError;
-use crate::views::FeatureFlag;
-use crate::views::OpenFgaError;
 
 #[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
-pub(in crate::views) enum MiddlewareError {
+pub(crate) enum MiddlewareError {
     #[error("user must be authenticated")]
     #[view_error(status = UNAUTHORIZED)]
     Unauthenticated,
+    #[error("forbidden")]
+    #[view_error(status = FORBIDDEN)]
+    Forbidden,
     #[error("user must be an admin to impersonate")]
     #[view_error(status = FORBIDDEN)]
     ForbiddenImpersonation,
@@ -39,7 +42,7 @@ pub(in crate::views) enum MiddlewareError {
 }
 
 #[tracing::instrument(skip_all, fields(authn), err)]
-pub(in crate::views) async fn authentication_extraction_middleware(
+pub(crate) async fn authentication_extraction_middleware(
     State(AppState { .. }): State<AppState>,
     mut req: Request,
     next: Next,
@@ -104,7 +107,7 @@ pub(in crate::views) async fn authentication_extraction_middleware(
 /// - the impersonated user must already exist in the database, we do not create it if it does not
 /// - push the roles of the origin user in the request extensions
 #[tracing::instrument(skip_all, fields(user.id, user.name, user.roles, authz.state), err)]
-pub(in crate::views) async fn authentication_validation_middleware(
+pub(crate) async fn authentication_validation_middleware(
     Extension(authn): Extension<crate::authentication::Mode>,
     State(AppState {
         db_pool, openfga, ..
@@ -230,8 +233,7 @@ pub(in crate::views) async fn authentication_validation_middleware(
     let authz_user = user
         .as_ref()
         .map(|models::User { id, .. }| ::authz::User(*id));
-    let state = crate::authentication::State::try_new(authn, authz_user, roles.clone())
-        .map_err(|_| MiddlewareError::Unauthenticated)?;
+    let state = crate::authentication::State::try_new(authn, authz_user, roles.clone())?;
     span.record("authz.state", tracing::field::debug(&state));
     req.extensions_mut().insert(state);
     req.extensions_mut().insert(user);
@@ -240,10 +242,7 @@ pub(in crate::views) async fn authentication_validation_middleware(
 }
 
 #[tracing::instrument(level = "debug", skip_all, fields(feature_flags))]
-pub(in crate::views) async fn feature_flags_extraction_middleware(
-    mut req: Request,
-    next: Next,
-) -> Response {
+pub(crate) async fn feature_flags_extraction_middleware(mut req: Request, next: Next) -> Response {
     const FLAGS: &str = "x-feature-flags";
     let header = req.headers().get(FLAGS).and_then(|h| h.to_str().ok());
     let feature_flags = header.map_or(HashSet::new(), |h| {
@@ -257,7 +256,7 @@ pub(in crate::views) async fn feature_flags_extraction_middleware(
     next.run(req).await
 }
 
-pub(in crate::views) async fn core_client_building_middleware(
+pub(crate) async fn core_client_building_middleware(
     Extension(feature_flags): Extension<HashSet<FeatureFlag>>,
     State(AppState { core_client, .. }): State<AppState>,
     mut req: Request,
@@ -290,20 +289,20 @@ mod tests {
     use tokio::runtime::Builder;
 
     use super::feature_flags_extraction_middleware;
-    use crate::views::FeatureFlag;
-    use crate::views::test_app::TestApp;
-    use crate::views::test_app::test_app;
+    use crate::FeatureFlag;
+    use crate::test_app;
+    use crate::test_app::TestApp;
 
     fn single_endpoint_app<H, T>(handler: H) -> TestApp
     where
-        H: Handler<T, ()>,
+        H: Handler<T, crate::AppState>,
         T: 'static,
     {
         let router = Router::new()
             .route("/test", get(handler))
             .layer(middleware::from_fn(feature_flags_extraction_middleware));
 
-        test_app!().router(router).build()
+        test_app!(router).without_default_middlewares().build()
     }
 
     fn feature_flags_set_strategy() -> impl Strategy<Value = HashSet<FeatureFlag>> {

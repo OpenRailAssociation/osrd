@@ -30,7 +30,6 @@ use super::RollingStockError;
 use super::RollingStockIdParam;
 use super::RollingStockKey;
 use super::RollingStockNameParam;
-use crate::AppState;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
@@ -38,6 +37,7 @@ use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
 use authz::authorizers::SystemAuthorizer;
+use server::AppState;
 
 #[cfg(test)]
 use serde::Deserialize;
@@ -96,14 +96,14 @@ pub(in crate::views) async fn list(
         db_pool, openfga, ..
     }): State<AppState>,
 
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Query(page_settings): Query<PaginationQueryParams<1000>>,
 ) -> Result<Json<LightRollingStockWithLiveriesCountList>> {
     let conn = &mut db_pool.get().await?;
     let default_settings = page_settings.into_selection_settings();
     let settings = match authn_state {
-        crate::authentication::State::Skip => default_settings,
-        crate::authentication::State::Authenticated { user, .. } => {
+        server::authentication::State::Skip => default_settings,
+        server::authentication::State::Authenticated { user, .. } => {
             let system_authorizer = SystemAuthorizer::new_infallible(&openfga);
             let Ok(authorized_rolling_stocks) = system_authorizer
                 .authorize(authz::v2::rolling_stock_list(
@@ -161,7 +161,7 @@ pub(in crate::views) async fn get(
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Path(light_rolling_stock_id): Path<i64>,
 ) -> Result<Json<LightRollingStockWithLiveries>> {
     v2::rolling_stock_privilege_check(
@@ -198,7 +198,7 @@ pub(in crate::views) async fn get_by_name(
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Path(light_rolling_stock_name): Path<String>,
 ) -> Result<Json<LightRollingStockWithLiveries>> {
     let rolling_stock = RollingStock::retrieve_or_fail(
@@ -348,8 +348,8 @@ mod tests {
     #[expect(deprecated, reason = "ViewError migration is ongoing")]
     use crate::error::InternalError;
     use crate::fixtures::create_fast_rolling_stock;
-    use crate::views::test_app;
-    use crate::views::test_app::TestRequestExt as _;
+    use server::test_app;
+    use server::test_app::TestRequestExt as _;
 
     fn is_sorted(data: &[i64]) -> bool {
         for elem in data.windows(2) {

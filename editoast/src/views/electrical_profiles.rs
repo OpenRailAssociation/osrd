@@ -17,10 +17,10 @@ use serde::Deserialize;
 use thiserror::Error;
 use utoipa::IntoParams;
 
-use crate::views::DatabaseError;
 use models::ElectricalProfileSet;
 use models::LightElectricalProfileSet;
 use models::prelude::*;
+use server::DatabaseError;
 
 #[derive(IntoParams)]
 #[expect(unused, reason = "only used as an OpenAPI schema")]
@@ -44,7 +44,7 @@ pub(in crate::views) enum ElectricalProfilesError {
         ElectricalProfileNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -188,9 +188,9 @@ mod tests {
 
     use super::*;
     use crate::fixtures::create_electrical_profile_set;
-    use crate::views::test_app;
     use schemas::infra::ElectricalProfile;
     use schemas::infra::TrackRange;
+    use server::test_app;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn get_electrical_profile_list() {

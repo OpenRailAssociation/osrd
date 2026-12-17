@@ -4,7 +4,6 @@ use editoast_derive::ViewError;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-use crate::views::DatabaseError;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
@@ -18,6 +17,7 @@ use models::CatalogEntry;
 use models::prelude::*;
 use serde::Deserialize;
 use serde::Serialize;
+use server::DatabaseError;
 use std::sync::Arc;
 use thiserror::Error;
 
@@ -37,7 +37,7 @@ pub(in crate::views) enum CatalogEntryError {
         CatalogEntryNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -166,7 +166,7 @@ pub(in crate::views) async fn delete(
 mod tests {
     use crate::fixtures::create_catalog_entry;
     use crate::fixtures::create_catalog_entry_with_name;
-    use crate::views::test_app;
+    use server::test_app;
 
     use super::*;
     use models::catalog_entry::CatalogEntry;

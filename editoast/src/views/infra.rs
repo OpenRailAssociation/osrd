@@ -40,9 +40,7 @@ use utoipa::IntoParams;
 use utoipa::ToSchema;
 
 use super::pagination::PaginationStats;
-use crate::AppState;
 use crate::Arc;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::generated_data::InfraGeneratedData as _;
@@ -53,7 +51,6 @@ use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::params;
 use crate::views::path::operational_point_cache::OperationalPointCache;
-use crate::views::server::SPEED_LIMIT_TAGS;
 use authz::authorizers::SystemAuthorizer;
 use authz::authorizers::UserAuthorizer;
 use infra_cache::InfraCache;
@@ -63,6 +60,9 @@ use schemas::infra::OperationalPoint;
 use schemas::infra::OperationalPointPart;
 use schemas::infra::builtin_node_types_list;
 use schemas::train_schedule::OperationalPointReference;
+use server::AppState;
+use server::SPEED_LIMIT_TAGS;
+use server::authentication;
 
 #[derive(Debug, Error, ViewError)]
 #[error("Infra '{infra_id}', could not be found")]
@@ -204,8 +204,8 @@ pub(in crate::views) async fn list(
     let conn = &mut db_pool.get().await?;
     let default_settings = pagination.into_selection_settings();
     let settings = match authn {
-        crate::authentication::State::Skip => default_settings,
-        crate::authentication::State::Authenticated { user, roles } => {
+        server::authentication::State::Skip => default_settings,
+        server::authentication::State::Authenticated { user, roles } => {
             let authorizer = UserAuthorizer::new(user, roles.clone(), &openfga);
             let authorized_infras = authorizer
                 .authorize(authz::v2::infra_list(
@@ -913,13 +913,13 @@ pub mod tests {
     use crate::fixtures::create_rolling_stock_with_energy_sources;
     use crate::fixtures::create_small_infra;
     use crate::generated_data;
-    use crate::views::test_app;
-    use crate::views::test_app::TestRequestExt as _;
     use infra_cache::operation::create::apply_create_operation;
     use models::infra::DEFAULT_INFRA_VERSION;
     use models::infra_objects::get_geometry_layer_table;
     use models::infra_objects::get_table;
     use schemas::train_schedule::OperationalPointReference;
+    use server::test_app;
+    use server::test_app::TestRequestExt as _;
 
     mod post_clone {
         use super::*;

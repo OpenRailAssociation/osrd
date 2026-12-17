@@ -5,7 +5,6 @@ use futures::future::try_join_all;
 use itertools::Itertools as _;
 
 use super::OpenfgaConfig;
-use crate::views::OpenfgaConfig as ViewsOpenfgaConfig;
 
 /// Clear resources named by DbConnectionPool::for_tests, TestAppBuilder, and fga::test_client!.
 pub async fn clean_test_env(
@@ -63,7 +62,7 @@ async fn clean_databases(db_pool: &DbConnectionPool) -> anyhow::Result<()> {
 }
 
 async fn clean_stores(openfga_config: OpenfgaConfig) -> anyhow::Result<()> {
-    let config = ViewsOpenfgaConfig::from(openfga_config);
+    let config = server::OpenfgaConfig::from(openfga_config);
     let client = fga::Client::try_with_store(&config.store, config.as_settings()).await?;
 
     // Finish listing before deleting so pagination cannot skip stores as the list changes.

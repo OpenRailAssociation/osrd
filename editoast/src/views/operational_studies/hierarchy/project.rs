@@ -1,9 +1,5 @@
 use super::OperationalStudiesOrderingParam;
-use crate::AppState;
-use crate::authentication;
 use crate::views::AuthorizerError;
-use crate::views::DatabaseError;
-use crate::views::OpenFgaError;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
@@ -30,6 +26,10 @@ use models::tags::Tags;
 use serde::Deserialize;
 use serde::Serialize;
 use serde_with::rust::double_option;
+use server::AppState;
+use server::DatabaseError;
+use server::OpenFgaError;
+use server::authentication;
 use std::sync::Arc;
 use thiserror::Error;
 use utoipa::IntoParams;
@@ -51,7 +51,7 @@ pub(in crate::views) enum ProjectError {
         ProjectNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -76,7 +76,7 @@ pub(in crate::views) enum ImageError {
     #[view_error(status = BAD_REQUEST, context, path = invalid_image)]
     Invalid { error: String },
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -162,7 +162,7 @@ pub(in crate::views) enum CreateProjectError {
     #[from(authz::authorizers::Error, fga::client::Error)]
     OpenFga(#[view_error] OpenFgaError),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -222,7 +222,7 @@ pub(in crate::views) enum ListProjectError {
         AuthorizerError,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -250,8 +250,8 @@ pub(in crate::views) async fn list(
         .into_selection_settings()
         .order_by(move || ordering.as_project_ordering());
     let settings = match &authn_state {
-        crate::authentication::State::Skip => default_settings,
-        crate::authentication::State::Authenticated { user, .. } => {
+        server::authentication::State::Skip => default_settings,
+        server::authentication::State::Authenticated { user, .. } => {
             let authorized_projects = authz::v2::project_list(*user)
                 .run::<AuthorizerError, _>(&authn_state.authorizer(&openfga))
                 .await?;
@@ -307,7 +307,7 @@ pub(in crate::views) enum GetProjectError {
         AuthorizerError,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -428,7 +428,7 @@ pub(in crate::views) enum PatchProjectError {
         ImageError,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -499,15 +499,15 @@ pub mod tests {
     use super::*;
 
     use crate::fixtures::create_project;
-    use crate::views::test_app::TestApp;
-    use crate::views::test_app::TestRequestExt as _;
-    use crate::views::test_app::test_app;
     use authz::ProjectGrant;
     use authz::v2::TestClientExt as _;
     use itertools::Itertools as _;
     use pretty_assertions::assert_eq;
     use rstest::rstest;
     use serde_json::json;
+    use server::test_app;
+    use server::test_app::TestApp;
+    use server::test_app::TestRequestExt as _;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn project_post() {

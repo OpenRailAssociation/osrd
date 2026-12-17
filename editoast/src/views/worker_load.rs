@@ -17,15 +17,15 @@ use serde::Serialize;
 use thiserror::Error;
 use utoipa::ToSchema;
 
-use crate::AppState;
-use crate::authentication;
 use crate::views::AuthorizerError;
 use crate::views::CoreError;
-use crate::views::DatabaseError;
 use crate::views::infra::InfraNotFound;
 use crate::views::timetable::TimetableNotFound;
 use models::Infra;
 use models::timetable::Timetable;
+use server::AppState;
+use server::DatabaseError;
+use server::authentication;
 
 #[derive(Serialize, Deserialize, ToSchema)]
 pub(in crate::views) struct WorkerLoadForm {
@@ -62,7 +62,7 @@ pub enum WorkerLoadError {
         TimetableNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
     #[error(transparent)]
     #[from(core_client::Error)]
@@ -156,7 +156,7 @@ mod tests {
     #[case(false, WorkerStatus::NotReady)]
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn worker_load_test(#[case] loaded: bool, #[case] expected: WorkerStatus) {
-        use crate::views::test_app::test_app;
+        use server::test_app;
 
         let db_pool = DbConnectionPool::for_tests();
         let empty_infra = create_empty_infra(&mut db_pool.get_ok()).await;

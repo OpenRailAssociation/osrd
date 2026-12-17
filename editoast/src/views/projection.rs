@@ -970,13 +970,13 @@ pub fn extract_train_details<T: TrainScheduleLike>(
 mod tests {
     use super::*;
     use crate::fixtures::create_small_infra;
-    use crate::views::test_app;
     use rstest::rstest;
     use schemas::infra::Direction;
     use schemas::infra::DirectionalTrackRange;
     use schemas::primitives::Identifier;
     use schemas::train_schedule::OperationalPointPartReference;
     use schemas::train_schedule::PathItemLocation;
+    use server::test_app;
 
     #[rstest]
     #[case(1, 0)]

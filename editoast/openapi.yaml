@@ -37,7 +37,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -104,7 +106,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -158,7 +162,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -233,7 +239,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -285,7 +293,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -373,7 +383,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -438,7 +450,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -518,7 +532,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -572,7 +588,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -655,7 +673,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -741,7 +761,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -854,7 +876,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -971,7 +995,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -1017,7 +1043,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -1137,7 +1165,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -1235,7 +1265,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -1305,7 +1337,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -1357,7 +1391,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -1418,7 +1454,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -1470,7 +1508,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -1533,7 +1573,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -1589,7 +1631,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -1642,7 +1686,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -1694,7 +1740,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -1753,7 +1801,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -1808,7 +1858,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -1860,7 +1912,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -1928,7 +1982,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -1975,7 +2031,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -2046,7 +2104,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -2103,7 +2163,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -2172,7 +2234,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: The infra was not found
         '500':
@@ -2240,7 +2304,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: Invalid infra ID query parameters
         '500':
@@ -2287,7 +2353,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: The infra was not found
         '500':
@@ -2335,7 +2403,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: Infra ID not found
         '500':
@@ -2394,7 +2464,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: Infra ID not found
         '500':
@@ -2460,7 +2532,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -2515,7 +2589,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: Infra ID not found
         '500':
@@ -2588,7 +2664,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -2642,7 +2720,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -2696,7 +2776,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: Infra ID not found
         '500':
@@ -2752,7 +2834,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: Infra ID not found
         '500':
@@ -2825,7 +2909,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -2949,7 +3035,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -3008,7 +3096,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -3056,7 +3146,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: The infra was not found
         '500':
@@ -3128,7 +3220,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -3200,7 +3294,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: Infra ID invalid
         '500':
@@ -3259,7 +3355,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -3319,7 +3417,9 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.authorizer.forbidden'
-                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -3396,7 +3496,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -3456,7 +3558,9 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.authorizer.forbidden'
-                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -3517,7 +3621,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: The infra was not found
         '500':
@@ -3598,7 +3704,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -3687,7 +3795,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -3767,7 +3877,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -3824,7 +3936,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: The infra was not found
         '500':
@@ -3879,7 +3993,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -3933,7 +4049,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: The infra was not found
         '500':
@@ -3977,7 +4095,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: The infra was not found
         '500':
@@ -4038,7 +4158,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: The infra was not found
         '500':
@@ -4136,7 +4258,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -4224,7 +4348,9 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.authorizer.forbidden'
-                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -4393,7 +4519,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -4464,7 +4592,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -4514,7 +4644,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -4565,7 +4697,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -4633,7 +4767,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -4686,7 +4822,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -4747,7 +4885,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -4809,7 +4949,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -4867,7 +5009,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -4947,7 +5091,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -5000,7 +5146,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -5061,7 +5209,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -5123,7 +5273,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -5181,7 +5333,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -5278,7 +5432,9 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.authorizer.forbidden'
-                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -5339,7 +5495,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -5404,7 +5562,9 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.authorizer.forbidden'
-                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -5459,7 +5619,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -5529,7 +5691,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -5600,7 +5764,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -5650,7 +5816,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -5696,7 +5864,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -5747,7 +5917,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -5803,7 +5975,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -5855,7 +6029,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: The requested rolling stock was not found
         '409':
@@ -5911,7 +6087,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: The requested rolling stock was not found
         '500':
@@ -5960,7 +6138,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -6013,7 +6193,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: The requested rolling stock was not found
         '500':
@@ -6061,7 +6243,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -6115,7 +6299,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -6210,7 +6396,9 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.authorizer.forbidden'
-                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -6269,7 +6457,9 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.authorizer.forbidden'
-                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -6335,7 +6525,9 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.authorizer.forbidden'
-                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -6394,7 +6586,9 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.authorizer.forbidden'
-                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -6465,7 +6659,9 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.authorizer.forbidden'
-                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -6529,7 +6725,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -6608,7 +6806,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -6724,7 +6924,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -6778,7 +6980,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -6823,7 +7027,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -6933,7 +7139,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -6988,7 +7196,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -7047,7 +7257,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -7098,7 +7310,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -7150,7 +7364,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -7224,7 +7440,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -7275,7 +7493,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -7349,7 +7569,9 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.stdcm_request.forbidden'
-                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -7412,7 +7634,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -7463,7 +7687,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -7560,7 +7786,9 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.authorizer.forbidden'
-                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -7617,7 +7845,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -7676,7 +7906,9 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.authorizer.forbidden'
-                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -7732,7 +7964,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -7801,7 +8035,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -7868,7 +8104,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -7930,7 +8168,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -7979,7 +8219,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -8078,7 +8320,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -8164,7 +8408,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -8213,7 +8459,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -8264,7 +8512,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: Timetable not found
         '500':
@@ -8307,7 +8557,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: Timetable not found
         '500':
@@ -8360,7 +8612,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -8430,7 +8684,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -8497,7 +8753,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -8586,7 +8844,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -8676,7 +8936,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -8754,7 +9016,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -8949,7 +9213,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -9033,7 +9299,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -9115,7 +9383,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -9216,7 +9486,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -9282,7 +9554,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -9360,7 +9634,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: Timetable not found
         '500':
@@ -9418,7 +9694,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -9476,7 +9754,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: Timetable or train schedule not found
         '500':
@@ -9542,7 +9822,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -9601,7 +9883,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -9655,7 +9939,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -9716,7 +10002,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -9780,7 +10068,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -9866,7 +10156,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -9931,7 +10223,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -10008,7 +10302,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -10060,7 +10356,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -10127,7 +10425,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -10189,7 +10489,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -10266,7 +10568,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -10321,7 +10625,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -10385,7 +10691,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -10445,7 +10753,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -10513,7 +10823,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -10663,7 +10975,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -10738,7 +11052,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -10898,7 +11214,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -10950,7 +11268,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -11008,7 +11328,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -11078,7 +11400,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -11158,7 +11482,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: Infrastructure or Train schedule not found
         '500':
@@ -11223,7 +11549,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -11264,7 +11592,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -11330,7 +11660,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -11376,7 +11708,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -11435,7 +11769,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -11512,7 +11848,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: Work schedule group not found
         '500':
@@ -11568,7 +11906,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: Work schedule group not found
         '500':
@@ -11610,7 +11950,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: The work schedule group does not exist
         '500':
@@ -11698,7 +12040,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -11763,7 +12107,9 @@ paths:
               schema:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.authorizer.forbidden'
-                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden'
+                  - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
@@ -22913,6 +23259,30 @@ components:
           type: string
           enum:
           - editoast:macro_note:not_found
+    editoast.middleware.forbidden:
+      type: object
+      title: EditoastMiddlewareForbidden
+      description: forbidden
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastMiddlewareForbiddenContext
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 403
+        type:
+          type: string
+          enum:
+          - editoast:middleware:forbidden
     editoast.middleware.forbidden_impersonation:
       type: object
       title: EditoastMiddlewareForbiddenImpersonation

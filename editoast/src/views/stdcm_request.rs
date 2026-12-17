@@ -26,9 +26,9 @@ use tracing::Instrument as _;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-use crate::AppState;
-use crate::views::DatabaseError;
-use crate::views::OpenFgaError;
+use server::AppState;
+use server::DatabaseError;
+use server::OpenFgaError;
 
 #[derive(Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
@@ -86,7 +86,7 @@ pub(in crate::views) enum StdcmRequestError {
     #[view_error(status = FORBIDDEN)]
     Forbidden,
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
     #[error(transparent)]
     Authorizer(
@@ -132,7 +132,7 @@ pub(in crate::views) async fn list(
     }): State<AppState>,
     Query(list_stdcm_request_query_params): Query<ListStdcmRequestQueryParams>,
     Query(pagination_params): Query<PaginationQueryParams>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
 ) -> Result<Json<ListStdcmRequestResponse>, StdcmRequestError> {
     let mut settings = SelectionSettings::new();
 
@@ -183,7 +183,7 @@ pub(in crate::views) enum StdcmRequestPostError {
     NotUser,
 
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -229,7 +229,7 @@ pub(in crate::views) async fn post(
     State(AppState {
         db_pool, s3_client, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Json(stdcm_request_create_form): Json<StdcmRequestForm>,
 ) -> Result<impl IntoResponse, StdcmRequestPostError> {
     match authn_state.user() {
@@ -261,7 +261,7 @@ pub(in crate::views) enum StdcmRequestDeleteError {
     #[view_error(status = NOT_FOUND, context)]
     NotFound { id: i64 },
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -300,13 +300,13 @@ pub mod tests {
     use crate::views::stdcm_request::Links;
     use crate::views::stdcm_request::ListStdcmRequestResponse;
     use crate::views::stdcm_request::StdcmRequestForm;
-    use crate::views::test_app::TestRequestExt as _;
-    use crate::views::test_app::test_app;
     use authz::Role;
     use axum::http::StatusCode;
     use database::DbConnection;
     use models::prelude::Changeset;
     use models::prelude::Create as _;
+    use server::test_app;
+    use server::test_app::TestRequestExt as _;
 
     async fn request_fixture(conn: &mut DbConnection, rmi_id: &str, user_id: i64) -> StdcmRequest {
         Changeset::<StdcmRequest>::default()

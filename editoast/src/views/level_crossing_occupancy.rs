@@ -1,5 +1,3 @@
-use crate::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
@@ -18,6 +16,8 @@ use models::LevelCrossingModel;
 use models::Timetable;
 use models::TrainSchedule;
 use models::train_schedule::OccurrenceId;
+use server::AppState;
+use server::authentication;
 
 use axum::Extension;
 use axum::extract::Json;
@@ -380,9 +380,9 @@ mod tests {
     use crate::fixtures::create_fast_rolling_stock;
     use crate::fixtures::create_small_infra;
     use crate::fixtures::create_timetable_with_train_schedule_set;
-    use crate::views::test_app::TestApp;
-    use crate::views::test_app::TestRequestExt as _;
-    use crate::views::test_app::test_app;
+    use server::test_app;
+    use server::test_app::TestApp;
+    use server::test_app::TestRequestExt as _;
 
     use authz::InfraGrant;
     use authz::Role;

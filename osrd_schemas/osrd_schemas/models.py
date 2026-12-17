@@ -4071,6 +4071,19 @@ class EditoastMacroNoteNotFound(BaseModel):
     type: Literal["editoast:macro_note:not_found"] = "editoast:macro_note:not_found"
 
 
+class EditoastMiddlewareForbidden(BaseModel):
+    """
+    forbidden
+    """
+
+    context: Annotated[
+        dict[str, Any], Field(title="EditoastMiddlewareForbiddenContext")
+    ]
+    message: StrictStr
+    status: Literal[403] = 403
+    type: Literal["editoast:middleware:forbidden"] = "editoast:middleware:forbidden"
+
+
 class EditoastMiddlewareForbiddenImpersonation(BaseModel):
     """
     user must be an admin to impersonate

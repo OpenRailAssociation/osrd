@@ -13,14 +13,14 @@ use thiserror::Error;
 
 use super::InfraApiError;
 use super::InfraIdParam;
-use crate::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use models::Infra;
 use models::infra::ObjectQueryable;
 use models::prelude::*;
+use server::AppState;
+use server::authentication;
 
 #[derive(Debug, Error, EditoastError)]
 #[editoast_error(base_id = "infra:objects")]
@@ -163,12 +163,12 @@ mod tests {
 
     use crate::fixtures::create_empty_infra;
     use crate::views::infra::objects::ObjectQueryable;
-    use crate::views::test_app;
-    use crate::views::test_app::TestRequestExt as _;
     use infra_cache::operation::create::apply_create_operation;
     use schemas::infra::Switch;
     use schemas::infra::SwitchType;
     use schemas::primitives::OSRDIdentified as _;
+    use server::test_app;
+    use server::test_app::TestRequestExt as _;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn get_objects_unknown_ids() {

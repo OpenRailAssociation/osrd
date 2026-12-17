@@ -3357,6 +3357,12 @@ export type EditoastMiddlewareUnauthenticated = {
   status: 401;
   type: "editoast:middleware:unauthenticated";
 };
+export type EditoastMiddlewareForbidden = {
+  context: object;
+  message: string;
+  status: 403;
+  type: "editoast:middleware:forbidden";
+};
 export type EditoastMiddlewareForbiddenImpersonation = {
   context: object;
   message: string;

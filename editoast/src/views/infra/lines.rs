@@ -9,8 +9,6 @@ use schemas::infra::TrackSection;
 use schemas::primitives::BoundingBox;
 use thiserror::Error;
 
-use crate::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
@@ -19,6 +17,8 @@ use crate::views::infra::InfraIdParam;
 use models::Infra;
 use models::TrackSectionModel;
 use models::prelude::*;
+use server::AppState;
+use server::authentication;
 
 #[derive(Debug, Error, EditoastError)]
 #[editoast_error(base_id = "infra:lines")]
@@ -95,12 +95,12 @@ mod tests {
     use std::str::FromStr as _;
 
     use crate::fixtures::create_empty_infra;
-    use crate::views::test_app;
-    use crate::views::test_app::TestRequestExt as _;
     use infra_cache::operation::create::apply_create_operation;
     use schemas::infra::TrackSection;
     use schemas::infra::TrackSectionExtensions;
     use schemas::primitives::BoundingBox;
+    use server::test_app;
+    use server::test_app::TestRequestExt as _;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn returns_correct_bbox_for_existing_line_code() {

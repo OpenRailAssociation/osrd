@@ -1,6 +1,5 @@
 use std::sync::Arc;
 
-use crate::views::DatabaseError;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
@@ -17,6 +16,7 @@ use models::TowedRollingStock;
 use models::prelude::*;
 use serde::Deserialize;
 use serde::Serialize;
+use server::DatabaseError;
 use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
@@ -39,7 +39,7 @@ pub(in crate::views) enum TowedRollingStocksError {
         IdNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -157,7 +157,7 @@ pub(in crate::views) enum PutTowedRollingStocksError {
         IdNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -257,9 +257,9 @@ pub(in crate::views) async fn patch_by_id_locked(
 #[cfg(test)]
 mod tests {
     use super::TowedRollingStockCountList;
-    use crate::views::test_app;
-    use crate::views::test_app::TestApp;
     use models::TowedRollingStock;
+    use server::test_app;
+    use server::test_app::TestApp;
     use unit_system::units;
 
     use serde_json::json;

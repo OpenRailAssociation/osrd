@@ -1,23 +1,24 @@
 use std::collections::VecDeque;
 
 use axum::Extension;
-use axum::response::IntoResponse as _;
 
-use crate::views::AuthorizationError;
+use super::middlewares::MiddlewareError;
 
-pub(in crate::views) struct RouteDocumentation {
-    pub(in crate::views) http_methods: Vec<utoipa::openapi::path::HttpMethod>,
-    pub(in crate::views) operation: utoipa::openapi::path::Operation,
-    pub(in crate::views) tags: Vec<&'static str>,
-    pub(in crate::views) schemas: Vec<(
+#[doc(hidden)]
+pub struct RouteDocumentation {
+    pub http_methods: Vec<utoipa::openapi::path::HttpMethod>,
+    pub operation: utoipa::openapi::path::Operation,
+    pub tags: Vec<&'static str>,
+    pub schemas: Vec<(
         String,
         utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>,
     )>,
 }
 
-pub(in crate::views) struct RouteMetadata {
-    pub(in crate::views) documentation: fn() -> RouteDocumentation,
-    pub(in crate::views) required_role: Option<authz::Role>,
+#[doc(hidden)]
+pub struct RouteMetadata {
+    pub documentation: fn() -> RouteDocumentation,
+    pub required_role: Option<authz::Role>,
 }
 
 // fn(function_type_name) -> utoipa::Path::path_item
@@ -26,18 +27,20 @@ pub(in crate::views) struct RouteMetadata {
 // constness is unstable. So O(n^2) here we go...
 //
 // If this takes too long, we can always optimize it later (structure, search algorithm, featuring utoipa).
-pub(in crate::views) type OpenApiRouteSliceItem = fn(&str) -> Option<RouteMetadata>;
+#[doc(hidden)]
+pub type OpenApiRouteSliceItem = fn(&str) -> Option<RouteMetadata>;
 
+#[doc(hidden)]
 #[linkme::distributed_slice]
-pub(in crate::views) static OPENAPI_ROUTES: [OpenApiRouteSliceItem];
+pub static OPENAPI_ROUTES: [OpenApiRouteSliceItem];
 
 #[derive(Default)]
-pub(in crate::views) struct DocumentedRouter {
-    pub(in crate::views) router: axum::Router<super::AppState>,
-    pub(in crate::views) path_trees: Vec<PathTree>,
+pub struct DocumentedRouter {
+    pub(crate) router: axum::Router<super::AppState>,
+    pub(crate) path_trees: Vec<PathTree>,
 }
 
-pub(in crate::views) enum PathTree {
+pub(crate) enum PathTree {
     Leaf {
         path_segment: &'static str,
         path_item: fn() -> RouteDocumentation,
@@ -48,17 +51,17 @@ pub(in crate::views) enum PathTree {
     },
 }
 
-pub(in crate::views) struct FlattenedPath {
-    pub(in crate::views) path_segments: VecDeque<&'static str>,
-    pub(in crate::views) path_item: utoipa::openapi::path::PathItem,
-    pub(in crate::views) schemas: Vec<(
+pub(crate) struct FlattenedPath {
+    pub(crate) path_segments: VecDeque<&'static str>,
+    pub(crate) path_item: utoipa::openapi::path::PathItem,
+    pub(crate) schemas: Vec<(
         String,
         utoipa::openapi::RefOr<utoipa::openapi::schema::Schema>,
     )>,
 }
 
 impl PathTree {
-    pub(in crate::views) fn flatten(self) -> Vec<FlattenedPath> {
+    pub(crate) fn flatten(self) -> Vec<FlattenedPath> {
         match self {
             PathTree::Leaf {
                 path_segment,
@@ -101,12 +104,12 @@ impl PathTree {
 }
 
 impl DocumentedRouter {
-    pub(in crate::views) fn root(f: impl FnOnce(Self) -> Self) -> Self {
+    pub fn root(f: impl FnOnce(Self) -> Self) -> Self {
         f(Self::default())
     }
 
     #[track_caller] // panic at the right line of the builder to find the faulty route easily
-    pub(in crate::views) fn route(
+    pub fn route(
         mut self,
         path: &'static str,
         (type_name, method_router, expected_method): (
@@ -151,11 +154,7 @@ impl DocumentedRouter {
         }
     }
 
-    pub(in crate::views) fn nests(
-        mut self,
-        path: &'static str,
-        f: impl FnOnce(Self) -> Self,
-    ) -> Self {
+    pub fn nests(mut self, path: &'static str, f: impl FnOnce(Self) -> Self) -> Self {
         let Self { router, path_trees } = f(Self::default());
         self.path_trees.push(PathTree::Branch {
             path_segment: path,
@@ -168,35 +167,41 @@ impl DocumentedRouter {
     }
 }
 
+impl From<DocumentedRouter> for axum::Router<super::AppState> {
+    fn from(doc_router: DocumentedRouter) -> Self {
+        doc_router.router
+    }
+}
+
 #[tracing::instrument(name = "role verification", skip_all, fields(?required_role, decision = tracing::field::Empty))]
 async fn verify_role(
     required_role: authz::Role,
     authn_state: crate::authentication::State,
     req: axum::extract::Request,
     next: axum::middleware::Next,
-) -> axum::response::Response {
+) -> Result<axum::response::Response, MiddlewareError> {
     use crate::authentication::State;
     match authn_state {
         State::Skip => {
             tracing::Span::current().record("decision", "skip");
-            next.run(req).await
+            Ok(next.run(req).await)
         }
         State::Authenticated { roles, .. } if roles.contains(&required_role) => {
             tracing::Span::current().record("decision", "allow");
-            next.run(req).await
+            Ok(next.run(req).await)
         }
         State::Authenticated { roles, .. } if roles.contains(&authz::Role::Admin) => {
             tracing::Span::current().record("decision", "admin");
-            next.run(req).await
+            Ok(next.run(req).await)
         }
         State::Authenticated { .. } => {
             tracing::Span::current().record("decision", "deny");
-            #[expect(deprecated, reason = "ViewError migration is ongoing")]
-            crate::error::InternalError::from(AuthorizationError::Forbidden).into_response()
+            Err(MiddlewareError::Forbidden)
         }
     }
 }
 
+#[macro_export]
 macro_rules! get {
     ($f:path) => {
         (
@@ -207,6 +212,7 @@ macro_rules! get {
     };
 }
 
+#[macro_export]
 macro_rules! post {
     ($f:path) => {
         (
@@ -217,6 +223,7 @@ macro_rules! post {
     };
 }
 
+#[macro_export]
 macro_rules! delete {
     ($f:path) => {
         (
@@ -227,6 +234,7 @@ macro_rules! delete {
     };
 }
 
+#[macro_export]
 macro_rules! put {
     ($f:path) => {
         (
@@ -237,6 +245,7 @@ macro_rules! put {
     };
 }
 
+#[macro_export]
 macro_rules! patch {
     ($f:path) => {
         (
@@ -247,8 +256,8 @@ macro_rules! patch {
     };
 }
 
-pub(in crate::views) use delete;
-pub(in crate::views) use get;
-pub(in crate::views) use patch;
-pub(in crate::views) use post;
-pub(in crate::views) use put;
+pub use delete;
+pub use get;
+pub use patch;
+pub use post;
+pub use put;

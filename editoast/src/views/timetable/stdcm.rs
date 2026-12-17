@@ -1,8 +1,6 @@
 pub(crate) mod metadata;
 pub(crate) mod request;
 
-use crate::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
@@ -72,6 +70,8 @@ use schemas::train_schedule::ScheduleItem;
 use schemas::train_schedule::TrainOccurrence;
 use serde::Deserialize;
 use serde::Serialize;
+use server::AppState;
+use server::authentication;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -858,13 +858,13 @@ mod tests {
     use crate::fixtures::create_work_schedules_fixture_set;
     use crate::views::path::pathfinding::PathfindingItem;
     use crate::views::path::pathfinding::PathfindingResult;
-    use crate::views::test_app::TestRequestExt as _;
-    use crate::views::test_app::TestResponseExt as _;
-    use crate::views::test_app::test_app;
     use crate::views::timetable::stdcm::Request;
     use crate::views::timetable::stdcm::request::ConsistSchedule;
     use crate::views::timetable::stdcm::request::StdcmPathfindingItem;
     use crate::views::timetable::stdcm::request::StepTimingData;
+    use server::test_app;
+    use server::test_app::TestRequestExt as _;
+    use server::test_app::TestResponseExt as _;
 
     use super::*;
 

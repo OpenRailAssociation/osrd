@@ -13,8 +13,6 @@ use serde::Deserialize;
 use serde::Serialize;
 use thiserror::Error;
 
-use crate::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::generated_data::InfraErrorLevel;
@@ -27,6 +25,8 @@ use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
 use models::Infra;
 use models::prelude::*;
+use server::AppState;
+use server::authentication;
 
 use super::InfraApiError;
 
@@ -136,9 +136,9 @@ pub(in crate::views) async fn query_errors(
 mod tests {
 
     use crate::fixtures::create_empty_infra;
-    use crate::views::test_app;
-    use crate::views::test_app::TestRequestExt as _;
     use authz::InfraGrant;
+    use server::test_app;
+    use server::test_app::TestRequestExt as _;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn list_errors_get() {

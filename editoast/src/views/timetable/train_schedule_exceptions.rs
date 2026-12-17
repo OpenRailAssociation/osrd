@@ -22,8 +22,8 @@ use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-use crate::views::DatabaseError;
 use crate::views::timetable::TimetableNotFound;
+use server::DatabaseError;
 
 #[derive(Debug, Error, ViewError, From)]
 pub(in crate::views) enum TrainScheduleExceptionError {
@@ -187,7 +187,7 @@ pub(in crate::views) enum DeleteTrainScheduleExceptionError {
     #[view_error(status = NOT_FOUND)]
     BatchNotFound { count: usize },
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -308,8 +308,8 @@ mod tests {
 
     use crate::fixtures::create_timetable_with_simple_paced_train;
     use crate::fixtures::create_train_schedule_exception;
-    use crate::views::test_app;
     use crate::views::timetable::train_schedule_exceptions::TrainScheduleExceptionForm;
+    use server::test_app;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn train_schedule_exception_created_post() {

@@ -22,18 +22,18 @@ use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-use crate::AppState;
-use crate::authentication;
 use crate::map::get_cache_tile_key;
 use crate::map::get_view_cache_prefix;
 use crate::views::AuthorizerError;
-use crate::views::DatabaseError;
 use crate::views::ValkeyError;
 use models::map::ALLOWED_VIEWS;
 use models::map::GeoJsonAndData;
 use models::map::MAP_LAYER_NAMES;
 use models::map::MAP_LAYERS;
 use models::map::create_and_fill_mvt_tile;
+use server::AppState;
+use server::DatabaseError;
+use server::authentication;
 
 #[derive(Debug, Error, ViewError)]
 #[view_error(path = "layers")]
@@ -85,7 +85,7 @@ pub(in crate::views) enum LayersError {
     #[from(cache::RedisError, deadpool_redis::PoolError)]
     Valkey(#[view_error] ValkeyError),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -274,7 +274,7 @@ mod tests {
     use url::Url;
 
     use super::ViewMetadata;
-    use crate::views::test_app;
+    use server::test_app;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn layer_error_view_not_found() {

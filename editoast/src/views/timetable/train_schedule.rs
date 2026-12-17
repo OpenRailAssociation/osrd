@@ -58,8 +58,6 @@ use unit_system::units::millisecond;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-use super::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::EditoastError as _;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
@@ -98,6 +96,8 @@ use models::Timetable;
 use models::rolling_stock::RollingStock;
 use models::train_schedule::OccurrenceId;
 use models::train_schedule::TrainScheduleChangeset;
+use server::AppState;
+use server::authentication;
 
 #[derive(Debug, Error, EditoastError, derive_more::From)]
 #[editoast_error(base_id = "train_schedule")]
@@ -1644,11 +1644,11 @@ pub(in crate::views) async fn occupancy_blocks(
 
     // Filter out unauthorized rolling stocks:
     let authorized_rolling_stocks: HashSet<String> = match &authn_state {
-        crate::authentication::State::Skip => {
+        server::authentication::State::Skip => {
             // The services should not be calling this endpoint
             Err(AuthorizationError::Unauthenticated)?
         }
-        crate::authentication::State::Authenticated { user, .. } => {
+        server::authentication::State::Authenticated { user, .. } => {
             let system_authorizer = SystemAuthorizer::new_infallible(&openfga);
             let protected_authorized_rs = rolling_stocks.into_iter().map(|rolling_stock| {
                 authz::v2::rolling_stock_privileges(*user, authz::RollingStock(rolling_stock.id))
@@ -2339,9 +2339,9 @@ mod tests {
     use crate::fixtures::simple_sub_category;
     use crate::views::path::pathfinding::PathfindingFailure;
     use crate::views::path::pathfinding::PathfindingResult;
-    use crate::views::test_app;
-    use crate::views::test_app::TestApp;
-    use crate::views::test_app::TestRequestExt as _;
+    use server::test_app;
+    use server::test_app::TestApp;
+    use server::test_app::TestRequestExt as _;
 
     use crate::views::tests::mocked_core_pathfinding_sim_and_proj;
     use crate::views::timetable::simulation;

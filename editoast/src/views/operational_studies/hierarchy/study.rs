@@ -21,10 +21,7 @@ use utoipa::IntoParams;
 use utoipa::ToSchema;
 
 use super::OperationalStudiesOrderingParam;
-use crate::AppState;
-use crate::authentication;
 use crate::views::AuthorizerError;
-use crate::views::DatabaseError;
 use crate::views::operational_studies::hierarchy::project::ProjectError;
 use crate::views::operational_studies::hierarchy::project::ProjectNotFound;
 use crate::views::pagination::PaginatedList as _;
@@ -36,6 +33,9 @@ use models::prelude::*;
 use models::project::Project;
 use models::study::Study;
 use models::tags::Tags;
+use server::AppState;
+use server::DatabaseError;
+use server::authentication;
 
 #[derive(Debug, Error, ViewError)]
 #[error("Study '{study_id}', could not be found")]
@@ -53,8 +53,12 @@ pub(in crate::views) enum StudyError {
         StudyNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
 }
 
 impl From<models::study::Error> for StudyError {
@@ -210,7 +214,7 @@ pub(in crate::views) enum DeleteStudyError {
         StudyNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -274,8 +278,12 @@ pub(in crate::views) enum GetStudyError {
         AuthorizerError,
     ),
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
 }
 
 /// Return a specific study
@@ -472,8 +480,12 @@ pub(in crate::views) enum ListStudyError {
         AuthorizerError,
     ),
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
 }
 
 /// Return a list of studies
@@ -540,9 +552,9 @@ pub mod tests {
     use super::*;
     use crate::fixtures::create_project;
     use crate::fixtures::create_study;
-    use crate::views::test_app;
-    use crate::views::test_app::TestApp;
-    use crate::views::test_app::TestRequestExt as _;
+    use server::test_app;
+    use server::test_app::TestApp;
+    use server::test_app::TestRequestExt as _;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn study_post() {

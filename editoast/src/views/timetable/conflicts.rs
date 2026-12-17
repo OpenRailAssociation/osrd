@@ -25,8 +25,6 @@ use unit_system::quantities::Offset;
 use unit_system::units::millisecond;
 use utoipa::ToSchema;
 
-use crate::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
@@ -51,6 +49,8 @@ use models::timetable::Timetable;
 use models::train_schedule::OccurrenceId;
 use schemas::TrainOccurrence;
 use schemas::train_schedule::TrainScheduleLike as _;
+use server::AppState;
+use server::authentication;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize, ToSchema)]
@@ -812,10 +812,10 @@ mod tests {
     use crate::fixtures::create_train_schedule_exception;
     use crate::fixtures::simple_paced_train_base;
     use crate::fixtures::simple_paced_train_changeset;
-    use crate::views::test_app::TestRequestExt as _;
-    use crate::views::test_app::test_app;
     use crate::views::timetable::simulation::Response;
     use crate::views::timetable::simulation::SimulationResponseSuccess;
+    use server::test_app;
+    use server::test_app::TestRequestExt as _;
 
     use super::*;
     use crate::views::path::pathfinding::PathfindingResult;

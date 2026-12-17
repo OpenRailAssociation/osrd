@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::State;
 use common::Version;
 
-use crate::AppState;
+use server::AppState;
 
 #[editoast_derive::route]
 #[utoipa::path(
@@ -21,7 +21,7 @@ pub(in crate::views) async fn version(
 
 #[cfg(test)]
 mod tests {
-    use crate::views::test_app;
+    use server::test_app;
     use std::collections::HashMap;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]

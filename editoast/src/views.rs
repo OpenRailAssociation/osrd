@@ -1,12 +1,11 @@
 mod authz;
 mod catalog_entry;
 pub mod electrical_profiles;
-mod error;
-mod feature_flags;
 mod files;
 pub mod health;
 pub mod infra;
 mod layers;
+pub(crate) mod legacy_error_schemas;
 mod level_crossing_occupancy;
 pub mod operational_studies;
 pub mod pagination;
@@ -18,7 +17,6 @@ pub mod round_trips;
 pub mod search;
 pub mod search_journey_environment;
 mod search_journeys;
-mod server;
 mod signaling_systems;
 pub mod stdcm_debug;
 pub mod stdcm_request;
@@ -31,13 +29,6 @@ mod version;
 pub mod work_schedules;
 mod worker_load;
 
-use editoast_derive::ViewError;
-use feature_flags::FeatureFlag;
-pub use server::*;
-
-#[cfg(test)]
-mod test_app;
-
 use ::core::str;
 use std::convert::Infallible;
 
@@ -46,14 +37,11 @@ use axum::http::StatusCode;
 use axum::http::header;
 use axum::http::request::Parts;
 use editoast_derive::EditoastError;
+use editoast_derive::ViewError;
+use server::OpenFgaError;
 use thiserror::Error;
 
-pub use server::OpenApiRoot;
-
-#[cfg(test)]
-use test_app::test_app;
-
-fn service_router() -> server::router::DocumentedRouter {
+pub fn service_router() -> server::router::DocumentedRouter {
     use server::router::delete;
     use server::router::get;
     use server::router::patch;
@@ -533,42 +521,10 @@ where
     }
 }
 
-#[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
-enum DatabaseError {
-    #[error("database error: {0}")]
-    #[from(database::DatabaseError, models::Error)]
-    #[view_error(status = INTERNAL_SERVER_ERROR)]
-    Internal(models::Error),
-    #[error("database unavailable: {0}")]
-    #[view_error(status = SERVICE_UNAVAILABLE)]
-    Unavailable(#[from] database::DatabasePoolError),
-}
-
 #[derive(Debug, thiserror::Error, ViewError)]
 #[error("Core error: {0}")]
 #[view_error(status = INTERNAL_SERVER_ERROR)]
 struct CoreError(#[from] core_client::Error);
-
-#[derive(Debug, thiserror::Error, ViewError)]
-#[error("openfga error: {0}")]
-#[view_error(status = INTERNAL_SERVER_ERROR, path = openfga)] // prevents snake case underscore
-struct OpenFgaError(#[from] ::authz::authorizers::Error);
-
-impl From<::authz::v2::OpenFgaError> for OpenFgaError {
-    fn from(error: ::authz::v2::OpenFgaError) -> Self {
-        Self(error.into())
-    }
-}
-
-/// Convert an Infallible error into an OpenFgaError.
-/// Useful since the SystemAuthorizer uses Infallible as
-/// its rejection type, and using run() forces to handle
-/// the rejection type.
-impl From<std::convert::Infallible> for OpenFgaError {
-    fn from(_: std::convert::Infallible) -> Self {
-        unreachable!()
-    }
-}
 
 #[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
 enum AuthorizerError {

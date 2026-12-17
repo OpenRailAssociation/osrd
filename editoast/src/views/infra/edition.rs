@@ -29,8 +29,6 @@ use thiserror::Error;
 use tracing::info;
 use uuid::Uuid;
 
-use crate::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::generated_data;
@@ -48,6 +46,8 @@ use infra_cache::operation::UpdateOperation;
 use models::Infra;
 use models::prelude::*;
 use schemas::infra::InfraObject;
+use server::AppState;
+use server::authentication;
 
 /// Edit the content of an infrastructure
 ///
@@ -979,10 +979,10 @@ pub mod tests {
     use crate::generated_data::infra_error::InfraError;
     use crate::generated_data::infra_error::InfraErrorType;
     use crate::views::infra::errors::query_errors;
-    use crate::views::test_app;
-    use crate::views::test_app::TestApp;
-    use crate::views::test_app::TestRequestExt as _;
     use models::infra::ObjectQueryable;
+    use server::test_app;
+    use server::test_app::TestApp;
+    use server::test_app::TestRequestExt as _;
 
     async fn setup_split_track_test() -> (TestApp, Infra, User) {
         let app = test_app!().build();

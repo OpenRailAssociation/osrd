@@ -9,7 +9,7 @@ struct Unit;
 // Macro expansion
 // -----------------------------------------------------------------------------
 
-impl crate::views::error::ViewError for Unit {
+impl ::server::error::ViewError for Unit {
     fn label(&self) -> &'static str {
         match self {
             Self => "unit",
@@ -25,9 +25,9 @@ impl crate::views::error::ViewError for Unit {
             Self => std::collections::HashMap::from([]),
         }
     }
-    fn responses() -> Vec<crate::views::error::OpenApiResponse> {
+    fn responses() -> Vec<::server::error::OpenApiResponse> {
         let responses = Vec::from([
-            crate::views::error::OpenApiResponse {
+            ::server::error::OpenApiResponse {
                 label: "unit",
                 message_template: None,
                 status: axum::http::StatusCode::INTERNAL_SERVER_ERROR,
@@ -42,11 +42,11 @@ impl utoipa::IntoResponses for Unit {
         String,
         utoipa::openapi::RefOr<utoipa::openapi::response::Response>,
     > {
-        <Self as crate::views::error::ViewError>::utoipa_responses().into()
+        <Self as ::server::error::ViewError>::utoipa_responses().into()
     }
 }
 impl axum::response::IntoResponse for Unit {
     fn into_response(self) -> axum::response::Response {
-        <Self as crate::views::error::ViewError>::into_response(self)
+        <Self as ::server::error::ViewError>::into_response(self)
     }
 }

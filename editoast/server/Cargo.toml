@@ -1,0 +1,74 @@
+[package]
+name = "server"
+license.workspace = true
+version.workspace = true
+edition.workspace = true
+
+[features]
+test_app = [
+  "database/testing",
+  "dep:axum-test",
+  "dep:common",
+  "dep:fga_migrations",
+  "dep:futures",
+  "dep:opentelemetry_sdk",
+  "dep:pretty_assertions",
+  "dep:tracing-subscriber",
+  "fga/test_utilities",
+]
+
+[dependencies]
+anyhow.workspace = true
+authz.workspace = true
+axum.workspace = true
+axum-test = { workspace = true, optional = true }
+axum-tracing-opentelemetry.workspace = true
+cache.workspace = true
+common = { workspace = true, optional = true }
+core_client.workspace = true
+dashmap.workspace = true
+database.workspace = true
+derive_more.workspace = true
+editoast_derive.workspace = true
+fga.workspace = true
+fga_migrations = { workspace = true, optional = true }
+futures = { workspace = true, optional = true }
+heck.workspace = true
+infra_cache.workspace = true
+itertools.workspace = true
+json-patch.workspace = true
+linkme.workspace = true
+models.workspace = true
+object_store.workspace = true
+opentelemetry_sdk = { workspace = true, optional = true }
+pretty_assertions = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+similar_trains.workspace = true
+strum.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tower.workspace = true
+tower-http = { workspace = true, features = [
+  "compression-full",
+  "cors",
+  "decompression-full",
+  "limit",
+  "normalize-path",
+  "trace",
+] }
+tracing.workspace = true
+tracing-subscriber = { workspace = true, optional = true }
+url.workspace = true
+utoipa.workspace = true
+
+[build-dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+server = { path = ".", features = ["test_app"] }
+
+[lints]
+workspace = true

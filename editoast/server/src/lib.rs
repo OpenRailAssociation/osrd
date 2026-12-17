@@ -1,7 +1,17 @@
-pub mod middlewares;
+#![recursion_limit = "250"]
+
+extern crate self as server;
+
+pub mod authentication;
+pub mod error;
+mod feature_flags;
+mod middlewares;
 mod openapi;
 pub mod router;
+#[cfg(feature = "test_app")]
+pub mod test_app;
 
+pub use feature_flags::FeatureFlag;
 pub use openapi::OpenApiRoot;
 
 use std::env;
@@ -19,6 +29,7 @@ use core_client::SharedCoreClient;
 use core_client::mq_client;
 use dashmap::DashMap;
 use database::DbConnectionPool;
+use editoast_derive::ViewError;
 use fga::client::Limits;
 use object_store::aws::AmazonS3;
 use object_store::aws::AmazonS3Builder;
@@ -38,16 +49,48 @@ use tracing::info;
 use tracing::warn;
 use url::Url;
 
-use crate::views::service_router;
 use infra_cache::InfraCache;
+use router::DocumentedRouter;
 
 // Defines
 //
-//      pub(crate) const SPEED_LIMIT_TAGS: [&str; N] = {...};
+//      pub const SPEED_LIMIT_TAGS: [&str; N] = {...};
 //
 // The code is produced by a build script (cf. build.rs) that reads a static file
 // shared between services.
 include!(concat!(env!("OUT_DIR"), "/speed_limit_tags.rs"));
+
+#[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
+pub enum DatabaseError {
+    #[error("database error: {0}")]
+    #[from(database::DatabaseError, models::Error)]
+    #[view_error(status = INTERNAL_SERVER_ERROR)]
+    Internal(models::Error),
+    #[error("database unavailable: {0}")]
+    #[view_error(status = SERVICE_UNAVAILABLE)]
+    Unavailable(#[from] database::DatabasePoolError),
+}
+
+#[derive(Debug, thiserror::Error, ViewError)]
+#[error("openfga error: {0}")]
+#[view_error(status = INTERNAL_SERVER_ERROR, path = openfga)] // prevents snake case underscore
+pub struct OpenFgaError(#[from] ::authz::authorizers::Error);
+
+impl From<::authz::v2::OpenFgaError> for OpenFgaError {
+    fn from(error: ::authz::v2::OpenFgaError) -> Self {
+        Self(error.into())
+    }
+}
+
+/// Convert an Infallible error into an OpenFgaError.
+/// Useful since the SystemAuthorizer uses Infallible as
+/// its rejection type, and using run() forces to handle
+/// the rejection type.
+impl From<std::convert::Infallible> for OpenFgaError {
+    fn from(_: std::convert::Infallible) -> Self {
+        unreachable!()
+    }
+}
 
 #[derive(Clone)]
 pub struct CoreConfig {
@@ -249,12 +292,9 @@ fn build_s3_client(optional_config: &Option<S3Config>) -> Option<Arc<AmazonS3>> 
 
 impl Server {
     #[tracing::instrument(skip_all, err, level = "info", name = "server initialization")]
-    pub async fn new(config: ServerConfig) -> anyhow::Result<Self> {
+    pub async fn new(config: ServerConfig, router: DocumentedRouter) -> anyhow::Result<Self> {
         info!("Building server...");
-        let app_state_fut = tokio::spawn(AppState::init(config).in_current_span());
-        let router =
-            tracing::debug_span!("router initialization").in_scope(|| service_router().router);
-        let app_state = app_state_fut.await??;
+        let app_state = AppState::init(config).await?;
 
         // Custom Bytes and String extractor configuration
         let request_payload_limit = RequestBodyLimitLayer::new(250 * 1024 * 1024); // 250MiB
@@ -280,7 +320,7 @@ impl Server {
 
         // Configure the axum router
         let router: Router<()> = axum::Router::<AppState>::new()
-            .merge(router)
+            .merge(router.router)
             .route_layer(axum::middleware::from_fn_with_state(
                 app_state.clone(),
                 middlewares::authentication_validation_middleware,

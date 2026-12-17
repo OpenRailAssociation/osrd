@@ -1,4 +1,3 @@
-use crate::views::DatabaseError;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
 use crate::views::timetable::TimetableIdParam;
@@ -19,6 +18,7 @@ use models::round_trips::TrainScheduleRoundTrips;
 use models::timetable::Timetable;
 use serde::Deserialize;
 use serde::Serialize;
+use server::DatabaseError;
 use std::collections::HashSet;
 use std::sync::Arc;
 use thiserror::Error;
@@ -33,8 +33,12 @@ pub(in crate::views) enum RoundTripsError {
     DuplicateTrainIds,
 
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
 }
 
 #[derive(Debug, Error, ViewError, From)]
@@ -46,7 +50,7 @@ pub(in crate::views) enum ListRoundTripsError {
         TimetableNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -238,8 +242,8 @@ mod tests {
 
     use crate::fixtures::create_simple_paced_train;
     use crate::fixtures::create_timetable_with_train_schedule_set;
-    use crate::views::test_app;
-    use crate::views::test_app::TestRequestExt as _;
+    use server::test_app;
+    use server::test_app::TestRequestExt as _;
 
     async fn create_dummy_schedules(
         conn: &mut DbConnection,

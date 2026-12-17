@@ -18,7 +18,7 @@ pub(in crate::views) async fn get() -> Json<Vec<&'static str>> {
 
 #[cfg(test)]
 mod tests {
-    use crate::views::test_app;
+    use server::test_app;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn signaling_systems() {

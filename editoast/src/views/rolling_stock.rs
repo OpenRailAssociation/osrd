@@ -47,14 +47,14 @@ use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-use crate::AppState;
-use crate::authentication;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::InternalError;
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
 use crate::views::AuthorizationError;
 use authz::authorizers::SystemAuthorizer;
+use server::AppState;
+use server::authentication;
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct RollingStockWithLiveries {
@@ -202,7 +202,7 @@ pub(in crate::views) async fn get(
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Path(rolling_stock_id): Path<i64>,
 ) -> Result<Json<RollingStockWithLiveries>> {
     v2::rolling_stock_privilege_check(
@@ -237,7 +237,7 @@ pub(in crate::views) async fn get_by_name(
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Path(rolling_stock_name): Path<String>,
 ) -> Result<Json<RollingStockWithLiveries>> {
     let rolling_stock = retrieve_existing_rolling_stock(
@@ -305,7 +305,7 @@ pub(in crate::views) async fn create(
         openfga, db_pool, ..
     }): State<AppState>,
     Query(query_params): Query<PostRollingStockQueryParams>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Json(rolling_stock_form): Json<RollingStockForm>,
 ) -> Result<Json<RollingStock>> {
     let conn = &mut db_pool.get().await?;
@@ -349,7 +349,7 @@ pub(in crate::views) async fn update(
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Path(rolling_stock_id): Path<i64>,
     Json(rolling_stock_form): Json<RollingStockForm>,
 ) -> Result<Json<RollingStockWithLiveries>> {
@@ -423,7 +423,7 @@ pub(in crate::views) async fn delete(
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Path(rolling_stock_id): Path<i64>,
     Query(DeleteRollingStockQueryParams { force }): Query<DeleteRollingStockQueryParams>,
 ) -> Result<impl IntoResponse> {
@@ -495,7 +495,7 @@ pub(in crate::views) async fn update_locked(
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Path(rolling_stock_id): Path<i64>,
     Json(RollingStockLockedUpdateForm { locked }): Json<RollingStockLockedUpdateForm>,
 ) -> Result<impl IntoResponse> {
@@ -580,7 +580,7 @@ pub(in crate::views) async fn create_livery(
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Path(rolling_stock_id): Path<i64>,
     form: Multipart,
 ) -> Result<Json<schemas::rolling_stock::RollingStockLivery>> {
@@ -651,7 +651,7 @@ pub(in crate::views) async fn get_usage(
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Path(rolling_stock_id): Path<i64>,
 ) -> Result<Json<Vec<ScenarioReference>>> {
     v2::rolling_stock_privilege_check(
@@ -786,7 +786,7 @@ async fn create_compound_image(
 pub(in crate::views) async fn filter_readable_occurrences(
     train_occurrences: HashMap<String, Vec<(OccurrenceId, TrainOccurrence)>>,
     rolling_stocks: &[RollingStock],
-    authn_state: &crate::authentication::State,
+    authn_state: &server::authentication::State,
     openfga: &fga::Client,
 ) -> Result<Vec<(OccurrenceId, TrainOccurrence)>> {
     // The request bypasses authorization
@@ -852,22 +852,23 @@ pub mod tests {
     use crate::fixtures::create_timetable;
     use crate::fixtures::create_timetable_with_train_schedule_set;
     use crate::fixtures::simple_paced_train_changeset;
-    use crate::views::test_app;
-    use crate::views::test_app::TestApp;
-    use crate::views::test_app::TestRequestExt as _;
     use models::rolling_stock::RollingStock;
+    use server::test_app;
+    use server::test_app::TestApp;
+    use server::test_app::TestRequestExt as _;
 
-    impl TestApp {
-        fn rolling_stock_create_request(
-            &self,
-            rolling_stock_form: &RollingStockForm,
-        ) -> axum_test::TestRequest {
-            self.post("/rolling_stock").json(rolling_stock_form)
-        }
+    fn rolling_stock_create_request(
+        app: &TestApp,
+        rolling_stock_form: &RollingStockForm,
+    ) -> axum_test::TestRequest {
+        app.post("/rolling_stock").json(rolling_stock_form)
+    }
 
-        fn rolling_stock_get_by_id_request(&self, rolling_stock_id: i64) -> axum_test::TestRequest {
-            self.get(format!("/rolling_stock/{rolling_stock_id}").as_str())
-        }
+    fn rolling_stock_get_by_id_request(
+        app: &TestApp,
+        rolling_stock_id: i64,
+    ) -> axum_test::TestRequest {
+        app.get(&format!("/rolling_stock/{rolling_stock_id}"))
     }
 
     pub fn fast_rolling_stock_form(name: &str) -> RollingStockForm {
@@ -899,8 +900,7 @@ pub mod tests {
         let fast_rolling_stock_form = fast_rolling_stock_form(rs_name);
 
         // WHEN
-        let raw_response = app
-            .rolling_stock_create_request(&fast_rolling_stock_form)
+        let raw_response = rolling_stock_create_request(&app, &fast_rolling_stock_form)
             .by_user(user.as_ref())
             .await;
 
@@ -969,11 +969,11 @@ pub mod tests {
         let new_fast_rolling_stock_form = fast_rolling_stock_form(rs_name);
 
         #[expect(deprecated, reason = "ViewError migration is ongoing")]
-        let response: InternalError = app
-            .rolling_stock_create_request(&new_fast_rolling_stock_form)
-            .await
-            .assert_status_bad_request()
-            .json();
+        let response: InternalError =
+            rolling_stock_create_request(&app, &new_fast_rolling_stock_form)
+                .await
+                .assert_status_bad_request()
+                .json();
 
         #[expect(deprecated, reason = "ViewError migration is ongoing")]
         let () = assert_eq!(
@@ -1061,8 +1061,7 @@ pub mod tests {
                 .with_roles([Role::OperationalStudies])
                 .create()
                 .await;
-            let RollingStock { id, .. } = app
-                .rolling_stock_create_request(&rolling_stock)
+            let RollingStock { id, .. } = rolling_stock_create_request(&app, &rolling_stock)
                 .by_user(user.as_ref())
                 .await
                 .assert_status_ok()
@@ -1087,7 +1086,8 @@ pub mod tests {
                 .create()
                 .await;
 
-            let create_rolling_stock_request = app.rolling_stock_create_request(
+            let create_rolling_stock_request = rolling_stock_create_request(
+                &app,
                 &fast_rolling_stock_form(&Uuid::new_v4().to_string()),
             );
             let rolling_stock: RollingStock = (create_rolling_stock_request)
@@ -1095,7 +1095,8 @@ pub mod tests {
                 .await
                 .assert_status_ok()
                 .json();
-            let create_other_rolling_stock_request = app.rolling_stock_create_request(
+            let create_other_rolling_stock_request = rolling_stock_create_request(
+                &app,
                 &fast_rolling_stock_form(&Uuid::new_v4().to_string()),
             );
             let other_rolling_stock: RollingStock = (create_other_rolling_stock_request)
@@ -1220,9 +1221,7 @@ pub mod tests {
         fast_rolling_stock_form.base_power_class = Some("".to_string());
 
         // WHEN
-        let raw_response = app
-            .rolling_stock_create_request(&fast_rolling_stock_form)
-            .await;
+        let raw_response = rolling_stock_create_request(&app, &fast_rolling_stock_form).await;
 
         // THEN
         #[expect(deprecated, reason = "ViewError migration is ongoing")]
@@ -1260,8 +1259,7 @@ pub mod tests {
         let rolling_stock_form = simple_etcs_level2_rolling_stock();
 
         // WHEN
-        let response: RollingStock = app
-            .rolling_stock_create_request(&rolling_stock_form)
+        let response: RollingStock = rolling_stock_create_request(&app, &rolling_stock_form)
             .await
             .assert_status_ok()
             .json();
@@ -1326,11 +1324,11 @@ pub mod tests {
             .create()
             .await;
 
-        app.rolling_stock_get_by_id_request(rolling_stock.id)
+        rolling_stock_get_by_id_request(&app, rolling_stock.id)
             .by_user(&user_restricted.info)
             .await
             .assert_status_forbidden();
-        app.rolling_stock_get_by_id_request(rolling_stock.id)
+        rolling_stock_get_by_id_request(&app, rolling_stock.id)
             .by_user(&user_reader.info)
             .await
             .assert_status_ok();

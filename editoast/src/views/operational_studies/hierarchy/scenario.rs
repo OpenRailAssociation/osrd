@@ -24,10 +24,7 @@ use utoipa::ToSchema;
 
 use super::OperationalStudiesOrderingParam;
 use super::study::StudyError;
-use crate::AppState;
-use crate::authentication;
 use crate::views::AuthorizerError;
-use crate::views::DatabaseError;
 use crate::views::infra::InfraNotFound;
 use crate::views::operational_studies::hierarchy::project::ProjectNotFound;
 use crate::views::operational_studies::hierarchy::study::StudyNotFound;
@@ -42,6 +39,9 @@ use models::scenario_timetable::ScenarioTimetable;
 use models::study::Study;
 use models::tags::Tags;
 use models::timetable::TimetableSummary;
+use server::AppState;
+use server::DatabaseError;
+use server::authentication;
 
 #[derive(IntoParams, Deserialize)]
 pub(in crate::views) struct ScenarioIdParam {
@@ -93,7 +93,7 @@ pub(in crate::views) enum ScenarioError {
         ScenarioNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -179,8 +179,12 @@ pub(in crate::views) enum CreateScenarioError {
     #[from(models::study::Error)]
     Study(#[view_error] StudyError),
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
 }
 
 /// Create a scenario
@@ -256,7 +260,7 @@ pub(in crate::views) enum DeleteScenarioError {
         AuthorizerError,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -356,8 +360,12 @@ pub(in crate::views) enum PatchScenarioError {
     #[from(models::scenario::Error)]
     Models(#[view_error] ScenarioError),
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
 }
 
 /// Update a scenario
@@ -460,8 +468,12 @@ pub(in crate::views) enum GetScenarioError {
         AuthorizerError,
     ),
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
 }
 
 /// Return a specific scenario
@@ -548,8 +560,12 @@ pub(in crate::views) enum ListScenarioError {
         StudyNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
 }
 
 /// Return a list of scenarios
@@ -618,9 +634,9 @@ mod tests {
     use crate::fixtures::create_scenario_fixtures_set;
     use crate::fixtures::create_study;
     use crate::fixtures::create_timetable;
-    use crate::views::test_app;
-    use crate::views::test_app::TestApp;
-    use crate::views::test_app::TestRequestExt as _;
+    use server::test_app;
+    use server::test_app::TestApp;
+    use server::test_app::TestRequestExt as _;
 
     pub fn scenario_url(scenario_id: Option<i64>) -> String {
         format!(

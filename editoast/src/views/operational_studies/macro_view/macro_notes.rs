@@ -16,7 +16,6 @@ use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-use crate::views::DatabaseError;
 use crate::views::operational_studies::hierarchy::scenario::ScenarioError;
 use crate::views::operational_studies::hierarchy::scenario::ScenarioNotFound;
 use crate::views::pagination::PaginatedList as _;
@@ -26,6 +25,7 @@ use models::macro_note::MacroNote;
 use models::prelude::*;
 use models::scenario::Scenario;
 use models::tags::Tags;
+use server::DatabaseError;
 
 #[derive(Debug, Error, ViewError)]
 #[error("Note '{note_id}', could not be found")]
@@ -46,7 +46,7 @@ pub(in crate::views) enum MacroNoteError {
         MacroNoteNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -168,7 +168,7 @@ pub(in crate::views) enum CreateMacroNoteError {
     #[from(models::scenario::Error, ScenarioNotFound)]
     Scenario(#[view_error] ScenarioError),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -224,7 +224,7 @@ pub(in crate::views) enum GetMacroNoteError {
         MacroNoteNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -353,7 +353,7 @@ pub mod test {
 
     use super::*;
     use crate::fixtures::create_scenario_fixtures_set;
-    use crate::views::test_app;
+    use server::test_app;
 
     impl PartialEq<MacroNoteResponse> for MacroNoteForm {
         fn eq(&self, other: &MacroNoteResponse) -> bool {

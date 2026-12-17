@@ -29,14 +29,14 @@ use std::hash::Hash;
 use thiserror::Error;
 use utoipa::ToSchema;
 
-use crate::AppState;
-use crate::authentication;
 use crate::views::AuthorizerError;
 use crate::views::CoreError;
-use crate::views::DatabaseError;
 use crate::views::infra::InfraNotFound;
 use models::Infra;
 use models::prelude::*;
+use server::AppState;
+use server::DatabaseError;
+use server::authentication;
 
 #[derive(Debug, Serialize, Deserialize, ToSchema, Hash)]
 pub struct PathPropertiesInput {
@@ -53,7 +53,7 @@ pub enum PathPropertiesError {
         InfraNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
     #[error(transparent)]
     Authorizer(
@@ -173,8 +173,8 @@ mod tests {
 
     use super::PathProperties;
     use crate::fixtures::create_small_infra;
-    use crate::views::test_app::TestApp;
-    use crate::views::test_app::test_app;
+    use server::test_app;
+    use server::test_app::TestApp;
 
     fn path_properties_response() -> core_client::path_properties::PathPropertiesResponse {
         let geom_projection = GeometryProjection::try_new(vec![0, 1], vec![0, 0]);

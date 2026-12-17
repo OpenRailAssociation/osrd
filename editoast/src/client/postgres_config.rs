@@ -2,8 +2,6 @@ use clap::Args;
 use educe::Educe;
 use url::Url;
 
-use crate::views;
-
 #[derive(Args, Debug, Educe, Clone)]
 #[educe(Default)]
 pub struct PostgresConfig {
@@ -19,14 +17,14 @@ pub struct PostgresConfig {
     pub pool_size: usize,
 }
 
-impl From<PostgresConfig> for views::PostgresConfig {
+impl From<PostgresConfig> for server::PostgresConfig {
     fn from(
         PostgresConfig {
             database_url,
             pool_size,
         }: PostgresConfig,
     ) -> Self {
-        views::PostgresConfig {
+        server::PostgresConfig {
             database_url,
             pool_size,
         }

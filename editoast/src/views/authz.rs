@@ -5,8 +5,6 @@ use std::sync::Arc;
 
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 use crate::error::Result;
-use crate::views::DatabaseError;
-use crate::views::OpenFgaError;
 use crate::views::authz::resources::IncompatibleGrant;
 use crate::views::authz::resources::Resource;
 use crate::views::authz::resources::StandardGrant;
@@ -47,6 +45,8 @@ use models::authn::user::UserWithIdentities;
 use models::prelude::*;
 use serde::Deserialize;
 use serde::Serialize;
+use server::DatabaseError;
+use server::OpenFgaError;
 use strum::Display;
 #[cfg(test)]
 use strum::EnumIter;
@@ -54,8 +54,8 @@ use strum::IntoEnumIterator as _;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
-use super::AppState;
 use super::AuthorizationError;
+use server::AppState;
 
 mod resources;
 
@@ -124,12 +124,12 @@ pub(in crate::views) struct WhoamiResponse {
 )]
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn whoami(
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Extension(user): Extension<Option<models::User>>,
 ) -> Result<Json<WhoamiResponse>> {
     match authn_state {
-        crate::authentication::State::Skip => Err(AuthorizationError::Unauthenticated)?,
-        crate::authentication::State::Authenticated { roles, .. } => {
+        server::authentication::State::Skip => Err(AuthorizationError::Unauthenticated)?,
+        server::authentication::State::Authenticated { roles, .. } => {
             let user = user.expect("the user was authenticated and should therefore exist");
             let roles = HashSet::from_iter(roles);
             Ok(Json(WhoamiResponse {
@@ -154,7 +154,7 @@ pub(in crate::views) async fn whoami(
 )]
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn user_groups(
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     State(AppState {
         openfga, db_pool, ..
     }): State<AppState>,
@@ -171,7 +171,7 @@ pub(in crate::views) async fn user_groups(
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn retrieve_user_groups(
     user: authz::User,
-    authn_state: &crate::authentication::State,
+    authn_state: &server::authentication::State,
     openfga: &fga::Client,
     conn: &mut DbConnection,
 ) -> Result<Vec<Group>> {
@@ -384,7 +384,7 @@ pub(in crate::views) async fn user_privileges(
     State(AppState {
         db_pool, openfga, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Json(resources_ids): Json<HashMap<ResourceType, Vec<i64>>>,
 ) -> Result<Json<HashMap<ResourceType, Vec<ResourcePrivileges>>>> {
     let mut result = HashMap::<_, Vec<_>>::new();
@@ -397,7 +397,7 @@ pub(in crate::views) async fn user_privileges(
     .await?;
 
     match &authn_state {
-        crate::authentication::State::Authenticated { user, .. } => {
+        server::authentication::State::Authenticated { user, .. } => {
             let resources = resources_ids.into_iter().flat_map(|(resource_type, ids)| {
                 let missing_ids = &missing_resources[&resource_type];
                 // Missing resources are not an error under this API: omit them before authorization.
@@ -479,7 +479,7 @@ pub(in crate::views) async fn user_privileges(
                 }
             }
         }
-        crate::authentication::State::Skip => {
+        server::authentication::State::Skip => {
             let privileges = HashSet::from([
                 StandardPrivilege::CanRestrictedRead,
                 StandardPrivilege::CanRead,
@@ -569,7 +569,7 @@ pub(in crate::views) async fn user_grants(
     State(AppState {
         db_pool, openfga, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Json(body): Json<HashMap<ResourceType, Vec<i64>>>,
 ) -> Result<Json<HashMap<ResourceType, Vec<UserResourceGrant>>>> {
     let user = authn_state
@@ -688,7 +688,7 @@ pub(in crate::views) struct ResourceGrantedUserQueryParam {
 )]
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn resource_granted_users(
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     State(AppState {
         db_pool, openfga, ..
     }): State<AppState>,
@@ -899,7 +899,7 @@ pub(in crate::views) async fn update_grants(
     State(AppState {
         db_pool, openfga, ..
     }): State<AppState>,
-    Extension(authn_state): Extension<crate::authentication::State>,
+    Extension(authn_state): Extension<server::authentication::State>,
     Json(body): Json<BodyUpdateGrants>,
 ) -> Result<impl IntoResponse> {
     {
@@ -1119,8 +1119,12 @@ pub(in crate::views) enum CreateUserError {
     #[view_error(status = CONFLICT)]
     IdentityAlreadyExists { identity: String },
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
     #[error(transparent)]
     OpenFgaError(
         #[from]
@@ -1225,7 +1229,7 @@ pub(in crate::views) struct CreateGroupForm {
 #[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
 pub(in crate::views) enum CreateGroupError {
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
     #[error(transparent)]
     OpenFgaError(
@@ -1280,7 +1284,7 @@ pub(in crate::views) enum DeleteGroupError {
         GroupNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -1307,7 +1311,7 @@ pub(in crate::views) async fn delete_group(
 #[derive(Debug, thiserror::Error, ViewError, derive_more::From)]
 pub(in crate::views) enum ListUsersError {
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
     #[error(transparent)]
     OpenFgaError(
@@ -1403,7 +1407,7 @@ pub(in crate::views) enum DeleteUserError {
         UserNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
 }
 
@@ -1460,7 +1464,7 @@ pub(in crate::views) enum UpdateUserError {
     #[view_error(status = CONFLICT)]
     IdentityAlreadyExists { identity: String },
     #[error(transparent)]
-    #[from(forward)]
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
     Database(#[view_error] DatabaseError),
     #[error(transparent)]
     OpenFgaError(
@@ -1605,8 +1609,12 @@ pub(in crate::views) enum UpdateGroupError {
         GroupNotFound,
     ),
     #[error(transparent)]
-    #[from(forward)]
-    Database(#[view_error] DatabaseError),
+    #[from(database::DatabaseError, database::DatabasePoolError, models::Error)]
+    Database(
+        #[from]
+        #[view_error]
+        DatabaseError,
+    ),
     #[error(transparent)]
     OpenFgaError(
         #[from]
@@ -1686,9 +1694,9 @@ mod tests {
     use crate::fixtures::create_fast_rolling_stock;
     use crate::fixtures::create_project;
     use crate::fixtures::create_small_infra;
-    use crate::views::test_app::TestApp;
-    use crate::views::test_app::TestRequestExt as _;
-    use crate::views::test_app::test_app;
+    use server::test_app;
+    use server::test_app::TestApp;
+    use server::test_app::TestRequestExt as _;
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn me_privileges() {

@@ -21,10 +21,9 @@ use utoipa::openapi::schema::OneOf;
 use utoipa::openapi::schema::SchemaType;
 use utoipa::openapi::schema::Type;
 
-use crate::error::ErrorDefinition;
-use crate::views::server::middlewares::MiddlewareError;
-use crate::views::server::router::FlattenedPath;
-use crate::views::service_router;
+use super::middlewares::MiddlewareError;
+use super::router::DocumentedRouter;
+use super::router::FlattenedPath;
 
 fn concat_path<A: AsRef<str>, B: AsRef<str>>(a: A, b: B) -> String {
     let (a, b) = (a.as_ref(), b.as_ref());
@@ -104,107 +103,11 @@ fn merge_path_items(mut a: PathItem, b: PathItem) -> PathItem {
         json_patch::TestOperation,
     ))
 )]
-pub struct OpenApiRoot;
+pub struct OpenApiRoot(pub DocumentedRouter);
 
 impl OpenApiRoot {
-    fn error_context_to_openapi_object(error_def: &ErrorDefinition) -> utoipa::openapi::Object {
-        let mut context = utoipa::openapi::Object::new();
-        context.title = Some(format!("{}Context", error_def.get_schema_name()));
-        // We write openapi properties by alpha order, to keep the same yml file
-        for prop_name in error_def.get_context().keys().sorted() {
-            let prop_type = &error_def.get_context()[prop_name];
-            let utoipa_type = match prop_type.as_ref() {
-                "bool" => utoipa::openapi::schema::Type::Boolean,
-                "isize" | "i8" | "i16" | "i32" | "i64" | "usize" | "u8" | "u16" | "u32" | "u64" => {
-                    utoipa::openapi::schema::Type::Integer
-                }
-                "f8" | "f16" | "f32" | "f64" => utoipa::openapi::schema::Type::Number,
-                "Vec" => utoipa::openapi::schema::Type::Array,
-                "char" | "String" => utoipa::openapi::schema::Type::String,
-                _ => utoipa::openapi::schema::Type::Object,
-            };
-            context.properties.insert(
-                prop_name.clone(),
-                utoipa::openapi::ObjectBuilder::new()
-                    .schema_type(utoipa::openapi::schema::SchemaType::Type(utoipa_type))
-                    .into(),
-            );
-            context.required.push(prop_name.clone());
-        }
-        context
-    }
-
-    // Add errors in openapi schema
-    fn add_errors_in_schema(openapi: &mut utoipa::openapi::OpenApi) {
-        // Building the generic editoast error
-        let mut editoast_error = utoipa::openapi::OneOf::new();
-        editoast_error.description = Some("Generated error type for Editoast".to_string());
-        editoast_error.discriminator = Some(utoipa::openapi::Discriminator::new("type"));
-
-        // Adding all error type to openapi
-        // alpha sorted by name, to keep the same file (there is no order guarantee with inventory)
-        let mut errors: Vec<&ErrorDefinition> = vec![];
-        for error_def in inventory::iter::<ErrorDefinition> {
-            errors.push(error_def);
-        }
-        errors.sort_by(|a, b| a.namespace.cmp(b.namespace).then(a.id.cmp(b.id)));
-        for error_def in errors {
-            openapi.components.as_mut().unwrap().schemas.insert(
-                error_def.get_schema_name(),
-                utoipa::openapi::ObjectBuilder::new()
-                    .property(
-                        "type",
-                        utoipa::openapi::ObjectBuilder::new()
-                            .schema_type(utoipa::openapi::schema::SchemaType::Type(
-                                utoipa::openapi::schema::Type::String,
-                            ))
-                            .enum_values(Some([error_def.id])),
-                    )
-                    .property(
-                        "status",
-                        utoipa::openapi::ObjectBuilder::new()
-                            .schema_type(utoipa::openapi::schema::SchemaType::Type(
-                                utoipa::openapi::schema::Type::Integer,
-                            ))
-                            .enum_values(Some([error_def.status])),
-                    )
-                    .property(
-                        "message",
-                        utoipa::openapi::ObjectBuilder::new().schema_type(
-                            utoipa::openapi::schema::SchemaType::Type(
-                                utoipa::openapi::schema::Type::String,
-                            ),
-                        ),
-                    )
-                    .property("context", Self::error_context_to_openapi_object(error_def))
-                    .required("type")
-                    .required("status")
-                    .required("message")
-                    .into(),
-            );
-
-            // Adding the ref of the error to the generic error
-            editoast_error.items.push(
-                utoipa::openapi::Ref::new(format!(
-                    "#/components/schemas/{}",
-                    error_def.get_schema_name()
-                ))
-                .into(),
-            );
-        }
-
-        // Adding generic error to openapi
-        openapi.components.as_mut().unwrap().schemas.insert(
-            String::from("EditoastError"),
-            utoipa::openapi::OneOfBuilder::from(editoast_error).into(),
-        );
-    }
-
-    fn insert_routes(openapi: &mut utoipa::openapi::OpenApi) -> Vec<(String, RefOr<Schema>)> {
-        let flattened_paths = service_router()
-            .path_trees
-            .into_iter()
-            .flat_map(|t| t.flatten());
+    fn insert_routes(self, openapi: &mut utoipa::openapi::OpenApi) -> Vec<(String, RefOr<Schema>)> {
+        let flattened_paths = self.0.path_trees.into_iter().flat_map(|t| t.flatten());
         let mut all_schemas = Vec::new();
         for FlattenedPath {
             path_segments,
@@ -259,16 +162,19 @@ impl OpenApiRoot {
         }
     }
 
-    pub fn build_openapi() -> utoipa::openapi::OpenApi {
-        let mut openapi = OpenApiRoot::openapi();
-        let routes_schemas = Self::insert_routes(&mut openapi);
+    pub fn build(
+        self,
+        extend_openapi: impl FnOnce(&mut utoipa::openapi::OpenApi),
+    ) -> utoipa::openapi::OpenApi {
+        let mut openapi = Self::openapi();
+        let routes_schemas = self.insert_routes(&mut openapi);
         Self::insert_schemas(&mut openapi, routes_schemas);
-        Self::add_errors_in_schema(&mut openapi);
+        extend_openapi(&mut openapi);
         Self::remove_operation_id(&mut openapi);
         factor_view_error_schemas(&mut openapi);
         set_patch_operation_titles(&mut openapi);
         set_search_query_titles(&mut openapi);
-        check_variant_titles(&openapi);
+        check_variant_titles(&openapi.components.as_ref().unwrap().schemas);
         openapi
     }
 }
@@ -446,16 +352,14 @@ fn set_search_query_titles(openapi: &mut utoipa::openapi::OpenApi) {
 
 // Checks that every oneOf/anyOf variant in all schemas has a unique title.
 // Panics if a title is missing, duplicated, or if components is missing.
-fn check_variant_titles(openapi: &utoipa::openapi::OpenApi) {
-    let components = openapi.components.as_ref().unwrap();
+fn check_variant_titles(schemas: &BTreeMap<String, RefOr<Schema>>) {
     // Every root schema name becomes a generated class name in codegen,
     // so reserve all of them up front to catch any variant title that clashes.
-    let mut seen_titles: BTreeMap<&str, &str> = components
-        .schemas
+    let mut seen_titles: BTreeMap<&str, &str> = schemas
         .keys()
         .map(|name| (name.as_str(), name.as_str()))
         .collect();
-    for (schema_name, schema) in &components.schemas {
+    for (schema_name, schema) in schemas {
         check_schema_titles(schema, schema_name, &mut seen_titles);
     }
 }
@@ -564,7 +468,6 @@ fn get_title(schema: &Schema) -> Option<&str> {
 mod tests {
     use utoipa::openapi::ObjectBuilder;
     use utoipa::openapi::OneOfBuilder;
-    use utoipa::openapi::OpenApi;
     use utoipa::openapi::schema::AllOfBuilder;
     use utoipa::openapi::schema::OneOf;
 
@@ -581,27 +484,14 @@ mod tests {
             .build()
     }
 
-    fn build_openapi_with_schema(name: &str, schema: Schema) -> OpenApi {
-        let mut openapi = OpenApiRoot::build_openapi();
-        openapi
-            .components
-            .as_mut()
-            .unwrap()
-            .schemas
-            .insert(name.to_string(), schema.into());
-        openapi
-    }
-
-    #[test]
-    fn openapi_building_goes_well() {
-        let _ = OpenApiRoot::build_openapi(); // panics if something is wrong
-    }
-
     #[test]
     fn valid_titles_pass_validation() {
         let waypoint_schema = make_two_variant_one_of("WaypointBufferStop", "WaypointDetector");
-        let openapi = build_openapi_with_schema("Waypoint", Schema::OneOf(waypoint_schema));
-        check_variant_titles(&openapi);
+        let schemas = BTreeMap::from_iter([(
+            "Waypoint".to_owned(),
+            RefOr::T(Schema::OneOf(waypoint_schema)),
+        )]);
+        check_variant_titles(&schemas);
     }
 
     #[test]
@@ -617,7 +507,10 @@ mod tests {
             .item(variant_without_title)
             .item(variant_with_title)
             .build();
-        let openapi = build_openapi_with_schema("Waypoint", Schema::OneOf(waypoint_schema));
+        let openapi = BTreeMap::from_iter([(
+            "Waypoint".to_owned(),
+            RefOr::T(Schema::OneOf(waypoint_schema)),
+        )]);
         check_variant_titles(&openapi);
     }
 
@@ -625,7 +518,10 @@ mod tests {
     #[should_panic(expected = "duplicate title")]
     fn duplicate_title_fails_validation() {
         let waypoint_schema = make_two_variant_one_of("WaypointBufferStop", "WaypointBufferStop");
-        let openapi = build_openapi_with_schema("Waypoint", Schema::OneOf(waypoint_schema));
+        let openapi = BTreeMap::from_iter([(
+            "Waypoint".to_owned(),
+            RefOr::T(Schema::OneOf(waypoint_schema)),
+        )]);
         check_variant_titles(&openapi);
     }
 
@@ -654,9 +550,11 @@ mod tests {
             .item(Schema::AllOf(outer_all_of))
             .item(outer_variant2)
             .build();
-        let openapi =
-            build_openapi_with_schema("WaypointKind", Schema::OneOf(outer_waypoint_schema));
-        check_variant_titles(&openapi);
+        let schemas = BTreeMap::from_iter([(
+            "WaypointKind".to_owned(),
+            RefOr::T(Schema::OneOf(outer_waypoint_schema)),
+        )]);
+        check_variant_titles(&schemas);
     }
 
     #[test]
@@ -666,14 +564,14 @@ mod tests {
             .item(variant("WaypointBufferStop"))
             .build();
         let waypoint_schema = make_two_variant_one_of("WaypointBufferStop", "WaypointDetector");
-        let mut openapi = OpenApiRoot::build_openapi();
-        let schemas = &mut openapi.components.as_mut().unwrap().schemas;
-        schemas.insert(
-            "Waypoint".to_string(),
-            Schema::OneOf(waypoint_schema).into(),
-        );
-        schemas.insert("Waypoint2".to_string(), Schema::OneOf(var).into());
-        check_variant_titles(&openapi);
+        let schemas = BTreeMap::from_iter([
+            (
+                "Waypoint".to_string(),
+                RefOr::T(Schema::OneOf(waypoint_schema)),
+            ),
+            ("Waypoint2".to_string(), RefOr::T(Schema::OneOf(var))),
+        ]);
+        check_variant_titles(&schemas);
     }
 
     #[test]
@@ -685,14 +583,17 @@ mod tests {
             .item(Schema::Object(ObjectBuilder::new().build()))
             .build();
         let kind_schema = make_two_variant_one_of("WaypointKindBufferStop", "Waypoint");
-        let mut openapi = OpenApiRoot::build_openapi();
-        let schemas = &mut openapi.components.as_mut().unwrap().schemas;
-        schemas.insert("Waypoint".to_string(), Schema::OneOf(wrapper_schema).into());
-        schemas.insert(
-            "WaypointKind".to_string(),
-            Schema::OneOf(kind_schema).into(),
-        );
-        check_variant_titles(&openapi);
+        let schemas = BTreeMap::from_iter([
+            (
+                "Waypoint".to_string(),
+                RefOr::T(Schema::OneOf(wrapper_schema)),
+            ),
+            (
+                "WaypointKind".to_string(),
+                RefOr::T(Schema::OneOf(kind_schema)),
+            ),
+        ]);
+        check_variant_titles(&schemas);
     }
 
     #[test]
@@ -702,7 +603,8 @@ mod tests {
             .item(Schema::Object(ObjectBuilder::new().build()))
             .item(Schema::Object(ObjectBuilder::new().build()))
             .build();
-        let openapi = build_openapi_with_schema("Waypoint", Schema::OneOf(schema));
+        let openapi =
+            BTreeMap::from_iter([("Waypoint".to_owned(), RefOr::T(Schema::OneOf(schema)))]);
         check_variant_titles(&openapi);
     }
 
@@ -711,16 +613,19 @@ mod tests {
     fn root_schema_name_used_as_variant_title_fails_validation() {
         // "TrackSection" is a plain object schema (not a oneOf) — its name still becomes a class in codegen.
         // "Waypoint" has a variant titled "TrackSection" — that clashes with the "TrackSection" class name.
-        let mut openapi = OpenApiRoot::build_openapi();
-        let schemas = &mut openapi.components.as_mut().unwrap().schemas;
-        schemas.insert(
-            "Detector".to_string(),
-            Schema::Object(ObjectBuilder::new().build()).into(),
-        );
-        schemas.insert(
-            "Waypoint".to_string(),
-            Schema::OneOf(make_two_variant_one_of("BufferStop", "Detector")).into(),
-        );
-        check_variant_titles(&openapi);
+        let schemas = BTreeMap::from_iter([
+            (
+                "Detector".to_string(),
+                RefOr::T(Schema::Object(ObjectBuilder::new().build())),
+            ),
+            (
+                "Waypoint".to_string(),
+                RefOr::T(Schema::OneOf(make_two_variant_one_of(
+                    "BufferStop",
+                    "Detector",
+                ))),
+            ),
+        ]);
+        check_variant_titles(&schemas);
     }
 }
