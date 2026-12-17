@@ -81,7 +81,7 @@ class ConsistChangeTests {
                 .run()!!
         Assertions.assertTrue(stdcmResult is STDCMCompleteResult)
         val stdcmResultSuccess = stdcmResult as STDCMCompleteResult
-        val realStops = stdcmResultSuccess.stopResults.filter { it.duration > 0 }.toList()
+        val realStops = stdcmResultSuccess.stepResults.filter { it.duration > 0 }.toList()
         assertEquals(2, realStops.size)
         assertEquals(
             slowTrain.maxSpeed,
@@ -343,7 +343,7 @@ class ConsistChangeTests {
                 .run()!!
         Assertions.assertTrue(stdcmResult is STDCMCompleteResult)
         val stdcmResultSuccess = stdcmResult as STDCMCompleteResult
-        val realStops = stdcmResultSuccess.stopResults.filter { it.duration > 0 }.toList()
+        val realStops = stdcmResultSuccess.stepResults.filter { it.duration > 0 }.toList()
         assertEquals(2, realStops.size)
         // The first train should be used up to the second stop
         assertEquals(
