@@ -106,8 +106,6 @@ const AddOrEditScenarioModal = ({
   );
 
   const [postTimetable] = osrdEditoastApi.endpoints.postTimetable.useMutation({});
-  const [linkTrainScheduleSetToTimetable] =
-    osrdEditoastApi.endpoints.putTimetableByIdInners.useMutation();
   const [postScenario] = osrdEditoastApi.endpoints.postScenarios.useMutation({});
   const [patchScenario] = osrdEditoastApi.endpoints.patchScenariosByScenarioId.useMutation({});
   const [deleteScenario] = osrdEditoastApi.endpoints.deleteScenariosByScenarioId.useMutation({});
@@ -162,22 +160,8 @@ const AddOrEditScenarioModal = ({
         let timetableIds: number[] = [];
         if (!multipleTimetablesEnabled) {
           const timetableType = currentScenario.timetable_type || 'CALENDAR';
-          // Creating a scenario requires to: create a sandbox, a timetable, link both and finally create the scenario
-          const sandbox = await postTimetable({
-            timetableForm: {
-              is_train_schedule_set: true,
-              name: null, // sandbox never has a name
-              description: '',
-              published: false,
-              type: timetableType,
-            },
-          }).unwrap();
           const timetable = await postTimetable({
             timetableForm: { type: timetableType },
-          }).unwrap();
-          await linkTrainScheduleSetToTimetable({
-            id: timetable.id,
-            body: { inner_timetable_ids: [sandbox.id] },
           }).unwrap();
           timetableIds = [timetable.id];
         }

@@ -57,9 +57,8 @@ const now = new Date();
 const ScenarioContent = ({ activeBoards, toggleBoard }: ScenarioContentProps) => {
   const { t, i18n } = useTranslation('operational-studies');
   const dispatch = useAppDispatch();
-  const { scenario, sandboxId } = useScenarioContext();
 
-  const { infraId, timetableId, timetableType, isInfraLoaded } = useScenarioContext();
+  const { scenario, infraId, timetableId, timetableType, isInfraLoaded } = useScenarioContext();
 
   const [trainScheduleToEditData, setTrainScheduleToEditData] = useState<TrainScheduleToEditData>();
   const [macroBoardHeight, setMacroBoardHeight] = useState<number>(MACRO_EDITOR_HEIGHT);
@@ -205,7 +204,6 @@ const ScenarioContent = ({ activeBoards, toggleBoard }: ScenarioContentProps) =>
         await handleOperation({
           operation,
           netzgrafikDto,
-          tssTimetableId: sandboxId,
           infraId,
           state: macroEditorState.current!,
           dispatch,

@@ -201,14 +201,14 @@ export async function createDataForTests(): Promise<void> {
       projectWithTrainSchedules.id,
       trainScheduleStudyName
     );
-    const { trainScheduleSet, timetableResult } = await createScenario(
+    const { timetableResult } = await createScenario(
       trainScheduleScenarioName,
       projectWithTrainSchedules.id,
       studyWithTrainSchedules.id,
       mediumInfra.id
     );
     const timetableId = timetableResult.id;
-    await sendTrains(trainScheduleSet.id, trains, timetableId);
+    await sendTrains(timetableId, trains, timetableId);
 
     // Step 7: Configure STDCM search environment for the tests
     const stdcmEnvironment = {

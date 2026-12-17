@@ -20,7 +20,7 @@ export type ScenarioContext = {
   study: Study;
   infra: Infra;
   scenarioItems: Scenario;
-  trainScheduleSet: TimetableResult;
+  timetableResult: TimetableResult;
 };
 
 export type ScenarioFixtureOptions = {
@@ -70,7 +70,7 @@ export default function setupScenarioFixture({
   }
 
   const createScenarioWithTrains = async () => {
-    const { scenario, trainScheduleSet, timetableResult } = await createScenario(
+    const { scenario, timetableResult } = await createScenario(
       generateUniqueName(scenarioNamePrefix),
       scenarioContext.project.id,
       scenarioContext.study.id,
@@ -78,8 +78,8 @@ export default function setupScenarioFixture({
       electricalProfileId?.()
     );
     scenarioContext.scenarioItems = scenario;
-    scenarioContext.trainScheduleSet = trainScheduleSet;
-    await sendTrains(trainScheduleSet.id, trains, timetableResult.id);
+    scenarioContext.timetableResult = timetableResult;
+    await sendTrains(timetableResult.id, trains, timetableResult.id);
   };
 
   const deleteCreatedScenario = () =>
