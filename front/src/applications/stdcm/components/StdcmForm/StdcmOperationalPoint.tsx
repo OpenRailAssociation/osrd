@@ -153,7 +153,7 @@ const StdcmOperationalPoint = ({
     // fetch the ch list again for the corresponding CI
     if (chSuggestions.length === 0 && operationalPoint && searchResults.length > 0) {
       const updatedChSuggestions = extractChCodes(searchResults, operationalPoint);
-      setChSuggestions(updatedChSuggestions);
+      if (updatedChSuggestions.length > 0) setChSuggestions(updatedChSuggestions);
     }
   }, [searchResults, operationalPoint, chSuggestions]);
 
