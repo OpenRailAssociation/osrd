@@ -613,7 +613,7 @@ const TimesStopsTable = ({
     [focusRequestedCellOnTab, registerTimeCellRef, focusCellBelow, t, startTimeCellType, startTime]
   );
 
-  const returnCalculatedArrivalTimeCell = useCallback(
+  const returnComputedArrivalTimeCell = useCallback(
     (info: CellContext<TimesStopsTableFeatures, TimesStopsRow, StartTime | null>) => {
       if (info.table.options.meta!.isComputedDataPending) {
         return <SkeletonLoader className="cell-loading-placeholder" />;
@@ -626,7 +626,7 @@ const TimesStopsTable = ({
     [dateTimeLocale]
   );
 
-  const returnCalculatedDepartureTimeCell = useCallback(
+  const returnComputedDepartureTimeCell = useCallback(
     (info: CellContext<TimesStopsTableFeatures, TimesStopsRow, StartTime | null>) => {
       if (info.table.options.meta!.isComputedDataPending) {
         return <SkeletonLoader className="cell-loading-placeholder" />;
@@ -804,7 +804,7 @@ const TimesStopsTable = ({
         }),
         columnHelper.accessor('computedArrival', {
           header: () => t('computedArrivalTime'),
-          cell: returnCalculatedArrivalTimeCell,
+          cell: returnComputedArrivalTimeCell,
           meta: {
             className: 'col-computed-arrival col-with-clock-time computed',
             title: t('computedArrivalTime'),
@@ -830,7 +830,7 @@ const TimesStopsTable = ({
         }),
         columnHelper.accessor('computedDeparture', {
           header: () => t('computedDepartureTime'),
-          cell: returnCalculatedDepartureTimeCell,
+          cell: returnComputedDepartureTimeCell,
           meta: {
             className: 'col-computed-departure col-with-clock-time computed',
             title: t('computedDepartureTime'),
@@ -937,10 +937,10 @@ const TimesStopsTable = ({
       ]),
     [
       returnDepartureTimeCell,
-      returnCalculatedDepartureTimeCell,
+      returnComputedDepartureTimeCell,
       returnPowerRestrictionCell,
       returnStopDurationCell,
-      returnCalculatedArrivalTimeCell,
+      returnComputedArrivalTimeCell,
       returnRequestedTimeHeader,
       returnArrivalTimeCell,
       returnRequestTheoreticalMarginCell,
