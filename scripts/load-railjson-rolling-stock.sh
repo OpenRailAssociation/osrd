@@ -15,18 +15,25 @@ fi
 
 FORCE_OPTION=""
 ROLLING_STOCK_PATHS=""
+CONTAINER=osrd-editoast
 for arg in "$@"; do
-    if [ "$arg" = "--force" ]; then
-        FORCE_OPTION="--force"
-    else
-        ROLLING_STOCK_PATHS="$ROLLING_STOCK_PATHS $arg"
-    fi
+    case "$arg" in
+        -p|--pr)
+            CONTAINER=osrd-editoast-pr-tests
+            ;;
+        --force)
+            FORCE_OPTION="--force"
+            ;;
+        *)
+            ROLLING_STOCK_PATHS="$ROLLING_STOCK_PATHS $arg"
+            ;;
+    esac
 done
 
 echo "Loading $(echo "$ROLLING_STOCK_PATHS" | wc -w) example rolling stock(s)"
 for rolling_stock_path in $ROLLING_STOCK_PATHS; do
-    docker cp "$rolling_stock_path" osrd-editoast:tmp/stock.json
+    docker cp "$rolling_stock_path" "$CONTAINER":tmp/stock.json
     # ignore the mandatory "" around $FORCE_OPTION, since "" is interpreted as an arg
     # shellcheck disable=SC2086
-    docker exec osrd-editoast editoast import-rolling-stock //tmp/stock.json $FORCE_OPTION
+    docker exec "$CONTAINER" editoast import-rolling-stock //tmp/stock.json $FORCE_OPTION
 done
