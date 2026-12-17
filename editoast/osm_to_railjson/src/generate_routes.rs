@@ -428,7 +428,6 @@ pub fn routes(
 
 #[cfg(test)]
 mod tests {
-
     use super::*;
     use schemas::infra::BufferStop;
     use schemas::infra::Detector;
