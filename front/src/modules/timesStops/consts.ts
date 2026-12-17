@@ -12,7 +12,7 @@ export const marginsUndefined = {
   theoreticalMargin: undefined,
   isTheoreticalMarginBoundary: undefined,
   theoreticalMarginSeconds: undefined,
-  calculatedMargin: undefined,
+  computedMargin: undefined,
   diffMargins: undefined,
 } as const;
 

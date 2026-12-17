@@ -875,10 +875,6 @@
     }
   },
   "timeStopTable": {
-    "calculatedArrivalTime": "arrivée calculée",
-    "calculatedBaseArrival": "marche de base calculée",
-    "calculatedDepartureTime": "départ calculé",
-    "calculatedPosition": "distance calculée",
     "clearRequestedArrivalTime": "Effacer l'arrivée demandée",
     "clearRequestedBaseArrival": "Effacer la marche de base demandée",
     "clearRequestedDepartureTime": "Effacer le départ demandé",
@@ -904,6 +900,10 @@
         "overwriteAll_other": "Appliquer les départs calculés à {{count}} points de passage"
       }
     },
+    "computedArrivalTime": "arrivée calculée",
+    "computedBaseArrival": "marche de base calculée",
+    "computedDepartureTime": "départ calculé",
+    "computedPosition": "distance calculée",
     "computedTheoreticalMargin": "marge théorique calculée",
     "dayCounter": "J+{{count}}",
     "diffMargins": "diff. marges",
