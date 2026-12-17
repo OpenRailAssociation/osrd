@@ -149,6 +149,15 @@ export type ScenarioDetails = {
   electricProfileName?: string;
 };
 
+export type ScenarioValidationDetails = {
+  name: string;
+  description: string;
+  infraId: number;
+  tags: string[];
+  electricalProfileId?: number;
+  isUpdating?: boolean;
+};
+
 export type PacedTrainDetails = {
   name: string;
   startTime: string;

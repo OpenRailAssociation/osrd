@@ -15,7 +15,6 @@ import {
 import { skipToken } from '@reduxjs/toolkit/query';
 import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
-import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
 import { useScenarioContextWithOptionalTimetable } from 'applications/operationalStudies/hooks/useScenarioContext';
@@ -31,10 +30,8 @@ import AddAndEditScenarioModal, {
   type ScenarioField,
 } from 'modules/scenario/components/AddOrEditScenarioModal';
 import AddOrEditTimetableModal from 'modules/scenario/components/AddOrEditTimetableModal';
-import { getFeatureFlag } from 'reducers/user/userSelectors';
 import useAuth from 'utils/hooks/useAuth';
 
-import InfraLoadingState from './InfraLoadingState';
 import ScenarioExpandedHeader from './ScenarioExpandedHeader';
 
 const BOARDS: Board[] = [
@@ -61,7 +58,6 @@ const ScenarioHeader = ({ activeBoards, toggleBoard }: ScenarioHeaderProps) => {
   const { scenario, timetableId, timetableType, infraId } =
     useScenarioContextWithOptionalTimetable();
   const { t } = useTranslation('operational-studies');
-  const multipleTimetablesEnabled = useSelector(getFeatureFlag('multipleTimetables'));
   const { setParamsInUrlAndStorage } = useUrlOrStorageParam('timetable');
 
   // The chronogram is not supported by hourly timetables yet.
@@ -94,7 +90,7 @@ const ScenarioHeader = ({ activeBoards, toggleBoard }: ScenarioHeaderProps) => {
     (type === 'HOURLY'
       ? t('main.scenarioTimetableTypeHourly')
       : t('main.scenarioTimetableTypeCalendar'));
-  const isTimetableSelectorVisible = multipleTimetablesEnabled && timetableId !== undefined;
+  const isTimetableSelectorVisible = timetableId !== undefined;
   const timetableSections = TIMETABLE_TYPES.map((type) => ({
     title: t(`main.scenarioTimetableSections.${type}.title`),
     icon: type === 'HOURLY' ? <PatternHourly size="lg" /> : <TimetableCalendar size="lg" />,
@@ -102,18 +98,6 @@ const ScenarioHeader = ({ activeBoards, toggleBoard }: ScenarioHeaderProps) => {
       .filter((timetable) => timetable.type === type)
       .map((timetable) => ({ value: timetable.id, label: getTimetableLabel(timetable) })),
   })).filter(({ items }) => items.length > 0);
-
-  const { electricalProfileSet } = osrdEditoastApi.endpoints.getElectricalProfileSet.useQuery(
-    undefined,
-    {
-      selectFromResult: (response) => ({
-        ...response,
-        electricalProfileSet: response.data?.find(
-          (profile) => profile.id === scenario.electrical_profile_set_id
-        ),
-      }),
-    }
-  );
 
   const toggleScenarioDetails = () => {
     setAreScenarioDetailsVisible((prev) => !prev);
@@ -258,61 +242,13 @@ const ScenarioHeader = ({ activeBoards, toggleBoard }: ScenarioHeaderProps) => {
       </div>
 
       {/* scenario details */}
-      {areScenarioDetailsVisible && multipleTimetablesEnabled && (
+      {areScenarioDetailsVisible && (
         <ScenarioExpandedHeader
           onEditScenario={setScenarioFieldToEdit}
           onAddTimetable={setTimetableTypeToCreate}
           onEditTimetable={setTimetableToEdit}
           onCollapse={() => setAreScenarioDetailsVisible(false)}
         />
-      )}
-      {areScenarioDetailsVisible && !multipleTimetablesEnabled && (
-        <div className="scenario-details">
-          <span className="scenario-description" data-testid="scenario-details-description">
-            {scenario.description}
-          </span>
-
-          <div className="scenario-details-infra-name">
-            {t('main.infrastructure.label')}&nbsp;
-            <InfraLoadingState />
-            &nbsp;
-            <span className="scenario-infra-name" data-testid="scenario-infra-name">
-              {scenario.infra_name}
-            </span>
-            &nbsp;| ID
-            {scenario.infra_id}
-          </div>
-
-          <div className="scenario-details-electrical-profile-set">
-            {scenario.electrical_profile_set_id ? (
-              <span>
-                {electricalProfileSet?.name
-                  ? t('main.description.electricalProfileWithName', {
-                      name: electricalProfileSet.name,
-                      id: scenario.electrical_profile_set_id,
-                    })
-                  : t('main.description.electricalProfileWithId', {
-                      id: scenario.electrical_profile_set_id,
-                    })}
-              </span>
-            ) : (
-              t('main.noElectricalProfileSet')
-            )}
-          </div>
-
-          <div className="edit-scenario-container">
-            <button
-              className="edit-scenario"
-              type="button"
-              aria-label={t('main.editScenario')}
-              onClick={() => setScenarioFieldToEdit('name')}
-              title={t('main.editScenario')}
-              data-testid="edit-scenario"
-            >
-              {t('translation:common.edit')}
-            </button>
-          </div>
-        </div>
       )}
       {scenarioFieldToEdit && (
         <AddAndEditScenarioModal

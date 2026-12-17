@@ -68,7 +68,9 @@ test.describe('Scenario management', { tag: ['@op', '@scenario', '@management'] 
       await scenarioPage.validateScenarioData({
         name: scenarioName,
         description: SCENARIO_DATA.description,
-        infraName: infrastructureName,
+        infraId: infra.id,
+        tags: SCENARIO_DATA.tags,
+        electricalProfileId: electricalProfileSet.id,
       });
     });
   });
@@ -85,6 +87,7 @@ test.describe('Scenario management', { tag: ['@op', '@scenario', '@management'] 
       ...UPDATED_SCENARIO_DATA,
       name: updatedScenarioName,
     };
+    const updatedTags = [...SCENARIO_DATA.tags, ...UPDATED_SCENARIO_DATA.tags];
 
     createdScenarios.push({
       projectId: project.id,
@@ -106,17 +109,16 @@ test.describe('Scenario management', { tag: ['@op', '@scenario', '@management'] 
       await scenarioPage.validateScenarioData({
         name: updatedScenarioName,
         description: UPDATED_SCENARIO_DATA.description,
-        infraName: infrastructureName,
+        infraId: scenario.infra_id,
+        tags: updatedTags,
+        electricalProfileId: scenario.electrical_profile_set_id,
         isUpdating: true,
       });
     });
 
     await test.step('Validate scenario tags in study page list', async () => {
       await page.goto(SCENARIO_URLS.study(project.id, study.id));
-      await scenarioPage.expectScenarioTags(
-        updatedScenarioName,
-        `${SCENARIO_DATA.tags.join('')}${UPDATED_SCENARIO_DATA.tags}`
-      );
+      await scenarioPage.expectScenarioTags(updatedScenarioName, updatedTags.join(''));
     });
 
     await test.step('Reopen updated scenario and re-validate', async () => {
@@ -124,7 +126,9 @@ test.describe('Scenario management', { tag: ['@op', '@scenario', '@management'] 
       await scenarioPage.validateScenarioData({
         name: updatedScenarioName,
         description: UPDATED_SCENARIO_DATA.description,
-        infraName: infrastructureName,
+        infraId: scenario.infra_id,
+        tags: updatedTags,
+        electricalProfileId: scenario.electrical_profile_set_id,
       });
     });
   });

@@ -5,7 +5,6 @@ import {
   ComboBox,
   Dialog,
   Input,
-  RadioGroup,
   Select,
   TextArea,
   TokenInput,
@@ -13,7 +12,6 @@ import {
 } from '@osrd-project/ui-core';
 import { noop, sortBy } from 'lodash';
 import { useTranslation } from 'react-i18next';
-import { useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import {
@@ -21,12 +19,10 @@ import {
   type Infra,
   type ScenarioPatchForm,
   type ScenarioWithDetails,
-  type TimetableType,
 } from 'common/api/osrdEditoastApi';
 import { ModalContext } from 'common/BootstrapSNCF/ModalSNCF/ModalProvider';
 import DeleteItemsModal from 'modules/project/components/DeleteItemsModal';
 import { setFailure, setSuccess } from 'reducers/main';
-import { getFeatureFlag } from 'reducers/user/userSelectors';
 import { useAppDispatch } from 'store';
 import { castErrorToFailure } from 'utils/error';
 import useInputChange from 'utils/hooks/useInputChange';
@@ -39,7 +35,6 @@ export type ScenarioForm = ScenarioPatchForm & {
   id?: number;
   infra_id?: number;
   electrical_profile_set_id?: number | null;
-  timetable_type?: TimetableType;
 };
 
 export type ScenarioField = 'name' | 'description' | 'tags';
@@ -63,7 +58,6 @@ const emptyScenario: ScenarioForm = {
   electrical_profile_set_id: NaN,
   name: '',
   tags: [],
-  timetable_type: 'CALENDAR',
 };
 
 const AddOrEditScenarioModal = ({
@@ -77,7 +71,6 @@ const AddOrEditScenarioModal = ({
   const { closeModal, openModal } = useContext(ModalContext);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const multipleTimetablesEnabled = useSelector(getFeatureFlag('multipleTimetables'));
 
   const { data: infrasList } = osrdEditoastApi.endpoints.getInfra.useQuery({ pageSize: 1000 });
   const infras = infrasList?.results ?? [];
@@ -105,9 +98,6 @@ const AddOrEditScenarioModal = ({
     [urlStudyId, urlProjectId]
   );
 
-  const [postTimetable] = osrdEditoastApi.endpoints.postTimetable.useMutation({});
-  const [linkTrainScheduleSetToTimetable] =
-    osrdEditoastApi.endpoints.putTimetableByIdInners.useMutation();
   const [postScenario] = osrdEditoastApi.endpoints.postScenarios.useMutation({});
   const [patchScenario] = osrdEditoastApi.endpoints.patchScenariosByScenarioId.useMutation({});
   const [deleteScenario] = osrdEditoastApi.endpoints.deleteScenariosByScenarioId.useMutation({});
@@ -158,29 +148,6 @@ const AddOrEditScenarioModal = ({
       setDisplayErrors(true);
     } else if (projectId && studyId && currentScenario.infra_id && currentScenario.name) {
       try {
-        // With multiple timetables, the scenario is created without timetable:
-        let timetableIds: number[] = [];
-        if (!multipleTimetablesEnabled) {
-          const timetableType = currentScenario.timetable_type || 'CALENDAR';
-          // Creating a scenario requires to: create a sandbox, a timetable, link both and finally create the scenario
-          const sandbox = await postTimetable({
-            timetableForm: {
-              is_train_schedule_set: true,
-              name: null, // sandbox never has a name
-              description: '',
-              published: false,
-              type: timetableType,
-            },
-          }).unwrap();
-          const timetable = await postTimetable({
-            timetableForm: { type: timetableType },
-          }).unwrap();
-          await linkTrainScheduleSetToTimetable({
-            id: timetable.id,
-            body: { inner_timetable_ids: [sandbox.id] },
-          }).unwrap();
-          timetableIds = [timetable.id];
-        }
         const newScenario = await postScenario({
           scenarioCreateForm: {
             description: currentScenario.description || '',
@@ -188,7 +155,8 @@ const AddOrEditScenarioModal = ({
             name: currentScenario.name,
             study_id: studyId,
             tags: currentScenario.tags || [],
-            timetable_ids: timetableIds,
+            // With multiple timetables, the scenario is created without timetable:
+            timetable_ids: [],
             electrical_profile_set_id: currentScenario.electrical_profile_set_id,
           },
         }).unwrap();
@@ -297,7 +265,6 @@ const AddOrEditScenarioModal = ({
       data-testid="scenario-edition-modal"
       className="scenario-add-or-edit-modal"
       bodyClassname="scenario-add-or-edit-modal-body"
-      footerClassname="scenario-add-or-edit-modal-footer"
       footer={
         <>
           {editionMode ? (
@@ -348,7 +315,7 @@ const AddOrEditScenarioModal = ({
         </h1>
       }
     >
-      <form id="form" className="scenario-add-or-edit-modal-form" onSubmit={handleOnSubmit}>
+      <form id="form" onSubmit={handleOnSubmit}>
         <div className="scenario-add-or-edit-modal-form-info-section">
           <Input
             id="scenarioInputName"
@@ -400,30 +367,7 @@ const AddOrEditScenarioModal = ({
           />
         </div>
 
-        {!multipleTimetablesEnabled && !editionMode ? (
-          <div className="scenario-add-or-edit-modal-system-hour-section">
-            <RadioGroup
-              value={currentScenario.timetable_type}
-              onChange={(timetable_type) =>
-                handleScenarioInputChange('timetable_type', timetable_type)
-              }
-              options={[
-                {
-                  id: 'HOURLY',
-                  label: t('main.scenarioTimetableTypeHourly'),
-                  value: 'HOURLY',
-                },
-                {
-                  id: 'CALENDAR',
-                  label: t('main.scenarioTimetableTypeCalendar'),
-                  value: 'CALENDAR',
-                },
-              ]}
-            />
-          </div>
-        ) : undefined}
-
-        {(!editionMode || !multipleTimetablesEnabled) && (
+        {!editionMode && (
           <div className="scenario-add-or-edit-modal-infra-section">
             <ComboBox
               id="scenario-add-or-edit-modal-infra-select"
@@ -449,7 +393,7 @@ const AddOrEditScenarioModal = ({
               }
             />
 
-            {!editionMode && electricalProfilOptions.length > 1 && (
+            {electricalProfilOptions.length > 1 && (
               <Select
                 id="electricalProfileSet"
                 testIdPrefix="electrical-profile-select"

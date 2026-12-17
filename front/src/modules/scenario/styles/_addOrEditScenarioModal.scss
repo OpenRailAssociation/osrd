@@ -1,28 +1,8 @@
 .scenario-add-or-edit-modal {
   width: 660px;
 
-  // Fix conflict with bootstrap
-  .ui-radio-button label {
-    margin-bottom: 0;
-  }
-
-  &-form-info-section,
-  &-system-hour-section,
-  &-infra-section {
-    padding: 25px 34px 35px 54px;
-  }
-
-  &-infra-section,
-  &-system-hour-section {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
-    align-items: center;
-    background-color: rgb(242, 240, 228);
-  }
-
   &-form-info-section {
-    padding-top: 15px;
+    padding: 15px 34px 35px 54px;
 
     .ui-feedback {
       padding-bottom: 2px;
@@ -43,9 +23,14 @@
   }
 
   &-infra-section {
-    padding-block: 10px 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: center;
+    padding: 10px 34px 16px 54px;
     border-top: 1px solid var(--black10);
     border-bottom: 1px solid var(--black10);
+    background-color: rgb(242, 240, 228);
 
     .ui-label-wrapper label {
       margin-bottom: 0;
@@ -53,17 +38,6 @@
 
     .custom-field .input {
       background-color: var(--white);
-    }
-  }
-
-  &-system-hour-section {
-    padding-block: 30px 26px;
-    padding-inline: 70px 34px;
-    border-top: 1px solid var(--black10);
-    background-color: var(--ambientB10);
-
-    .ui-radio-button-wrapper {
-      padding: 0;
     }
   }
 
