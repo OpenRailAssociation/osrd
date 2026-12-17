@@ -720,6 +720,22 @@ const getNoteLabelIds = (labelTexts: string[], state: MacroEditorState): number[
     .filter((id): id is number => id !== undefined);
 };
 
+export const getNgeNote = (
+  note: MacroNoteResponse,
+  state: MacroEditorState
+): FreeFloatingTextDto => ({
+  id: note.id,
+  x: note.x,
+  y: note.y,
+  width: 200,
+  height: 100,
+  title: note.title,
+  text: note.text,
+  backgroundColor: '#ffffff',
+  textColor: '#000000',
+  labelIds: getNoteLabelIds(note.labels, state),
+});
+
 /**
  * Return a compatible object for NGE.
  */
@@ -731,18 +747,7 @@ export const getNgeDto = (
 ): NetzgrafikDto => {
   const labels = getNgeLabels(state);
 
-  const freeFloatingTexts: FreeFloatingTextDto[] = notes.map((note) => ({
-    id: note.id,
-    x: note.x,
-    y: note.y,
-    width: 200,
-    height: 100,
-    title: note.title,
-    text: note.text,
-    backgroundColor: '#ffffff',
-    textColor: '#000000',
-    labelIds: getNoteLabelIds(note.labels, state),
-  }));
+  const freeFloatingTexts = notes.map((note) => getNgeNote(note, state));
 
   const storedFilter = localStorage.getItem(localStorageFilterSettingKey(state.scenarioId));
   const filterSettings = storedFilter ? [JSON.parse(storedFilter) as FilterSettingDto] : [];

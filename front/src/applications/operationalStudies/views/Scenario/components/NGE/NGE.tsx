@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 
 import {
   EMPTY_NETZGRAFIK_DTO,
@@ -14,7 +14,10 @@ import { castErrorToFailure, getErrorMessage } from 'utils/error';
 
 type NGEElement = HTMLElement & AppElementInterface;
 
+export type NGEEndpoints = Pick<AppElementInterface, 'createNote' | 'updateNote' | 'deleteNote'>;
+
 type NGEProps = {
+  ref?: Ref<NGEEndpoints>;
   activeFilterSettingId?: number;
   dto?: NetzgrafikDto;
   onOperation?: (op: Operation, netzgrafikDto: NetzgrafikDto) => void;
@@ -40,7 +43,7 @@ const frameSrc = `
  * Abstracts away low-level NGE details. Doesn't contain any OSRD-specific
  * logic.
  */
-const NGE = ({ activeFilterSettingId, dto, onOperation, onLoad }: NGEProps) => {
+const NGE = ({ ref, activeFilterSettingId, dto, onOperation, onLoad }: NGEProps) => {
   const { i18n } = useTranslation();
   const dispatch = useAppDispatch();
 
@@ -69,6 +72,9 @@ const NGE = ({ activeFilterSettingId, dto, onOperation, onLoad }: NGEProps) => {
       frame.removeEventListener('load', handleFrameLoad);
     };
   }, [onLoad]);
+
+  // The ref stays empty until the NGE element is created
+  useImperativeHandle(ref, () => ngeRootElement!, [ngeRootElement]);
 
   useEffect(() => {
     if (ngeRootElement && i18n.language) {
