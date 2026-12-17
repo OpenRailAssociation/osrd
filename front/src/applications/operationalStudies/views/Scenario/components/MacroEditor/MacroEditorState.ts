@@ -258,6 +258,13 @@ export default class MacroEditorState {
     return this.ngeNoteIdToDbId.get(ngeId);
   }
 
+  getNgeIdForNote(dbId: number): number | undefined {
+    for (const [ngeId, noteDbId] of this.ngeNoteIdToDbId) {
+      if (noteDbId === dbId) return ngeId;
+    }
+    return undefined;
+  }
+
   setDbIdForNote(ngeId: number, dbId: number): void {
     this.ngeNoteIdToDbId.set(ngeId, dbId);
   }
