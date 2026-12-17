@@ -3,7 +3,7 @@ name: tests_dir_change
 on:
   pull_request:
     paths:
-      - "tests"
+      - "tests/**"
 
 jobs:
   openapi:
