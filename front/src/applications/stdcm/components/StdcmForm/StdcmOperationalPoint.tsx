@@ -135,7 +135,6 @@ const StdcmOperationalPoint = ({
       setSearchTerm(operationalPoint.name);
       // Clear the list of CH suggestions if the location has changed to avoid showing outated suggestions
       if (
-        operationalPoint.secondaryCode &&
         !chSuggestions.some(
           (suggestion) => suggestion.secondaryCode === operationalPoint.secondaryCode
         )
