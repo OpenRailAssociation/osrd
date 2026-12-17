@@ -354,7 +354,40 @@ export const stdcmConfSlice = createSlice({
       state.simulations = stdcmConfInitialState.simulations;
     },
     reverseItinerary(state: Draft<OsrdStdcmConfState>) {
-      // TODO
+      const [origin, ...rest] = state.stdcmPathSteps;
+      const destination = rest.pop()!;
+      const originOp = origin.operationalPoint;
+      origin.operationalPoint = destination.operationalPoint;
+      destination.operationalPoint = originOp;
+
+      if (!destination.isVia && !origin.isVia) {
+        const savedDestinationArrivalType = destination.arrivalType;
+        const savedDestinationArrival = destination.arrival;
+        const savedDestinationTolerances = destination.tolerances;
+        const savedOriginArrivalType = origin.arrivalType;
+        const savedOriginArrival = origin.arrival;
+        const savedOriginTolerances = origin.tolerances;
+        if (savedOriginArrivalType === ArrivalTimeTypes.RESPECT_DESTINATION_SCHEDULE) {
+          destination.arrivalType = ArrivalTimeTypes.ASAP;
+          destination.arrival = undefined;
+        }
+        if (savedDestinationArrivalType === ArrivalTimeTypes.ASAP) {
+          origin.arrivalType = ArrivalTimeTypes.RESPECT_DESTINATION_SCHEDULE;
+          origin.arrival = undefined;
+        }
+        if (savedDestinationArrivalType === ArrivalTimeTypes.PRECISE_TIME) {
+          origin.arrivalType = ArrivalTimeTypes.PRECISE_TIME;
+          origin.arrival = savedDestinationArrival;
+          origin.tolerances = savedDestinationTolerances;
+        }
+        if (savedOriginArrivalType === ArrivalTimeTypes.PRECISE_TIME) {
+          destination.arrivalType = ArrivalTimeTypes.PRECISE_TIME;
+          destination.arrival = savedOriginArrival;
+          destination.tolerances = savedOriginTolerances;
+        }
+      }
+
+      state.stdcmPathSteps = [origin, ...rest.reverse(), destination];
     },
   },
 });
