@@ -75,7 +75,7 @@ const osrdEditoastApi = generatedEditoastApi
         Omit<GetTimetableApiArg, 'page' | 'pageSize'>
       >({
         queryFn: async (args, { dispatch }) => {
-          const pageSize = 200;
+          const pageSize = 100;
           let page = 1;
           let reachEnd = false;
           const result: TimetableResponse[] = [];

@@ -9,7 +9,7 @@ import type {
 } from 'common/api/osrdEditoastApi';
 
 import { SCENARIO_DATA } from '../assets/operation-studies/scenario-const';
-import { postApiRequest, putApiRequest, getInfra, getProject, getStudy } from './api-utils';
+import { postApiRequest, getInfra, getProject, getStudy } from './api-utils';
 
 // Define the SetupResult type to structure the returned setup data.
 type SetupResult = {
@@ -18,7 +18,6 @@ type SetupResult = {
   study: Study;
   scenario: ScenarioWithDetails;
   timetableResult: TimetableResult;
-  trainScheduleSet: TimetableResult;
 };
 
 /**
@@ -48,25 +47,6 @@ export default async function createScenario(
     type: 'CALENDAR',
   });
 
-  // Create the sandbox
-  const trainScheduleSet: TimetableResult = await postApiRequest(`/api/timetable`, {
-    is_train_schedule_set: true,
-    name: null,
-    description: '',
-    catalog_entry_id: null,
-    published: false,
-    type: 'CALENDAR',
-  });
-
-  // Link the timetable with the sandbox
-  await putApiRequest(
-    `/api/timetable/${timetableResult.id}/inners`,
-    {
-      inner_timetable_ids: [trainScheduleSet.id],
-    },
-    'Failed to link timetable with train schedule set'
-  );
-
   // Create a new scenario with a unique name if not provided
   const scenarioNameFinal = scenarioName || `${SCENARIO_DATA.name} ${uuidv4()}`;
 
@@ -92,6 +72,5 @@ export default async function createScenario(
     study,
     scenario,
     timetableResult,
-    trainScheduleSet,
   };
 }

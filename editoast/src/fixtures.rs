@@ -153,12 +153,12 @@ pub async fn create_catalog_entry(conn: &mut DbConnection) -> CatalogEntry {
 
 async fn include_train_schedule_set_in_timetable(
     conn: &mut DbConnection,
-    train_schedule_set_id: i64,
-    timetable_id: i64,
+    inner_timetable_id: i64,
+    outer_timetable_id: i64,
 ) -> TimetableInheritance {
     TimetableInheritance::changeset()
-        .outer_timetable_id(timetable_id)
-        .inner_timetable_id(train_schedule_set_id)
+        .outer_timetable_id(outer_timetable_id)
+        .inner_timetable_id(inner_timetable_id)
         .create(conn)
         .await
         .expect("Failed to include train schedule set in timetable")

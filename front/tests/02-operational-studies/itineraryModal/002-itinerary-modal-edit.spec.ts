@@ -45,10 +45,10 @@ test.describe('Itinerary Modal, Edition ', { tag: ['@op', '@itinerary-modal'] },
     'Navigate to scenario page and wait for infrastructure to be loaded',
 
     async ({ page, itineraryModalPage }) => {
-      const { trainScheduleSet, ...scenarioSetup } = await createScenario();
+      const { timetableResult, ...scenarioSetup } = await createScenario();
       ({ project, study, scenario } = scenarioSetup);
 
-      await sendTrains(trainScheduleSet.id, trainSubset);
+      await sendTrains(timetableResult.id, trainSubset);
 
       await page.goto(
         `/operational-studies/projects/${project.id}/studies/${study.id}/scenarios/${scenario.id}`

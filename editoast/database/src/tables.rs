@@ -879,7 +879,6 @@ diesel::table! {
     timetable (id) {
         id -> Int8,
         timetable_type -> TimetableType,
-        train_schedule_set_id -> Nullable<Int8>,
         is_train_schedule_set -> Bool,
         catalog_entry_id -> Nullable<Int8>,
         #[max_length = 255]
@@ -999,16 +998,6 @@ diesel::table! {
         id -> Int8,
         left_id -> Int8,
         right_id -> Nullable<Int8>,
-    }
-}
-
-diesel::table! {
-    use diesel::sql_types::*;
-    use postgis_diesel::sql_types::*;
-
-    train_schedule_set (id) {
-        id -> Int8,
-        timetable_id -> Int8,
     }
 }
 
@@ -1170,7 +1159,6 @@ diesel::allow_tables_to_appear_in_same_query!(
     train_schedule_exception,
     train_schedule_linking,
     train_schedule_round_trips,
-    train_schedule_set,
     work_schedule,
     work_schedule_group,
 );
