@@ -129,9 +129,9 @@
         "DuplicateIdsProvided": "Identifiants d'objet fournis en double"
       },
       "pathfinding": {
-        "EndingTrackLocationNotFound": "Localisation de la fin de la section non trouvé",
-        "InvalidNumberOfPaths": "La recherche de chemin ne peut pas renvoyer plus de 5 chemins",
-        "StartingTrackLocationNotFound": "Localisation du début de la section non trouvé"
+        "ending_track_location_not_found": "Localisation de la fin de la section non trouvé",
+        "invalid_number_of_paths": "La recherche de chemin ne peut pas renvoyer plus de 5 chemins",
+        "starting_track_location_not_found": "Localisation du début de la section non trouvé"
       }
     },
     "infra_cache": {
