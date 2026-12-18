@@ -164,21 +164,23 @@ const RollingStockEditor = () => {
   );
 
   const openUploadFileModal = useCallback(() => {
-    openModal(<UploadFileModal handleSubmit={importFile} />);
+    openModal({ content: <UploadFileModal handleSubmit={importFile} /> });
   }, [openModal, importFile]);
 
   const openRollingStockEditorFormModal = useCallback(() => {
-    openModal(
-      <RollingStockEditorFormModal
-        mainText={t('common.leaveEditionMode')}
-        onSubmit={() =>
-          setPageMode((prev) =>
-            prev.type === 'edit' ? { ...prev, type: 'view' } : { type: 'idle' }
-          )
-        }
-        buttonText={t('common.confirm')}
-      />
-    );
+    openModal({
+      content: (
+        <RollingStockEditorFormModal
+          mainText={t('common.leaveEditionMode')}
+          onSubmit={() =>
+            setPageMode((prev) =>
+              prev.type === 'edit' ? { ...prev, type: 'view' } : { type: 'idle' }
+            )
+          }
+          buttonText={t('common.confirm')}
+        />
+      ),
+    });
   }, [openModal, setPageMode, t]);
 
   const asFullRollingStock = (

@@ -35,22 +35,24 @@ const InfraErrorMapControl = ({ mapRef, switchTool }: InfraErrorMapControlProps)
       : t('Editor.infra-errors.label.title-with-filter', { count: filterTotal, total });
 
   const displayErrors = useCallback(() => {
-    openModal(
-      <InfraErrorsModal
-        onErrorClick={async (infraID: number, item: InfraError) => {
-          const entity = await getEntity(infraID, item.obj_id, item.obj_type, dispatch);
+    openModal({
+      content: (
+        <InfraErrorsModal
+          onErrorClick={async (infraID: number, item: InfraError) => {
+            const entity = await getEntity(infraID, item.obj_id, item.obj_type, dispatch);
 
-          // select the entity
-          selectEntities([entity], { switchTool, dispatch, editorState });
+            // select the entity
+            selectEntities([entity], { switchTool, dispatch, editorState });
 
-          // closing the modal
-          closeModal();
+            // closing the modal
+            closeModal();
 
-          await centerMapOnObject(infraID, [entity], dispatch, mapRef);
-        }}
-      />,
-      'lg'
-    );
+            await centerMapOnObject(infraID, [entity], dispatch, mapRef);
+          }}
+        />
+      ),
+      size: 'lg',
+    });
   }, [switchTool, dispatch, editorState, mapRef, closeModal, openModal]);
 
   // ctrl+E opens the modal

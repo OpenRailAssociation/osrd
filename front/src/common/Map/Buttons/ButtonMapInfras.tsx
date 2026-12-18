@@ -12,7 +12,7 @@ const ButtonMapInfras = ({ isInEditor }: { isInEditor?: boolean }) => {
   const { t } = useTranslation('translation');
 
   const openInfraSelectorModal = () => {
-    openModal(<InfraSelector isInEditor={isInEditor} />, 'lg');
+    openModal({ content: <InfraSelector isInEditor={isInEditor} />, size: 'lg' });
   };
 
   return (

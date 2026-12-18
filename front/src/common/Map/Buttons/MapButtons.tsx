@@ -163,22 +163,24 @@ export default function MapButtons({
       };
     }
 
-    openModal(
-      <MapContextProvider
-        infraId={infraId}
-        mapSettings={mapSettings}
-        updateMapSettings={updateMapSettings}
-      >
-        <LayersModal
-          compactModal={compactModal}
-          disabledLayers={frozenLayers}
-          onChange={onChange}
-          selection={selection}
-          showTrackSectionToggle={!!editorProps}
-        />{' '}
-      </MapContextProvider>,
-      'lg'
-    );
+    openModal({
+      content: (
+        <MapContextProvider
+          infraId={infraId}
+          mapSettings={mapSettings}
+          updateMapSettings={updateMapSettings}
+        >
+          <LayersModal
+            compactModal={compactModal}
+            disabledLayers={frozenLayers}
+            onChange={onChange}
+            selection={selection}
+            showTrackSectionToggle={!!editorProps}
+          />{' '}
+        </MapContextProvider>
+      ),
+      size: 'lg',
+    });
   }, [editorProps, openModal, compactModal, mapSettings, infraId, updateMapSettings]);
 
   const mapButtonsRef = useRef<HTMLDivElement>(null);

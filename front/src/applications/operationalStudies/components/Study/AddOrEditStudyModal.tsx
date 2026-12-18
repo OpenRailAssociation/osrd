@@ -209,13 +209,15 @@ const AddOrEditStudyModal = ({ editionMode, study, scenarios }: AddOrEditStudyMo
 
   const openDeleteItemsModal = useCallback(
     () =>
-      openModal(
-        <DeleteItemsModal
-          handleDeleteItems={deleteStudy}
-          translationKey={t('study.confirm-delete', { count: 1 })}
-        />,
-        'sm'
-      ),
+      openModal({
+        content: (
+          <DeleteItemsModal
+            handleDeleteItems={deleteStudy}
+            translationKey={t('study.confirm-delete', { count: 1 })}
+          />
+        ),
+        size: 'sm',
+      }),
     [openModal, deleteStudy, t]
   );
 

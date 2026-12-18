@@ -127,14 +127,16 @@ const TimetableToolbar = ({
   };
 
   const openTimetableImportModal = () =>
-    openModal(
-      <UploadFileModal
-        handleSubmit={async (file) => {
-          closeModal();
-          await importFile(file);
-        }}
-      />
-    );
+    openModal({
+      content: (
+        <UploadFileModal
+          handleSubmit={async (file) => {
+            closeModal();
+            await importFile(file);
+          }}
+        />
+      ),
+    });
 
   const { importTrainScheduleSets } = useScenarioTrainScheduleSet(trainSchedulesWithDetails);
   const [trainScheduleSetsCatalogModalIsOpen, setTrainScheduleSetsCatalogModalIsOpen] =

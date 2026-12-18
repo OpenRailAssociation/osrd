@@ -225,15 +225,17 @@ const ProjectView = () => {
   }, [sortOption, filter, projectStudies]);
 
   const openAddOrEditProjectModal = useCallback(() => {
-    openModal(
-      <AddOrEditProjectModal
-        editionMode
-        project={project}
-        projectStudies={projectStudies?.results}
-      />,
-      'xl',
-      'no-close-modal'
-    );
+    openModal({
+      content: (
+        <AddOrEditProjectModal
+          editionMode
+          project={project}
+          projectStudies={projectStudies?.results}
+        />
+      ),
+      size: 'xl',
+      className: 'no-close-modal',
+    });
   }, [openModal, project, projectStudies]);
 
   return (

@@ -21,7 +21,8 @@ function AboutLink() {
   const { t } = useTranslation('translation', { keyPrefix: 'home' });
   const { openModal } = useModal();
 
-  const openReleaseInformationModal = () => openModal(<ReleaseInformation />, 'lg');
+  const openReleaseInformationModal = () =>
+    openModal({ content: <ReleaseInformation />, size: 'lg' });
 
   return (
     <button className="about-link" onClick={openReleaseInformationModal}>

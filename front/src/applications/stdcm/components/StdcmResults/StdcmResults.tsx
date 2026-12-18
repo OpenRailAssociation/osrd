@@ -349,20 +349,22 @@ const StdcmResults = ({
 
   const openSendToRailwayManagerModal = useCallback(() => {
     if (hasSimulationResults) {
-      openModal(
-        <SendToRailwayManagerModal
-          consist={selectedSimulation.inputs.consist}
-          stdcmResults={outputs}
-          linkedTrains={selectedSimulation.inputs.linkedTrains}
-          simulationReportSheetNumber={simulationReportSheetNumber}
-          similarTrains={similarTrains}
-          pdfBlob={pdfInstance.blob!}
-          onClose={closeModal}
-          onSuccess={handleSubmitSuccess}
-        />,
-        'xl',
-        'no-close-modal'
-      );
+      openModal({
+        content: (
+          <SendToRailwayManagerModal
+            consist={selectedSimulation.inputs.consist}
+            stdcmResults={outputs}
+            linkedTrains={selectedSimulation.inputs.linkedTrains}
+            simulationReportSheetNumber={simulationReportSheetNumber}
+            similarTrains={similarTrains}
+            pdfBlob={pdfInstance.blob!}
+            onClose={closeModal}
+            onSuccess={handleSubmitSuccess}
+          />
+        ),
+        size: 'xl',
+        className: 'no-close-modal',
+      });
     }
   }, [
     closeModal,

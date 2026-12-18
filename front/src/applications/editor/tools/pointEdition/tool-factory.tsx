@@ -144,22 +144,26 @@ function getPointEditionTool<T extends EditorPoint>({
             protectedAction,
           }) {
             protectedAction?.(() => {
-              openModal(
-                <ConfirmModal
-                  title={t(`Editor.tools.${id}-edition.actions.delete-entity`)}
-                  onConfirm={async () => {
-                    await dispatch(
-                      // We have to put state.initialEntity in array because delete initially works with selection which can get multiple elements
-                      save(infraID, { delete: [state.initialEntity] })
-                    );
-                    setState(getInitialState());
-                    closeModal();
-                    forceRender();
-                  }}
-                >
-                  <p>{t(`Editor.tools.${id}-edition.actions.confirm-delete-entity`).toString()}</p>
-                </ConfirmModal>
-              );
+              openModal({
+                content: (
+                  <ConfirmModal
+                    title={t(`Editor.tools.${id}-edition.actions.delete-entity`)}
+                    onConfirm={async () => {
+                      await dispatch(
+                        // We have to put state.initialEntity in array because delete initially works with selection which can get multiple elements
+                        save(infraID, { delete: [state.initialEntity] })
+                      );
+                      setState(getInitialState());
+                      closeModal();
+                      forceRender();
+                    }}
+                  >
+                    <p>
+                      {t(`Editor.tools.${id}-edition.actions.confirm-delete-entity`).toString()}
+                    </p>
+                  </ConfirmModal>
+                ),
+              });
             });
           },
         },

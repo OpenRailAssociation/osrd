@@ -90,11 +90,11 @@ const StudyView = () => {
 
   const openAddorEditStudyModal = useCallback(
     () =>
-      openModal(
-        <AddOrEditStudyModal editionMode study={study} scenarios={scenarios?.results} />,
-        'xl',
-        'no-close-modal'
-      ),
+      openModal({
+        content: <AddOrEditStudyModal editionMode study={study} scenarios={scenarios?.results} />,
+        size: 'xl',
+        className: 'no-close-modal',
+      }),
     [study, scenarios, openModal]
   );
 
