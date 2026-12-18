@@ -208,7 +208,7 @@ export async function createDataForTests(): Promise<void> {
       mediumInfra.id
     );
     const timetableId = timetableResult.id;
-    await sendTrains(timetableId, trains, timetableId);
+    await sendTrains(timetableId, trains, true);
 
     // Step 7: Configure STDCM search environment for the tests
     const stdcmEnvironment = {

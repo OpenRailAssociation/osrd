@@ -79,7 +79,7 @@ export default function setupScenarioFixture({
     );
     scenarioContext.scenarioItems = scenario;
     scenarioContext.timetableResult = timetableResult;
-    await sendTrains(timetableResult.id, trains, timetableResult.id);
+    await sendTrains(timetableResult.id, trains, true);
   };
 
   const deleteCreatedScenario = () =>
