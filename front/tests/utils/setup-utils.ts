@@ -211,8 +211,15 @@ export async function createDataForTests(): Promise<void> {
     await sendTrains(trainScheduleSet.id, trains, timetableId);
 
     // Step 7: Configure STDCM search environment for the tests
+    const mediumInfraTrackSectionIds = readJsonFile<RailJson>(
+      './../tests/data/infras/medium_infra/infra.json'
+    ).track_sections.map(({ id }) => id);
     const stdcmEnvironment = {
       infra_id: mediumInfra.id,
+      allowed_tracks: {
+        GA: mediumInfraTrackSectionIds,
+        GB: mediumInfraTrackSectionIds,
+      },
       search_window_begin: createDateInSpecialTimeZone(
         '2024-10-17T00:00:00',
         'Europe/Paris'

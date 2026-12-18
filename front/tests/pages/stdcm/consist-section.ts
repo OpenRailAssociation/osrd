@@ -28,6 +28,7 @@ class ConsistSection {
   private readonly lengthField: Locator;
   private readonly speedLimitTagField: Locator;
   private readonly maxSpeedField: Locator;
+  private readonly loadingGaugeField: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -42,6 +43,7 @@ class ConsistSection {
     this.lengthField = page.getByTestId('length-input');
     this.speedLimitTagField = page.getByTestId('speed-limit-by-tag-selector');
     this.maxSpeedField = page.getByTestId('maxSpeed-input');
+    this.loadingGaugeField = page.getByTestId('loading-gauge-selector');
   }
 
   private async fillEditableConsistFields(fields: EditableConsistFields): Promise<void> {
@@ -177,6 +179,12 @@ class ConsistSection {
 
   async setMaxSpeed(value: string): Promise<void> {
     await handleAndVerifyInput(this.maxSpeedField, value);
+  }
+
+  async verifyAndSelectLoadingGauge(defaultValue: string, newValue: string): Promise<void> {
+    await expect(this.loadingGaugeField).toHaveValue(defaultValue);
+    await this.loadingGaugeField.selectOption(newValue);
+    await expect(this.loadingGaugeField).toHaveValue(newValue);
   }
 
   async clearLength(): Promise<void> {

@@ -40,6 +40,11 @@ export const DEFAULT_DETAILS = {
   maxSpeed: '100',
 };
 
+export const LOADING_GAUGES = {
+  default: 'GA',
+  alternative: 'GB',
+};
+
 export const ORIGIN_DETAILS = {
   input: 'North',
   suggestion: 'NWS North_West_station',
