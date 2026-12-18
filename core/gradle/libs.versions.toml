@@ -14,7 +14,7 @@
 #  - CC Attribution
 
 [versions]
-kotlin = '2.4.21'
+kotlin = '2.5.0'
 ksp = '2.3.15'
 kotlinx-coroutines = '1.10.+'
 logback = '1.5.+'
@@ -22,7 +22,7 @@ moshi = '1.15.2'
 okhttp = '5.5.1'
 junit = '6.0.+'
 mockito = '5.2.+'
-otel = '1.68.0'
+otel = '1.69.0'
 otel-agent = '2.34.0'
 
 [libraries]
@@ -70,8 +70,8 @@ opentelemetry-javaagent = { group = 'io.opentelemetry.javaagent', name = 'opente
 
 amqp-client = { module = 'com.rabbitmq:amqp-client', version = '5.38.0' }
 lettuce = { module = 'io.lettuce:lettuce-core', version = '7.9.0.RELEASE' } # MIT
-s3 = { module = 'software.amazon.awssdk:s3', version = '2.59.15' } # Apache 2.0
-sts = { module = 'software.amazon.awssdk:sts', version = '2.59.15' } # Apache 2.0
+s3 = { module = 'software.amazon.awssdk:s3', version = '2.60.4' } # Apache 2.0
+sts = { module = 'software.amazon.awssdk:sts', version = '2.60.4' } # Apache 2.0
 
 [plugins]
 # kotlin
