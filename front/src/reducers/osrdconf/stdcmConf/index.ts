@@ -13,7 +13,7 @@ import {
 } from 'applications/stdcm/types';
 import { buildMapStateReducer } from 'reducers/commonMap';
 import { defaultCommonConf, buildCommonConfReducers } from 'reducers/osrdconf/osrdConfCommon';
-import type { OsrdStdcmConfState, StdcmPathStep } from 'reducers/osrdconf/types';
+import type { OsrdStdcmConfState, StdcmPathStep, StdcmViaPathStep } from 'reducers/osrdconf/types';
 import { addElementAtIndex } from 'utils/array';
 import { isArrivalDateInSearchTimeWindow } from 'utils/date';
 import { Duration } from 'utils/duration';
@@ -67,6 +67,75 @@ const updateSimulationState = (state: Draft<OsrdStdcmConfState>, simulation: Std
   state.loadingGauge = consist?.loadingGauge ?? 'GA';
   state.speedLimitByTag = consist?.speedLimitByTag;
   state.stdcmPathSteps = pathSteps;
+};
+
+const reverseDestinationAndOrigin = (origin: StdcmPathStep, destination: StdcmPathStep) => {
+  if (destination.isVia || origin.isVia) return;
+
+  const savedDestinationArrivalType = destination.arrivalType;
+  const savedDestinationArrival = destination.arrival;
+  const savedDestinationTolerances = destination.tolerances;
+  const savedOriginArrivalType = origin.arrivalType;
+  const savedOriginArrival = origin.arrival;
+  const savedOriginTolerances = origin.tolerances;
+  if (savedOriginArrivalType === ArrivalTimeTypes.RESPECT_DESTINATION_SCHEDULE) {
+    destination.arrivalType = ArrivalTimeTypes.ASAP;
+    destination.arrival = undefined;
+  }
+  if (savedDestinationArrivalType === ArrivalTimeTypes.ASAP) {
+    origin.arrivalType = ArrivalTimeTypes.RESPECT_DESTINATION_SCHEDULE;
+    origin.arrival = undefined;
+  }
+  if (savedDestinationArrivalType === ArrivalTimeTypes.PRECISE_TIME) {
+    origin.arrivalType = ArrivalTimeTypes.PRECISE_TIME;
+    origin.arrival = savedDestinationArrival;
+    origin.tolerances = savedDestinationTolerances;
+  }
+  if (savedOriginArrivalType === ArrivalTimeTypes.PRECISE_TIME) {
+    destination.arrivalType = ArrivalTimeTypes.PRECISE_TIME;
+    destination.arrival = savedOriginArrival;
+    destination.tolerances = savedOriginTolerances;
+  }
+};
+
+const reverseConsistChanges = (
+  state: Draft<OsrdStdcmConfState>,
+  rollingStockName: string | undefined,
+  towedRollingStockName: string | undefined,
+  rest: StdcmPathStep[]
+) => {
+  const restWithConsistChange = rest.filter(
+    (step): step is StdcmViaPathStep & { consistChange: ConsistData } =>
+      step.isVia && !!step.consistChange
+  );
+
+  // Initial consist gets data from last consist change
+  const lastStepWithConsistChange = restWithConsistChange.at(-1);
+  if (!lastStepWithConsistChange) return;
+
+  const savedInitialConsist: ConsistData = {
+    rollingStockID: state.rollingStockID,
+    rollingStockName,
+    totalLength: state.totalLength,
+    totalMass: state.totalMass,
+    towedRollingStockID: state.towedRollingStockID,
+    towedRollingStockName,
+  };
+
+  const { rollingStockID, towedRollingStockID, totalMass, totalLength } =
+    lastStepWithConsistChange.consistChange;
+  state.rollingStockID = rollingStockID;
+  state.towedRollingStockID = towedRollingStockID;
+  state.totalMass = totalMass;
+  state.totalLength = totalLength;
+
+  // Other consist change get data from n-1 consist
+  for (let i = restWithConsistChange.length - 1; i >= 1; i--) {
+    restWithConsistChange[i].consistChange = restWithConsistChange[i - 1].consistChange;
+  }
+
+  // First consist change gets data from initial consist
+  restWithConsistChange[0].consistChange = savedInitialConsist;
 };
 
 export const stdcmConfSlice = createSlice({
@@ -353,6 +422,24 @@ export const stdcmConfSlice = createSlice({
       state.selectedSimulationIndex = stdcmConfInitialState.selectedSimulationIndex;
       state.simulations = stdcmConfInitialState.simulations;
     },
+    reverseItinerary(
+      state: Draft<OsrdStdcmConfState>,
+      action: PayloadAction<Pick<ConsistData, 'rollingStockName' | 'towedRollingStockName'>>
+    ) {
+      const [origin, ...rest] = state.stdcmPathSteps;
+      const destination = rest.pop()!;
+      const originOp = origin.operationalPoint;
+      origin.operationalPoint = destination.operationalPoint;
+      destination.operationalPoint = originOp;
+
+      const { rollingStockName, towedRollingStockName } = action.payload;
+
+      reverseDestinationAndOrigin(origin, destination);
+
+      reverseConsistChanges(state, rollingStockName, towedRollingStockName, rest);
+
+      state.stdcmPathSteps = [origin, ...rest.reverse(), destination];
+    },
   },
 });
 
@@ -380,6 +467,7 @@ export const {
   addStdcmSimulations,
   resetStdcmSimulations,
   updateMapSettings,
+  reverseItinerary,
 } = stdcmConfSlice.actions;
 
 export type StdcmConfSlice = typeof stdcmConfSlice;
