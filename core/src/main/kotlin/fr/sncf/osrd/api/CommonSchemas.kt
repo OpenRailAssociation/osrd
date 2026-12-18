@@ -125,16 +125,8 @@ data class WorkSchedule(
 
 data class OperationalPointStop(
     val id: String,
-    val stop_type: ForcedStopType,
+    val stop_type: StepType,
 )
-
-enum class ForcedStopType {
-    // General stop station are station where the stop is mandatory
-    GENERAL_STOP,
-
-    // Fake overtake where a stop on the overtake track is mandatory
-    OVERTAKE,
-}
 
 enum class StepType(
     // This is used when comparing/merging steps, the lowest number is the highest priority.

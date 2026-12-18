@@ -66,10 +66,10 @@ pub struct OperationalPointPartSncfExtension {
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, ToSchema, Eq, Hash)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum ForcedStopType {
-    /// General stop station are station where the stop is mandatory
-    GeneralStop,
-    /// Fake overtake where a stop on the overtake track is mandatory
-    Overtake,
+    /// Infra location where stop is forced when passing-by
+    InfraForcedStop,
+    /// Infra location used for overtake only, so stop is forced when passing-by
+    InfraOvertakeStop,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, ToSchema, Eq, Hash)]
@@ -122,8 +122,8 @@ where
         .iter()
         // Each discriminant correspond to one specific bit of a `u64`
         .map(|forced_op_stop| match forced_op_stop.stop_type {
-            ForcedStopType::GeneralStop => 1_u64.wrapping_shl(0),
-            ForcedStopType::Overtake => 1_u64.wrapping_shl(1),
+            ForcedStopType::InfraOvertakeStop => 1_u64.wrapping_shl(0),
+            ForcedStopType::InfraForcedStop => 1_u64.wrapping_shl(1),
         })
         // Create a unique bitmask
         .reduce(std::ops::BitOr::bitor)

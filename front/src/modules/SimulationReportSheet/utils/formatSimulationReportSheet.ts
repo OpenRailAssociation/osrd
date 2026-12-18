@@ -335,7 +335,7 @@ function consolidateOvertakesToSingleSteps(
         name: overtakeName,
         stopDuration: Duration.subtractDate(nextStep.time, step.time),
         stopEndTime: nextStep.time,
-        forcedStopType: 'OVERTAKE',
+        forcedStopType: 'INFRA_OVERTAKE_STOP',
         secondaryCodeLabel: OVERTAKE_SECONDARY_CODE_LABEL,
       };
       consolidatedSteps.push(consolidatedStep);
@@ -506,7 +506,7 @@ export const getStopType = (stopType: StdcmStopTypes | undefined, t: TFunction<'
 
 export const getForcedStopTypeLabel = (forcedStopType: ForcedStopType, t: TFunction<'stdcm'>) =>
   capitalizeFirstLetter(
-    t(`trainPath.stopType.${forcedStopType === 'GENERAL_STOP' ? 'generalStop' : 'overtake'}`)
+    t(`trainPath.stopType.${forcedStopType === 'INFRA_FORCED_STOP' ? 'generalStop' : 'overtake'}`)
   );
 
 // Maps Stdcm path steps to the Step payload expected by the Railway Manager API.

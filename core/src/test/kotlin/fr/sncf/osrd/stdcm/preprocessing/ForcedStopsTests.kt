@@ -1,6 +1,5 @@
 package fr.sncf.osrd.stdcm.preprocessing
 
-import fr.sncf.osrd.api.ForcedStopType
 import fr.sncf.osrd.api.OperationalPointStop
 import fr.sncf.osrd.api.StepType
 import fr.sncf.osrd.api.stdcm.parseForcedOpStops
@@ -57,8 +56,8 @@ class ForcedStopsTests {
         val infra = Helpers.fullInfraFromFile("small_infra/infra.json")
         val forcedOpStops =
             setOf(
-                OperationalPointStop("South_West_station", ForcedStopType.GENERAL_STOP),
-                OperationalPointStop("South_station", ForcedStopType.OVERTAKE),
+                OperationalPointStop("South_West_station", StepType.INFRA_FORCED_STOP),
+                OperationalPointStop("South_station", StepType.INFRA_OVERTAKE_STOP),
             )
         val rsLengths = listOf(400.0, 1000.0)
         val actualParseForcedOpStops =

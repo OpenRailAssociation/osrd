@@ -13,7 +13,7 @@ const StdcmForcedStopInfo = ({ operationalPointId }: StdcmForcedStopInfoProps) =
   const forcedOpStops = useSelector(getForcedOpStops);
 
   const isGeneralStop = forcedOpStops.some(
-    ({ id, stop_type }) => id === operationalPointId && stop_type === 'GENERAL_STOP'
+    ({ id, stop_type }) => id === operationalPointId && stop_type === 'INFRA_FORCED_STOP'
   );
 
   if (!isGeneralStop) return null;
