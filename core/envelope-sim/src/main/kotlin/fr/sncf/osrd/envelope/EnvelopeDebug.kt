@@ -9,11 +9,10 @@ import org.math.plot.Plot2DPanel
 object EnvelopeDebug {
     private fun plotEnvelope(plot: Plot2DPanel, envelope: Envelope, envelopeName: String?) {
         for (i in 0..<envelope.size()) {
-            val lineName = String.format("%s.parts[%d]", envelopeName, i)
+            val lineName = "$envelopeName.parts[$i]"
             val part = envelope.get(i)
-            val positions =
-                part.getPositions().stream().mapToDouble { obj: Double? -> obj!! }.toArray()
-            val speeds = part.getSpeeds().stream().mapToDouble { obj: Double? -> obj!! }.toArray()
+            val positions = part.getPositions().toDoubleArray()
+            val speeds = part.getSpeeds().toDoubleArray()
             plotArrays(plot, lineName, positions, speeds)
         }
     }
@@ -26,10 +25,9 @@ object EnvelopeDebug {
     ) {
         var startTime = startTime
         for (i in 0..<envelope.size()) {
-            val lineName = String.format("%s.parts[%d]", envelopeName, i)
+            val lineName = "$envelopeName.parts[$i]"
             val part = envelope.get(i)
-            val positions =
-                part.getPositions().stream().mapToDouble { obj: Double? -> obj!! }.toArray()
+            val positions = part.getPositions().toDoubleArray()
             val times = DoubleArray(part.pointCount())
             for (pointIndex in 0..<part.pointCount()) times[pointIndex] =
                 startTime + part.getTotalTimeUS(pointIndex) / 1000000.0
@@ -84,14 +82,14 @@ object EnvelopeDebug {
     /** A tool to plot multiple envelopes in the same graph */
     @ExcludeFromGeneratedCodeCoverage
     class PlotBuilder {
-        private val envelopes = ArrayList<Envelope?>()
-        private val names = ArrayList<String?>()
-        private val departureTimes = ArrayList<Double?>()
+        private val envelopes = ArrayList<Envelope>()
+        private val names = ArrayList<String>()
+        private val departureTimes = ArrayList<Double>()
 
         /** Add an envelope to the plot, specifying start time (only used in space-time charts) */
         /** Add an envelope to the plot */
         @JvmOverloads
-        fun add(envelope: Envelope?, name: String?, departureTime: Double = 0.0): PlotBuilder {
+        fun add(envelope: Envelope, name: String, departureTime: Double = 0.0): PlotBuilder {
             envelopes.add(envelope)
             names.add(name)
             departureTimes.add(departureTime)
@@ -102,7 +100,7 @@ object EnvelopeDebug {
         fun plot() {
             SwingUtils.debugPanel("Envelope") {
                 val plot = Plot2DPanel()
-                for (i in envelopes.indices) plotEnvelope(plot, envelopes[i]!!, names[i])
+                for (i in envelopes.indices) plotEnvelope(plot, envelopes[i], names[i])
                 plot
             }
         }
@@ -116,9 +114,9 @@ object EnvelopeDebug {
                 val plot = Plot2DPanel()
                 for (i in envelopes.indices) plotEnvelopeSpaceTime(
                     plot,
-                    envelopes[i]!!,
+                    envelopes[i],
                     names[i],
-                    departureTimes[i]!!,
+                    departureTimes[i],
                 )
                 plot
             }
