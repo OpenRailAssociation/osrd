@@ -262,7 +262,12 @@ const StdcmConfig = ({
   };
 
   const handleReverseItinerary = () => {
-    dispatch(reverseItinerary());
+    dispatch(
+      reverseItinerary({
+        rollingStockName: initialConsist.rollingStockName,
+        towedRollingStockName: initialConsist.towedRollingStockName,
+      })
+    );
   };
 
   const onItineraryChange = () => setSkipPathfindingStatusMessage(false);
