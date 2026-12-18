@@ -850,3 +850,25 @@ class RawInfraImpl(
         return routePool[route].chunks
     }
 }
+
+fun RawInfra.getChunkLocationOperationalPoints(chunkLocation: ChunkLocation): Set<String> {
+    return getTrackChunkOperationalPointParts(chunkLocation.chunk)
+        .filter { getOperationalPointPartChunkOffset(it) == chunkLocation.offset }
+        .map { getOperationalPointPartOpId(it) }
+        .toSet()
+}
+
+fun RawInfra.getChunkLocationFromTrackLocation(
+    trackLocation: TrackLocation,
+): ChunkLocation {
+    val trackSectionChunks = getTrackSectionChunks(trackLocation.trackId)
+    for (chunk in trackSectionChunks) {
+        val startChunk = getTrackChunkOffset(chunk)
+        val endChunk = startChunk + getTrackChunkLength(chunk).distance
+        if (trackLocation.offset in startChunk..endChunk)
+            return ChunkLocation(chunk, Offset(trackLocation.offset - startChunk))
+    }
+    throw OSRDError(ErrorType.InvalidWaypointLocation)
+        .withContext("track", getTrackSectionName(trackLocation.trackId))
+        .withContext("offset", trackLocation.offset)
+}

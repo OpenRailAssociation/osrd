@@ -1,7 +1,6 @@
 package fr.sncf.osrd.sim_infra.api
 
-import fr.sncf.osrd.reporting.exceptions.ErrorType
-import fr.sncf.osrd.reporting.exceptions.OSRDError
+import fr.sncf.osrd.sim_infra.impl.getChunkLocationFromTrackLocation
 import fr.sncf.osrd.utils.Direction
 import fr.sncf.osrd.utils.indexing.*
 import fr.sncf.osrd.utils.units.*
@@ -100,7 +99,7 @@ fun BlockInfra.findDirTrackLocationBlocks(
     trackLocation: TrackLocation,
     direction: Direction,
 ): Set<BlockLocation> {
-    val chunkLocation = getChunkLocationFromTrackLocation(trackLocation, rawInfra)
+    val chunkLocation = rawInfra.getChunkLocationFromTrackLocation(trackLocation)
     return findChunkLocationBlocks(rawInfra, chunkLocation, direction)
 }
 
@@ -154,20 +153,17 @@ fun BlockInfra.findTrackLocationBlocks(
     return waypointBlocks
 }
 
-private fun getChunkLocationFromTrackLocation(
-    trackLocation: TrackLocation,
-    rawInfra: RawSignalingInfra,
-): ChunkLocation {
-    val trackSectionChunks = rawInfra.getTrackSectionChunks(trackLocation.trackId)
-    for (chunk in trackSectionChunks) {
-        val startChunk = rawInfra.getTrackChunkOffset(chunk)
-        val endChunk = startChunk + rawInfra.getTrackChunkLength(chunk).distance
-        if (trackLocation.offset in startChunk..endChunk)
-            return ChunkLocation(chunk, Offset(trackLocation.offset - startChunk))
+fun BlockInfra.findChunkLocationBlocks(
+    rawInfra: RawInfra,
+    waypoints: Collection<ChunkLocation>,
+): Set<BlockLocation> {
+    val waypointBlocks = HashSet<BlockLocation>()
+    for (waypoint in waypoints) {
+        for (direction in Direction.entries) {
+            waypointBlocks.addAll(findChunkLocationBlocks(rawInfra, waypoint, direction))
+        }
     }
-    throw OSRDError(ErrorType.InvalidWaypointLocation)
-        .withContext("track", rawInfra.getTrackSectionName(trackLocation.trackId))
-        .withContext("offset", trackLocation.offset)
+    return waypointBlocks
 }
 
 /**

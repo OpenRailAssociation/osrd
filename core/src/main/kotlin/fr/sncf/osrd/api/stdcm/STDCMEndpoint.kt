@@ -33,6 +33,8 @@ import fr.sncf.osrd.reporting.exceptions.OSRDError
 import fr.sncf.osrd.signaling.etcs_level2.ETCS_LEVEL2
 import fr.sncf.osrd.sim_infra.api.*
 import fr.sncf.osrd.sim_infra.impl.TemporarySpeedLimitManager
+import fr.sncf.osrd.sim_infra.impl.getChunkLocationFromTrackLocation
+import fr.sncf.osrd.sim_infra.impl.getChunkLocationOperationalPoints
 import fr.sncf.osrd.standalone_sim.makeElectricalProfiles
 import fr.sncf.osrd.standalone_sim.makeMRSPResponse
 import fr.sncf.osrd.standalone_sim.result.ElectrificationRange
@@ -560,41 +562,56 @@ fun parseSteps(
 
     val cleanedPathItems = pathItemsInitialCleanup(pathItems)
 
-    val trackLocations = cleanedPathItems.map {
-        it.pathItem.locations.map { parseRJSTrackLocation(infra.rawInfra, it) }
+    val trackLocations = cleanedPathItems.map { stdcmPathItem ->
+        stdcmPathItem.pathItem.locations.map { parseRJSTrackLocation(infra.rawInfra, it) }
+    }
+    val chunkLocations = trackLocations.map { trackList ->
+        trackList.map { infra.rawInfra.getChunkLocationFromTrackLocation(it) }
     }
     return cleanedPathItems
         .mapIndexed { index, it ->
             ExplorerStep(
-                if (index != 0 && index != cleanedPathItems.size - 1) {
-                    val destinationBlocks =
-                        infra.blockInfra.findTrackLocationBlocks(
-                            infra.rawInfra,
-                            trackLocations.last(),
-                        )
-                    infra.blockInfra
-                        .findTrackLocationBlocks(infra.rawInfra, trackLocations[index])
-                        .map { waypointBlock ->
-                            infra.blockInfra.findStopPositionAtEndOfBlockConsideringRollingStock(
-                                waypointBlock,
-                                destinationBlocks,
-                                offsetToAdd,
+                locations =
+                    if (index != 0 && index != cleanedPathItems.size - 1) {
+                        val destinationBlocks =
+                            infra.blockInfra.findChunkLocationBlocks(
+                                infra.rawInfra,
+                                chunkLocations.last(),
                             )
-                        }
-                } else {
-                    infra.blockInfra.findTrackLocationBlocks(infra.rawInfra, trackLocations[index])
-                },
-                it.stopDuration?.seconds,
-                it.pathItem.canBacktrack,
-                if (it.stepTimingData != null)
-                    PlannedTimingData(
-                        TimeDelta(between(startTime, it.stepTimingData.arrivalTime).toMillis()),
-                        it.stepTimingData.arrivalTimeToleranceBefore,
-                        it.stepTimingData.arrivalTimeToleranceAfter,
-                    )
-                else null,
-                if (it.stopDuration != null) setOf(StepType.INPUT_STOP)
-                else setOf(StepType.INPUT_WAYPOINT),
+                        infra.blockInfra
+                            .findChunkLocationBlocks(infra.rawInfra, chunkLocations[index])
+                            .map { waypointBlock ->
+                                infra.blockInfra
+                                    .findStopPositionAtEndOfBlockConsideringRollingStock(
+                                        waypointBlock,
+                                        destinationBlocks,
+                                        offsetToAdd,
+                                    )
+                            }
+                    } else {
+                        infra.blockInfra.findChunkLocationBlocks(
+                            infra.rawInfra,
+                            chunkLocations[index],
+                        )
+                    },
+                opIds =
+                    chunkLocations
+                        .flatten()
+                        .flatMap { infra.rawInfra.getChunkLocationOperationalPoints(it) }
+                        .toSet(),
+                duration = it.stopDuration?.seconds,
+                canBacktrack = it.pathItem.canBacktrack,
+                plannedTimingData =
+                    if (it.stepTimingData != null)
+                        PlannedTimingData(
+                            TimeDelta(between(startTime, it.stepTimingData.arrivalTime).toMillis()),
+                            it.stepTimingData.arrivalTimeToleranceBefore,
+                            it.stepTimingData.arrivalTimeToleranceAfter,
+                        )
+                    else null,
+                stepTypes =
+                    if (it.stopDuration != null) setOf(StepType.INPUT_STOP)
+                    else setOf(StepType.INPUT_WAYPOINT),
                 inputStepIndex = index,
             )
         }
@@ -744,6 +761,7 @@ fun parseForcedOpStops(
 
     for (forcedOpStop in forcedOpStops) {
         val opPartIds = infra.rawInfra.getOperationalPointParts(forcedOpStop.id)
+        val locations = mutableListOf<BlockLocation>()
         if (opPartIds.isEmpty())
             logger.warn("Unknown Operational Point Stop ID {}", forcedOpStop.id)
         for (opPartId in opPartIds) {
@@ -753,7 +771,7 @@ fun parseForcedOpStops(
                     infra.rawInfra.getOperationalPointPartChunkOffset(opPartId),
                 )
             for (direction in Direction.entries) {
-                val explorerStep =
+                locations.addAll(
                     infra.blockInfra
                         .findChunkLocationBlocks(infra.rawInfra, chunkLocation, direction)
                         .map {
@@ -769,23 +787,22 @@ fun parseForcedOpStops(
                                         offsetToAdd,
                                     )
                             }
-                        }
-                        .map {
-                            ExplorerStep(
-                                locations = setOf(it),
-                                duration = FORCED_OP_STOP_DURATION.seconds,
-                                stepTypes =
-                                    when (forcedOpStop.stop_type) {
-                                        ForcedStopType.GENERAL_STOP ->
-                                            setOf(StepType.INFRA_FORCED_STOP)
-                                        ForcedStopType.OVERTAKE ->
-                                            setOf(StepType.INFRA_OVERTAKE_STOP)
-                                    },
-                            )
-                        }
-                res.addAll(explorerStep)
+                        },
+                )
             }
         }
+        res.add(
+            ExplorerStep(
+                locations = locations,
+                opIds = setOf(forcedOpStop.id),
+                duration = FORCED_OP_STOP_DURATION.seconds,
+                stepTypes =
+                    when (forcedOpStop.stop_type) {
+                        ForcedStopType.GENERAL_STOP -> setOf(StepType.INFRA_FORCED_STOP)
+                        ForcedStopType.OVERTAKE -> setOf(StepType.INFRA_OVERTAKE_STOP)
+                    },
+            ),
+        )
     }
     return res
 }

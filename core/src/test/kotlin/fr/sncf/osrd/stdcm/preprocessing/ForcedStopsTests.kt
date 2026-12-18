@@ -22,6 +22,7 @@ import fr.sncf.osrd.utils.units.meters
 import fr.sncf.osrd.utils.units.seconds
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.params.ParameterizedTest
@@ -48,9 +49,9 @@ class ForcedStopsTests {
      * Here we have 2 forced op stops, so 4 corresponding block locations to account for all
      * possible directions.
      *
-     * 1 of these 4 locations is located on the start of the path: it should not be moved. The other
-     * 3 should be moved further along by the rolling stock's length, or until they are located at
-     * the end of their block.
+     * 2 of these 4 locations are located on the start of the path: they should not be moved. The
+     * other 2 should be moved further along by the rolling stock's length, or until they are
+     * located at the end of their block.
      */
     @Test
     fun parseForcedOpStopsSmallInfraTests() {
@@ -78,43 +79,46 @@ class ForcedStopsTests {
         val expectedParseForcedOpStops =
             listOf(
                 createForcedOpStopExplorerStep(
-                    BlockLocation(
-                        infra.blockInfra.blocks[23],
-                        min(
-                            Offset((500.0 + rsLengths.max()).meters),
-                            infra.blockInfra.getBlockLength(infra.blockInfra.blocks[23]),
+                    setOf(
+                        BlockLocation(
+                            infra.blockInfra.blocks[23],
+                            min(
+                                Offset((500.0 + rsLengths.max()).meters),
+                                infra.blockInfra.getBlockLength(infra.blockInfra.blocks[23]),
+                            ),
+                        ),
+                        BlockLocation(
+                            infra.blockInfra.blocks[19],
+                            min(
+                                Offset((2730.0 + rsLengths.max()).meters),
+                                infra.blockInfra.getBlockLength(infra.blockInfra.blocks[19]),
+                            ),
                         ),
                     ),
                     setOf(StepType.INFRA_FORCED_STOP),
+                    setOf("South_West_station"),
                 ),
+                // This block is located on the start of the path: its locations should not be
+                // moved.
                 createForcedOpStopExplorerStep(
-                    BlockLocation(
-                        infra.blockInfra.blocks[19],
-                        min(
-                            Offset((2730.0 + rsLengths.max()).meters),
-                            infra.blockInfra.getBlockLength(infra.blockInfra.blocks[19]),
+                    setOf(
+                        BlockLocation(
+                            infra.blockInfra.blocks[96],
+                            Offset(2050.meters),
+                        ),
+                        BlockLocation(
+                            infra.blockInfra.blocks[97],
+                            Offset(2200.meters),
                         ),
                     ),
-                    setOf(StepType.INFRA_FORCED_STOP),
-                ),
-                // This block is located on the start of the path: its location should not be moved.
-                createForcedOpStopExplorerStep(
-                    BlockLocation(
-                        infra.blockInfra.blocks[96],
-                        Offset(2050.meters),
-                    ),
                     setOf(StepType.INFRA_OVERTAKE_STOP),
-                ),
-                // This block is located on the start of the path: its location should not be moved.
-                createForcedOpStopExplorerStep(
-                    BlockLocation(
-                        infra.blockInfra.blocks[97],
-                        Offset(2200.meters),
-                    ),
-                    setOf(StepType.INFRA_OVERTAKE_STOP),
+                    setOf("South_station"),
                 ),
             )
-        assertEquals(expectedParseForcedOpStops, actualParseForcedOpStops)
+        assertThat(actualParseForcedOpStops)
+            .usingRecursiveComparison()
+            .ignoringCollectionOrder()
+            .isEqualTo(expectedParseForcedOpStops)
     }
 
     @ParameterizedTest
@@ -132,7 +136,7 @@ class ForcedStopsTests {
         stopScenario.forcedStops.forEach { stop ->
             stdcmBuilder.addForcedOpStop(
                 createForcedOpStopExplorerStep(
-                    BlockLocation(blocks[stop.blockId], stop.blockOffset),
+                    setOf(BlockLocation(blocks[stop.blockId], stop.blockOffset)),
                     stop.stepTypes,
                 ),
             )
@@ -333,7 +337,7 @@ class ForcedStopsTests {
                 )
                 .addForcedOpStop(
                     createForcedOpStopExplorerStep(
-                        BlockLocation(firstBlock, Offset(50.meters)),
+                        setOf(BlockLocation(firstBlock, Offset(50.meters))),
                         setOf(expectedStepTypes),
                     ),
                 )
@@ -419,7 +423,7 @@ class ForcedStopsTests {
                 )
                 .addForcedOpStop(
                     createForcedOpStopExplorerStep(
-                        BlockLocation(firstBlock, Offset(50.meters)),
+                        setOf(BlockLocation(firstBlock, Offset(50.meters))),
                         setOf(forcedOpStopType),
                     ),
                 )
@@ -496,7 +500,7 @@ class ForcedStopsTests {
                 .setStartLocations(setOf(BlockLocation(firstBlock, Offset(0.meters))))
                 .addForcedOpStop(
                     createForcedOpStopExplorerStep(
-                        BlockLocation(firstBlock, Offset(50.meters)),
+                        setOf(BlockLocation(firstBlock, Offset(50.meters))),
                         setOf(StepType.INFRA_FORCED_STOP),
                     ),
                 )
@@ -561,7 +565,7 @@ class ForcedStopsTests {
                 .setStartLocations(setOf(BlockLocation(firstBlock, Offset(0.meters))))
                 .addForcedOpStop(
                     createForcedOpStopExplorerStep(
-                        BlockLocation(firstBlock, Offset(50.meters)),
+                        setOf(BlockLocation(firstBlock, Offset(50.meters))),
                         setOf(StepType.INFRA_FORCED_STOP),
                     ),
                 )
@@ -583,7 +587,7 @@ class ForcedStopsTests {
                 )
                 .addForcedOpStop(
                     createForcedOpStopExplorerStep(
-                        BlockLocation(secondBlock, Offset(60.meters)),
+                        setOf(BlockLocation(secondBlock, Offset(60.meters))),
                         setOf(StepType.INFRA_OVERTAKE_STOP),
                     ),
                 )
@@ -646,13 +650,13 @@ class ForcedStopsTests {
                 )
                 .addForcedOpStop(
                     createForcedOpStopExplorerStep(
-                        BlockLocation(firstBlock, Offset(60.meters)),
+                        setOf(BlockLocation(firstBlock, Offset(60.meters))),
                         setOf(StepType.INFRA_OVERTAKE_STOP),
                     ),
                 )
                 .addForcedOpStop(
                     createForcedOpStopExplorerStep(
-                        BlockLocation(firstBlock, Offset(60.meters)),
+                        setOf(BlockLocation(firstBlock, Offset(60.meters))),
                         setOf(StepType.INFRA_FORCED_STOP),
                     ),
                 )
@@ -693,7 +697,7 @@ class ForcedStopsTests {
                 .setStartLocations(setOf(BlockLocation(firstBlock, Offset(0.meters))))
                 .addForcedOpStop(
                     createForcedOpStopExplorerStep(
-                        BlockLocation(secondBlock, Offset(100.meters)),
+                        setOf(BlockLocation(secondBlock, Offset(100.meters))),
                         setOf(StepType.INFRA_FORCED_STOP),
                     ),
                 )
@@ -737,7 +741,7 @@ class ForcedStopsTests {
                     ),
                 )
                 .addForcedOpStop(
-                    createForcedOpStopExplorerStep(BlockLocation(bc, Offset(50.meters))),
+                    createForcedOpStopExplorerStep(setOf(BlockLocation(bc, Offset(50.meters)))),
                 )
                 .setEndLocations(
                     setOf(BlockLocation(ba, Offset(20.meters))),
@@ -779,7 +783,7 @@ class ForcedStopsTests {
                 .setInfra(infra.fullInfra())
                 .setStartLocations(setOf(BlockLocation(block, Offset(startOffset.meters))))
                 .addForcedOpStop(
-                    createForcedOpStopExplorerStep(BlockLocation(block, Offset(50.meters))),
+                    createForcedOpStopExplorerStep(setOf(BlockLocation(block, Offset(50.meters)))),
                 )
         if (waypointOffset != null)
             builder.addStep(
@@ -802,14 +806,101 @@ class ForcedStopsTests {
             Arguments.of(0.0, 50.0, listOf(50.0)),
         )
 
+    @Test
+    fun emptyTimetableConsecutiveStepsOnSameOp() {
+        val infra = DummyInfra()
+        val block = infra.addBlock("a", "b")
+        val res =
+            STDCMPathfindingBuilder()
+                .setInfra(infra.fullInfra())
+                .setStartLocations(setOf(BlockLocation(block, Offset(0.meters))))
+                // The 2 following forced op stops should be merged since they have the same OP:
+                // only the first one should be kept.
+                .addForcedOpStop(
+                    createForcedOpStopExplorerStep(
+                        setOf(BlockLocation(block, Offset(10.meters))),
+                        opIds = setOf("op1"),
+                    ),
+                )
+                .addForcedOpStop(
+                    createForcedOpStopExplorerStep(
+                        setOf(BlockLocation(block, Offset(20.meters))),
+                        opIds = setOf("op1"),
+                    ),
+                )
+                // The 3 following steps should be merged since they have the same OP: the location
+                // of the input step takes precedence.
+                .addForcedOpStop(
+                    createForcedOpStopExplorerStep(
+                        setOf(BlockLocation(block, Offset(30.meters))),
+                        opIds = setOf("same_op"),
+                    ),
+                )
+                .addStep(
+                    ExplorerStep(
+                        locations = setOf(BlockLocation(block, Offset(40.meters))),
+                        duration = SHORT_STOP_DURATION.seconds,
+                        canBacktrack = true,
+                        inputStepIndex = 1,
+                        opIds = setOf("same_op", "different_op"),
+                    ),
+                )
+                .addForcedOpStop(
+                    createForcedOpStopExplorerStep(
+                        setOf(BlockLocation(block, Offset(50.meters))),
+                        opIds = setOf("same_op"),
+                    ),
+                )
+                // This step has the same op as the previous steps, but is another input: it should
+                // not be merged with the previous steps.
+                .addStep(
+                    ExplorerStep(
+                        locations = setOf(BlockLocation(block, Offset(60.meters))),
+                        duration = LONG_STOP_DURATION.seconds,
+                        canBacktrack = true,
+                        inputStepIndex = 2,
+                        opIds = setOf("same_op"),
+                    ),
+                )
+                .setEndLocations(setOf(BlockLocation(block, Offset(100.meters))))
+                .run()!!
+        Assertions.assertTrue(res is STDCMCompleteResult)
+        val resSuccess = res as STDCMCompleteResult
+        checkStop(
+            resSuccess,
+            listOf(
+                TrainStop(
+                    10.0,
+                    FORCED_OP_STOP_DURATION.seconds,
+                    SHORT_SLIP_STOP,
+                    setOf(StepType.INFRA_FORCED_STOP),
+                ),
+                TrainStop(
+                    40.0,
+                    FORCED_OP_STOP_DURATION.seconds,
+                    SHORT_SLIP_STOP,
+                    setOf(StepType.INPUT_STOP, StepType.INFRA_FORCED_STOP),
+                ),
+                TrainStop(
+                    60.0,
+                    LONG_STOP_DURATION.seconds,
+                    SHORT_SLIP_STOP,
+                    setOf(StepType.INPUT_STOP),
+                ),
+            ),
+        )
+    }
+
     private fun createForcedOpStopExplorerStep(
-        blockLocation: BlockLocation,
+        blockLocations: Set<BlockLocation>,
         stepTypes: Set<StepType> = setOf(StepType.INFRA_FORCED_STOP),
+        opIds: Set<String> = setOf(),
     ): ExplorerStep {
         return ExplorerStep(
-            setOf(blockLocation),
+            blockLocations,
             FORCED_OP_STOP_DURATION.seconds,
             stepTypes = stepTypes,
+            opIds = opIds,
         )
     }
 }
