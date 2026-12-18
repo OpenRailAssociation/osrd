@@ -27,6 +27,7 @@ import {
   selectSimulation,
   addStdcmSimulations,
   updateLoadingGauge,
+  reverseItinerary,
 } from 'reducers/osrdconf/stdcmConf';
 import type { OsrdStdcmConfState, StandardAllowance, StdcmPathStep } from 'reducers/osrdconf/types';
 import { Duration } from 'utils/duration';
@@ -358,6 +359,168 @@ describe('stdcmConfReducers', () => {
       store.dispatch(updateStdcmPathStep({ key: destination.key, updates }));
       const state = store.getState()[stdcmConfSlice.name];
       expect(state.stdcmPathSteps.at(-1)).toEqual({ ...destination, ...updates });
+    });
+  });
+
+  describe('reverseItinerary', () => {
+    const initialConsist = {
+      rollingStockID: 10,
+      towedRollingStockID: 20,
+      totalMass: 500,
+      totalLength: 400,
+    };
+    const initialConsistNames = {
+      rollingStockName: 'initial rs',
+      towedRollingStockName: 'initial towed rs',
+    };
+    const firstConsistChange: ConsistData = {
+      rollingStockID: 11,
+      rollingStockName: 'first rs',
+      towedRollingStockID: 21,
+      towedRollingStockName: 'first towed rs',
+      totalMass: 600,
+      totalLength: 450,
+    };
+    const secondConsistChange: ConsistData = {
+      rollingStockID: 12,
+      rollingStockName: 'second rs',
+      towedRollingStockID: 22,
+      towedRollingStockName: 'second towed rs',
+      totalMass: 700,
+      totalLength: 500,
+    };
+
+    const withConsistChanges = (changes: Record<string, ConsistData>): StdcmPathStep[] =>
+      stdcmPathSteps.map((step) =>
+        step.isVia && changes[step.key] ? { ...step, consistChange: changes[step.key] } : step
+      );
+
+    const getConsistChanges = (steps: StdcmPathStep[]) =>
+      steps.map((step) => (step.isVia ? step.consistChange : undefined));
+
+    it('should swap origin and destination and reverse vias order', () => {
+      const store = createStore({ ...initialConsist, stdcmPathSteps });
+      store.dispatch(reverseItinerary(initialConsistNames));
+      const state = store.getState()[stdcmConfSlice.name];
+
+      expect(state.stdcmPathSteps.map((step) => step.key)).toEqual(['0', '3', '2', '1', '4']);
+      expect(state.stdcmPathSteps.map((step) => step.operationalPoint?.name)).toEqual([
+        'Strasbourg',
+        'Paris',
+        'Lemans',
+        'Rennes',
+        'Brest',
+      ]);
+    });
+
+    it('should leave consist untouched when there is no consist change', () => {
+      const store = createStore({ ...initialConsist, stdcmPathSteps });
+      store.dispatch(reverseItinerary(initialConsistNames));
+      const state = store.getState()[stdcmConfSlice.name];
+
+      expect(state.rollingStockID).toBe(initialConsist.rollingStockID);
+      expect(state.towedRollingStockID).toBe(initialConsist.towedRollingStockID);
+      expect(state.totalMass).toBe(initialConsist.totalMass);
+      expect(state.totalLength).toBe(initialConsist.totalLength);
+      expect(getConsistChanges(state.stdcmPathSteps).every((c) => c === undefined)).toBe(true);
+    });
+
+    it('should swap ASAP destination and precise time origin', () => {
+      const originArrival = new Date('2024-08-12T15:45:00.000+02:00');
+      const originTolerances = {
+        before: new Duration({ minutes: 10 }),
+        after: new Duration({ minutes: 20 }),
+      };
+      const [origin, ...rest] = stdcmPathSteps;
+      const destination = rest.pop()!;
+      const store = createStore({
+        stdcmPathSteps: [
+          {
+            ...origin,
+            arrivalType: ArrivalTimeTypes.PRECISE_TIME,
+            arrival: originArrival,
+            tolerances: originTolerances,
+          },
+          ...rest,
+          { ...destination, arrivalType: ArrivalTimeTypes.ASAP },
+        ] as StdcmPathStep[],
+      });
+      store.dispatch(reverseItinerary(initialConsistNames));
+      const state = store.getState()[stdcmConfSlice.name];
+
+      const newOrigin = state.stdcmPathSteps.at(0)!;
+      const newDestination = state.stdcmPathSteps.at(-1)!;
+      expect(newOrigin).toMatchObject({
+        arrivalType: ArrivalTimeTypes.RESPECT_DESTINATION_SCHEDULE,
+        arrival: undefined,
+      });
+      expect(newDestination).toMatchObject({
+        arrivalType: ArrivalTimeTypes.PRECISE_TIME,
+        arrival: originArrival,
+        tolerances: originTolerances,
+      });
+    });
+
+    it('should swap initial consist and a single consist change', () => {
+      const store = createStore({
+        ...initialConsist,
+        stdcmPathSteps: withConsistChanges({ '2': firstConsistChange }),
+      });
+      store.dispatch(reverseItinerary(initialConsistNames));
+      const state = store.getState()[stdcmConfSlice.name];
+
+      expect(state.rollingStockID).toBe(firstConsistChange.rollingStockID);
+      expect(state.towedRollingStockID).toBe(firstConsistChange.towedRollingStockID);
+      expect(state.totalMass).toBe(firstConsistChange.totalMass);
+      expect(state.totalLength).toBe(firstConsistChange.totalLength);
+      expect(getConsistChanges(state.stdcmPathSteps)).toEqual([
+        undefined,
+        undefined,
+        { ...initialConsist, ...initialConsistNames },
+        undefined,
+        undefined,
+      ]);
+    });
+
+    it('should shift consist changes when there are several of them', () => {
+      const store = createStore({
+        ...initialConsist,
+        stdcmPathSteps: withConsistChanges({
+          '1': firstConsistChange,
+          '3': secondConsistChange,
+        }),
+      });
+      store.dispatch(reverseItinerary(initialConsistNames));
+      const state = store.getState()[stdcmConfSlice.name];
+
+      // Reversed order is [origin, 3, 2, 1, destination]
+      expect(state.rollingStockID).toBe(secondConsistChange.rollingStockID);
+      expect(state.towedRollingStockID).toBe(secondConsistChange.towedRollingStockID);
+      expect(state.totalMass).toBe(secondConsistChange.totalMass);
+      expect(state.totalLength).toBe(secondConsistChange.totalLength);
+      expect(getConsistChanges(state.stdcmPathSteps)).toEqual([
+        undefined,
+        firstConsistChange,
+        undefined,
+        { ...initialConsist, ...initialConsistNames },
+        undefined,
+      ]);
+    });
+
+    it('should not change loading gauge, max speed and speed limit by tag', () => {
+      const store = createStore({
+        ...initialConsist,
+        maxSpeed: 120,
+        loadingGauge: 'GB',
+        speedLimitByTag: 'init-tag',
+        stdcmPathSteps: withConsistChanges({ '2': firstConsistChange }),
+      });
+      store.dispatch(reverseItinerary(initialConsistNames));
+      const state = store.getState()[stdcmConfSlice.name];
+
+      expect(state.maxSpeed).toBe(120);
+      expect(state.loadingGauge).toBe('GB');
+      expect(state.speedLimitByTag).toBe('init-tag');
     });
   });
 
