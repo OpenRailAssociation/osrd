@@ -132,9 +132,9 @@
         "ObjectIdNotFound": "Oggetto '{{object_id}}' non trovato"
       },
       "pathfinding": {
-        "EndingTrackLocationNotFound": "Posizione del termine della rotaia non trovato",
-        "InvalidNumberOfPaths": "Il ricercatore del sentiero non può restituire 5 sentieri (attesi: [1-5])",
-        "StartingTrackLocationNotFound": "La posizione della rotaia di partenza non è stata trovata"
+        "ending_track_location_not_found": "Posizione del termine della rotaia non trovato",
+        "invalid_number_of_paths": "Il ricercatore del sentiero non può restituire 5 sentieri (attesi: [1-5])",
+        "starting_track_location_not_found": "La posizione della rotaia di partenza non è stata trovata"
       }
     },
     "infra_cache": {

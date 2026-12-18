@@ -128,9 +128,9 @@
         "DuplicateIdsProvided": "Esitati korduvad objektide tunnused"
       },
       "pathfinding": {
-        "EndingTrackLocationNotFound": "Lõpp-punkti asukohta teel ei leitud",
-        "InvalidNumberOfPaths": "Teekonna otsing ei saa tagastada 5 teekonda (oodatud: [1-5])",
-        "StartingTrackLocationNotFound": "Alguspunkti asukohta teel ei leitud"
+        "ending_track_location_not_found": "Lõpp-punkti asukohta teel ei leitud",
+        "invalid_number_of_paths": "Teekonna otsing ei saa tagastada 5 teekonda (oodatud: [1-5])",
+        "starting_track_location_not_found": "Alguspunkti asukohta teel ei leitud"
       }
     },
     "infra_cache": {

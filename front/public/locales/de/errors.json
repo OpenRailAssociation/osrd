@@ -112,9 +112,9 @@
         "DuplicateIdsProvided": "Doppelte Objekt-IDs angegeben"
       },
       "pathfinding": {
-        "EndingTrackLocationNotFound": "Position des Gleisabschnitt-Ende nicht gefunden",
-        "InvalidNumberOfPaths": "Die Wegefindung kann nicht mehr als 5 Pfade zurückgeben",
-        "StartingTrackLocationNotFound": "Position des Gleisabschnitt-Anfangs nicht gefunden"
+        "ending_track_location_not_found": "Position des Gleisabschnitt-Ende nicht gefunden",
+        "invalid_number_of_paths": "Die Wegefindung kann nicht mehr als 5 Pfade zurückgeben",
+        "starting_track_location_not_found": "Position des Gleisabschnitt-Anfangs nicht gefunden"
       }
     },
     "infra_cache": {
