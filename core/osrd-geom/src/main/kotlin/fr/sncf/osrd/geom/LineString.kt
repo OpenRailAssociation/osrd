@@ -93,14 +93,14 @@ data class LineString(
         val startToB = cumulativeLengths[intervalIndex]
         val ab = startToB - startToA
         val ap = distance - startToA
-        assert(!java.lang.Double.isNaN(ap))
+        assert(!ap.isNaN())
         var ratio = ap / ab
 
         val aLon = bufferLon[intervalIndex]
         val aLat = bufferLat[intervalIndex]
 
         // if ratio is undefined, A and B are the same point
-        if (java.lang.Double.isNaN(ratio)) return Point(aLat, aLon)
+        if (ratio.isNaN()) return Point(aLat, aLon)
 
         // clamp the linear interpolation ratio
         if (ratio < 0.0) ratio = 0.0

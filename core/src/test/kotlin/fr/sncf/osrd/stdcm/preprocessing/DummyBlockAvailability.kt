@@ -155,7 +155,7 @@ class DummyBlockAvailability(
             }
         }
         if (minimumDelay == 0.0) return null
-        if (java.lang.Double.isFinite(minimumDelay)) {
+        if (minimumDelay.isFinite()) {
             // We need to add delay, a recursive call is needed to detect new conflicts
             // that may appear with the added delay
             val recursiveDelay =

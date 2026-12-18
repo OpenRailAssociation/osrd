@@ -9,7 +9,6 @@ import fr.sncf.osrd.utils.units.Distance
 import fr.sncf.osrd.utils.units.Length
 import fr.sncf.osrd.utils.units.Offset
 import fr.sncf.osrd.utils.units.meters
-import java.lang.Double.isNaN
 import java.lang.ref.SoftReference
 
 data class STDCMEdge(
@@ -46,7 +45,7 @@ data class STDCMEdge(
     val block = infraExplorer.getCurrentBlock()
 
     init {
-        assert(!isNaN(timeData.earliestReachableTime)) { "STDCM edge starts at NaN time" }
+        assert(!timeData.earliestReachableTime.isNaN()) { "STDCM edge starts at NaN time" }
     }
 
     data class EngineeringAllowanceData(
