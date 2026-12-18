@@ -29,3 +29,13 @@ USING timetable
 WHERE timetable.id = train_schedule_set.timetable_id
     AND timetable.is_train_schedule_set
     AND timetable.name IS NULL;
+
+-- Sandboxes created without a train_schedule_set
+DELETE FROM timetable
+WHERE is_train_schedule_set
+    AND name IS NULL;
+
+ALTER TABLE timetable DROP COLUMN train_schedule_set_id;
+
+DROP TABLE train_schedule_set;
+DROP FUNCTION check_train_schedule_set_timetable_id_is_immutable();
