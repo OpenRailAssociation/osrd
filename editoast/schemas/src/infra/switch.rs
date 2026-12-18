@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 use serde::Serialize;
+use serde_json::Value;
 use utoipa::ToSchema;
 
 use super::TrackEndpoint;
@@ -12,7 +13,6 @@ use crate::primitives::OSRDTyped;
 use crate::primitives::ObjectType;
 
 #[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
-#[serde(deny_unknown_fields)]
 pub struct Switch {
     #[schema(inline)]
     pub id: Identifier,
@@ -22,6 +22,8 @@ pub struct Switch {
     pub ports: HashMap<Identifier, TrackEndpoint>,
     #[serde(default)]
     pub extensions: SwitchExtensions,
+    #[serde(flatten)]
+    pub extras: HashMap<String, Value>,
 }
 
 #[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, Eq, ToSchema)]

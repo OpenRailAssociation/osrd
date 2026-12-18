@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use educe::Educe;
 use serde::Deserialize;
 use serde::Serialize;
+use serde_json::Value;
 use utoipa::ToSchema;
 
 use super::ApplicableDirectionsTrackRange;
@@ -18,7 +19,6 @@ pub struct Speed(pub f64);
 
 #[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
 #[educe(Default)]
-#[serde(deny_unknown_fields)]
 pub struct SpeedSection {
     #[schema(inline)]
     pub id: Identifier,
@@ -33,6 +33,8 @@ pub struct SpeedSection {
     pub on_routes: Option<Vec<Identifier>>,
     #[serde(default)]
     pub extensions: SpeedSectionExtensions,
+    #[serde(flatten)]
+    pub extras: HashMap<String, Value>,
 }
 
 impl<'de> Deserialize<'de> for Speed {

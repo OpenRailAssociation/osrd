@@ -393,6 +393,7 @@ impl Graph {
             exit_point,
             switches_directions,
             release_detectors: vec![],
+            extras: HashMap::default(),
         }
     }
 }
@@ -471,12 +472,14 @@ mod tests {
             position: 0.,
             track: "track".into(),
             extensions: Default::default(),
+            extras: HashMap::default(),
         };
         let buffer_end = BufferStop {
             id: "buffer_end".into(),
             position: 1.,
             track: "track".into(),
             extensions: Default::default(),
+            extras: HashMap::default(),
         };
 
         RailJson {
