@@ -108,7 +108,7 @@ pub(in crate::views) struct StdcmDebugDataResponse {
     simulation_data: Option<SimDebugData>,
 }
 
-#[editoast_derive::route(Role::Admin)]
+#[editoast_derive::route(Role::DebugStdcm)]
 #[utoipa::path(
     get, path = "",
     tag = "stdcm",
