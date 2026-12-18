@@ -5,7 +5,7 @@ version.workspace = true
 edition.workspace = true
 
 [features]
-testing = []
+testing = ["railjson/testing"]
 
 [dependencies]
 common.workspace = true
@@ -18,8 +18,10 @@ geos.workspace = true
 iso8601 = "0.6.3"
 itertools.workspace = true
 jiff.workspace = true
+railjson.workspace = true
 rand.workspace = true
 regex.workspace = true
+schema-primitives.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 serde_with.workspace = true

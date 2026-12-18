@@ -1,0 +1,23 @@
+[package]
+name = "railjson"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+testing = []
+
+[dependencies]
+common.workspace = true
+editoast_derive.workspace = true
+educe.workspace = true
+enum-map.workspace = true
+geos.workspace = true
+schema-primitives.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+strum.workspace = true
+utoipa.workspace = true
+
+[lints]
+workspace = true

@@ -3,11 +3,11 @@ use osm4routing::NodeId;
 use osm4routing::osmpbfreader::Node;
 use osm4routing::osmpbfreader::OsmPbfReader;
 use osm4routing::osmpbfreader::Relation;
-use schemas::infra::OperationalPoint;
-use schemas::infra::OperationalPointPart;
-use schemas::infra::TrackSection;
-use schemas::primitives::Identifier;
-use schemas::primitives::NonBlankString;
+use railjson::OperationalPoint;
+use railjson::OperationalPointPart;
+use railjson::TrackSection;
+use schema_primitives::Identifier;
+use schema_primitives::NonBlankString;
 
 use std::collections::HashMap;
 use std::collections::HashSet;
