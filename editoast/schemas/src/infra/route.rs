@@ -2,9 +2,9 @@ use std::collections::HashMap;
 
 use crate::primitives::Identifier;
 use educe::Educe;
-use geos::geojson::JsonValue;
 use serde::Deserialize;
 use serde::Serialize;
+use serde_json::Value;
 use utoipa::ToSchema;
 
 use super::Direction;
@@ -28,8 +28,7 @@ pub struct Route {
     #[schema(inline)]
     pub switches_directions: HashMap<Identifier, Identifier>,
     #[serde(flatten)]
-    #[schema(value_type = HashMap<String, serde_json::Value>)]
-    pub extras: HashMap<String, JsonValue>,
+    pub extras: HashMap<String, Value>,
 }
 
 impl OSRDTyped for Route {

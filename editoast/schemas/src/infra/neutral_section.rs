@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use geos::geojson::JsonValue;
 use serde::Deserialize;
 use serde::Serialize;
+use serde_json::Value;
 use utoipa::ToSchema;
 
 use super::DirectionalTrackRange;
@@ -27,8 +27,7 @@ pub struct NeutralSection {
     #[serde(default)]
     pub extensions: NeutralSectionExtensions,
     #[serde(flatten)]
-    #[schema(value_type = HashMap<String, serde_json::Value>)]
-    pub extras: HashMap<String, JsonValue>,
+    pub extras: HashMap<String, Value>,
 }
 
 #[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, ToSchema)]

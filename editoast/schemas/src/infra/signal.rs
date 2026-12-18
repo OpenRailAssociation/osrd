@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
 use educe::Educe;
-use geos::geojson::JsonValue;
 use serde::Deserialize;
 use serde::Serialize;
+use serde_json::Value;
 use utoipa::ToSchema;
 
 use super::Direction;
@@ -33,8 +33,7 @@ pub struct Signal {
     #[serde(default)]
     pub extensions: SignalExtensions,
     #[serde(flatten)]
-    #[schema(value_type = HashMap<String, serde_json::Value>)]
-    pub extras: HashMap<String, JsonValue>,
+    pub extras: HashMap<String, Value>,
 }
 
 #[derive(Debug, Default, Clone, Deserialize, Serialize, PartialEq, Eq, ToSchema)]

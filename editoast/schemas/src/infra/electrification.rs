@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
 use crate::primitives::NonBlankString;
-use geos::geojson::JsonValue;
 use serde::Deserialize;
 use serde::Serialize;
+use serde_json::Value;
 use utoipa::ToSchema;
 
 use super::ApplicableDirectionsTrackRange;
@@ -20,8 +20,7 @@ pub struct Electrification {
     pub voltage: NonBlankString,
     pub track_ranges: Vec<ApplicableDirectionsTrackRange>,
     #[serde(flatten)]
-    #[schema(value_type = HashMap<String, serde_json::Value>)]
-    pub extras: HashMap<String, JsonValue>,
+    pub extras: HashMap<String, Value>,
 }
 
 impl OSRDTyped for Electrification {

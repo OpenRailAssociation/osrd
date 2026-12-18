@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
 use educe::Educe;
-use geos::geojson::JsonValue;
 use serde::Deserialize;
 use serde::Serialize;
+use serde_json::Value;
 use utoipa::ToSchema;
 
 use crate::primitives::Identifier;
@@ -23,8 +23,7 @@ pub struct Detector {
     #[serde(default)]
     pub extensions: DetectorExtension,
     #[serde(flatten)]
-    #[schema(value_type = HashMap<String, serde_json::Value>)]
-    pub extras: HashMap<String, JsonValue>,
+    pub extras: HashMap<String, Value>,
 }
 
 impl OSRDTyped for Detector {

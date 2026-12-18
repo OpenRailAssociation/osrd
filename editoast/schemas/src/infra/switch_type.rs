@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use geos::geojson::JsonValue;
 use serde::Deserialize;
 use serde::Serialize;
+use serde_json::Value;
 use utoipa::ToSchema;
 
 use crate::primitives::Identifier;
@@ -34,8 +34,7 @@ pub struct SwitchType {
     pub ports: Vec<Identifier>,
     pub groups: HashMap<Identifier, Vec<SwitchPortConnection>>,
     #[serde(flatten)]
-    #[schema(value_type = HashMap<String, serde_json::Value>)]
-    pub extras: HashMap<String, JsonValue>,
+    pub extras: HashMap<String, Value>,
 }
 
 impl OSRDTyped for SwitchType {

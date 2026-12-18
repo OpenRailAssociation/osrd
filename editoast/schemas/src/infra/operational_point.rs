@@ -1,8 +1,8 @@
 use crate::primitives::NonBlankString;
 use educe::Educe;
-use geos::geojson::JsonValue;
 use serde::Deserialize;
 use serde::Serialize;
+use serde_json::Value;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::hash::Hash;
@@ -37,8 +37,7 @@ pub struct OperationalPoint {
     #[schema(inline)]
     pub secondary_name: Option<NonBlankString>,
     #[serde(flatten)]
-    #[schema(value_type = HashMap<String, serde_json::Value>)]
-    pub extras: HashMap<String, JsonValue>,
+    pub extras: HashMap<String, Value>,
 }
 
 #[derive(Debug, Educe, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
