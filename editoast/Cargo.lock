@@ -683,7 +683,7 @@ dependencies = [
  "deadpool-redis",
  "futures 0.3.34",
  "itertools 0.15.0",
- "rand 0.10.4",
+ "rand 0.10.5",
  "redis-test",
  "serde",
  "serde_json",
@@ -1515,7 +1515,7 @@ dependencies = [
  "pretty_assertions",
  "profile_connection_scan",
  "proptest",
- "rand 0.10.4",
+ "rand 0.10.5",
  "rangemap",
  "rstest",
  "schemas",
@@ -2292,7 +2292,7 @@ dependencies = [
  "idna",
  "ipnet",
  "jni",
- "rand 0.10.4",
+ "rand 0.10.5",
  "thiserror 2.0.21",
  "tinyvec",
  "tokio",
@@ -2312,7 +2312,7 @@ dependencies = [
  "jni",
  "once_cell",
  "prefix-trie",
- "rand 0.10.4",
+ "rand 0.10.5",
  "ring",
  "thiserror 2.0.21",
  "tinyvec",
@@ -2337,7 +2337,7 @@ dependencies = [
  "ndk-context",
  "once_cell",
  "parking_lot",
- "rand 0.10.4",
+ "rand 0.10.5",
  "resolv-conf",
  "smallvec",
  "system-configuration",
@@ -3426,7 +3426,7 @@ dependencies = [
  "parking_lot",
  "percent-encoding",
  "quick-xml",
- "rand 0.10.4",
+ "rand 0.10.5",
  "reqwest",
  "rustls-pki-types",
  "serde",
@@ -3843,7 +3843,7 @@ dependencies = [
  "hmac",
  "md-5",
  "memchr",
- "rand 0.10.4",
+ "rand 0.10.5",
  "sha2",
  "stringprep",
 ]
@@ -3969,7 +3969,7 @@ dependencies = [
  "chacha20",
  "core_detect",
  "num-traits",
- "rand 0.10.4",
+ "rand 0.10.5",
  "rand_xorshift",
  "regex-syntax",
  "rusty-fork",
@@ -4124,7 +4124,7 @@ dependencies = [
  "bytes",
  "getrandom 0.4.2",
  "lru-slab",
- "rand 0.10.4",
+ "rand 0.10.5",
  "rand_pcg",
  "ring",
  "rustc-hash",
@@ -4194,9 +4194,9 @@ dependencies = [
 
 [[package]]
 name = "rand"
-version = "0.10.4"
+version = "0.10.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8f6fa277c67e6ea590466f04c3fe82cb509f0864fe470643e5570de9514a9b11"
+checksum = "c3c39e495a89562f371647a166266ac5e2e5e1734a9961edbf41222eab2697d7"
 dependencies = [
  "chacha20",
  "getrandom 0.4.2",
@@ -4536,7 +4536,7 @@ dependencies = [
  "futures-util",
  "http",
  "mime",
- "rand 0.10.4",
+ "rand 0.10.5",
  "thiserror 2.0.21",
 ]
 
@@ -4714,7 +4714,7 @@ dependencies = [
  "itertools 0.15.0",
  "jiff",
  "proptest",
- "rand 0.10.4",
+ "rand 0.10.5",
  "regex",
  "rstest",
  "serde",
@@ -5196,7 +5196,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.2",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix 1.1.4",
  "windows-sys 0.52.0",
@@ -5387,7 +5387,7 @@ dependencies = [
  "pin-project-lite",
  "postgres-protocol",
  "postgres-types",
- "rand 0.10.4",
+ "rand 0.10.5",
  "socket2",
  "tokio",
  "tokio-util",
