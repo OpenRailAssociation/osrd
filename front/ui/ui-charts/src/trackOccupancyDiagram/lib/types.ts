@@ -52,6 +52,7 @@ export type Linking = {
   endTime: number;
   suggested?: boolean;
   hover?: boolean;
+  hoveredByOccupancy?: boolean;
 };
 
 export type BrokenLinking = {

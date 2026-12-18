@@ -1,5 +1,6 @@
 import { FONT_SANS } from '../../../../common/consts';
 import { BLACK_ALPHA_10, GREY_70, WHITE_ALPHA_100 } from '../../../../common/helpers/colors';
+import { drawSvgImageWithColor } from '../../../../common/helpers/utils';
 import type {
   DrawFunctionParams,
   SpeedLimitTagsLayerDrawFunctionParams,
@@ -19,7 +20,6 @@ import {
   drawLinearLayerBackground,
   drawRoundedRect,
   drawSeparatorLinearLayer,
-  drawSvgImageWithColor,
   maxPositionValue,
   positionOnGraphScale,
 } from '../../utils';

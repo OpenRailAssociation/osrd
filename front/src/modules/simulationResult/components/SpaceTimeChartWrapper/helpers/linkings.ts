@@ -32,7 +32,10 @@ export type ExistingLinking = {
 export type LinkingReference = { linkingId: number } | { source: TrainId; target: TrainId };
 
 /** A linking placed in a TOD, which will take the colors of its target train. */
-export type PositionedLinking = Omit<Linking, 'colors'> & { targetTrainId: TrainId };
+export type PositionedLinking = Omit<Linking, 'colors'> & {
+  sourceTrainId: TrainId;
+  targetTrainId: TrainId;
+};
 
 /** A badge placed in a TOD on one end of a broken linking, which will name the train it misses. */
 export type PositionedBrokenLinking = Omit<BrokenLinking, 'name'> & { trainId: TrainId };
@@ -138,6 +141,7 @@ export function linkToNextDeparture({
   if (!nextDeparture) return undefined;
   return {
     id,
+    sourceTrainId: arrival.trainId,
     targetTrainId: target,
     trackId: arrival.trackId,
     startTime: arrival.endTime,
