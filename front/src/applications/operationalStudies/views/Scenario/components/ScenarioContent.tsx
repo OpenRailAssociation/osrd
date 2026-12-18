@@ -17,7 +17,7 @@ import {
 } from 'applications/operationalStudies/hooks/useTimetableContext';
 import type { Board } from 'applications/operationalStudies/types';
 import SimulationResults from 'applications/operationalStudies/views/Scenario/components/SimulationResults';
-import type { TrainScheduleResponse } from 'common/api/osrdEditoastApi';
+import type { MacroNoteResponse, TrainScheduleResponse } from 'common/api/osrdEditoastApi';
 import { Loader } from 'common/Loaders';
 import Conflicts from 'modules/conflict/components/Conflicts';
 import useConflictsFilter from 'modules/conflict/hooks/useConflictsFilter';
@@ -35,9 +35,9 @@ import { usePrevious } from 'utils/hooks/state';
 import BoardWrapper from './BoardWrapper';
 import MacroEditorState from './MacroEditor/MacroEditorState';
 import { handleOperation } from './MacroEditor/ngeToOsrd';
-import { loadNgeDto } from './MacroEditor/osrdToNge';
+import { getNgeNote, loadNgeDto } from './MacroEditor/osrdToNge';
 import ItineraryModal from './ManageTrainSchedule/Itinerary/ItineraryModal';
-import NGE from './NGE';
+import NGE, { type NGEEndpoints } from './NGE';
 import { HIDDEN_CHART_TOP_HEIGHT } from './SimulationResults/SimulationResults';
 import TimetableBoardWrapper from './Timetable/TimetableBoardWrapper';
 import { computeLatestMidnight } from './Timetable/utils';
@@ -119,6 +119,7 @@ const ScenarioContent = ({ activeBoards, toggleBoard }: ScenarioContentProps) =>
   } = useConflictsFilter(trainSchedulesById, conflicts, isConflictsLoading);
 
   const macroEditorState = useRef<MacroEditorState>(null);
+  const ngeRef = useRef<NGEEndpoints>(null);
   const lastNgeOperationPromise = useRef(Promise.resolve());
   const [ngeDto, setNgeDto] = useState<NetzgrafikDto>();
   const [ngeIsLoading, setNGEIsLoading] = useState(true);
@@ -221,12 +222,52 @@ const ScenarioContent = ({ activeBoards, toggleBoard }: ScenarioContentProps) =>
 
   const handleNGELoad = useCallback(() => setNGEIsLoading(false), []);
 
-  // TODO: replace these logs by the NGE createNote/updateNote/deleteNote calls to apply the macro
-  // notes changes made from other clients
+  // TODO: temporary workaround until events carry a client id and our own echoes can be ignored.
+  // Notes events go through the same queue as the NGE operations: the echo of a note created
+  // from this client is then handled once its NGE and DB ids have been mapped.
+  const enqueueNgeTask = (task: () => void) => {
+    lastNgeOperationPromise.current = lastNgeOperationPromise.current.then(() => {
+      try {
+        task();
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  };
+
+  const handleNoteUpsert = (note: MacroNoteResponse) =>
+    enqueueNgeTask(() => {
+      const state = macroEditorState.current;
+      const nge = ngeRef.current;
+      if (!state || !nge) return;
+
+      const ngeNote = getNgeNote(note, state);
+      const ngeId = state.getNgeIdForNote(note.id);
+      if (ngeId !== undefined) {
+        nge.updateNote({ ...ngeNote, id: ngeId });
+      } else {
+        // NGE allocates the id of a created note
+        const { id: _id, ...ngeNoteFields } = ngeNote;
+        state.setDbIdForNote(nge.createNote(ngeNoteFields).id, note.id);
+      }
+    });
+
+  const handleNoteDelete = (noteId: number) =>
+    enqueueNgeTask(() => {
+      const state = macroEditorState.current;
+      const nge = ngeRef.current;
+      const ngeId = state?.getNgeIdForNote(noteId);
+      // No NGE id: the note was already deleted from this client
+      if (!state || !nge || ngeId === undefined) return;
+
+      nge.deleteNote(ngeId);
+      state.removeNoteMapping(ngeId);
+    });
+
   useMacroNoteEvents({
     enabled: activeBoards.has('macro'),
-    onUpsert: (note) => console.debug('note upserted', note),
-    onDelete: (noteId) => console.debug('note deleted', noteId),
+    onUpsert: handleNoteUpsert,
+    onDelete: handleNoteDelete,
   });
 
   const defaultStartTime = useMemo(
@@ -308,6 +349,7 @@ const ScenarioContent = ({ activeBoards, toggleBoard }: ScenarioContentProps) =>
                         />
                       )}
                       <NGE
+                        ref={ngeRef}
                         activeFilterSettingId={ngeDto?.filterData.filterSettings.at(0)?.id}
                         dto={ngeDto}
                         onOperation={handleNGEOperation}

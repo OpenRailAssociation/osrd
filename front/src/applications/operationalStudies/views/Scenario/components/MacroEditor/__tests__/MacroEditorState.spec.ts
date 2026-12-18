@@ -59,3 +59,17 @@ describe('MacroEditorState.parseNodeLocation', () => {
     expect(MacroEditorState.parseNodeLocation(trackOffset)).toEqual(trackOffset);
   });
 });
+
+describe('MacroEditorState.getNgeIdForNote', () => {
+  test('finds the NGE id of a note from its DB id, until its mapping is removed', () => {
+    const state = new MacroEditorState(1, 1, 1, 'CALENDAR');
+    state.setDbIdForNote(10, 100);
+    state.setDbIdForNote(11, 101);
+
+    expect(state.getNgeIdForNote(101)).toBe(11);
+    expect(state.getNgeIdForNote(999)).toBeUndefined();
+
+    state.removeNoteMapping(11);
+    expect(state.getNgeIdForNote(101)).toBeUndefined();
+  });
+});
