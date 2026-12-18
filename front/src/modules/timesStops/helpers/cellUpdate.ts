@@ -17,7 +17,13 @@ import {
   startTimeToMs,
 } from 'utils/duration';
 
-import type { OptimisticEdit, PendingEdit, TimesStopsRow } from '../types';
+import type {
+  ArrivalUpdate,
+  DepartureUpdate,
+  OptimisticEdit,
+  PendingEdit,
+  TimesStopsRow,
+} from '../types';
 import { receptionSignalToSignalBooleans, getTruncatedToSecondSchedule } from './utils';
 
 /** Compute the insertion index for a new PathStep using row opOnPathIndex values. */
@@ -342,3 +348,48 @@ export const buildUpdatedOccurrence = (selectedTrain: Train, trainName: string):
   start_time: selectedTrain.start_time,
   train_name: trainName,
 });
+
+const truncateStartTimeToSecond = (time: StartTime): StartTime =>
+  time instanceof Date
+    ? new Date(Math.floor(time.getTime() / 1000) * 1000)
+    : getTruncatedToSecondSchedule(time.ms);
+
+/**
+ * A time with no requested value can still be propagated from its computed value: it is first
+ * saved as the requested value, creating the path step if needed, so that the propagation can
+ * compute its delta from it and shift it like any other requested time.
+ * Returns the train and rows as if the computed value had been requested, along with the update
+ * on the matching row. Returns undefined if there is nothing to fill.
+ */
+export const fillRequestedTimeFromComputed = <T extends ArrivalUpdate | DepartureUpdate>(
+  update: T,
+  train: Train,
+  allRows: TimesStopsRow[],
+  startTime: StartTime
+): { train: Train; update: T; rows: TimesStopsRow[] } | undefined => {
+  const { row, field } = update;
+  const computedValue = field === 'requestedArrival' ? row.computedArrival : row.computedDeparture;
+  if (row[field] !== null || computedValue === null) return undefined;
+
+  const { pathStepKey, updatedPath } = upsertPathStep(row, train.path, allRows);
+  const edit: OptimisticEdit = { field, value: truncateStartTimeToSecond(computedValue) };
+  const filled = applyScheduleEdit({ arrival: row.requestedArrival, stop: row.stopDuration }, edit);
+  const updatedSchedule = upsertScheduleItem(train.schedule ?? [], updatedPath, {
+    at: pathStepKey,
+    ...scheduleStateToApiFields(filled, startTime),
+  });
+  if (!updatedSchedule) return undefined;
+
+  const filledRow: TimesStopsRow = {
+    ...row,
+    pathStepKey,
+    requestedArrival: filled.arrival,
+    stopDuration: filled.stop,
+    requestedDeparture: filled.departure,
+  };
+  return {
+    train: { ...train, path: updatedPath, schedule: updatedSchedule },
+    update: { ...update, row: filledRow },
+    rows: allRows.map((r) => (r.id === row.id ? filledRow : r)),
+  };
+};
