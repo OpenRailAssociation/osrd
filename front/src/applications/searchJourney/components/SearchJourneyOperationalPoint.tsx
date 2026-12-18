@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 
 import { Select, ComboBox } from '@osrd-project/ui-core';
 import { useTranslation } from 'react-i18next';
@@ -101,11 +101,12 @@ const SearchJourneyOperationalPoint = ({
   );
 
   const handleCiSelect = async (selectedSuggestion?: SearchJourneyOp) => {
-    dispatch(updateOperationalPoint(selectedSuggestion));
     if (!selectedSuggestion) {
+      dispatch(updateOperationalPoint(undefined));
       setChSuggestions([]);
       return;
     }
+    dispatch(updateOperationalPoint({ ...selectedSuggestion, secondaryCode: undefined }));
     const operationalPointParts = await searchOperationalPointsByMainCode(
       selectedSuggestion.mainCode
     );
@@ -117,6 +118,8 @@ const SearchJourneyOperationalPoint = ({
       dispatch(updateOperationalPoint(selectedChCode));
     }
   };
+
+  const handleChSelectEffect = useEffectEvent(handleChSelect);
 
   const handleCiInputChange = (inputValue: string) => {
     setSearchTerm(inputValue);
@@ -154,6 +157,10 @@ const SearchJourneyOperationalPoint = ({
       setChSuggestions(extractChCodes(searchResults, operationalPoint));
     }
   }, [searchResults, operationalPoint, chSuggestions]);
+
+  useEffect(() => {
+    if (chSuggestions.length === 1) handleChSelectEffect(chSuggestions[0]);
+  }, [chSuggestions]);
 
   return (
     <div className="location-line">
