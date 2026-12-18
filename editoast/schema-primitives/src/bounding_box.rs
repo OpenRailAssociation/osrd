@@ -4,7 +4,6 @@ use serde::Deserialize;
 use serde::Serialize;
 use std::iter::FromIterator;
 use thiserror::Error;
-use utoipa::ToSchema;
 
 #[derive(Debug, Error)]
 pub enum GeometryError {
@@ -13,7 +12,8 @@ pub enum GeometryError {
 }
 
 /// A bounding box
-#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 pub struct BoundingBox {
     pub min_lon: f64,
     pub min_lat: f64,

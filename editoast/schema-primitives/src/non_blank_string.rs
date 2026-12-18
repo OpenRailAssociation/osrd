@@ -10,9 +10,6 @@ use serde::Deserialize;
 use serde::Deserializer;
 use serde::Serialize;
 use serde::Serializer;
-use utoipa::openapi::ObjectBuilder;
-use utoipa::openapi::RefOr;
-use utoipa::openapi::Schema;
 
 /// A wrapper around a String that ensures that the string is not empty.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -123,18 +120,26 @@ impl PartialEq<NonBlankString> for String {
     }
 }
 
-impl utoipa::PartialSchema for NonBlankString {
-    fn schema() -> RefOr<Schema> {
-        ObjectBuilder::new()
-            .schema_type(utoipa::openapi::schema::SchemaType::Type(
-                utoipa::openapi::schema::Type::String,
-            ))
-            .min_length(Some(1))
-            .into()
-    }
-}
+#[cfg(feature = "utoipa")]
+mod utoipa_support {
+    use super::*;
+    use utoipa::openapi::ObjectBuilder;
+    use utoipa::openapi::RefOr;
+    use utoipa::openapi::Schema;
 
-impl utoipa::ToSchema for NonBlankString {}
+    impl utoipa::PartialSchema for NonBlankString {
+        fn schema() -> RefOr<Schema> {
+            ObjectBuilder::new()
+                .schema_type(utoipa::openapi::schema::SchemaType::Type(
+                    utoipa::openapi::schema::Type::String,
+                ))
+                .min_length(Some(1))
+                .into()
+        }
+    }
+
+    impl utoipa::ToSchema for NonBlankString {}
+}
 
 #[cfg(test)]
 mod tests {

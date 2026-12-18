@@ -6,7 +6,6 @@ use geos::geojson::JsonValue;
 use geos::geojson::Value::LineString;
 use serde::Deserialize;
 use serde::Serialize;
-use utoipa::ToSchema;
 
 use super::Curve;
 use super::LoadingGaugeLimit;
@@ -17,12 +16,12 @@ use crate::primitives::Identifier;
 use crate::primitives::OSRDIdentified;
 use crate::primitives::OSRDTyped;
 use crate::primitives::ObjectType;
-use common::geometry::GeoJsonLineString;
 
-#[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq, ToSchema)]
+#[derive(Debug, Educe, Clone, Deserialize, Serialize, PartialEq)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
 #[educe(Default)]
 pub struct TrackSection {
-    #[schema(inline)]
+    #[cfg_attr(feature = "utoipa", schema(inline))]
     pub id: Identifier,
     #[educe(Default = 100.)]
     pub length: f64,
@@ -31,12 +30,12 @@ pub struct TrackSection {
     #[serde(default)]
     pub loading_gauge_limits: Vec<LoadingGaugeLimit>,
     #[educe(Default = Geometry::new(LineString(vec![])))]
-    #[schema(value_type = GeoJsonLineString)]
+    #[cfg_attr(feature = "utoipa", schema(value_type = common::geometry::GeoJsonLineString))]
     pub geo: Geometry,
     #[serde(default)]
     pub extensions: TrackSectionExtensions,
     #[serde(flatten)]
-    #[schema(value_type = HashMap<String, serde_json::Value>)]
+    #[cfg_attr(feature = "utoipa", schema(value_type = HashMap<String, serde_json::Value>))]
     pub extras: HashMap<String, JsonValue>,
 }
 

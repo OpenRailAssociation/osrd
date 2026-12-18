@@ -5,19 +5,19 @@ use serde::Serialize;
 use crate::primitives::OSRDIdentified;
 use crate::primitives::OSRDObject;
 use crate::primitives::ObjectType;
-use utoipa::ToSchema;
 
-#[editoast_derive::title_variants]
-#[derive(Deserialize, Serialize, Clone, Debug, PartialEq, Eq, Hash, ToSchema)]
+#[cfg_attr(feature = "utoipa", editoast_derive::title_variants)]
+#[cfg_attr(feature = "utoipa", derive(utoipa::ToSchema))]
+#[derive(Deserialize, Serialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum Waypoint {
     BufferStop {
-        #[schema(inline)]
+        #[cfg_attr(feature = "utoipa", schema(inline))]
         id: Identifier,
     },
 
     Detector {
-        #[schema(inline)]
+        #[cfg_attr(feature = "utoipa", schema(inline))]
         id: Identifier,
     },
 }

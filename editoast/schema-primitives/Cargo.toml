@@ -4,12 +4,16 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[features]
+# Build with utoipa support
+utoipa = ["dep:utoipa"]
+
 [dependencies]
 geos.workspace = true
 rand.workspace = true
 serde.workspace = true
 thiserror.workspace = true
-utoipa.workspace = true
+utoipa = { workspace = true, optional = true }
 uuid.workspace = true
 
 [dev-dependencies]

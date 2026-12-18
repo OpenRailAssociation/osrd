@@ -9,9 +9,6 @@ use serde::Deserialize;
 use serde::Deserializer;
 use serde::Serialize;
 use serde::Serializer;
-use utoipa::openapi::ObjectBuilder;
-use utoipa::openapi::RefOr;
-use utoipa::openapi::Schema;
 use uuid::Uuid;
 
 /// A wrapper around a String that ensures that the string is not empty and not longer than 255 characters.
@@ -103,19 +100,27 @@ impl Display for Identifier {
     }
 }
 
-impl utoipa::PartialSchema for Identifier {
-    fn schema() -> RefOr<Schema> {
-        ObjectBuilder::new()
-            .schema_type(utoipa::openapi::schema::SchemaType::Type(
-                utoipa::openapi::schema::Type::String,
-            ))
-            .min_length(Some(1))
-            .max_length(Some(255))
-            .into()
-    }
-}
+#[cfg(feature = "utoipa")]
+mod utoipa_support {
+    use super::*;
+    use utoipa::openapi::ObjectBuilder;
+    use utoipa::openapi::RefOr;
+    use utoipa::openapi::Schema;
 
-impl utoipa::ToSchema for Identifier {}
+    impl utoipa::PartialSchema for Identifier {
+        fn schema() -> RefOr<Schema> {
+            ObjectBuilder::new()
+                .schema_type(utoipa::openapi::schema::SchemaType::Type(
+                    utoipa::openapi::schema::Type::String,
+                ))
+                .min_length(Some(1))
+                .max_length(Some(255))
+                .into()
+        }
+    }
+
+    impl utoipa::ToSchema for Identifier {}
+}
 
 #[cfg(test)]
 mod tests {
