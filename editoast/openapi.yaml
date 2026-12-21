@@ -3095,6 +3095,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BoundingBox'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.infra.lines.line_not_found'
         '401':
           description: ''
           content:
@@ -3106,27 +3112,37 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.authorizer.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.infra.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.openfga'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /infra/{infra_id}/lock:
     post:
       tags:
@@ -13630,7 +13646,6 @@ components:
       - $ref: '#/components/schemas/EditoastLevelCrossingErrorTimetableNotFound'
       - $ref: '#/components/schemas/EditoastLevelCrossingErrorTrainBatchNotFound'
       - $ref: '#/components/schemas/EditoastLevelCrossingErrorUnsupportedTimetableType'
-      - $ref: '#/components/schemas/EditoastLinesErrorsLineNotFound'
       - $ref: '#/components/schemas/EditoastListErrorsErrorsWrongErrorTypeProvided'
       - $ref: '#/components/schemas/EditoastModelError'
       - $ref: '#/components/schemas/EditoastOperationErrorEmptyId'
@@ -13964,31 +13979,6 @@ components:
           type: string
           enum:
           - editoast:level_crossing:UnsupportedTimetableType
-    EditoastLinesErrorsLineNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastLinesErrorsLineNotFoundContext
-          required:
-          - line_code
-          properties:
-            line_code:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:infra:lines:LineNotFound
     EditoastListErrorsErrorsWrongErrorTypeProvided:
       type: object
       required:
@@ -22460,6 +22450,36 @@ components:
           type: string
           enum:
           - editoast:infra:edition:valkey_pool
+    editoast.infra.lines.line_not_found:
+      type: object
+      title: EditoastInfraLinesLineNotFound
+      description: no line with code {line_code} found
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastInfraLinesLineNotFoundContext
+          required:
+          - line_code
+          properties:
+            line_code:
+              type: integer
+              format: int32
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 400
+        type:
+          type: string
+          enum:
+          - editoast:infra:lines:line_not_found
     editoast.infra.not_found:
       type: object
       title: EditoastInfraNotFound

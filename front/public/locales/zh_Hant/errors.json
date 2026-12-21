@@ -114,7 +114,7 @@
         "WrongErrorTypeProvided": "提供的錯誤類型不正確"
       },
       "lines": {
-        "LineNotFound": "找不到代碼為 {{line_code}} 的路線"
+        "line_not_found": "找不到代碼為 {{line_code}} 的路線"
       },
       "not_found": "未找到設施'{{infra_id}}'",
       "objects": {
