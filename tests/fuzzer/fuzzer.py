@@ -80,7 +80,6 @@ def run(
     prelude = []
     seed = seed or random.randint(0, 2**32)
     for i in range(n_test):
-        seed += 1
         print("seed:", seed)
         random.seed(seed)
         time.sleep(0.1)
@@ -119,6 +118,8 @@ def run(
         if seed % scenario_ttl == 0:
             scenario = _reset_timetable(editoast_url, scenario, session)
             prelude = []
+
+        seed += 1
 
 
 def get_forced_op_stops(forced_op_stops_file: str | None) -> list[Any]:
