@@ -26,7 +26,7 @@
       "Valkey": "Valkey is in error"
     },
     "attached": {
-      "TrackNotFound": "Track {{track_id}} not found"
+      "track_not_found": "Track {{track_id}} not found"
     },
     "authorization": {
       "DbError": "Database access fatal error",

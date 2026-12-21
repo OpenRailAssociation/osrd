@@ -6,16 +6,17 @@ use axum::Extension;
 use axum::extract::Json;
 use axum::extract::Path;
 use axum::extract::State;
-use editoast_derive::EditoastError;
+use derive_more::From;
+use editoast_derive::ViewError;
 use serde::Deserialize;
 use thiserror::Error;
 
 use crate::AppState;
 use crate::authentication;
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-use crate::error::Result;
-use crate::views::AuthorizationError;
-use crate::views::infra::InfraApiError;
+use crate::views::AuthorizerError;
+use crate::views::DatabaseError;
+use crate::views::infra::CacheOperationError;
+use crate::views::infra::InfraNotFound;
 use infra_cache::InfraCache;
 use models::Infra;
 use models::prelude::*;
@@ -33,12 +34,29 @@ const ATTACHED_OBJECTS_TYPES: &[ObjectType] = &[
     ObjectType::LevelCrossing,
 ];
 
-#[derive(Debug, Error, EditoastError)]
-#[editoast_error(base_id = "attached")]
-enum AttachedError {
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum AttachedError {
     #[error("Track '{track_id}' not found")]
-    #[editoast_error(status = 404)]
+    #[view_error(status = NOT_FOUND, context)]
     TrackNotFound { track_id: String },
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
+    InfraNotFound(
+        #[from]
+        #[view_error]
+        InfraNotFound,
+    ),
+    #[error(transparent)]
+    #[from(infra_cache::CacheOperationError)]
+    CacheOperation(#[view_error] CacheOperationError),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
 #[derive(utoipa::IntoParams, Deserialize)]
@@ -61,9 +79,9 @@ pub(in crate::views) struct InfraAttachedParams {
             body = inline(HashMap<ObjectType, Vec<String>>),
             description = "All objects attached to the given track (arranged by types)"
         ),
+        AttachedError
     ),
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn attached(
     Path(InfraAttachedParams { infra_id, track_id }): Path<InfraAttachedParams>,
     State(AppState {
@@ -75,17 +93,17 @@ pub(in crate::views) async fn attached(
         ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
-) -> Result<Json<HashMap<ObjectType, Vec<String>>>> {
+) -> Result<Json<HashMap<ObjectType, Vec<String>>>, AttachedError> {
     // Check that infra exists
     let mut conn = db_pool.get().await?;
     // TODO: lock for share
-    let infra = Infra::retrieve_or_fail(conn.clone(), infra_id, || InfraApiError::NotFound {
-        infra_id,
+    let infra = Infra::retrieve_or_fail(conn.clone(), infra_id, || {
+        AttachedError::from(InfraNotFound { infra_id })
     })
     .await?;
 
     v2::infra_privilege_check(authz::Infra(infra_id), authz::InfraPrivilege::CanRead)
-        .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
+        .run::<AuthorizerError, _>(&authn_state.authorizer(&openfga))
         .await?;
 
     // Check track existence
@@ -100,8 +118,7 @@ pub(in crate::views) async fn attached(
     if !infra_cache.track_sections().contains_key(&track_id) {
         return Err(AttachedError::TrackNotFound {
             track_id: track_id.clone(),
-        }
-        .into());
+        });
     }
     // Get attached objects
     let res: HashMap<_, Vec<_>> = ATTACHED_OBJECTS_TYPES

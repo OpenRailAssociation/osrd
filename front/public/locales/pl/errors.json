@@ -20,7 +20,7 @@
       "Valkey": "Błąd Valkey"
     },
     "attached": {
-      "TrackNotFound": "Odcinek toru {{track_id}} nie został znaleziony"
+      "track_not_found": "Odcinek toru {{track_id}} nie został znaleziony"
     },
     "authorization": {
       "AuthError": "Wewnętrzny błąd autoryzacji/autentykacji. Spróbuj ponownie później lub skontaktuj się z pomocą techniczną",

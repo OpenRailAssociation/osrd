@@ -26,7 +26,7 @@
       "Valkey": "Valkey töös ilmnes viga"
     },
     "attached": {
-      "TrackNotFound": "Teed {{track_id}} ei leitud"
+      "track_not_found": "Teed {{track_id}} ei leitud"
     },
     "authorization": {
       "DbError": "Kriitiline andmebaasile juurdepääsu viga",

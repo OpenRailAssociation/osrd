@@ -2604,6 +2604,12 @@ paths:
                   - OperationalPoint
                   - Electrification
                   - LevelCrossing
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.cache_operation.duplicate_ids_provided'
         '401':
           description: ''
           content:
@@ -2615,27 +2621,45 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.authorizer.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.attached.track_not_found'
+                  - $ref: '#/components/schemas/editoast.infra.not_found'
+                  - $ref: '#/components/schemas/editoast.cache_operation.object_not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.openfga'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.valkey.internal'
+                  - $ref: '#/components/schemas/editoast.valkey.pool'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /infra/{infra_id}/auto_fixes:
     get:
       tags:
@@ -12946,31 +12970,6 @@ components:
           type: string
           enum:
           - editoast:app_health:Valkey
-    EditoastAttachedErrorTrackNotFound:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastAttachedErrorTrackNotFoundContext
-          required:
-          - track_id
-          properties:
-            track_id:
-              type: string
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:attached:TrackNotFound
     EditoastAuthorizationErrorDbError:
       type: object
       required:
@@ -13557,7 +13556,6 @@ components:
       - $ref: '#/components/schemas/EditoastAppHealthErrorOpenfga'
       - $ref: '#/components/schemas/EditoastAppHealthErrorTimeout'
       - $ref: '#/components/schemas/EditoastAppHealthErrorValkey'
-      - $ref: '#/components/schemas/EditoastAttachedErrorTrackNotFound'
       - $ref: '#/components/schemas/EditoastAuthorizationErrorDbError'
       - $ref: '#/components/schemas/EditoastAuthorizationErrorForbidden'
       - $ref: '#/components/schemas/EditoastAuthorizationErrorForbiddenRevokeLastOwner'
@@ -21949,6 +21947,35 @@ components:
       - LOADING
       - READY
       - ERROR
+    editoast.attached.track_not_found:
+      type: object
+      title: EditoastAttachedTrackNotFound
+      description: Track '{track_id}' not found
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastAttachedTrackNotFoundContext
+          required:
+          - track_id
+          properties:
+            track_id:
+              type: string
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 404
+        type:
+          type: string
+          enum:
+          - editoast:attached:track_not_found
     editoast.authorizer.forbidden:
       type: object
       title: EditoastAuthorizerForbidden

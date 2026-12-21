@@ -20,7 +20,7 @@
       "Valkey": "Eroare la Valkey"
     },
     "attached": {
-      "TrackNotFound": "Secțiunea {{track_id}} nu a fost găsită"
+      "track_not_found": "Secțiunea {{track_id}} nu a fost găsită"
     },
     "authorization": {
       "AuthError": "Eroare internă de autentificare/autorizare, încercați din nou sau contactați support",

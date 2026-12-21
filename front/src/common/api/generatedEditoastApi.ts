@@ -3929,6 +3929,20 @@ export type Operation =
     } & {
       operation_type: "DELETE";
     });
+export type EditoastAuthorizerForbidden = {
+  context: object;
+  message: string;
+  status: 403;
+  type: "editoast:authorizer:forbidden";
+};
+export type EditoastAttachedTrackNotFound = {
+  context: {
+    track_id: string;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:attached:track_not_found";
+};
 export type BoundingBox = {
   max_lat: number;
   max_lon: number;
@@ -4165,12 +4179,6 @@ export type PathProperties = {
     /** List of `n+1` values associated to the ranges */
     values: string[];
   };
-};
-export type EditoastAuthorizerForbidden = {
-  context: object;
-  message: string;
-  status: 403;
-  type: "editoast:authorizer:forbidden";
 };
 export type EditoastCore = {
   context: object;
