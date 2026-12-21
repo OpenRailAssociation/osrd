@@ -9,7 +9,7 @@
   "devDependencies": {
     "@tsdown/css": "^0.23.10",
     "@types/lodash": "^4.17.28",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.7.1",
     "eslint-plugin-import": "^2.29.1",
@@ -21,7 +21,7 @@
     "postcss-preset-env": "^11.6.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.5",
     "stylelint": "^18.2.0",
     "stylelint-config-standard": "^41.0.0",
     "tsdown": "^0.23.10",
