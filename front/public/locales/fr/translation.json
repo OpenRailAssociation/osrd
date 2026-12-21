@@ -710,6 +710,7 @@
     "disconnect": "Déconnexion",
     "featureFlags": {
       "multipleTimetables": "Activer les grilles horaires multiples par scénario",
+      "scenarioFolders": "Activer la nouvelle interface de dossiers de scénarios",
       "unrecognizedWaypoints": "Activer les points de passage non reconnus dans la modale itinéraire"
     },
     "help": "Aide",
