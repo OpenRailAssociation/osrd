@@ -26,7 +26,7 @@
       "Valkey": "Erro de Valkey"
     },
     "attached": {
-      "TrackNotFound": "Secção de via {{track_id}} não encontrado"
+      "track_not_found": "Secção de via {{track_id}} não encontrado"
     },
     "authorization": {
       "AuthError": "Erro interno de autenticação ou de autorização, tente novamente ou contacte o suporte",

@@ -26,7 +26,7 @@
       "Valkey": "Valkey-Fehler"
     },
     "attached": {
-      "TrackNotFound": "Gleisabschnitt {{track_id}} nicht gefunden"
+      "track_not_found": "Gleisabschnitt {{track_id}} nicht gefunden"
     },
     "authorization": {
       "AuthError": "Interner Authentifizierungs-/Autorisierungsfehler, bitte erneut versuchen oder den Support kontaktieren",
