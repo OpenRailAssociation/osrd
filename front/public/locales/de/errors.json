@@ -102,7 +102,7 @@
         "split_track_section_bad_offset": "Der Abstand zum Teilen des Gleisabschnitts '{{tracksection_id}}' in Infrastruktur '{{infra_id}}' ist ungültig. Der Wert muss zwischen 0 und {{tracksection_length}} Metern liegen."
       },
       "errors": {
-        "WrongErrorTypeProvided": "Falscher Fehlertyp angegeben"
+        "wrong_error_type_provided": "Falscher Fehlertyp angegeben"
       },
       "lines": {
         "line_not_found": "Keine Strecke mit Code {{line_code}} gefunden"

@@ -119,7 +119,7 @@
         "split_track_section_bad_offset": "La distance pour scinder la section de voie '{{tracksection_id}}' de l'infrastructure '{{infra_id}}' est invalide. La valeur doit être comprise entre 0 et {{tracksection_length}} mètres."
       },
       "errors": {
-        "WrongErrorTypeProvided": "Mauvais type d'erreur fourni"
+        "wrong_error_type_provided": "Mauvais type d'erreur fourni"
       },
       "lines": {
         "line_not_found": "Aucune ligne trouvée avec le code {{line_code}}"

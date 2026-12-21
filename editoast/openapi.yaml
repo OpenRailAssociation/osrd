@@ -13646,7 +13646,6 @@ components:
       - $ref: '#/components/schemas/EditoastLevelCrossingErrorTimetableNotFound'
       - $ref: '#/components/schemas/EditoastLevelCrossingErrorTrainBatchNotFound'
       - $ref: '#/components/schemas/EditoastLevelCrossingErrorUnsupportedTimetableType'
-      - $ref: '#/components/schemas/EditoastListErrorsErrorsWrongErrorTypeProvided'
       - $ref: '#/components/schemas/EditoastModelError'
       - $ref: '#/components/schemas/EditoastOperationErrorEmptyId'
       - $ref: '#/components/schemas/EditoastOperationErrorInvalidPatch'
@@ -13979,26 +13978,6 @@ components:
           type: string
           enum:
           - editoast:level_crossing:UnsupportedTimetableType
-    EditoastListErrorsErrorsWrongErrorTypeProvided:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastListErrorsErrorsWrongErrorTypeProvidedContext
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:infra:errors:WrongErrorTypeProvided
     EditoastModelError:
       type: object
       required:
