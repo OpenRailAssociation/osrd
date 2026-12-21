@@ -10,7 +10,6 @@ import {
   useTable,
   type CellContext,
   type HeaderContext,
-  type Row,
   type RowData,
   type TableFeatures,
 } from '@tanstack/react-table';
@@ -23,10 +22,11 @@ import type { ReceptionSignal } from 'common/api/osrdEditoastApi';
 import { SkeletonLoader } from 'common/Loaders';
 import { NO_POWER_RESTRICTION } from 'modules/powerRestriction/consts';
 import { useDateTimeLocale } from 'utils/date';
-import { type Duration, type StartTime, startTimeToMs, subtractStartTime } from 'utils/duration';
+import type { Duration, StartTime } from 'utils/duration';
 
 import DistanceCell, { formatDisplayedDistance } from './DistanceCell';
 import DurationCell, { type DurationCellHandle } from './DurationCell';
+import { computeEffectiveDayOffsets } from './helpers/dayOffsets';
 import { getRowsToUpdateFromSimulation } from './helpers/fillTimesFromSimulation';
 import type { PowerRestrictionBlockInfo } from './helpers/powerRestrictionIncompatibility';
 import { closedSignalToReceptionSignal, truncateStartTimeToDay } from './helpers/utils';
@@ -993,61 +993,12 @@ const TimesStopsTable = ({
     ])
   );
 
-  const computeDayOffset = (time: StartTime): number =>
-    Math.round(
-      subtractStartTime(truncateStartTimeToDay(time), truncateStartTimeToDay(startTime)).total(
-        'day'
-      )
-    );
-
-  const honouredAlong = (rowSequence: Row<TimesStopsTableFeatures, TimesStopsRow>[]) => {
-    let honoured = true;
-    return rowSequence.map(({ original: { requestedArrival, computedArrival } }) => {
-      if (requestedArrival && computedArrival) {
-        honoured = startTimeToMs(requestedArrival) === startTimeToMs(computedArrival);
-      }
-      return honoured;
-    });
-  };
-
   const tableRows = table.getRowModel().rows;
 
-  /**
-   * For each row, compute the effective day offset relative to the train start time.
-   * Times are read from the simulation between two honoured requested times.
-   * It is ignored otherwise.
-   * The floor is the day the train leaves the previous row on,
-   * so a row with no time inherits it and a stop crossing midnight moves what follows.
-   */
-  const honouredBefore = honouredAlong(tableRows);
-  const honouredAfter = honouredAlong(tableRows.toReversed()).reverse();
-  const readsSimulation = honouredBefore.map((before, i) => before && honouredAfter[i]);
-  const effectiveDayOffsets: number[] = [];
-  let floor = 0;
-
-  for (const [index, { original }] of tableRows.entries()) {
-    const {
-      requestedArrival,
-      computedArrival,
-      requestedDeparture,
-      computedDeparture,
-      baseArrival,
-    } = original;
-    const arrival = readsSimulation[index]
-      ? (computedArrival ?? requestedArrival)
-      : requestedArrival;
-    const departure = readsSimulation[index]
-      ? (computedDeparture ?? requestedDeparture)
-      : requestedDeparture;
-
-    const arrivalOffset = Math.max(
-      arrival ? computeDayOffset(arrival) : 0,
-      baseArrival ? computeDayOffset(baseArrival) : 0
-    );
-    const offset = Math.max(arrivalOffset, floor);
-    effectiveDayOffsets.push(offset);
-    floor = departure ? Math.max(offset, computeDayOffset(departure)) : offset;
-  }
+  const effectiveDayOffsets = computeEffectiveDayOffsets(
+    tableRows.map((row) => row.original),
+    startTime
+  );
 
   const virtualizedWrapperRef = React.useRef<HTMLDivElement>(null);
 
