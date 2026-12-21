@@ -75,7 +75,6 @@ pub(in crate::views) struct InfraNotFound {
 }
 
 #[derive(Debug, Error, ViewError, From)]
-#[view_error(path = cache_operation)]
 pub(in crate::views) enum CacheOperationError {
     #[error("{obj_type} '{obj_id}', could not be found anywhere in the infrastructure cache")]
     #[view_error(status = NOT_FOUND, context)]
@@ -103,6 +102,42 @@ impl From<infra_cache::CacheOperationError> for CacheOperationError {
             infra_cache::CacheOperationError::DatabaseError(e) => Self::from(e),
             infra_cache::CacheOperationError::ValkeyError(e) => Self::from(e),
             infra_cache::CacheOperationError::ValkeyPoolError(e) => Self::from(e),
+        }
+    }
+}
+
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum OperationError {
+    // To modify
+    #[error("Object '{obj_id}', could not be found in the infrastructure '{infra_id}'")]
+    #[view_error(status = NOT_FOUND, context)]
+    ObjectNotFound { obj_id: String, infra_id: i64 },
+    #[error("Empty string id is forbidden")]
+    #[view_error(status = BAD_REQUEST)]
+    EmptyId,
+    #[error("Update operation try to modify object id, which is forbidden")]
+    #[view_error(status = BAD_REQUEST)]
+    ModifyId,
+    #[error("A Json Patch error occurred: '{error}'")]
+    #[view_error(status = BAD_REQUEST, context)]
+    InvalidPatch { error: String },
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
+impl From<infra_cache::operation::OperationError> for OperationError {
+    fn from(err: infra_cache::operation::OperationError) -> Self {
+        match err {
+            infra_cache::operation::OperationError::ObjectNotFound { obj_id, infra_id } => {
+                Self::ObjectNotFound { obj_id, infra_id }
+            }
+            infra_cache::operation::OperationError::EmptyId => Self::EmptyId,
+            infra_cache::operation::OperationError::ModifyId => Self::ModifyId,
+            infra_cache::operation::OperationError::InvalidPatch { error } => {
+                Self::InvalidPatch { error }
+            }
+            infra_cache::operation::OperationError::DatabaseError(e) => Self::from(e),
         }
     }
 }

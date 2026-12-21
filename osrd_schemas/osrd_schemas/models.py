@@ -889,40 +889,6 @@ class EditoastDelimitedAreaErrorInvalidLocations(BaseModel):
     )
 
 
-class EditoastEditionErrorInfraIsLockedContext(BaseModel):
-    infra_id: StrictInt
-
-
-class EditoastEditionErrorInfraIsLocked(BaseModel):
-    context: Annotated[
-        EditoastEditionErrorInfraIsLockedContext | None,
-        Field(title="EditoastEditionErrorInfraIsLockedContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:infra:edition:InfraIsLocked"] = (
-        "editoast:infra:edition:InfraIsLocked"
-    )
-
-
-class EditoastEditionErrorSplitTrackSectionBadOffsetContext(BaseModel):
-    infra_id: StrictInt
-    tracksection_id: StrictStr
-    tracksection_length: StrictFloat
-
-
-class EditoastEditionErrorSplitTrackSectionBadOffset(BaseModel):
-    context: Annotated[
-        EditoastEditionErrorSplitTrackSectionBadOffsetContext | None,
-        Field(title="EditoastEditionErrorSplitTrackSectionBadOffsetContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:infra:edition:SplitTrackSectionBadOffset"] = (
-        "editoast:infra:edition:SplitTrackSectionBadOffset"
-    )
-
-
 class EditoastErrorDatabase(BaseModel):
     context: Annotated[
         dict[str, Any] | None, Field(title="EditoastErrorDatabaseContext")
@@ -3889,6 +3855,59 @@ class EditoastGroupNotFound(BaseModel):
     type: Literal["editoast:group:not_found"] = "editoast:group:not_found"
 
 
+class EditoastInfraEditionInfraIsLockedContext(BaseModel):
+    infra_id: StrictInt
+
+
+class EditoastInfraEditionInfraIsLocked(BaseModel):
+    """
+    Infra {infra_id} is locked
+    """
+
+    context: Annotated[
+        EditoastInfraEditionInfraIsLockedContext,
+        Field(title="EditoastInfraEditionInfraIsLockedContext"),
+    ]
+    message: StrictStr
+    status: Literal[409] = 409
+    type: Literal["editoast:infra:edition:infra_is_locked"] = (
+        "editoast:infra:edition:infra_is_locked"
+    )
+
+
+class EditoastInfraEditionSplitTrackSectionBadOffsetContext(BaseModel):
+    infra_id: StrictInt
+    tracksection_id: StrictStr
+    tracksection_length: StrictFloat
+
+
+class EditoastInfraEditionSplitTrackSectionBadOffset(BaseModel):
+    """
+    Invalid split offset for track section '{tracksection_id}' in infra '{infra_id}'. Expected a value between 0 and {tracksection_length} meters
+    """
+
+    context: Annotated[
+        EditoastInfraEditionSplitTrackSectionBadOffsetContext,
+        Field(title="EditoastInfraEditionSplitTrackSectionBadOffsetContext"),
+    ]
+    message: StrictStr
+    status: Literal[400] = 400
+    type: Literal["editoast:infra:edition:split_track_section_bad_offset"] = (
+        "editoast:infra:edition:split_track_section_bad_offset"
+    )
+
+
+class EditoastInfraEditionValkeyPool(BaseModel):
+    context: Annotated[
+        dict[str, Any], Field(title="EditoastInfraEditionValkeyPoolContext")
+    ]
+    message: StrictStr
+    status: Literal[500] = 500
+    type: Literal["editoast:infra:edition:valkey_pool"] = (
+        "editoast:infra:edition:valkey_pool"
+    )
+
+
 class EditoastInfraNotFoundContext(BaseModel):
     infra_id: StrictInt
 
@@ -4039,6 +4058,69 @@ class EditoastOpenfga(BaseModel):
     message: StrictStr
     status: Literal[500] = 500
     type: Literal["editoast:openfga"] = "editoast:openfga"
+
+
+class EditoastOperationEmptyId(BaseModel):
+    """
+    Empty string id is forbidden
+    """
+
+    context: Annotated[dict[str, Any], Field(title="EditoastOperationEmptyIdContext")]
+    message: StrictStr
+    status: Literal[400] = 400
+    type: Literal["editoast:operation:empty_id"] = "editoast:operation:empty_id"
+
+
+class EditoastOperationInvalidPatchContext(BaseModel):
+    error: StrictStr
+
+
+class EditoastOperationInvalidPatch(BaseModel):
+    """
+    A Json Patch error occurred: '{error}'
+    """
+
+    context: Annotated[
+        EditoastOperationInvalidPatchContext,
+        Field(title="EditoastOperationInvalidPatchContext"),
+    ]
+    message: StrictStr
+    status: Literal[400] = 400
+    type: Literal["editoast:operation:invalid_patch"] = (
+        "editoast:operation:invalid_patch"
+    )
+
+
+class EditoastOperationModifyId(BaseModel):
+    """
+    Update operation try to modify object id, which is forbidden
+    """
+
+    context: Annotated[dict[str, Any], Field(title="EditoastOperationModifyIdContext")]
+    message: StrictStr
+    status: Literal[400] = 400
+    type: Literal["editoast:operation:modify_id"] = "editoast:operation:modify_id"
+
+
+class EditoastOperationObjectNotFoundContext(BaseModel):
+    infra_id: StrictInt
+    obj_id: StrictStr
+
+
+class EditoastOperationObjectNotFound(BaseModel):
+    """
+    Object '{obj_id}', could not be found in the infrastructure '{infra_id}'
+    """
+
+    context: Annotated[
+        EditoastOperationObjectNotFoundContext,
+        Field(title="EditoastOperationObjectNotFoundContext"),
+    ]
+    message: StrictStr
+    status: Literal[404] = 404
+    type: Literal["editoast:operation:object_not_found"] = (
+        "editoast:operation:object_not_found"
+    )
 
 
 class EditoastProjectImageNotFoundContext(BaseModel):
@@ -5298,8 +5380,6 @@ class EditoastError(
         | EditoastCoreErrorUnparsableErrorOutput
         | EditoastDatabaseAccessErrorDatabaseAccessError
         | EditoastDelimitedAreaErrorInvalidLocations
-        | EditoastEditionErrorInfraIsLocked
-        | EditoastEditionErrorSplitTrackSectionBadOffset
         | EditoastErrorDatabase
         | EditoastErrorInfraNotFound
         | EditoastErrorInvalidInput
@@ -5400,8 +5480,6 @@ class EditoastError(
         | EditoastCoreErrorUnparsableErrorOutput
         | EditoastDatabaseAccessErrorDatabaseAccessError
         | EditoastDelimitedAreaErrorInvalidLocations
-        | EditoastEditionErrorInfraIsLocked
-        | EditoastEditionErrorSplitTrackSectionBadOffset
         | EditoastErrorDatabase
         | EditoastErrorInfraNotFound
         | EditoastErrorInvalidInput

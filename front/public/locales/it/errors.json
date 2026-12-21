@@ -117,8 +117,8 @@
       "Database": "Errore interno",
       "NotFound": "Infrastruttura '{{infra_id}}' non trovata",
       "edition": {
-        "InfraIsLocked": "Infrastruttura bloccata",
-        "SplitTrackSectionBadOffset": "Distanza per dividere la sezione '{{tracksection_id}}' del binario nell'infrastruttura '{{infra_id}}' invalida. Deve essere compresa tra 0 e {{tracksection__length}} metri."
+        "infra_is_locked": "Infrastruttura bloccata",
+        "split_track_section_bad_offset": "Distanza per dividere la sezione '{{tracksection_id}}' del binario nell'infrastruttura '{{infra_id}}' invalida. Deve essere compresa tra 0 e {{tracksection__length}} metri."
       },
       "errors": {
         "WrongErrorTypeProvided": "Tipo di errore fornito errato"
@@ -171,7 +171,11 @@
       "EmptyId": "Id stringa vuoto è vietato",
       "InvalidPatch": "È avvenuto un errore in una Patch Json",
       "ModifyId": "Un'operazione di aggiornamento ha provato a modificare l'id di un oggetto; è un'operazione vietata",
-      "ObjectNotFound": "L'Oggetto '{{obj_id}}' non è stato trovato nell'infrastruttura '{{infra_id}}'"
+      "ObjectNotFound": "L'Oggetto '{{obj_id}}' non è stato trovato nell'infrastruttura '{{infra_id}}'",
+      "empty_id": "Id stringa vuoto è vietato",
+      "invalid_patch": "È avvenuto un errore in una Patch Json",
+      "modify_id": "Un'operazione di aggiornamento ha provato a modificare l'id di un oggetto; è un'operazione vietata",
+      "object_not_found": "L'Oggetto '{{obj_id}}' non è stato trovato nell'infrastruttura '{{infra_id}}'"
     },
     "operationalPointProjection": {
       "InvalidNumberOfDistances": "Attese {{expected}} distanze, ma ottenute {{found}}",

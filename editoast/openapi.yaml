@@ -2476,6 +2476,17 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/InfraObject'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.cache_operation.duplicate_ids_provided'
+                - $ref: '#/components/schemas/editoast.operation.empty_id'
+                - $ref: '#/components/schemas/editoast.operation.modify_id'
+                - $ref: '#/components/schemas/editoast.operation.invalid_patch'
+                - $ref: '#/components/schemas/editoast.cache_operation.duplicate_ids_provided'
         '401':
           description: ''
           content:
@@ -2487,27 +2498,63 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.authorizer.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.infra.not_found'
+                  - $ref: '#/components/schemas/editoast.cache_operation.object_not_found'
+                  - $ref: '#/components/schemas/editoast.operation.object_not_found'
+                  - $ref: '#/components/schemas/editoast.cache_operation.object_not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.infra.edition.infra_is_locked'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.openfga'
+                  - $ref: '#/components/schemas/editoast.infra.edition.valkey_pool'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.valkey.internal'
+                  - $ref: '#/components/schemas/editoast.valkey.pool'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.valkey.internal'
+                  - $ref: '#/components/schemas/editoast.valkey.pool'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.valkey.internal'
+                  - $ref: '#/components/schemas/editoast.valkey.pool'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
     delete:
       tags:
       - infra
@@ -3933,6 +3980,18 @@ paths:
                 type: array
                 items:
                   type: string
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.infra.edition.split_track_section_bad_offset'
+                - $ref: '#/components/schemas/editoast.cache_operation.duplicate_ids_provided'
+                - $ref: '#/components/schemas/editoast.operation.empty_id'
+                - $ref: '#/components/schemas/editoast.operation.modify_id'
+                - $ref: '#/components/schemas/editoast.operation.invalid_patch'
+                - $ref: '#/components/schemas/editoast.cache_operation.duplicate_ids_provided'
         '401':
           description: ''
           content:
@@ -3944,27 +4003,63 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+                oneOf:
+                - $ref: '#/components/schemas/editoast.authorizer.forbidden'
+                - $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
         '404':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.infra.not_found'
+                  - $ref: '#/components/schemas/editoast.cache_operation.object_not_found'
+                  - $ref: '#/components/schemas/editoast.operation.object_not_found'
+                  - $ref: '#/components/schemas/editoast.cache_operation.object_not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.infra.edition.infra_is_locked'
         '500':
           description: ''
           content:
             application/json:
               schema:
                 oneOf:
-                - $ref: '#/components/schemas/editoast.database.internal'
-                - $ref: '#/components/schemas/editoast.openfga'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.openfga'
+                  - $ref: '#/components/schemas/editoast.infra.edition.valkey_pool'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.valkey.internal'
+                  - $ref: '#/components/schemas/editoast.valkey.pool'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.valkey.internal'
+                  - $ref: '#/components/schemas/editoast.valkey.pool'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.valkey.internal'
+                  - $ref: '#/components/schemas/editoast.valkey.pool'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
         '503':
           description: ''
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/editoast.database.unavailable'
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /infra/{infra_id}/switch_types:
     get:
       tags:
@@ -13492,62 +13587,6 @@ components:
           type: string
           enum:
           - editoast:delimited_area:InvalidLocations
-    EditoastEditionErrorInfraIsLocked:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastEditionErrorInfraIsLockedContext
-          required:
-          - infra_id
-          properties:
-            infra_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:infra:edition:InfraIsLocked
-    EditoastEditionErrorSplitTrackSectionBadOffset:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          title: EditoastEditionErrorSplitTrackSectionBadOffsetContext
-          required:
-          - infra_id
-          - tracksection_id
-          - tracksection_length
-          properties:
-            infra_id:
-              type: integer
-            tracksection_id:
-              type: string
-            tracksection_length:
-              type: number
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 400
-        type:
-          type: string
-          enum:
-          - editoast:infra:edition:SplitTrackSectionBadOffset
     EditoastError:
       oneOf:
       - $ref: '#/components/schemas/EditoastAbortJoinError'
@@ -13579,8 +13618,6 @@ components:
       - $ref: '#/components/schemas/EditoastCoreErrorUnparsableErrorOutput'
       - $ref: '#/components/schemas/EditoastDatabaseAccessErrorDatabaseAccessError'
       - $ref: '#/components/schemas/EditoastDelimitedAreaErrorInvalidLocations'
-      - $ref: '#/components/schemas/EditoastEditionErrorInfraIsLocked'
-      - $ref: '#/components/schemas/EditoastEditionErrorSplitTrackSectionBadOffset'
       - $ref: '#/components/schemas/EditoastErrorDatabase'
       - $ref: '#/components/schemas/EditoastErrorInfraNotFound'
       - $ref: '#/components/schemas/EditoastErrorInvalidInput'
@@ -22333,6 +22370,96 @@ components:
           type: string
           enum:
           - editoast:group:not_found
+    editoast.infra.edition.infra_is_locked:
+      type: object
+      title: EditoastInfraEditionInfraIsLocked
+      description: Infra {infra_id} is locked
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastInfraEditionInfraIsLockedContext
+          required:
+          - infra_id
+          properties:
+            infra_id:
+              type: integer
+              format: int64
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 409
+        type:
+          type: string
+          enum:
+          - editoast:infra:edition:infra_is_locked
+    editoast.infra.edition.split_track_section_bad_offset:
+      type: object
+      title: EditoastInfraEditionSplitTrackSectionBadOffset
+      description: Invalid split offset for track section '{tracksection_id}' in infra '{infra_id}'. Expected a value between 0 and {tracksection_length} meters
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastInfraEditionSplitTrackSectionBadOffsetContext
+          required:
+          - infra_id
+          - tracksection_id
+          - tracksection_length
+          properties:
+            infra_id:
+              type: integer
+              format: int64
+            tracksection_id:
+              type: string
+            tracksection_length:
+              type: number
+              format: double
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 400
+        type:
+          type: string
+          enum:
+          - editoast:infra:edition:split_track_section_bad_offset
+    editoast.infra.edition.valkey_pool:
+      type: object
+      title: EditoastInfraEditionValkeyPool
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastInfraEditionValkeyPoolContext
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 500
+        type:
+          type: string
+          enum:
+          - editoast:infra:edition:valkey_pool
     editoast.infra.not_found:
       type: object
       title: EditoastInfraNotFound
@@ -22592,6 +22719,116 @@ components:
           type: string
           enum:
           - editoast:openfga
+    editoast.operation.empty_id:
+      type: object
+      title: EditoastOperationEmptyId
+      description: Empty string id is forbidden
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastOperationEmptyIdContext
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 400
+        type:
+          type: string
+          enum:
+          - editoast:operation:empty_id
+    editoast.operation.invalid_patch:
+      type: object
+      title: EditoastOperationInvalidPatch
+      description: 'A Json Patch error occurred: ''{error}'''
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastOperationInvalidPatchContext
+          required:
+          - error
+          properties:
+            error:
+              type: string
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 400
+        type:
+          type: string
+          enum:
+          - editoast:operation:invalid_patch
+    editoast.operation.modify_id:
+      type: object
+      title: EditoastOperationModifyId
+      description: Update operation try to modify object id, which is forbidden
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastOperationModifyIdContext
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 400
+        type:
+          type: string
+          enum:
+          - editoast:operation:modify_id
+    editoast.operation.object_not_found:
+      type: object
+      title: EditoastOperationObjectNotFound
+      description: Object '{obj_id}', could not be found in the infrastructure '{infra_id}'
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastOperationObjectNotFoundContext
+          required:
+          - obj_id
+          - infra_id
+          properties:
+            infra_id:
+              type: integer
+              format: int64
+            obj_id:
+              type: string
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 404
+        type:
+          type: string
+          enum:
+          - editoast:operation:object_not_found
     editoast.project.image_not_found:
       type: object
       title: EditoastProjectImageNotFound
