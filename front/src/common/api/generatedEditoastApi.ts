@@ -4069,6 +4069,14 @@ export type InfraError = {
   obj_type: ObjectType;
   sub_type: InfraErrorType;
 };
+export type EditoastInfraLinesLineNotFound = {
+  context: {
+    line_code: number;
+  };
+  message: string;
+  status: 400;
+  type: "editoast:infra:lines:line_not_found";
+};
 export type GeoJsonPoint = {
   coordinates: GeoJsonPointValue;
   type: "Point";

@@ -1054,22 +1054,6 @@ class EditoastLevelCrossingErrorUnsupportedTimetableType(BaseModel):
     )
 
 
-class EditoastLinesErrorsLineNotFoundContext(BaseModel):
-    line_code: StrictInt
-
-
-class EditoastLinesErrorsLineNotFound(BaseModel):
-    context: Annotated[
-        EditoastLinesErrorsLineNotFoundContext | None,
-        Field(title="EditoastLinesErrorsLineNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:infra:lines:LineNotFound"] = (
-        "editoast:infra:lines:LineNotFound"
-    )
-
-
 class EditoastListErrorsErrorsWrongErrorTypeProvided(BaseModel):
     context: Annotated[
         dict[str, Any] | None,
@@ -3908,6 +3892,26 @@ class EditoastInfraEditionValkeyPool(BaseModel):
     )
 
 
+class EditoastInfraLinesLineNotFoundContext(BaseModel):
+    line_code: StrictInt
+
+
+class EditoastInfraLinesLineNotFound(BaseModel):
+    """
+    no line with code {line_code} found
+    """
+
+    context: Annotated[
+        EditoastInfraLinesLineNotFoundContext,
+        Field(title="EditoastInfraLinesLineNotFoundContext"),
+    ]
+    message: StrictStr
+    status: Literal[400] = 400
+    type: Literal["editoast:infra:lines:line_not_found"] = (
+        "editoast:infra:lines:line_not_found"
+    )
+
+
 class EditoastInfraNotFoundContext(BaseModel):
     infra_id: StrictInt
 
@@ -5392,7 +5396,6 @@ class EditoastError(
         | EditoastLevelCrossingErrorTimetableNotFound
         | EditoastLevelCrossingErrorTrainBatchNotFound
         | EditoastLevelCrossingErrorUnsupportedTimetableType
-        | EditoastLinesErrorsLineNotFound
         | EditoastListErrorsErrorsWrongErrorTypeProvided
         | EditoastModelError
         | EditoastOperationErrorEmptyId
@@ -5492,7 +5495,6 @@ class EditoastError(
         | EditoastLevelCrossingErrorTimetableNotFound
         | EditoastLevelCrossingErrorTrainBatchNotFound
         | EditoastLevelCrossingErrorUnsupportedTimetableType
-        | EditoastLinesErrorsLineNotFound
         | EditoastListErrorsErrorsWrongErrorTypeProvided
         | EditoastModelError
         | EditoastOperationErrorEmptyId

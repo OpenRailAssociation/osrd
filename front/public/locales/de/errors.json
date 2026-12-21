@@ -105,7 +105,7 @@
         "WrongErrorTypeProvided": "Falscher Fehlertyp angegeben"
       },
       "lines": {
-        "LineNotFound": "Keine Strecke mit Code {{line_code}} gefunden"
+        "line_not_found": "Keine Strecke mit Code {{line_code}} gefunden"
       },
       "not_found": "Infrastruktur '{{infra_id}}' existiert nicht",
       "objects": {
