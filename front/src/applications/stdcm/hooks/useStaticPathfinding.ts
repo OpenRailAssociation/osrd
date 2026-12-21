@@ -13,10 +13,7 @@ import {
 } from 'common/api/osrdEditoastApi';
 import {
   getStdcmPathSteps,
-  getLoadingGauge,
-  getStdcmSpeedLimitByTag,
   getTrackSectionIdsByLoadingGauge,
-  getTotalLength,
 } from 'reducers/osrdconf/stdcmConf/selectors';
 import type { StdcmPathStep } from 'reducers/osrdconf/types';
 import { useDebouncedEffect } from 'utils/hooks/useDebounce';
@@ -60,10 +57,10 @@ const useStaticPathfinding = (
   const [pathStepsLocations, setPathStepsLocations] = useState(pathStepsToLocations(pathSteps));
   const [consistChanges, setConsistChanges] = useState(() => getConsistChanges(pathSteps));
 
-  const speedLimitByTag = useSelector(getStdcmSpeedLimitByTag);
-  const totalLength = useSelector(getTotalLength);
+  const speedLimitByTag = pathSteps[0].consist?.speedLimitByTag;
+  const totalLength = pathSteps[0].consist?.totalLength;
   const rollingStock = useStdcmLightRollingStock();
-  const loadingGauge = useSelector(getLoadingGauge);
+  const loadingGauge = pathSteps[0].consist?.loadingGauge;
   const trackSectionIdsByLoadingGauge = useSelector(getTrackSectionIdsByLoadingGauge);
 
   const [pathfinding, setPathfinding] = useState<PathfindingResult>();

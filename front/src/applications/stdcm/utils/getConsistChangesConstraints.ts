@@ -57,15 +57,14 @@ type PostPathfindingBlocks = ReturnType<
 
 export const getConsistChanges = (pathSteps: StdcmPathStep[]): PathfindingConsistChange[] =>
   pathSteps.flatMap((step, index) => {
-    if (!step.isVia || !step.consistChange?.rollingStockID || !step.consistChange?.totalLength)
-      return [];
+    if (!step.isVia || !step.consist?.rollingStockID || !step.consist?.totalLength) return [];
     return [
       {
         index,
-        rollingStockID: step.consistChange.rollingStockID,
-        totalLength: step.consistChange.totalLength,
-        loadingGauge: step.consistChange.loadingGauge,
-        speedLimitByTag: step.consistChange.speedLimitByTag,
+        rollingStockID: step.consist.rollingStockID,
+        loadingGauge: step.consist.loadingGauge,
+        speedLimitByTag: step.consist.speedLimitByTag,
+        totalLength: step.consist.totalLength,
       },
     ];
   });
