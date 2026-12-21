@@ -1230,49 +1230,6 @@ class EditoastPanicJoinError(BaseModel):
     type: Literal["editoast:JoinError:panic"] = "editoast:JoinError:panic"
 
 
-class EditoastPathfindingViewErrorsEndingTrackLocationNotFound(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(title="EditoastPathfindingViewErrorsEndingTrackLocationNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:infra:pathfinding:EndingTrackLocationNotFound"] = (
-        "editoast:infra:pathfinding:EndingTrackLocationNotFound"
-    )
-
-
-class EditoastPathfindingViewErrorsInvalidNumberOfPathsContext(BaseModel):
-    max_number: StrictInt
-    path_number: StrictInt
-
-
-class EditoastPathfindingViewErrorsInvalidNumberOfPaths(BaseModel):
-    context: Annotated[
-        EditoastPathfindingViewErrorsInvalidNumberOfPathsContext | None,
-        Field(title="EditoastPathfindingViewErrorsInvalidNumberOfPathsContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:infra:pathfinding:InvalidNumberOfPaths"] = (
-        "editoast:infra:pathfinding:InvalidNumberOfPaths"
-    )
-
-
-class EditoastPathfindingViewErrorsStartingTrackLocationNotFound(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(
-            title="EditoastPathfindingViewErrorsStartingTrackLocationNotFoundContext"
-        ),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:infra:pathfinding:StartingTrackLocationNotFound"] = (
-        "editoast:infra:pathfinding:StartingTrackLocationNotFound"
-    )
-
-
 class EditoastRollingStockErrorBasePowerClassEmpty(BaseModel):
     context: Annotated[
         dict[str, Any] | None,
@@ -5360,9 +5317,6 @@ class EditoastError(
         | EditoastOperationalPointProjectionErrorInvalidNumberOfDistances
         | EditoastOperationalPointProjectionErrorInvalidNumberOfRefs
         | EditoastPanicJoinError
-        | EditoastPathfindingViewErrorsEndingTrackLocationNotFound
-        | EditoastPathfindingViewErrorsInvalidNumberOfPaths
-        | EditoastPathfindingViewErrorsStartingTrackLocationNotFound
         | EditoastRollingStockErrorBasePowerClassEmpty
         | EditoastRollingStockErrorCannotCreateCompoundImage
         | EditoastRollingStockErrorCannotReadImage
@@ -5466,9 +5420,6 @@ class EditoastError(
         | EditoastOperationalPointProjectionErrorInvalidNumberOfDistances
         | EditoastOperationalPointProjectionErrorInvalidNumberOfRefs
         | EditoastPanicJoinError
-        | EditoastPathfindingViewErrorsEndingTrackLocationNotFound
-        | EditoastPathfindingViewErrorsInvalidNumberOfPaths
-        | EditoastPathfindingViewErrorsStartingTrackLocationNotFound
         | EditoastRollingStockErrorBasePowerClassEmpty
         | EditoastRollingStockErrorCannotCreateCompoundImage
         | EditoastRollingStockErrorCannotReadImage
