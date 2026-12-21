@@ -110,6 +110,7 @@ describe('userReducer', () => {
     const store = createStore(userInitialState);
     const testFeatureFlags: Record<FeatureFlag, boolean> = {
       multipleTimetables: true,
+      scenarioFolders: false,
       unrecognizedWaypoints: false,
     };
     const action = updateFeatureFlags(testFeatureFlags);

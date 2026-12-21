@@ -3,7 +3,11 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { ApiError } from 'common/api/baseGeneratedApis';
 import type { Role } from 'common/api/osrdEditoastApi';
 
-export const FEATURE_FLAGS = ['multipleTimetables', 'unrecognizedWaypoints'] as const;
+export const FEATURE_FLAGS = [
+  'multipleTimetables',
+  'scenarioFolders',
+  'unrecognizedWaypoints',
+] as const;
 export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
 
 export type UserPreferences = {
@@ -13,6 +17,7 @@ export type UserPreferences = {
 
 const defaultFeatureFlags: Record<FeatureFlag, boolean> = {
   multipleTimetables: false,
+  scenarioFolders: false,
   unrecognizedWaypoints: false,
 };
 
