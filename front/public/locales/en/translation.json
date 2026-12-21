@@ -571,6 +571,7 @@
     "applications": {
       "infrastructures-editor": "Infrastructures",
       "operational-studies": "Projects",
+      "perform": "PERform",
       "reference-map": "Cartography",
       "rolling-stocks-editor": "Rolling stocks",
       "stdcm": "Short-term pathfinding"

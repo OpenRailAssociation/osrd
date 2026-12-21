@@ -7,6 +7,7 @@ import editorImg from 'assets/pictures/home/editor.svg';
 import mapImg from 'assets/pictures/home/map.svg';
 import operationalStudiesImg from 'assets/pictures/home/operationalStudies.svg';
 import osrdLogoImg from 'assets/pictures/home/osrd-logo.svg';
+import performImg from 'assets/pictures/home/perform.svg';
 import rollingStockEditorImg from 'assets/pictures/home/rollingstockeditor.svg';
 import stdcmImg from 'assets/pictures/home/stdcm.svg';
 import useAllowedUserRoles from 'common/authorization/hooks/useAllowedUserRoles';
@@ -69,6 +70,7 @@ export default function Home() {
     mapAllowed,
     operationalStudiesAllowed,
     rollingStockEditorAllowed,
+    searchJourneyAllowed,
     stdcmAllowed,
   } = useAllowedUserRoles();
 
@@ -127,6 +129,17 @@ export default function Home() {
             cardImage={stdcmImg}
           >
             {t('applications.stdcm')}
+          </AppLink>
+
+          <AppLink
+            to="/search-journey"
+            data-testid="home-app-perform"
+            className="app-link app-link-perform"
+            target="_blank"
+            allowed={searchJourneyAllowed}
+            cardImage={performImg}
+          >
+            {t('applications.perform')}
           </AppLink>
         </div>
 

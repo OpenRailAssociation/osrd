@@ -13,6 +13,7 @@ export const EXPECTED_HOME_LINKS = [
   applications['rolling-stocks-editor'],
   applications['reference-map'],
   applications.stdcm,
+  applications.perform,
 ];
 
 export const HOME_URLS = {
@@ -21,6 +22,7 @@ export const HOME_URLS = {
   map: /.*\/map/,
   editor: /.*\/editor\/*/,
   stdcm: /.*\/stdcm/,
+  perform: /.*\/search-journey/,
   rollingStockEditor: /.*\/rolling-stock-editor/,
   error403: /\/403\/?$/,
 };

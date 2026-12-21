@@ -571,6 +571,7 @@
     "applications": {
       "infrastructures-editor": "Infrastructures",
       "operational-studies": "Projets",
+      "perform": "PERform",
       "reference-map": "Cartographie",
       "rolling-stocks-editor": "Matériels roulants",
       "stdcm": "Sillons de dernière minute"

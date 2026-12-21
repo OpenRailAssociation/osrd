@@ -19,19 +19,33 @@
   align-content: space-between;
 
   .apps-selector {
+    /* The mockup vertical gaps are measured between cards: remove the label block below each card (23px row gap + 40px label) */
+    --label-block-height: 63px;
+
     place-self: center;
-    display: flex;
-    flex-flow: row wrap;
-    justify-content: center;
-    gap: 48px;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    column-gap: 64px;
+    row-gap: calc(132px - var(--label-block-height));
     margin-block: 60px;
 
-    @media screen and (1840px <= width < 2240px) {
-      gap: 88px;
+    @media screen and (622px <= width < 1216px) {
+      grid-template-columns: repeat(3, auto);
+      column-gap: 48px;
+      row-gap: calc(128px - var(--label-block-height));
     }
 
-    @media screen and (2240px <= width) {
-      gap: 160px;
+    @media screen and (1216px <= width) {
+      grid-template-columns: repeat(6, auto);
+      column-gap: 48px;
+    }
+
+    @media screen and (2168px <= width < 2640px) {
+      column-gap: 88px;
+    }
+
+    @media screen and (2640px <= width) {
+      column-gap: 160px;
     }
   }
 
@@ -40,13 +54,12 @@
     grid-template: auto auto / 1fr;
     width: 144px;
     row-gap: 23px;
-    flex-shrink: 0;
 
-    @media screen and (1280px <= width < 1840px) {
+    @media screen and (1520px <= width < 2168px) {
       width: 192px;
     }
 
-    @media screen and (1840px <= width) {
+    @media screen and (2168px <= width) {
       width: 240px;
     }
   }
@@ -67,7 +80,7 @@
       box-shadow 0.2s,
       translate 0.2s;
 
-    @media screen and (1280px <= width) {
+    @media screen and (1520px <= width) {
       border-radius: 24px;
     }
   }
@@ -94,7 +107,7 @@
     object-fit: contain;
     border-radius: 16px;
 
-    @media screen and (1280px <= width) {
+    @media screen and (1520px <= width) {
       border-radius: 24px;
     }
   }
@@ -201,4 +214,9 @@
 .app-link-stdcm {
   --home-card-default-bg: var(--ambientA10);
   --home-card-hover-bg: var(--ambientA5);
+}
+
+.app-link-perform {
+  --home-card-default-bg: var(--grey10);
+  --home-card-hover-bg: var(--grey5);
 }

@@ -14,6 +14,8 @@ describe('useAllowedUserRoles', () => {
 
   const exampleUserId = 44;
 
+  // TODO: searchJourneyAllowed is temporarily admin only, add a case for the dedicated PERform
+  // role once it exists (#20114)
   const cases: {
     caseName: string;
     userRoles: Role[];
@@ -24,6 +26,7 @@ describe('useAllowedUserRoles', () => {
       infraEditorAllowed: boolean;
       rollingStockEditorAllowed: boolean;
       mapAllowed: boolean;
+      searchJourneyAllowed: boolean;
     };
   }[] = [
     {
@@ -36,6 +39,7 @@ describe('useAllowedUserRoles', () => {
         infraEditorAllowed: false,
         rollingStockEditorAllowed: false,
         mapAllowed: false,
+        searchJourneyAllowed: false,
       },
     },
     {
@@ -48,6 +52,7 @@ describe('useAllowedUserRoles', () => {
         infraEditorAllowed: true,
         rollingStockEditorAllowed: true,
         mapAllowed: true,
+        searchJourneyAllowed: false,
       },
     },
     {
@@ -60,6 +65,7 @@ describe('useAllowedUserRoles', () => {
         infraEditorAllowed: true,
         rollingStockEditorAllowed: true,
         mapAllowed: true,
+        searchJourneyAllowed: false,
       },
     },
     {
@@ -72,6 +78,7 @@ describe('useAllowedUserRoles', () => {
         infraEditorAllowed: true,
         rollingStockEditorAllowed: true,
         mapAllowed: true,
+        searchJourneyAllowed: true,
       },
     },
     {
@@ -84,6 +91,7 @@ describe('useAllowedUserRoles', () => {
         infraEditorAllowed: false,
         rollingStockEditorAllowed: false,
         mapAllowed: false,
+        searchJourneyAllowed: false,
       },
     },
   ];
@@ -116,6 +124,7 @@ describe('useAllowedUserRoles', () => {
       infraEditorAllowed: false,
       rollingStockEditorAllowed: false,
       mapAllowed: false,
+      searchJourneyAllowed: false,
     });
   });
 });
