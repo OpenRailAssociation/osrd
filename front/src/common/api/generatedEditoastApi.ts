@@ -3837,6 +3837,55 @@ export type InfraObject =
       obj_type: "LevelCrossing";
       railjson: LevelCrossing;
     };
+export type EditoastOperationEmptyId = {
+  context: object;
+  message: string;
+  status: 400;
+  type: "editoast:operation:empty_id";
+};
+export type EditoastOperationModifyId = {
+  context: object;
+  message: string;
+  status: 400;
+  type: "editoast:operation:modify_id";
+};
+export type EditoastOperationInvalidPatch = {
+  context: {
+    error: string;
+  };
+  message: string;
+  status: 400;
+  type: "editoast:operation:invalid_patch";
+};
+export type EditoastAuthorizerForbidden = {
+  context: object;
+  message: string;
+  status: 403;
+  type: "editoast:authorizer:forbidden";
+};
+export type EditoastOperationObjectNotFound = {
+  context: {
+    infra_id: number;
+    obj_id: string;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:operation:object_not_found";
+};
+export type EditoastInfraEditionInfraIsLocked = {
+  context: {
+    infra_id: number;
+  };
+  message: string;
+  status: 409;
+  type: "editoast:infra:edition:infra_is_locked";
+};
+export type EditoastInfraEditionValkeyPool = {
+  context: object;
+  message: string;
+  status: 500;
+  type: "editoast:infra:edition:valkey_pool";
+};
 export type ObjectType =
   | "TrackSection"
   | "Signal"
@@ -3929,12 +3978,6 @@ export type Operation =
     } & {
       operation_type: "DELETE";
     });
-export type EditoastAuthorizerForbidden = {
-  context: object;
-  message: string;
-  status: 403;
-  type: "editoast:authorizer:forbidden";
-};
 export type EditoastAttachedTrackNotFound = {
   context: {
     track_id: string;
@@ -4378,6 +4421,16 @@ export type RoutePath = {
     switch_id: string;
   }[];
   track_ranges: DirectionalTrackRange[];
+};
+export type EditoastInfraEditionSplitTrackSectionBadOffset = {
+  context: {
+    infra_id: number;
+    tracksection_id: string;
+    tracksection_length: number;
+  };
+  message: string;
+  status: 400;
+  type: "editoast:infra:edition:split_track_section_bad_offset";
 };
 export type EditoastLayersLayerNotFound = {
   context: {

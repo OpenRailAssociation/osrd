@@ -4,7 +4,8 @@ use axum::Extension;
 use axum::extract::Json;
 use axum::extract::Path;
 use axum::extract::State;
-use editoast_derive::EditoastError;
+use derive_more::From;
+use editoast_derive::ViewError;
 use itertools::Itertools as _;
 use json_patch::AddOperation;
 use json_patch::Patch;
@@ -31,13 +32,15 @@ use uuid::Uuid;
 
 use crate::AppState;
 use crate::authentication;
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-use crate::error::Result;
 use crate::generated_data;
 use crate::map;
-use crate::views::AuthorizationError;
-use crate::views::infra::InfraApiError;
+use crate::views::AuthorizerError;
+use crate::views::DatabaseError;
+use crate::views::ValkeyError;
+use crate::views::infra::CacheOperationError;
 use crate::views::infra::InfraIdParam;
+use crate::views::infra::InfraNotFound;
+use crate::views::infra::OperationError;
 use database::DbConnection;
 use infra_cache::InfraCache;
 use infra_cache::ObjectCache;
@@ -48,6 +51,37 @@ use infra_cache::operation::UpdateOperation;
 use models::Infra;
 use models::prelude::*;
 use schemas::infra::InfraObject;
+
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum EditError {
+    #[error(transparent)]
+    InfraNotFound(
+        #[from]
+        #[view_error]
+        InfraNotFound,
+    ),
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
+    Apply(
+        #[from]
+        #[view_error]
+        ApplyEditError,
+    ),
+    #[error(transparent)]
+    #[from(deadpool_redis::PoolError, cache::RedisError)]
+    Valkey(#[view_error] ValkeyError),
+    #[error(transparent)]
+    #[from(infra_cache::CacheOperationError)]
+    CacheOperation(#[view_error] CacheOperationError),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
 
 /// Edit the content of an infrastructure
 ///
@@ -66,10 +100,10 @@ use schemas::infra::InfraObject;
     params(InfraIdParam),
     request_body = Vec<Operation>,
     responses(
-        (status = 200, body = Vec<InfraObject>, description = "The result of the operations")
+        (status = 200, body = Vec<InfraObject>, description = "The result of the operations"),
+        EditError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn edit(
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
     State(AppState {
@@ -82,15 +116,15 @@ pub(in crate::views) async fn edit(
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
     Json(operations): Json<Vec<Operation>>,
-) -> Result<Json<Vec<InfraObject>>> {
+) -> Result<Json<Vec<InfraObject>>, EditError> {
     // TODO: lock for update
     let mut infra = Infra::retrieve_or_fail(db_pool.get().await?, infra_id, || {
-        InfraApiError::NotFound { infra_id }
+        EditError::from(InfraNotFound { infra_id })
     })
     .await?;
 
     v2::infra_privilege_check(authz::Infra(infra_id), authz::InfraPrivilege::CanWrite)
-        .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
+        .run::<AuthorizerError, _>(&authn_state.authorizer(&openfga))
         .await?;
 
     let mut infra_cache = InfraCache::get_or_load_mut(
@@ -117,6 +151,47 @@ pub(in crate::views) async fn edit(
     Ok(Json(operation_results))
 }
 
+#[derive(Debug, Error, ViewError, From)]
+#[view_error(path = infra::edition)]
+pub(in crate::views) enum SplitTrackSectionError {
+    #[error(transparent)]
+    InfraNotFound(
+        #[from]
+        #[view_error]
+        InfraNotFound,
+    ),
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
+    Apply(
+        #[from]
+        #[view_error]
+        ApplyEditError,
+    ),
+    #[error(transparent)]
+    #[from(deadpool_redis::PoolError, cache::RedisError)]
+    Valkey(#[view_error] ValkeyError),
+    #[error(
+        "Invalid split offset for track section '{tracksection_id}' in infra '{infra_id}'. Expected a value between 0 and {tracksection_length} meters"
+    )]
+    #[view_error(status = BAD_REQUEST, context)]
+    SplitTrackSectionBadOffset {
+        infra_id: i64,
+        tracksection_id: String,
+        tracksection_length: f64,
+    },
+    #[error(transparent)]
+    #[from(infra_cache::CacheOperationError)]
+    CacheOperation(#[view_error] CacheOperationError),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
 #[editoast_derive::route(authz::Role::OperationalStudies)]
 #[utoipa::path(
     post, path = "",
@@ -124,10 +199,10 @@ pub(in crate::views) async fn edit(
     params(InfraIdParam),
     request_body = TrackOffset,
     responses(
-        (status = 200, body = inline(Vec<String>), description = "ID of the trackSections created")
+        (status = 200, body = inline(Vec<String>), description = "ID of the trackSections created"),
+        SplitTrackSectionError
     ),
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn split_track_section(
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
     State(AppState {
@@ -140,7 +215,7 @@ pub(in crate::views) async fn split_track_section(
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
     Json(payload): Json<TrackOffset>,
-) -> Result<Json<Vec<String>>> {
+) -> Result<Json<Vec<String>>, SplitTrackSectionError> {
     info!(
         track_id = payload.track.as_str(),
         offset = payload.offset,
@@ -149,12 +224,12 @@ pub(in crate::views) async fn split_track_section(
 
     // Check the infra
     let mut infra = Infra::retrieve_or_fail(db_pool.get().await?, infra_id, || {
-        InfraApiError::NotFound { infra_id }
+        SplitTrackSectionError::from(InfraNotFound { infra_id })
     })
     .await?;
 
     v2::infra_privilege_check(authz::Infra(infra_id), authz::InfraPrivilege::CanWrite)
-        .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
+        .run::<AuthorizerError, _>(&authn_state.authorizer(&openfga))
         .await?;
 
     let mut infra_cache = InfraCache::get_or_load_mut(
@@ -173,12 +248,11 @@ pub(in crate::views) async fn split_track_section(
     let distance = payload.offset as f64 / 1000.0;
     let distance_fraction = distance / tracksection_cached.length;
     if distance <= 0.0 || distance >= tracksection_cached.length {
-        return Err(EditionError::SplitTrackSectionBadOffset {
+        return Err(SplitTrackSectionError::SplitTrackSectionBadOffset {
             infra_id,
             tracksection_id: payload.track.to_string(),
             tracksection_length: tracksection_cached.length,
-        }
-        .into());
+        });
     }
 
     // Calling the DB to get the full object and also the split geo
@@ -871,7 +945,25 @@ fn get_split_patch_operations_for_ranges(
     patch_operations
 }
 
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
+#[derive(Debug, Error, ViewError, From)]
+#[view_error(path = infra::edition)]
+pub(in crate::views) enum ApplyEditError {
+    #[error("Infra {infra_id} is locked")]
+    #[view_error(status = CONFLICT, context)]
+    InfraIsLocked { infra_id: i64 },
+    #[error(transparent)]
+    #[from(infra_cache::CacheOperationError)]
+    CacheOperation(#[view_error] CacheOperationError),
+    #[error(transparent)]
+    #[from(infra_cache::operation::OperationError)]
+    Operation(#[view_error] OperationError),
+    #[error(transparent)]
+    ValkeyPoolError(#[from] deadpool_redis::PoolError),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
 async fn apply_edit(
     connection: &mut DbConnection,
     infra: &mut Infra,
@@ -879,11 +971,11 @@ async fn apply_edit(
     infra_cache: &mut InfraCache,
     valkey_client: Arc<cache::Client>,
     app_version: Option<&str>,
-) -> Result<Vec<InfraObject>> {
+) -> Result<Vec<InfraObject>, ApplyEditError> {
     let infra_id = infra.id;
     // Check if the infra is locked
     if infra.locked {
-        return Err(EditionError::InfraIsLocked { infra_id }.into());
+        return Err(ApplyEditError::InfraIsLocked { infra_id });
     }
 
     // Apply modifications in one transaction
@@ -947,23 +1039,6 @@ async fn apply_edit(
             })
         })
         .await
-}
-
-#[derive(Debug, Clone, Error, EditoastError)]
-#[editoast_error(base_id = "infra:edition")]
-enum EditionError {
-    #[error("Infra {infra_id} is locked")]
-    InfraIsLocked { infra_id: i64 },
-
-    #[error(
-        "Invalid split offset for track section '{tracksection_id}' in infra '{infra_id}'. Expected a value between 0 and {tracksection_length} meters"
-    )]
-    #[editoast_error(status = 400)]
-    SplitTrackSectionBadOffset {
-        infra_id: i64,
-        tracksection_id: String,
-        tracksection_length: f64,
-    },
 }
 
 #[cfg(test)]

@@ -114,8 +114,8 @@
       "Database": "Internal error",
       "NotFound": "Infrastructure '{{infra_id}}' could not be found",
       "edition": {
-        "InfraIsLocked": "Infrastructure is locked",
-        "SplitTrackSectionBadOffset": "Distance to split track section '{{tracksection_id}}' in infrastructure '{{infra_id}}' is invalid. It must be between 0 and {{tracksection_length}} meters."
+        "infra_is_locked": "Infrastructure is locked",
+        "split_track_section_bad_offset": "Distance to split track section '{{tracksection_id}}' in infrastructure '{{infra_id}}' is invalid. It must be between 0 and {{tracksection_length}} meters."
       },
       "errors": {
         "WrongErrorTypeProvided": "Wrong Error type provided"
@@ -164,7 +164,11 @@
       "EmptyId": "Empty string id is forbidden",
       "InvalidPatch": "A Json Patch error occurred",
       "ModifyId": "Update operation try to modify object id, which is forbidden",
-      "ObjectNotFound": "Object '{{obj_id}}', could not be found in the infrastructure '{{infra_id}}'"
+      "ObjectNotFound": "Object '{{obj_id}}', could not be found in the infrastructure '{{infra_id}}'",
+      "empty_id": "Empty string id is forbidden",
+      "invalid_patch": "A Json Patch error occurred",
+      "modify_id": "Update operation try to modify object id, which is forbidden",
+      "object_not_found": "Object '{{obj_id}}', could not be found in the infrastructure '{{infra_id}}'"
     },
     "operationalPointProjection": {
       "InvalidNumberOfDistances": "Excpected {{expected}} distances, but got {{found}}",

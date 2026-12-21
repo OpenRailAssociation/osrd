@@ -100,8 +100,8 @@
       "Database": "Erro interno",
       "NotFound": "Infraestrutura '{{infra_id}}' não existe",
       "edition": {
-        "InfraIsLocked": "Infraestrutura bloqueada",
-        "SplitTrackSectionBadOffset": "A distância para dividir a secção de via '{{tracksection_id}}' da infraestrutura '{{infra_id}}' é inválida. O valor deve estar compreendido entre 0 e {{tracksection_length}} metros."
+        "infra_is_locked": "Infraestrutura bloqueada",
+        "split_track_section_bad_offset": "A distância para dividir a secção de via '{{tracksection_id}}' da infraestrutura '{{infra_id}}' é inválida. O valor deve estar compreendido entre 0 e {{tracksection_length}} metros."
       },
       "errors": {
         "WrongErrorTypeProvided": "Tipo de erro fornecido incorreto"
@@ -149,7 +149,11 @@
       "EmptyId": "Uma cadeia de caracteres vazia é proibida como indentificador",
       "InvalidPatch": "Um erro de instrução JSON ocorreu",
       "ModifyId": "A operação de atualização tenta modificar o id do objeto, o que é proibido",
-      "ObjectNotFound": "Objeto '{{obj_id}}' não encontrado na infraestrutura '{{infra_id}}'"
+      "ObjectNotFound": "Objeto '{{obj_id}}' não encontrado na infraestrutura '{{infra_id}}'",
+      "empty_id": "Uma cadeia de caracteres vazia é proibida como indentificador",
+      "invalid_patch": "Um erro de instrução JSON ocorreu",
+      "modify_id": "A operação de atualização tenta modificar o id do objeto, o que é proibido",
+      "object_not_found": "Objeto '{{obj_id}}' não encontrado na infraestrutura '{{infra_id}}'"
     },
     "operationalPointProjection": {
       "InvalidNumberOfDistances": "{{expected}} distâncias esperadas, mas {{found}} recebidas",
