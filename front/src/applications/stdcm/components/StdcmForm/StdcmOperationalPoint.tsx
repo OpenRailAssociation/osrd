@@ -133,11 +133,13 @@ const StdcmOperationalPoint = ({
   useEffect(() => {
     if (operationalPoint) {
       setSearchTerm(operationalPoint.name);
-      // Clear the list of CH suggestions if the location has changed to avoid showing outated suggestions
+      // Clear the list of CH suggestions if the location has changed to avoid showing outdated suggestions.
       if (
-        operationalPoint.secondaryCode &&
         !chSuggestions.some(
-          (suggestion) => suggestion.secondaryCode === operationalPoint.secondaryCode
+          (suggestion) =>
+            suggestion.name === operationalPoint.name &&
+            suggestion.mainCode === operationalPoint.mainCode &&
+            suggestion.secondaryCode === operationalPoint.secondaryCode
         )
       ) {
         setChSuggestions([]);
@@ -154,7 +156,7 @@ const StdcmOperationalPoint = ({
     // fetch the ch list again for the corresponding CI
     if (chSuggestions.length === 0 && operationalPoint && searchResults.length > 0) {
       const updatedChSuggestions = extractChCodes(searchResults, operationalPoint);
-      setChSuggestions(updatedChSuggestions);
+      if (updatedChSuggestions.length > 0) setChSuggestions(updatedChSuggestions);
     }
   }, [searchResults, operationalPoint, chSuggestions]);
 
