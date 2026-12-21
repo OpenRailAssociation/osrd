@@ -269,7 +269,7 @@ const AddOrEditScenarioModal = ({
         <>
           {editionMode ? (
             <Button
-              className="scenario-add-or-edit-modal-footer-left"
+              className="footer-left"
               variant="Destructive"
               type="button"
               size="medium"
@@ -278,7 +278,7 @@ const AddOrEditScenarioModal = ({
               onClick={() => openDeleteItemsModal()}
             />
           ) : undefined}
-          <div className="scenario-add-or-edit-modal-footer-right">
+          <div className="footer-right">
             <Button
               variant="Cancel"
               type="reset"
@@ -316,7 +316,7 @@ const AddOrEditScenarioModal = ({
       }
     >
       <form id="form" onSubmit={handleOnSubmit}>
-        <div className="scenario-add-or-edit-modal-form-info-section">
+        <div className="form-info-section">
           <Input
             id="scenarioInputName"
             data-testid="scenarioInputName-input"
@@ -368,7 +368,7 @@ const AddOrEditScenarioModal = ({
         </div>
 
         {!editionMode && (
-          <div className="scenario-add-or-edit-modal-infra-section">
+          <div className="infra-section">
             <ComboBox
               id="scenario-add-or-edit-modal-infra-select"
               label={t('main.scenarioInfrastructureLabel')}
