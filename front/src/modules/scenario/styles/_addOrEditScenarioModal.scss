@@ -1,7 +1,7 @@
 .scenario-add-or-edit-modal {
   width: 660px;
 
-  &-form-info-section {
+  .form-info-section {
     padding: 15px 34px 35px 54px;
 
     .ui-feedback {
@@ -16,13 +16,13 @@
       }
     }
 
-    .custom-field .input,
-    .custom-field .input:focus {
+    .input,
+    .input:focus {
       background-color: var(--color-black-1);
     }
   }
 
-  &-infra-section {
+  .infra-section {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 24px;
@@ -36,21 +36,19 @@
       margin-bottom: 0;
     }
 
-    .custom-field .input {
+    .input {
       background-color: var(--white);
     }
   }
 
-  &-footer {
-    &-left {
-      margin-right: auto;
-    }
+  .footer-left {
+    margin-right: auto;
+  }
 
-    &-right {
-      display: flex;
-      flex-direction: row;
-      gap: 16px;
-    }
+  .footer-right {
+    display: flex;
+    flex-direction: row;
+    gap: 16px;
   }
 }
 
