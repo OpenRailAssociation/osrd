@@ -608,6 +608,22 @@ diesel::table! {
     use diesel::sql_types::*;
     use postgis_diesel::sql_types::*;
 
+    scenario_folder (id) {
+        id -> Int8,
+        #[max_length = 255]
+        name -> Varchar,
+        created_at -> Timestamptz,
+        created_by -> Nullable<Int8>,
+        tags -> Array<Nullable<Text>>,
+        parent_id -> Nullable<Int8>,
+        image_id -> Nullable<Int8>,
+    }
+}
+
+diesel::table! {
+    use diesel::sql_types::*;
+    use postgis_diesel::sql_types::*;
+
     scenario_timetable (id) {
         id -> Int8,
         scenario_id -> Int8,
@@ -1076,6 +1092,8 @@ diesel::joinable!(rolling_stock_separate_image -> rolling_stock_livery (livery_i
 diesel::joinable!(scenario -> electrical_profile_set (electrical_profile_set_id));
 diesel::joinable!(scenario -> infra (infra_id));
 diesel::joinable!(scenario -> study (study_id));
+diesel::joinable!(scenario_folder -> authn_user (created_by));
+diesel::joinable!(scenario_folder -> document (image_id));
 diesel::joinable!(scenario_timetable -> scenario (scenario_id));
 diesel::joinable!(scenario_timetable -> timetable (timetable_id));
 diesel::joinable!(search_group -> authn_group (id));
@@ -1145,6 +1163,7 @@ diesel::allow_tables_to_appear_in_same_query!(
     rolling_stock_livery,
     rolling_stock_separate_image,
     scenario,
+    scenario_folder,
     scenario_timetable,
     search_group,
     search_journey_environment,
