@@ -1,5 +1,7 @@
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * 0' # weekly
 
 name: Generate infrastructure from OSM
 jobs:
@@ -55,3 +57,4 @@ jobs:
         with:
           name: ${{ steps.artifact-name.outputs.artifact_name }}
           path: railjson.json
+          retention-days: 30
