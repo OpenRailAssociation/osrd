@@ -33,7 +33,7 @@ export type SuggestedOP = {
   stopFor?: Duration | null; // value asked by user
   theoreticalMargin?: string; // value asked by user
   theoreticalMarginSeconds?: string;
-  calculatedMargin?: string;
+  computedMargin?: string;
   diffMargins?: string;
   receptionSignal?: ReceptionSignal;
   // Metadatas given by ManageTrainScheduleMap click event to add origin/destination/via

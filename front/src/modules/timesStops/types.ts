@@ -180,7 +180,7 @@ export type Margins<T = MarginValue> = {
   theoreticalMargin?: T;
   isTheoreticalMarginBoundary?: boolean;
   theoreticalMarginSeconds?: T;
-  calculatedMargin?: T;
+  computedMargin?: T;
   diffMargins?: T;
 };
 

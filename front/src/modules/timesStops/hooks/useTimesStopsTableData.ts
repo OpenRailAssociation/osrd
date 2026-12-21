@@ -169,7 +169,7 @@ const buildTableRow = ({
     theoreticalMargin,
     isTheoreticalMarginBoundary,
     theoreticalMarginSeconds,
-    calculatedMargin,
+    computedMargin,
     diffMargins,
   } = margins ?? marginsUndefined;
 
@@ -205,7 +205,7 @@ const buildTableRow = ({
     requestedTheoreticalMargin: theoreticalMargin,
     isTheoreticalMarginBoundary: isTheoreticalMarginBoundary,
     computedTheoreticalMarginSeconds: theoreticalMarginSeconds,
-    realMargin: calculatedMargin,
+    realMargin: computedMargin,
     marginsDifference: diffMargins,
     timeFromPreviousOp: null, // TODO : Idem
     totalTravelTime: null, // TODO : Idem
