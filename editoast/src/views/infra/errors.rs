@@ -7,7 +7,8 @@ use axum::extract::Json;
 use axum::extract::Path;
 use axum::extract::Query;
 use axum::extract::State;
-use editoast_derive::EditoastError;
+use derive_more::From;
+use editoast_derive::ViewError;
 use schemas::primitives::Identifier;
 use serde::Deserialize;
 use serde::Serialize;
@@ -15,20 +16,18 @@ use thiserror::Error;
 
 use crate::AppState;
 use crate::authentication;
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-use crate::error::Result;
 use crate::generated_data::InfraErrorLevel;
 use crate::generated_data::InfraGeneratedData as _;
 use crate::generated_data::infra_error::InfraError;
 use crate::generated_data::infra_error::InfraErrorTypeLabel;
-use crate::views::AuthorizationError;
+use crate::views::AuthorizerError;
+use crate::views::DatabaseError;
 use crate::views::infra::InfraIdParam;
+use crate::views::infra::InfraNotFound;
 use crate::views::pagination::PaginationQueryParams;
 use crate::views::pagination::PaginationStats;
 use models::Infra;
 use models::prelude::*;
-
-use super::InfraApiError;
 
 #[derive(Debug, Clone, Deserialize, utoipa::IntoParams)]
 #[into_params(parameter_in = Query)]
@@ -60,6 +59,29 @@ pub(in crate::views) struct InfraErrorResponse {
     pub(in crate::views) information: InfraError,
 }
 
+#[derive(Debug, Error, ViewError, From)]
+#[view_error(path = infra::errors)]
+pub(in crate::views) enum ListErrorsError {
+    #[error("Wrong Error type provided")]
+    #[view_error(status = BAD_REQUEST)]
+    WrongErrorTypeProvided,
+    #[error(transparent)]
+    InfraNotFound(
+        #[from]
+        #[view_error]
+        InfraNotFound,
+    ),
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
 /// A paginated list of errors related to an infra
 #[editoast_derive::route]
 #[utoipa::path(
@@ -70,7 +92,6 @@ pub(in crate::views) struct InfraErrorResponse {
          (status = 200, body = inline(ErrorListResponse), description = "A paginated list of errors"),
      ),
  )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn list_errors(
     State(AppState {
         db_pool, openfga, ..
@@ -83,16 +104,16 @@ pub(in crate::views) async fn list_errors(
         object_id,
     }): Query<ErrorListQueryParams>,
     Extension(authn_state): Extension<authentication::State>,
-) -> Result<Json<ErrorListResponse>> {
+) -> Result<Json<ErrorListResponse>, ListErrorsError> {
     let error_type = match error_type.map(|et| InfraErrorTypeLabel::from_str(&et).ok()) {
-        Some(None) => return Err(ListErrorsErrors::WrongErrorTypeProvided.into()),
+        Some(None) => return Err(ListErrorsError::WrongErrorTypeProvided),
         Some(et) => et,
         None => None,
     };
 
     let mut conn = db_pool.get().await?;
-    let infra = Infra::retrieve_or_fail(conn.clone(), infra_id, || InfraApiError::NotFound {
-        infra_id,
+    let infra = Infra::retrieve_or_fail(conn.clone(), infra_id, || {
+        ListErrorsError::from(InfraNotFound { infra_id })
     })
     .await?;
 
@@ -100,7 +121,7 @@ pub(in crate::views) async fn list_errors(
         authz::Infra(infra_id),
         authz::InfraPrivilege::CanRestrictedRead,
     )
-    .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
+    .run::<AuthorizerError, _>(&authn_state.authorizer(&openfga))
     .await?;
 
     let (results, total_count) = infra
@@ -112,13 +133,6 @@ pub(in crate::views) async fn list_errors(
         .collect::<Vec<_>>();
     let stats = PaginationStats::new(results.len() as u64, total_count, page, page_size);
     Ok(Json(ErrorListResponse { stats, results }))
-}
-
-#[derive(Debug, Error, EditoastError)]
-#[editoast_error(base_id = "infra:errors")]
-enum ListErrorsErrors {
-    #[error("Wrong Error type provided")]
-    WrongErrorTypeProvided,
 }
 
 #[cfg(test)]

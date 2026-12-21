@@ -121,7 +121,7 @@
         "split_track_section_bad_offset": "Distanza per dividere la sezione '{{tracksection_id}}' del binario nell'infrastruttura '{{infra_id}}' invalida. Deve essere compresa tra 0 e {{tracksection__length}} metri."
       },
       "errors": {
-        "WrongErrorTypeProvided": "Tipo di errore fornito errato"
+        "wrong_error_type_provided": "Tipo di errore fornito errato"
       },
       "lines": {
         "line_not_found": "No linea con codice {{line_code}} trovata"

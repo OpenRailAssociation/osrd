@@ -118,7 +118,7 @@
         "split_track_section_bad_offset": "Distance to split track section '{{tracksection_id}}' in infrastructure '{{infra_id}}' is invalid. It must be between 0 and {{tracksection_length}} meters."
       },
       "errors": {
-        "WrongErrorTypeProvided": "Wrong Error type provided"
+        "wrong_error_type_provided": "Wrong Error type provided"
       },
       "lines": {
         "line_not_found": "No line with code {{line_code}} found"
