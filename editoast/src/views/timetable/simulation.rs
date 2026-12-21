@@ -372,7 +372,6 @@ impl From<PathfindingFailure> for SummaryResponse {
 /// Compute in batch the simulation of a list of train schedule
 ///
 /// Note: The order of the returned simulations is the same as the order of the train schedules.
-// TODO: `too_many_arguments` can probably be removed (but might need some refacto)
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub async fn train_simulation_ordered_batch<T: TrainScheduleLike + Clone>(
     conn: &mut DbConnection,
@@ -381,7 +380,6 @@ pub async fn train_simulation_ordered_batch<T: TrainScheduleLike + Clone>(
     train_schedules: &[T],
     infra: &Infra,
     electrical_profile_set_id: Option<i64>,
-    app_version: Option<&str>,
 ) -> Result<Vec<(Arc<simulation::Response>, Arc<PathfindingResult>)>> {
     let rolling_stocks_names = train_schedules
         .iter()
@@ -424,7 +422,6 @@ pub async fn train_simulation_ordered_batch<T: TrainScheduleLike + Clone>(
             let core = core.clone();
             let infra = <Infra as Clone>::clone(infra);
             let (train_schedule_idxs, chunk): (Vec<_>, Vec<_>) = chunk.iter().cloned().unzip(); // TODO: avoid cloning the chunk
-            let app_version = app_version.map(String::from);
             tokio::spawn(
                 async move {
                     consist_train_simulation_batch(
@@ -434,7 +431,6 @@ pub async fn train_simulation_ordered_batch<T: TrainScheduleLike + Clone>(
                         &infra,
                         &chunk,
                         electrical_profile_set_id,
-                        app_version.as_deref(),
                     )
                     .await
                     .map(|v| {
@@ -489,7 +485,6 @@ pub async fn consist_train_simulation_batch<T: TrainScheduleLike>(
     infra: &Infra,
     train_schedules_with_consists: &[TrainScheduleWithConsist<T>],
     electrical_profile_set_id: Option<i64>,
-    app_version: Option<&str>,
 ) -> Result<Vec<(Arc<simulation::Response>, Arc<PathfindingResult>)>> {
     let mut valkey_conn = valkey_client.get_connection().await?;
 
@@ -499,7 +494,6 @@ pub async fn consist_train_simulation_batch<T: TrainScheduleLike>(
         core.clone(),
         infra,
         train_schedules_with_consists,
-        app_version,
     )
     .await?;
 
@@ -548,7 +542,7 @@ pub async fn consist_train_simulation_batch<T: TrainScheduleLike>(
             infra.id,
             infra.version,
             &simulation_request,
-            app_version,
+            valkey_conn.app_version(),
         );
         to_sim
             .entry(simulation_hash.clone())
@@ -911,13 +905,12 @@ fn compute_train_simulation_hash_with_versioning(
     infra_id: i64,
     infra_version: i64,
     simulation_input: &core_client::simulation::Request,
-    app_version: Option<&str>,
+    app_version: &str,
 ) -> String {
-    let osrd_version = app_version.unwrap_or("default");
     let mut hasher = DefaultHasher::new();
     simulation_input.hash(&mut hasher);
     let hash_simulation_input = hasher.finish();
-    format!("simulation_{osrd_version}.{infra_id}.{infra_version}.{hash_simulation_input}")
+    format!("simulation_{app_version}.{infra_id}.{infra_version}.{hash_simulation_input}")
 }
 
 #[cfg(test)]

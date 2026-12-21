@@ -392,7 +392,6 @@ pub(in crate::views) async fn stdcm(
         db_pool.clone(),
         valkey_client.clone(),
         core_client.clone(),
-        config.app_version.as_deref(),
         &request,
         &infra,
         &physics_consists_parameters,
@@ -673,7 +672,6 @@ impl VirtualTrainRun {
         db_pool: Arc<DbConnectionPool>,
         valkey_client: Arc<cache::Client>,
         core_client: CoreClient,
-        app_version: Option<&str>,
         stdcm_request: &Request,
         infra: &Infra,
         consists_parameters: &[PhysicsConsistParameters],
@@ -742,7 +740,6 @@ impl VirtualTrainRun {
             infra,
             &train_schedules_with_consists,
             None,
-            app_version,
         )
         .await?
         .into_iter()

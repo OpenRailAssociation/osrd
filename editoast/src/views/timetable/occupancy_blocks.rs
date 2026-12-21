@@ -75,15 +75,14 @@ impl TrainBlockOccupancyDetails {
         infra_id: i64,
         infra_version: i64,
         path: &TrainPath,
-        app_version: Option<&str>,
+        app_version: &str,
     ) -> String {
-        let osrd_version = app_version.unwrap_or_default();
         let mut hasher = DefaultHasher::new();
         self.signal_critical_positions.hash(&mut hasher);
         self.zone_updates.hash(&mut hasher);
         path.hash(&mut hasher);
         let hash_simulation_input = hasher.finish();
-        format!("occupancy_block_{osrd_version}.{infra_id}.{infra_version}.{hash_simulation_input}")
+        format!("occupancy_block_{app_version}.{infra_id}.{infra_version}.{hash_simulation_input}")
     }
 }
 
@@ -125,11 +124,6 @@ pub(super) async fn compute_batch_signal_updates<'a>(
     Ok(response.signal_updates)
 }
 
-// TODO: `too_many_arguments` can probably be removed (but might need some refacto)
-#[expect(
-    clippy::too_many_arguments,
-    reason = "by design of the function: 1 to 1 mapping of the API"
-)]
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(super) async fn compute_occupancy_blocks<T: TrainScheduleLike>(
     conn: &mut DbConnection,
@@ -139,7 +133,6 @@ pub(super) async fn compute_occupancy_blocks<T: TrainScheduleLike>(
     infra: &Infra,
     trains_schedules: &[T],
     electrical_profile_set_id: Option<i64>,
-    app_version: Option<&str>,
 ) -> Result<Vec<Arc<OccupancyBlocks>>> {
     let mut valkey_conn = valkey_client.get_connection().await?;
 
@@ -151,7 +144,6 @@ pub(super) async fn compute_occupancy_blocks<T: TrainScheduleLike>(
         trains_schedules,
         infra,
         electrical_profile_set_id,
-        app_version,
     )
     .await?
     .into_iter()
@@ -172,7 +164,7 @@ pub(super) async fn compute_occupancy_blocks<T: TrainScheduleLike>(
                         infra.id,
                         infra.version,
                         &path,
-                        app_version,
+                        valkey_client.app_version(),
                     ),
                 )
             })

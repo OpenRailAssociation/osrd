@@ -343,7 +343,6 @@ fn split_routing(period: u64, requirements: &[RoutingRequirement]) -> Vec<Routin
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn conflicts(
     State(AppState {
-        config,
         db_pool,
         valkey_client,
         openfga,
@@ -497,7 +496,6 @@ pub(in crate::views) async fn conflicts(
             &occurrence_trains,
             &infra,
             electrical_profile_set_id,
-            config.app_version.as_deref(),
         )
         .await?
         .into_iter()
