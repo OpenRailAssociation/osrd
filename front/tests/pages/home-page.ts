@@ -23,6 +23,7 @@ class HomePage extends CommonPage {
   readonly rollingStockEditorTile: Locator;
   readonly referenceMapTile: Locator;
   readonly stdcmTile: Locator;
+  readonly performTile: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -31,6 +32,7 @@ class HomePage extends CommonPage {
     this.rollingStockEditorTile = page.getByTestId('home-app-rolling-stock-editor');
     this.referenceMapTile = page.getByTestId('home-app-reference-map');
     this.stdcmTile = page.getByTestId('home-app-stdcm');
+    this.performTile = page.getByTestId('home-app-perform');
     this.linksTitle = page.getByTestId('page-title');
     this.backHomeLogo = page.getByTestId('osrd-logo');
     this.dropDown = page.getByTestId('dropdown-sncf');
@@ -51,6 +53,7 @@ class HomePage extends CommonPage {
       this.rollingStockEditorTile,
       this.referenceMapTile,
       this.stdcmTile,
+      this.performTile,
     ];
   }
 
@@ -113,6 +116,16 @@ class HomePage extends CommonPage {
     await stdcmPage.waitForLoadState();
     await expect(stdcmPage).toHaveURL(HOME_URLS.stdcm);
     return stdcmPage;
+  }
+
+  async goToPERformPage(context: BrowserContext): Promise<Page> {
+    const [performPage] = await Promise.all([
+      context.waitForEvent('page'),
+      this.performTile.click(),
+    ]);
+    await performPage.waitForLoadState();
+    await expect(performPage).toHaveURL(HOME_URLS.perform);
+    return performPage;
   }
 }
 

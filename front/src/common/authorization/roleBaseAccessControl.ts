@@ -8,6 +8,7 @@ export type RequiredUserRolesFor = {
     MAP: Role[];
     ROLLING_STOCK_EDITOR: Role[];
     ADMIN_DASHBOARD: Role[];
+    SEARCH_JOURNEY: Role[];
   };
   USER_PROFILE: {
     STDCM: Role[];
@@ -27,6 +28,8 @@ export const REQUIRED_USER_ROLES_FOR: RequiredUserRolesFor = {
     MAP: ['OperationalStudies'],
     ROLLING_STOCK_EDITOR: ['OperationalStudies'],
     ADMIN_DASHBOARD: ['Admin'],
+    // TODO: replace with the dedicated PERform role once it exists (#20114)
+    SEARCH_JOURNEY: ['Admin'],
   },
   USER_PROFILE: {
     STDCM: ['Stdcm'],

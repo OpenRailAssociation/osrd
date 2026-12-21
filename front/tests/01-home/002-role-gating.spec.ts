@@ -50,7 +50,7 @@ test.describe('Role gating', { tag: ['@home', '@permissions'] }, () => {
   });
 
   /** *************** Test 4 **************** */
-  test('An Operational Studies only user can open its applications but not STDCM', async ({
+  test('An Operational Studies only user can open its applications but not STDCM or PERform', async ({
     page,
     homePage,
     projectPage,
@@ -58,8 +58,13 @@ test.describe('Role gating', { tag: ['@home', '@permissions'] }, () => {
   }) => {
     await homePage.impersonateUser(E2E_USERS.projectOutsider);
 
-    await homePage.expectTileDisabled(homePage.stdcmTile);
-    for (const tile of homePage.appTiles.filter((appTile) => appTile !== homePage.stdcmTile)) {
+    // TODO: PERform is temporarily restricted to admins, add a PERform role gating test once
+    // the dedicated role exists (#20114)
+    const forbiddenTiles = [homePage.stdcmTile, homePage.performTile];
+    for (const tile of forbiddenTiles) {
+      await homePage.expectTileDisabled(tile);
+    }
+    for (const tile of homePage.appTiles.filter((appTile) => !forbiddenTiles.includes(appTile))) {
       await homePage.expectTileEnabled(tile);
     }
 

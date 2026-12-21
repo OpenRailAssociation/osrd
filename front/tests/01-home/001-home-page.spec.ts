@@ -40,4 +40,9 @@ test.describe('Home page navigation', { tag: ['@home', '@navigation'] }, () => {
   test('Verify redirection to the STDCM page', { tag: '@smoke' }, async ({ context, homePage }) => {
     await homePage.goToSTDCMPage(context);
   });
+
+  /** *************** Test 6 **************** */
+  test('Verify redirection to the PERform page', async ({ context, homePage }) => {
+    await homePage.goToPERformPage(context);
+  });
 });

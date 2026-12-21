@@ -16,6 +16,7 @@ export default function useAllowedUserRoles() {
       rollingStockEditorAllowed: checkUserRole(requiredRolesByView.ROLLING_STOCK_EDITOR),
       mapAllowed: checkUserRole(requiredRolesByView.MAP),
       adminDashboardAllowed: checkUserRole(requiredRolesByView.ADMIN_DASHBOARD),
+      searchJourneyAllowed: checkUserRole(requiredRolesByView.SEARCH_JOURNEY),
     }),
     [checkUserRole, requiredRolesByView]
   );
