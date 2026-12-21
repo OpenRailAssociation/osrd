@@ -967,7 +967,6 @@ pub(in crate::views) async fn simulation(
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn etcs_braking_curves(
     State(AppState {
-        config,
         valkey_client,
         db_pool,
         openfga,
@@ -1043,7 +1042,6 @@ pub(in crate::views) async fn etcs_braking_curves(
         std::slice::from_ref(&train_occurrence),
         &infra,
         electrical_profile_set_id,
-        config.app_version.as_deref(),
     )
     .await?
     .pop()
@@ -1143,7 +1141,6 @@ pub(in crate::views) async fn project_path(
     State(AppState {
         db_pool,
         valkey_client,
-        config,
         openfga,
         ..
     }): State<AppState>,
@@ -1254,7 +1251,6 @@ pub(in crate::views) async fn project_path(
         infra,
         &readable_train_schedules,
         electrical_profile_set_id,
-        config.app_version.as_deref(),
     )
     .await?;
     let projections = readable_ids
@@ -1325,7 +1321,6 @@ pub(in crate::views) async fn project_path_op(
     State(AppState {
         db_pool,
         valkey_client,
-        config,
         openfga,
         ..
     }): State<AppState>,
@@ -1461,7 +1456,6 @@ pub(in crate::views) async fn project_path_op(
             &operational_points_projection,
             infra,
             electrical_profile_set_id,
-            config.app_version.as_deref(),
         )
         .await?;
         let unsimulated_projections = compute_projected_train_path_op_without_simulation(
@@ -1563,7 +1557,6 @@ pub(in crate::views) async fn occupancy_blocks(
     State(AppState {
         db_pool,
         valkey_client,
-        config,
         openfga,
         ..
     }): State<AppState>,
@@ -1748,7 +1741,6 @@ pub(in crate::views) async fn occupancy_blocks(
         infra,
         &train_schedules,
         electrical_profile_set_id,
-        config.app_version.as_deref(),
     )
     .await?;
 
@@ -1826,7 +1818,6 @@ pub(in crate::views) struct TrackSectionOccupancy {
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn track_occupancy(
     State(AppState {
-        config,
         db_pool,
         valkey_client,
         openfga,
@@ -1949,7 +1940,6 @@ pub(in crate::views) async fn track_occupancy(
                     core_client,
                     infra: &infra,
                     electrical_profile_set_id,
-                    app_version: config.app_version.as_deref(),
                 };
                 let mut occupancies =
                     find_track_occupancy_for_known_operational_point_with_simulation(
@@ -2004,7 +1994,6 @@ struct TrackOccupancySimulationParams<'a> {
     core_client: CoreClient,
     infra: &'a Infra,
     electrical_profile_set_id: Option<i64>,
-    app_version: Option<&'a str>,
 }
 
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
@@ -2023,7 +2012,6 @@ async fn find_track_occupancy_for_known_operational_point_with_simulation(
         core_client,
         infra,
         electrical_profile_set_id,
-        app_version,
     } = simulation_params;
 
     let simulations_result = train_simulation_ordered_batch(
@@ -2033,7 +2021,6 @@ async fn find_track_occupancy_for_known_operational_point_with_simulation(
         &train_occurrences,
         infra,
         electrical_profile_set_id,
-        app_version,
     )
     .await?;
 

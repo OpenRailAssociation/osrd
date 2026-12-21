@@ -102,7 +102,6 @@ pub(in crate::views) struct LevelCrossingOccupancy {
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn occupancy(
     State(AppState {
-        config,
         db_pool,
         valkey_client,
         openfga,
@@ -203,7 +202,6 @@ pub(in crate::views) async fn occupancy(
         &train_schedules,
         &infra,
         electrical_profile_set_id,
-        config.app_version.as_deref(),
     )
     .await?;
 

@@ -170,14 +170,12 @@ impl PathfindingInput {
         &self,
         infra: i64,
         infra_version: i64,
-        app_version: Option<&str>,
+        app_version: &str,
     ) -> String {
-        // Use provided app version or default
-        let osrd_version = app_version.unwrap_or("default");
         let mut hasher = DefaultHasher::new();
         self.hash(&mut hasher);
         let hash_path_input = hasher.finish();
-        format!("pathfinding_{osrd_version}.{infra}.{infra_version}.{hash_path_input}")
+        format!("pathfinding_{app_version}.{infra}.{infra_version}.{hash_path_input}")
     }
 
     fn path_item_locations(&self) -> Vec<&PathItemLocation> {
@@ -343,15 +341,17 @@ async fn pathfinding_blocks_batch(
     core: CoreClient,
     infra: &Infra,
     pathfinding_inputs: &[PathfindingInput],
-    app_version: Option<&str>,
 ) -> Result<Vec<Arc<PathfindingResult>>> {
     let mut hash_to_path_indexes: HashMap<String, Vec<usize>> = HashMap::default();
     let mut path_request_map: HashMap<String, PathfindingInput> = HashMap::default();
     let initial_value = Arc::new(PathfindingResult::Failure(PathfindingFailure::default()));
     let mut pathfinding_results = vec![initial_value; pathfinding_inputs.len()];
     for (index, path_input) in pathfinding_inputs.iter().enumerate() {
-        let pathfinding_hash =
-            path_input.compute_path_hash_with_versioning(infra.id, infra.version, app_version);
+        let pathfinding_hash = path_input.compute_path_hash_with_versioning(
+            infra.id,
+            infra.version,
+            valkey_conn.app_version(),
+        );
         hash_to_path_indexes
             .entry(pathfinding_hash.clone())
             .or_default()
@@ -509,7 +509,6 @@ pub async fn pathfinding_from_train_batch<T: TrainScheduleLike>(
     core: CoreClient,
     infra: &Infra,
     train_schedules_with_consists: &[TrainScheduleWithConsist<T>],
-    app_version: Option<&str>,
 ) -> Result<Vec<Arc<PathfindingResult>>> {
     let initial_value = Arc::new(PathfindingResult::Failure(
         PathfindingFailure::PathfindingInputError(PathfindingInputError::NotEnoughPathItems),
@@ -532,11 +531,10 @@ pub async fn pathfinding_from_train_batch<T: TrainScheduleLike>(
         to_compute_index.push(index);
     }
 
-    for (index, res) in
-        pathfinding_blocks_batch(conn, valkey, core, infra, &to_compute, app_version)
-            .await?
-            .into_iter()
-            .enumerate()
+    for (index, res) in pathfinding_blocks_batch(conn, valkey, core, infra, &to_compute)
+        .await?
+        .into_iter()
+        .enumerate()
     {
         results[to_compute_index[index]] = res;
     }

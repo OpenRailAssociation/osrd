@@ -688,7 +688,6 @@ pub(in crate::views) async fn requirements(
     State(AppState {
         db_pool,
         valkey_client,
-        config,
         ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
@@ -756,7 +755,6 @@ pub(in crate::views) async fn requirements(
         &occurrences,
         &infra,
         electrical_profile_set_id,
-        config.app_version.as_deref(),
     )
     .await?
     .into_iter()

@@ -149,16 +149,15 @@ impl TrainSimulationDetails {
         infra_id: i64,
         infra_version: i64,
         path_projection_tracks: &[TrackRange],
-        app_version: Option<&str>,
+        app_version: &str,
     ) -> String {
-        let osrd_version = app_version.unwrap_or_default();
         let mut hasher = DefaultHasher::new();
         self.positions.hash(&mut hasher);
         self.times.hash(&mut hasher);
         self.train_path.hash(&mut hasher);
         path_projection_tracks.hash(&mut hasher);
         let hash_simulation_input = hasher.finish();
-        format!("projection_{osrd_version}.{infra_id}.{infra_version}.{hash_simulation_input}")
+        format!("projection_{app_version}.{infra_id}.{infra_version}.{hash_simulation_input}")
     }
 }
 
@@ -335,11 +334,6 @@ pub fn interpolate_arrival_time(position: u64, report_train: &ReportTrain) -> i6
     time as i64
 }
 
-// TODO: `too_many_arguments` can probably be removed (but might need some refacto)
-#[expect(
-    clippy::too_many_arguments,
-    reason = "by design of the function: 1 to 1 mapping of the API"
-)]
 #[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub async fn compute_projected_train_paths<T: TrainScheduleLike>(
     conn: &mut DbConnection,
@@ -349,7 +343,6 @@ pub async fn compute_projected_train_paths<T: TrainScheduleLike>(
     infra: &Infra,
     train_schedules: &[T],
     electrical_profile_set_id: Option<i64>,
-    app_version: Option<&str>,
 ) -> Result<Vec<Arc<Vec<SpaceTimeCurve>>>> {
     let path_projection = PathProjection::new(&track_section_ranges);
     let mut valkey_conn = valkey_client.get_connection().await?;
@@ -362,7 +355,6 @@ pub async fn compute_projected_train_paths<T: TrainScheduleLike>(
         train_schedules,
         infra,
         electrical_profile_set_id,
-        app_version,
     )
     .await?;
 
@@ -380,7 +372,7 @@ pub async fn compute_projected_train_paths<T: TrainScheduleLike>(
                         infra.id,
                         infra.version,
                         &track_section_ranges,
-                        app_version,
+                        valkey_conn.app_version(),
                     ),
                 )
             })
@@ -723,7 +715,6 @@ pub async fn compute_projected_train_path_op<T: TrainScheduleLike>(
     operational_points_projection: &OperationalPointProjection,
     infra: &Infra,
     electrical_profile_set_id: Option<i64>,
-    app_version: Option<&str>,
 ) -> Result<Vec<Arc<[SpaceTimeCurve]>>> {
     let simulations = train_simulation_ordered_batch(
         conn,
@@ -732,7 +723,6 @@ pub async fn compute_projected_train_path_op<T: TrainScheduleLike>(
         train_schedules,
         infra,
         electrical_profile_set_id,
-        app_version,
     )
     .await?;
 
