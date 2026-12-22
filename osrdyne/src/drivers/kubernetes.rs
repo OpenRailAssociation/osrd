@@ -648,14 +648,28 @@ impl WorkerDriver for KubernetesDriver {
                     .map_err(super::worker_driver::DriverError::KubernetesError)?;
 
                     // Delete the autoscaler
-                    if self.options.autoscaling.is_some() {
-                        kube::api::Api::<HorizontalPodAutoscaler>::namespaced(
-                            self.client.clone(),
-                            &self.options.namespace,
-                        )
-                        .delete(&worker_deployment_name, &kube::api::DeleteParams::default())
-                        .await
-                        .map_err(super::worker_driver::DriverError::KubernetesError)?;
+                    match &self.options.autoscaling {
+                        Some(AutoscalingOptions::Hpa(_)) => {
+                            kube::api::Api::<HorizontalPodAutoscaler>::namespaced(
+                                self.client.clone(),
+                                &self.options.namespace,
+                            )
+                            .delete(&worker_deployment_name, &kube::api::DeleteParams::default())
+                            .await
+                            .map_err(super::worker_driver::DriverError::KubernetesError)?;
+                        }
+
+                        Some(AutoscalingOptions::Keda(_)) => {
+                            kube::api::Api::<ScaledObject>::namespaced(
+                                self.client.clone(),
+                                &self.options.namespace,
+                            )
+                            .delete(&worker_deployment_name, &kube::api::DeleteParams::default())
+                            .await
+                            .map_err(super::worker_driver::DriverError::KubernetesError)?;
+                        }
+
+                        Some(AutoscalingOptions::NoScaling) | None => {}
                     }
 
                     return Ok(());
