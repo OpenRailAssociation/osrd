@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Select, ComboBox } from '@osrd-project/ui-core';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,8 @@ import { getSearchJourneyInfraId } from 'reducers/searchJourney/selectors';
 import { useAppDispatch } from 'store';
 import { normalized } from 'utils/strings';
 
+const EMPTY_CH_OPTION = { id: undefined };
+
 const formatSecondaryCode = (secondaryCode?: string | null) => secondaryCode || 'BV';
 
 const searchJourneyOpFromSearchResult = (
@@ -27,7 +29,7 @@ const searchJourneyOpFromSearchResult = (
     uic: searchResult.uic,
     mainCode: searchResult.main_code,
     countryCode: searchResult.country_code,
-    secondaryCode: searchResult.secondary_code,
+    secondaryCode: searchResult.secondary_code ?? null,
     name: searchResult.name,
     coordinates: searchResult.geographic!.coordinates as [number, number],
   };
@@ -38,7 +40,12 @@ const extractChCodes = (
   selectedCI: SearchJourneyOp
 ) =>
   searchResults
-    .filter((op) => op.name === selectedCI.name)
+    .filter(
+      (op) =>
+        op.name === selectedCI.name &&
+        op.main_code === selectedCI.mainCode &&
+        op.country_code === selectedCI.countryCode
+    )
     .reduce<SearchJourneyOp[]>((acc, op) => {
       const newObject = searchJourneyOpFromSearchResult(op);
       const isDuplicate = acc.some((option) => option.secondaryCode === newObject.secondaryCode);
@@ -77,6 +84,8 @@ const SearchJourneyOperationalPoint = ({
     });
 
   const [chSuggestions, setChSuggestions] = useState<SearchJourneyOp[]>([]);
+  // Latest CI request, used to ignore outdated responses
+  const ciRequestRef = useRef<ReturnType<typeof searchOperationalPointsByMainCode> | null>(null);
 
   const updateOperationalPoint =
     field === 'origin' ? updateSearchJourneyOrigin : updateSearchJourneyDestination;
@@ -101,21 +110,55 @@ const SearchJourneyOperationalPoint = ({
   );
 
   const handleCiSelect = async (selectedSuggestion?: SearchJourneyOp) => {
-    dispatch(updateOperationalPoint(selectedSuggestion));
+    dispatch(updateOperationalPoint(undefined));
+    setChSuggestions([]);
     if (!selectedSuggestion) {
-      setChSuggestions([]);
+      ciRequestRef.current = null;
       return;
     }
-    const operationalPointParts = await searchOperationalPointsByMainCode(
-      selectedSuggestion.mainCode
+
+    const request = searchOperationalPointsByMainCode(selectedSuggestion.mainCode);
+    ciRequestRef.current = request;
+    const operationalPointParts = await request;
+    if (ciRequestRef.current !== request) return;
+    ciRequestRef.current = null;
+
+    const options = extractChCodes(operationalPointParts, selectedSuggestion);
+    const fallbackOption = options.at(0) ?? selectedSuggestion;
+    setChSuggestions(options);
+    dispatch(
+      updateOperationalPoint({
+        ...fallbackOption,
+        secondaryCode: undefined,
+        fallbackSecondaryCode: fallbackOption.secondaryCode,
+      })
     );
-    setChSuggestions(extractChCodes(operationalPointParts, selectedSuggestion));
   };
 
   const handleChSelect = (selectedChCode?: SearchJourneyOp) => {
-    if (selectedChCode) {
-      dispatch(updateOperationalPoint(selectedChCode));
+    if (!operationalPoint) return;
+
+    const fallbackSuggestion = chSuggestions.at(0) ?? operationalPoint;
+    const fallbackSecondaryCode =
+      operationalPoint.fallbackSecondaryCode ?? fallbackSuggestion.secondaryCode;
+
+    if (selectedChCode === undefined) {
+      dispatch(
+        updateOperationalPoint({
+          ...fallbackSuggestion,
+          secondaryCode: undefined,
+          fallbackSecondaryCode,
+        })
+      );
+      return;
     }
+
+    dispatch(
+      updateOperationalPoint({
+        ...selectedChCode,
+        fallbackSecondaryCode,
+      })
+    );
   };
 
   const handleCiInputChange = (inputValue: string) => {
@@ -151,9 +194,12 @@ const SearchJourneyOperationalPoint = ({
     // If we start a new query with inputs (ch suggestions will be empty at load),
     // fetch the ch list again for the corresponding CI
     if (chSuggestions.length === 0 && operationalPoint && searchResults.length > 0) {
-      setChSuggestions(extractChCodes(searchResults, operationalPoint));
+      const suggestions = extractChCodes(searchResults, operationalPoint);
+      if (suggestions.length > 0) setChSuggestions(suggestions);
     }
   }, [searchResults, operationalPoint, chSuggestions]);
+
+  const emptyChOption = chSuggestions.length > 0 ? EMPTY_CH_OPTION : undefined;
 
   return (
     <div className="location-line">
@@ -179,11 +225,13 @@ const SearchJourneyOperationalPoint = ({
           label={t('trainPath.ch')}
           id={`${field}-ch`}
           data-testid={`${field}-operational-point-secondary-code`}
-          value={operationalPoint?.secondaryCode ? operationalPoint : undefined}
-          onChange={handleChSelect}
-          options={chSuggestions}
-          getOptionLabel={(option) => formatSecondaryCode(option.secondaryCode)}
-          getOptionValue={(option) => option.secondaryCode ?? ''}
+          value={operationalPoint?.secondaryCode === undefined ? emptyChOption : operationalPoint}
+          onChange={(option) => handleChSelect(option?.id === undefined ? undefined : option)}
+          options={emptyChOption ? [emptyChOption, ...chSuggestions] : chSuggestions}
+          getOptionLabel={(option) =>
+            option.id === undefined ? '' : formatSecondaryCode(option.secondaryCode)
+          }
+          getOptionValue={(option) => option.id ?? ''}
           disabled={disabled}
           narrow
         />

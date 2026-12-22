@@ -3,7 +3,11 @@ import { useCallback, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import { osrdEditoastApi } from 'common/api/osrdEditoastApi';
-import { clearSearchJourneyResults, setSearchJourneyResults } from 'reducers/searchJourney';
+import {
+  clearSearchJourneyResults,
+  setSearchJourneyResults,
+  type SearchJourneyOperationalPoint,
+} from 'reducers/searchJourney';
 import {
   getSearchJourneyDestination,
   getSearchJourneyInfraId,
@@ -24,6 +28,14 @@ export const SEARCH_JOURNEY_REQUEST_STATUS = Object.freeze({
 
 // Fixed for now, per the implementation plan (no UI to configure it yet).
 const TRANSFER_MS = 0;
+
+// TODO: Remove this fallback once Editoast can search a CI without resolving a specific PR.
+const getPayloadSecondaryCode = (point: SearchJourneyOperationalPoint) =>
+  point.secondaryCode === undefined ? point.fallbackSecondaryCode : point.secondaryCode;
+
+// Within a station, each CH identifies a single operational point.
+const hasDifferentCh = (requested: SearchJourneyOperationalPoint, opId?: string) =>
+  opId !== undefined && requested.id !== opId;
 
 /**
  * Builds and sends the `/search_journeys` payload from the searchJourney store.
@@ -52,6 +64,8 @@ export default function useSearchJourney() {
     setRequestStatus(SEARCH_JOURNEY_REQUEST_STATUS.pending);
     setError(null);
     dispatch(clearSearchJourneyResults());
+    const hasMissingSelectedCh =
+      origin.secondaryCode === undefined || destination.secondaryCode === undefined;
     const searchJourney = (searchWholeStations: boolean) => {
       const request = postSearchJourneys({
         journeySearchQuery: {
@@ -62,7 +76,7 @@ export default function useSearchJourney() {
               type: 'domestic',
               main_code: origin.mainCode,
               country_code: origin.countryCode,
-              secondary_code: origin.secondaryCode,
+              secondary_code: getPayloadSecondaryCode(origin),
             },
           },
           destination: {
@@ -70,7 +84,7 @@ export default function useSearchJourney() {
               type: 'domestic',
               main_code: destination.mainCode,
               country_code: destination.countryCode,
-              secondary_code: destination.secondaryCode,
+              secondary_code: getPayloadSecondaryCode(destination),
             },
           },
           search_whole_stations: searchWholeStations,
@@ -82,15 +96,19 @@ export default function useSearchJourney() {
       return request.unwrap();
     };
     try {
-      let isWholeStationSearch = false;
-      let { journeys } = await searchJourney(isWholeStationSearch);
-      // If there is no result with the given secondary code,
-      // try to find a journey between the two stations whatever the secondary code.
-      if (journeys.length === 0) {
-        isWholeStationSearch = true;
-        ({ journeys } = await searchJourney(isWholeStationSearch));
+      let { journeys } = await searchJourney(hasMissingSelectedCh);
+      if (!hasMissingSelectedCh && journeys.length === 0) {
+        ({ journeys } = await searchJourney(true));
       }
-      dispatch(setSearchJourneyResults({ isWholeStationSearch, journeys }));
+      const [journey] = journeys;
+      dispatch(
+        setSearchJourneyResults({
+          journeys,
+          hasSecondaryCodeMismatch:
+            hasDifferentCh(origin, journey.at(0)?.from.op_id) ||
+            hasDifferentCh(destination, journey.at(-1)?.to.op_id),
+        })
+      );
       setRequestStatus(SEARCH_JOURNEY_REQUEST_STATUS.success);
     } catch (e) {
       if ((e as Error).name === 'AbortError') {
