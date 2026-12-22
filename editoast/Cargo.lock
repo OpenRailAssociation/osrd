@@ -688,6 +688,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+ "tokio-stream",
  "tracing",
  "url",
  "zstd 0.14.5",

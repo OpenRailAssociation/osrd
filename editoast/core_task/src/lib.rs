@@ -1,5 +1,4 @@
 #![recursion_limit = "256"]
-mod buf_cache;
 mod envs;
 mod path_properties;
 
@@ -7,7 +6,6 @@ use std::hash::Hash;
 use std::sync::Arc;
 
 // Crate-level exports
-pub use buf_cache::BufCacheWriter;
 pub use envs::TrainSet;
 pub use envs::core::CoreEnv;
 pub use envs::pathfinding::PathItemConstraint;
@@ -30,6 +28,8 @@ use serde::de::DeserializeOwned;
 use serde::ser::Serialize;
 use tracing::Instrument as _;
 
+use cache::BufCacheWriter;
+
 /// Interface required by [SimulationEnv] and friends for [Correlated] keys
 ///
 /// A unique identifier to represent a train in environments.
@@ -43,9 +43,7 @@ impl<T> TrainKey for T where T: Clone + Hash + Eq + Send + Sync {}
 /// Features:
 /// - [fn Task::run] that runs a single task
 /// - [trait TaskStreamExt] to batch tasks (requires additional [type Task::Context] bounds)
-pub trait Task: Sized + Send {
-    /// Task output
-    type Output: DeserializeOwned + Serialize + Clone + Send + Sync + 'static;
+pub trait Task: Sized + Send + Cachable {
     /// Computation error when running a task for cache misses
     type Error: std::error::Error + Send;
     /// Context required for task
@@ -62,9 +60,6 @@ pub trait Task: Sized + Send {
     ///
     /// Defaults to the same value as [Self::CACHE_READS_BATCH_SIZE] but can be overridden if needed.
     const CACHE_WRITES_BATCH_SIZE: usize = Self::CACHE_READS_BATCH_SIZE;
-
-    /// Computes the cache key based on task inputs
-    fn key(&self, app_version: &str) -> String;
 
     /// Computes the task output according to inputs and context
     ///
@@ -130,6 +125,14 @@ pub trait Task: Sized + Send {
     }
 }
 
+/// Indicates that the type can be cached in valkey
+pub trait Cachable {
+    /// Task output type
+    type Output: DeserializeOwned + Serialize + Clone + Send + Sync + 'static;
+    /// Computes the cache key based on task inputs
+    fn key(&self, app_version: &str) -> String;
+}
+
 /// A named tuple for a value with a correlation key
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Correlated<CorrelationKey, T> {
@@ -173,7 +176,7 @@ where
         vk_client: Arc<cache::Client>,
         ctx: T::Context,
     ) -> impl stream::Stream<
-        Item = Correlated<CorrelationKey, Result<<T as Task>::Output, <T as Task>::Error>>,
+        Item = Correlated<CorrelationKey, Result<<T as Cachable>::Output, <T as Task>::Error>>,
     > + Send;
 }
 
@@ -190,7 +193,7 @@ where
         vk_client: Arc<cache::Client>,
         ctx: <T as Task>::Context,
     ) -> impl stream::Stream<
-        Item = Correlated<CorrelationKey, Result<<T as Task>::Output, <T as Task>::Error>>,
+        Item = Correlated<CorrelationKey, Result<<T as Cachable>::Output, <T as Task>::Error>>,
     > + Send {
         use stream::StreamExt as _;
 
@@ -285,33 +288,13 @@ where
     }
 }
 
-/// Fetch data from the valkey cache for a vector of inputs
-///
-/// Cache misses are returned as None
-async fn cache_fetch_by_keys<Output>(
-    vk_client: &cache::Client,
-    cache_keys: &[String],
-) -> Vec<Option<Output>>
-where
-    Output: serde::de::DeserializeOwned + Send + Clone + 'static,
-{
-    let mut vkconn = vk_client.get_connection().await.unwrap();
-    match vkconn.json_get_bulk::<_, Output>(cache_keys).await {
-        Ok(cached_values) => cached_values,
-        Err(e) => {
-            tracing::error!(?e, "task stream: cache read error — computing task output");
-            vec![None; cache_keys.len()]
-        }
-    }
-}
-
 /// Fetch data from the valkey cache for a vector of correlated inputs
 ///
 /// Cache misses are returned as None
 async fn cache_fetch<T, CorrelationKey: 'static>(
     vk_client: &cache::Client,
     inputs: Vec<Correlated<CorrelationKey, T>>,
-) -> impl Iterator<Item = (T, CorrelationKey, String, Option<<T as Task>::Output>)>
+) -> impl Iterator<Item = (T, CorrelationKey, String, Option<<T as Cachable>::Output>)>
 where
     T: Task + 'static,
 {
@@ -338,7 +321,7 @@ where
         .map(|input| input.key(vk_client.app_version()))
         .collect_vec();
 
-    let cached_values = cache_fetch_by_keys(vk_client, &cache_keys).await;
+    let cached_values = vk_client.fetch_by_keys(&cache_keys).await;
     izip!(inputs, correlation_keys, cache_keys, cached_values)
 }
 

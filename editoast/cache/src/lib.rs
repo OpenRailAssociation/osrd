@@ -1,6 +1,8 @@
+mod buf_cache;
 pub mod client;
 pub mod connection;
 
+pub use buf_cache::BufCacheWriter;
 pub use client::Client;
 pub use client::Config;
 pub use connection::Connection;
