@@ -639,23 +639,64 @@ impl WorkerDriver for KubernetesDriver {
                     );
 
                     // Delete the deployment
-                    kube::api::Api::<Deployment>::namespaced(
+                    match kube::api::Api::<Deployment>::namespaced(
                         self.client.clone(),
                         &self.options.namespace,
                     )
                     .delete(&worker_deployment_name, &kube::api::DeleteParams::default())
                     .await
-                    .map_err(super::worker_driver::DriverError::KubernetesError)?;
+                    {
+                        Ok(_) => {}
+                        Err(kube::Error::Api(err)) if err.code == 404 => {
+                            tracing::debug!(
+                                "Deployment not found for deletion: {}",
+                                worker_deployment_name
+                            );
+                        }
+                        Err(err) => return Err(DriverError::KubernetesError(err)),
+                    }
 
                     // Delete the autoscaler
-                    if self.options.autoscaling.is_some() {
-                        kube::api::Api::<HorizontalPodAutoscaler>::namespaced(
-                            self.client.clone(),
-                            &self.options.namespace,
-                        )
-                        .delete(&worker_deployment_name, &kube::api::DeleteParams::default())
-                        .await
-                        .map_err(super::worker_driver::DriverError::KubernetesError)?;
+                    match &self.options.autoscaling {
+                        Some(AutoscalingOptions::Hpa(_)) => {
+                            match kube::api::Api::<HorizontalPodAutoscaler>::namespaced(
+                                self.client.clone(),
+                                &self.options.namespace,
+                            )
+                            .delete(&worker_deployment_name, &kube::api::DeleteParams::default())
+                            .await
+                            {
+                                Ok(_) => {}
+                                Err(kube::Error::Api(err)) if err.code == 404 => {
+                                    tracing::debug!(
+                                        "HorizontalPodAutoscaler not found for deletion: {}",
+                                        worker_deployment_name
+                                    );
+                                }
+                                Err(err) => return Err(DriverError::KubernetesError(err)),
+                            }
+                        }
+
+                        Some(AutoscalingOptions::Keda(_)) => {
+                            match kube::api::Api::<ScaledObject>::namespaced(
+                                self.client.clone(),
+                                &self.options.namespace,
+                            )
+                            .delete(&worker_deployment_name, &kube::api::DeleteParams::default())
+                            .await
+                            {
+                                Ok(_) => {}
+                                Err(kube::Error::Api(err)) if err.code == 404 => {
+                                    tracing::debug!(
+                                        "ScaledObject not found for deletion: {}",
+                                        worker_deployment_name
+                                    );
+                                }
+                                Err(err) => return Err(DriverError::KubernetesError(err)),
+                            }
+                        }
+
+                        Some(AutoscalingOptions::NoScaling) | None => {}
                     }
 
                     return Ok(());
