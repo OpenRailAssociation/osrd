@@ -107,7 +107,7 @@ fn default_secondary_code_and_name(
     country_code: &NonBlankString,
 ) -> (Option<NonBlankString>, Option<NonBlankString>) {
     match country_code.as_str() {
-        "FR" => (Some("BV".into()), Some("BV".into())),
+        "FR" => (Some("BV".into()), Some("Bâtiment Voyageur".into())),
         _ => (None, None),
     }
 }
