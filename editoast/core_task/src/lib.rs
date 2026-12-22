@@ -1,5 +1,4 @@
 #![recursion_limit = "256"]
-mod buf_cache;
 mod envs;
 mod path_properties;
 
@@ -7,7 +6,6 @@ use std::hash::Hash;
 use std::sync::Arc;
 
 // Crate-level exports
-pub use buf_cache::BufCacheWriter;
 pub use envs::TrainSet;
 pub use envs::core::CoreEnv;
 pub use envs::pathfinding::PathItemConstraint;
@@ -29,6 +27,8 @@ use itertools::izip;
 use serde::de::DeserializeOwned;
 use serde::ser::Serialize;
 use tracing::Instrument as _;
+
+use cache::BufCacheWriter;
 
 /// Interface required by [SimulationEnv] and friends for [Correlated] keys
 ///
@@ -288,26 +288,6 @@ where
     }
 }
 
-/// Fetch data from the valkey cache for a vector of inputs
-///
-/// Cache misses are returned as None
-async fn cache_fetch_by_keys<Output>(
-    vk_client: &cache::Client,
-    cache_keys: &[String],
-) -> Vec<Option<Output>>
-where
-    Output: serde::de::DeserializeOwned + Send + Clone + 'static,
-{
-    let mut vkconn = vk_client.get_connection().await.unwrap();
-    match vkconn.json_get_bulk::<_, Output>(cache_keys).await {
-        Ok(cached_values) => cached_values,
-        Err(e) => {
-            tracing::error!(?e, "task stream: cache read error — computing task output");
-            vec![None; cache_keys.len()]
-        }
-    }
-}
-
 /// Fetch data from the valkey cache for a vector of correlated inputs
 ///
 /// Cache misses are returned as None
@@ -341,7 +321,7 @@ where
         .map(|input| input.key(vk_client.app_version()))
         .collect_vec();
 
-    let cached_values = cache_fetch_by_keys(vk_client, &cache_keys).await;
+    let cached_values = vk_client.fetch_by_keys(&cache_keys).await;
     izip!(inputs, correlation_keys, cache_keys, cached_values)
 }
 

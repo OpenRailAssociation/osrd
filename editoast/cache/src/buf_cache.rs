@@ -8,7 +8,7 @@ pub struct BufCacheWriter {
 }
 
 impl BufCacheWriter {
-    pub fn new(vk_client: Arc<cache::Client>, cache_write_cache_size: usize) -> Self {
+    pub fn new(vk_client: Arc<crate::Client>, cache_write_cache_size: usize) -> Self {
         // It opens a channel that will be dropped when the BufCacheWriter will be dropped
         // This will close the UnboundedReceiverStream in a separate tokio task and finish the work
         use futures::StreamExt as _;

@@ -98,4 +98,21 @@ impl Client {
             )),
         }
     }
+
+    /// Fetch data from the valkey cache for a vector of inputs
+    ///
+    /// Cache misses are returned as None
+    pub async fn fetch_by_keys<Output>(&self, cache_keys: &[String]) -> Vec<Option<Output>>
+    where
+        Output: serde::de::DeserializeOwned + Send + Clone + 'static,
+    {
+        let mut vkconn = self.get_connection().await.unwrap();
+        match vkconn.json_get_bulk::<_, Output>(cache_keys).await {
+            Ok(cached_values) => cached_values,
+            Err(e) => {
+                tracing::error!(?e, "task stream: cache read error — computing task output");
+                vec![None; cache_keys.len()]
+            }
+        }
+    }
 }
