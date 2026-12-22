@@ -49,14 +49,17 @@ class _TimetableSummary:
 @dataclass(frozen=True)
 class _ScenarioResponse:
     id: int
-    study_id: int
+    folder_id: int | None
+    study_id: int | None
     name: str
     description: str
+    color: str
     timetable_summaries: list[_TimetableSummary]
     infra_id: int
     electrical_profile_set_id: int | None
     train_schedules_count: int
-    creation_date: str
+    created_at: str
+    created_by: int | None
     last_modification: str
     tags: list[str]
     infra_name: str

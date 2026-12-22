@@ -105,7 +105,7 @@ const ScenarioHeader = ({ activeBoards, toggleBoard }: ScenarioHeaderProps) => {
 
   const closeScenario = async () => {
     await navigate(
-      `/operational-studies/projects/${scenario.project.id}/studies/${scenario.study_id}`
+      `/operational-studies/projects/${scenario.project.id}/studies/${scenario.study.id}`
     );
   };
 

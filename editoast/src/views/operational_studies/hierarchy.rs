@@ -53,8 +53,8 @@ impl Ordering {
         match *self {
             Ordering::NameAsc => Scenario::NAME.asc(),
             Ordering::NameDesc => Scenario::NAME.desc(),
-            Ordering::CreationDateAsc => Scenario::CREATION_DATE.asc(),
-            Ordering::CreationDateDesc => Scenario::CREATION_DATE.desc(),
+            Ordering::CreationDateAsc => Scenario::CREATED_AT.asc(),
+            Ordering::CreationDateDesc => Scenario::CREATED_AT.desc(),
             Ordering::LastModifiedAsc => Scenario::LAST_MODIFICATION.asc(),
             Ordering::LastModifiedDesc => Scenario::LAST_MODIFICATION.desc(),
         }

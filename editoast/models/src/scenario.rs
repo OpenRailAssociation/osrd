@@ -13,6 +13,7 @@ use editoast_derive::Model;
 
 use crate::prelude::*;
 use crate::project::Project;
+use crate::scenario_color::ScenarioColor;
 use crate::study::Study;
 use crate::tags::Tags;
 use jiff::Timestamp;
@@ -24,13 +25,16 @@ use jiff::Timestamp;
 pub struct Scenario {
     pub id: i64,
     pub infra_id: i64,
+    pub folder_id: Option<i64>,
+    pub study_id: Option<i64>,
     pub name: String,
     pub description: String,
-    pub creation_date: Timestamp,
+    pub color: ScenarioColor,
+    pub created_at: Timestamp,
+    pub created_by: Option<i64>,
     pub last_modification: Timestamp,
     #[model(remote = "Vec<Option<String>>")]
     pub tags: Tags,
-    pub study_id: i64,
     #[schema(nullable = false)]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub electrical_profile_set_id: Option<i64>,
@@ -125,11 +129,14 @@ impl Scenario {
                 scenario_id,
             })
             .await?;
+            let Some(study_id) = scenario.study_id else {
+                return Err(Error::NotFound { scenario_id });
+            };
 
             let id = scenario.id;
             let t = Study::transactional_content_update(
                 conn.clone(),
-                scenario.study_id,
+                study_id,
                 async move |conn, study, project| f(conn, scenario, study, project).await,
             )
             .await;
@@ -160,10 +167,10 @@ impl Scenario {
         Self::changeset()
             .name(name.into())
             .description(String::new())
-            .creation_date(Timestamp::now())
+            .created_at(Timestamp::now())
             .last_modification(Timestamp::now())
             .tags(Tags::default())
-            .study_id(study_id)
+            .study_id(Some(study_id))
             .infra_id(infra_id)
     }
 }

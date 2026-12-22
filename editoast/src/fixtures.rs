@@ -220,10 +220,10 @@ pub fn scenario_changeset(name: &str, study_id: i64, infra_id: i64) -> Changeset
     Scenario::changeset()
         .name(name.to_string())
         .description("test_scenario description".to_string())
-        .creation_date(Timestamp::now())
+        .created_at(Timestamp::now())
         .last_modification(Timestamp::now())
         .tags(Tags::default())
-        .study_id(study_id)
+        .study_id(Some(study_id))
         .infra_id(infra_id)
 }
 

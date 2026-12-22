@@ -6,6 +6,10 @@ pub mod sql_types {
     pub struct Geometry;
 
     #[derive(diesel::sql_types::SqlType)]
+    #[diesel(postgres_type(name = "scenario_color"))]
+    pub struct ScenarioColor;
+
+    #[derive(diesel::sql_types::SqlType)]
     #[diesel(postgres_type(name = "timetable_type"))]
     pub struct TimetableType;
 
@@ -588,6 +592,7 @@ diesel::table! {
 diesel::table! {
     use diesel::sql_types::*;
     use postgis_diesel::sql_types::*;
+    use super::sql_types::ScenarioColor;
 
     scenario (id) {
         id -> Int8,
@@ -596,11 +601,14 @@ diesel::table! {
         name -> Varchar,
         #[max_length = 1024]
         description -> Varchar,
-        creation_date -> Timestamptz,
+        created_at -> Timestamptz,
         last_modification -> Timestamptz,
         tags -> Array<Nullable<Text>>,
-        study_id -> Int8,
+        study_id -> Nullable<Int8>,
         electrical_profile_set_id -> Nullable<Int8>,
+        folder_id -> Nullable<Int8>,
+        color -> ScenarioColor,
+        created_by -> Nullable<Int8>,
     }
 }
 
@@ -1089,8 +1097,10 @@ diesel::joinable!(rolling_stock_livery -> document (compound_image_id));
 diesel::joinable!(rolling_stock_livery -> rolling_stock (rolling_stock_id));
 diesel::joinable!(rolling_stock_separate_image -> document (image_id));
 diesel::joinable!(rolling_stock_separate_image -> rolling_stock_livery (livery_id));
+diesel::joinable!(scenario -> authn_user (created_by));
 diesel::joinable!(scenario -> electrical_profile_set (electrical_profile_set_id));
 diesel::joinable!(scenario -> infra (infra_id));
+diesel::joinable!(scenario -> scenario_folder (folder_id));
 diesel::joinable!(scenario -> study (study_id));
 diesel::joinable!(scenario_folder -> authn_user (created_by));
 diesel::joinable!(scenario_folder -> document (image_id));
