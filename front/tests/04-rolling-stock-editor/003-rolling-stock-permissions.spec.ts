@@ -7,7 +7,7 @@ import {
   EDITED_ROLLING_STOCK,
   GRANT_LABELS,
   RESTRICTED_READER_TRAIN_NAME,
-  ROLLING_STOCK_PERMISSIONS,
+  ROLLING_STOCK_PRIVILEGES,
 } from '../assets/constants/permission-const';
 import {
   CI_SUGGESTIONS,
@@ -132,15 +132,15 @@ test.describe('Rolling stock permissions', { tag: ['@rs-editor', '@permissions']
     await test.step('Reader sees full details, can duplicate but cannot edit or delete', async () => {
       await homePage.impersonateUser(E2E_USERS.reader);
       await rollingStockEditorPage.openRollingStockEditorAndSelectRollingStock(rollingStock.name);
-      await rollingStockEditorPage.expectRollingStockPermissions(ROLLING_STOCK_PERMISSIONS.reader);
+      await rollingStockEditorPage.expectRollingStockPrivileges(ROLLING_STOCK_PRIVILEGES.reader);
       await homePage.stopImpersonation();
     });
 
     await test.step('Limited sees common details only and cannot export, edit, duplicate or delete', async () => {
       await homePage.impersonateUser(E2E_USERS.limited);
       await rollingStockEditorPage.openRollingStockEditorAndSelectRollingStock(rollingStock.name);
-      await rollingStockEditorPage.expectRollingStockPermissions(
-        ROLLING_STOCK_PERMISSIONS.restrictedReader
+      await rollingStockEditorPage.expectRollingStockPrivileges(
+        ROLLING_STOCK_PRIVILEGES.restrictedReader
       );
     });
   });
@@ -230,7 +230,7 @@ test.describe('Rolling stock permissions', { tag: ['@rs-editor', '@permissions']
     await test.step('Writer sees full details, can edit and duplicate but cannot delete', async () => {
       await homePage.impersonateUser(E2E_USERS.writer);
       await rollingStockEditorPage.openRollingStockEditorAndSelectRollingStock(rollingStock.name);
-      await rollingStockEditorPage.expectRollingStockPermissions(ROLLING_STOCK_PERMISSIONS.writer);
+      await rollingStockEditorPage.expectRollingStockPrivileges(ROLLING_STOCK_PRIVILEGES.writer);
     });
 
     await test.step('Writer edits several fields, saves, reloads and finds the new values', async () => {
@@ -250,7 +250,7 @@ test.describe('Rolling stock permissions', { tag: ['@rs-editor', '@permissions']
     await test.step('Owner has every permission and deletes the rolling stock', async () => {
       await homePage.impersonateUser(E2E_USERS.owner);
       await rollingStockEditorPage.openRollingStockEditorAndSelectRollingStock(rollingStock.name);
-      await rollingStockEditorPage.expectRollingStockPermissions(ROLLING_STOCK_PERMISSIONS.owner);
+      await rollingStockEditorPage.expectRollingStockPrivileges(ROLLING_STOCK_PRIVILEGES.owner);
       await rollingStockEditorPage.deleteRollingStock(rollingStock.name);
       await rollingStockEditorPage.searchRollingStock(rollingStock.name, false);
       await homePage.stopImpersonation();
@@ -275,13 +275,13 @@ test.describe('Rolling stock permissions', { tag: ['@rs-editor', '@permissions']
         { subject: E2E_USERS.groupMember, grant: 'READER' },
       ]);
       await rollingStockEditorPage.openRollingStockEditorAndSelectRollingStock(rollingStock.name);
-      await rollingStockEditorPage.expectRollingStockPermissions(ROLLING_STOCK_PERMISSIONS.reader);
+      await rollingStockEditorPage.expectRollingStockPrivileges(ROLLING_STOCK_PRIVILEGES.reader);
     });
 
     await test.step('Adding a WRITER grant to its group raises the group member to write access', async () => {
       await addGrants('rolling_stock', rollingStock.id, [{ subject: E2E_GROUP, grant: 'WRITER' }]);
       await rollingStockEditorPage.openRollingStockEditorAndSelectRollingStock(rollingStock.name);
-      await rollingStockEditorPage.expectRollingStockPermissions(ROLLING_STOCK_PERMISSIONS.writer);
+      await rollingStockEditorPage.expectRollingStockPrivileges(ROLLING_STOCK_PRIVILEGES.writer);
     });
   });
 });

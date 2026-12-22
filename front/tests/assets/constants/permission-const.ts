@@ -55,7 +55,7 @@ export const GRANT_LABELS = {
 
 export const getUserGrantText = (grantLabel: string) => yourGrant.replace('{{grant}}', grantLabel);
 
-export type RollingStockPermissions = {
+export type RollingStockPrivileges = {
   grantLabel: string;
   canSeeFullInformation: boolean;
   canEdit: boolean;
@@ -76,7 +76,7 @@ export const FULL_DETAIL_FIELDS = [
   'rolling-resistance-c',
 ];
 
-export const ROLLING_STOCK_PERMISSIONS = {
+export const ROLLING_STOCK_PRIVILEGES = {
   restrictedReader: {
     grantLabel: GRANT_LABELS.restrictedRead,
     canSeeFullInformation: false,
