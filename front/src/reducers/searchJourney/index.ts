@@ -8,7 +8,9 @@ export type SearchJourneyOperationalPoint = {
   mainCode: string;
   countryCode: string;
   uic: number;
+  /** Omitted when no CH was selected; null identifies a selected PR without a CH. */
   secondaryCode?: string | null;
+  fallbackSecondaryCode?: string | null;
   name: string;
   coordinates: [number, number];
 };
@@ -28,7 +30,7 @@ export type SearchJourneyState = {
   startTime: SearchJourneyStartTime;
   origin?: SearchJourneyOperationalPoint;
   destination?: SearchJourneyOperationalPoint;
-  isWholeStationSearch: boolean;
+  hasSecondaryCodeMismatch: boolean;
   journeys?: SearchJourneySolution[];
   selectedSolutionIndex?: number;
 };
@@ -39,7 +41,7 @@ export const searchJourneyInitialState: SearchJourneyState = {
   startTime: { hours: 0, minutes: 0 },
   origin: undefined,
   destination: undefined,
-  isWholeStationSearch: false,
+  hasSecondaryCodeMismatch: false,
   journeys: undefined,
   selectedSolutionIndex: undefined,
 };
@@ -77,9 +79,12 @@ export const searchJourneySlice = createSlice({
     /** Set the journeys returned by POST /search_journeys, selecting the first one by default. */
     setSearchJourneyResults(
       state: Draft<SearchJourneyState>,
-      action: PayloadAction<{ isWholeStationSearch: boolean; journeys: SearchJourneySolution[] }>
+      action: PayloadAction<{
+        hasSecondaryCodeMismatch: boolean;
+        journeys: SearchJourneySolution[];
+      }>
     ) {
-      state.isWholeStationSearch = action.payload.isWholeStationSearch;
+      state.hasSecondaryCodeMismatch = action.payload.hasSecondaryCodeMismatch;
       state.journeys = action.payload.journeys;
       state.selectedSolutionIndex = action.payload.journeys.length > 0 ? 0 : undefined;
     },
@@ -88,7 +93,7 @@ export const searchJourneySlice = createSlice({
     },
     clearSearchJourneyResults(state: Draft<SearchJourneyState>) {
       state.journeys = undefined;
-      state.isWholeStationSearch = false;
+      state.hasSecondaryCodeMismatch = false;
       state.selectedSolutionIndex = undefined;
     },
     resetSearchJourneyConfig() {
