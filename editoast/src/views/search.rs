@@ -826,6 +826,7 @@ pub(super) struct SearchResultItemStudy {
     migration(src_table = "scenario"),
     joins = "
         INNER JOIN scenario ON scenario.id = search_scenario.id
+        INNER JOIN study ON study.id = scenario.study_id
         INNER JOIN infra ON infra.id = scenario.infra_id",
     column(
         name = "name",

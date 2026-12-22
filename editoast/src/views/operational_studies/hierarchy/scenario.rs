@@ -68,12 +68,12 @@ impl ScenarioCreateForm {
         Scenario::changeset()
             .name(self.name)
             .description(self.description)
-            .creation_date(Timestamp::now())
+            .created_at(Timestamp::now())
             .last_modification(Timestamp::now())
             .infra_id(self.infra_id)
             .tags(self.tags)
             .electrical_profile_set_id(self.electrical_profile_set_id)
-            .study_id(self.study_id)
+            .study_id(Some(self.study_id))
     }
 }
 
@@ -220,7 +220,10 @@ pub(in crate::views) async fn create(
             })
             .await?;
 
-            let scenario = scenario_cs.study_id(study.id).create(&mut conn).await?;
+            let scenario = scenario_cs
+                .study_id(Some(study.id))
+                .create(&mut conn)
+                .await?;
             for timetable_id in timetable_ids {
                 ScenarioTimetable::changeset()
                     .scenario_id(scenario.id)
@@ -286,10 +289,13 @@ pub(in crate::views) async fn delete(
             DeleteScenarioError::from(ScenarioNotFound { scenario_id })
         })
         .await?;
+        let Some(study_id) = scenario.study_id else {
+            return Err(DeleteScenarioError::from(ScenarioNotFound { scenario_id }));
+        };
 
         Study::transactional_content_update(
             conn,
-            scenario.study_id,
+            study_id,
             async move |mut conn, _study, project| {
                 project_privilege_check(authz::Project(project.id), ProjectPrivilege::HasAccess)
                     .run::<AuthorizerError, _>(&authorizer)
@@ -490,10 +496,11 @@ pub(in crate::views) async fn get(
                 GetScenarioError::from(ScenarioNotFound { scenario_id })
             })
             .await?;
-            let study = Study::retrieve_or_fail(conn.clone(), scenario.study_id, || {
-                GetScenarioError::from(StudyNotFound {
-                    study_id: scenario.study_id,
-                })
+            let Some(study_id) = scenario.study_id else {
+                return Err(GetScenarioError::from(ScenarioNotFound { scenario_id }));
+            };
+            let study = Study::retrieve_or_fail(conn.clone(), study_id, || {
+                GetScenarioError::from(StudyNotFound { study_id })
             })
             .await?;
             let project = Project::retrieve_or_fail(conn.clone(), study.project_id, || {
@@ -577,7 +584,7 @@ pub(in crate::views) async fn list(
     let settings = pagination_params
         .into_selection_settings()
         .order_by(move || ordering.as_scenario_ordering())
-        .filter(move || Scenario::STUDY_ID.eq(study_id));
+        .filter(move || Scenario::STUDY_ID.eq(Some(study_id)));
 
     let project_id = Study::retrieve_or_fail(conn.clone(), study_id, || {
         ListScenarioError::from(StudyNotFound { study_id })
@@ -816,7 +823,7 @@ mod tests {
 
         app.get("/scenarios")
             .by_user(user.as_ref())
-            .add_query_param("study_id", fixtures.scenario.study_id + 1000)
+            .add_query_param("study_id", fixtures.scenario.study_id.unwrap() + 1000)
             .await
             .assert_status_not_found();
     }
@@ -859,7 +866,7 @@ mod tests {
         assert_eq!(response.scenario.infra_id, scenario_infra_id);
         assert_eq!(response.timetable_summaries[0].id, scenario_timetable_id);
         assert_eq!(response.scenario.tags, scenario_tags);
-        assert_eq!(response.scenario.study_id, study.id);
+        assert_eq!(response.scenario.study_id, Some(study.id));
 
         let created_scenario = Scenario::retrieve(pool.get_ok(), response.scenario.id)
             .await
@@ -877,7 +884,7 @@ mod tests {
             vec![scenario_timetable_id]
         );
         assert_eq!(created_scenario.tags, scenario_tags);
-        assert_eq!(created_scenario.study_id, study.id);
+        assert_eq!(created_scenario.study_id, Some(study.id));
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]

@@ -18862,18 +18862,30 @@ components:
       - infra_id
       - name
       - description
-      - creation_date
+      - color
+      - created_at
       - last_modification
       - tags
-      - study_id
       properties:
-        creation_date:
+        color:
+          $ref: '#/components/schemas/ScenarioColor'
+        created_at:
           type: string
           format: date-time
+        created_by:
+          type:
+          - integer
+          - 'null'
+          format: int64
         description:
           type: string
         electrical_profile_set_id:
           type: integer
+          format: int64
+        folder_id:
+          type:
+          - integer
+          - 'null'
           format: int64
         id:
           type: integer
@@ -18887,10 +18899,23 @@ components:
         name:
           type: string
         study_id:
-          type: integer
+          type:
+          - integer
+          - 'null'
           format: int64
         tags:
           $ref: '#/components/schemas/Tags'
+    ScenarioColor:
+      type: string
+      enum:
+      - GREY
+      - YELLOW
+      - ORANGE
+      - RED
+      - BLUE
+      - PURPLE
+      - GREEN
+      - BROWN
     ScenarioCreateForm:
       type: object
       description: This structure is used by the post endpoint to create a scenario

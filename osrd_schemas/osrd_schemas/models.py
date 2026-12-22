@@ -2811,6 +2811,17 @@ class RoutePath(BaseModel):
     track_ranges: list[DirectionalTrackRange]
 
 
+class ScenarioColor(Enum):
+    GREY = "GREY"
+    YELLOW = "YELLOW"
+    ORANGE = "ORANGE"
+    RED = "RED"
+    BLUE = "BLUE"
+    PURPLE = "PURPLE"
+    GREEN = "GREEN"
+    BROWN = "BROWN"
+
+
 class ScenarioEventMacroNoteDeleted(BaseModel):
     id: StrictInt
     type: Literal["MacroNoteDeleted"] = "MacroNoteDeleted"
@@ -6067,14 +6078,17 @@ class Route(BaseModel):
 
 
 class Scenario(BaseModel):
-    creation_date: AwareDatetime
+    color: ScenarioColor
+    created_at: AwareDatetime
+    created_by: StrictInt | None = None
     description: StrictStr
     electrical_profile_set_id: StrictInt | None = None
+    folder_id: StrictInt | None = None
     id: StrictInt
     infra_id: StrictInt
     last_modification: AwareDatetime
     name: StrictStr
-    study_id: StrictInt
+    study_id: StrictInt | None = None
     tags: list[StrictStr]
 
 

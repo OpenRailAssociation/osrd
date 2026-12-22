@@ -4851,15 +4851,27 @@ export type RoundTrips = {
   /** List of round trips, each represented by a tuple */
   round_trips?: number[][];
 };
+export type ScenarioColor =
+  | "GREY"
+  | "YELLOW"
+  | "ORANGE"
+  | "RED"
+  | "BLUE"
+  | "PURPLE"
+  | "GREEN"
+  | "BROWN";
 export type Scenario = {
-  creation_date: string;
+  color: ScenarioColor;
+  created_at: string;
+  created_by?: number | null;
   description: string;
   electrical_profile_set_id?: number;
+  folder_id?: number | null;
   id: number;
   infra_id: number;
   last_modification: string;
   name: string;
-  study_id: number;
+  study_id?: number | null;
   tags: Tags;
 };
 export type TimetableType = "CALENDAR" | "HOURLY";
