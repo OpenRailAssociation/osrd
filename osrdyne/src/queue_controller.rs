@@ -234,13 +234,7 @@ async fn update_queue(
             )
             .await?;
             match chan
-                .queue_delete(
-                    queue_name.clone().into(),
-                    QueueDeleteOptions {
-                        if_empty: true,
-                        ..Default::default()
-                    },
-                )
+                .queue_delete(queue_name.clone().into(), QueueDeleteOptions::default())
                 .await
                 .map_err(|err| err.kind().clone())
             {
