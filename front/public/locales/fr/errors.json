@@ -202,6 +202,9 @@
     "scenario": {
       "not_found": "Scénario non trouvé"
     },
+    "scenario_folder": {
+      "not_found": "Dossier '{{folder_id}}' non trouvé"
+    },
     "search": {
       "ArgMissing": "Argument de type {{expected}} manquant à la position {{arg_pos}}",
       "ArgTypeMismatch": "Argument de type {{expected}} attendu à la position {{arg_pos}}, mais {{actual}} reçu",

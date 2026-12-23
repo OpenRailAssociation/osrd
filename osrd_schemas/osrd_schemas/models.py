@@ -4204,6 +4204,26 @@ class EditoastScenarioNotFound(BaseModel):
     type: Literal["editoast:scenario:not_found"] = "editoast:scenario:not_found"
 
 
+class EditoastScenarioFolderNotFoundContext(BaseModel):
+    folder_id: StrictInt
+
+
+class EditoastScenarioFolderNotFound(BaseModel):
+    """
+    Folder '{folder_id}' could not be found
+    """
+
+    context: Annotated[
+        EditoastScenarioFolderNotFoundContext,
+        Field(title="EditoastScenarioFolderNotFoundContext"),
+    ]
+    message: StrictStr
+    status: Literal[404] = 404
+    type: Literal["editoast:scenario_folder:not_found"] = (
+        "editoast:scenario_folder:not_found"
+    )
+
+
 class EditoastStdcmDebugJsonParseContext(BaseModel):
     message: StrictStr
     path: StrictStr
@@ -6123,6 +6143,20 @@ class ScenarioEventMessage(
     RootModel[ScenarioEventMessageEvent | Literal["FatalError"]]
 ):
     root: ScenarioEventMessageEvent | Literal["FatalError"]
+
+
+class ScenarioFolder(BaseModel):
+    created_at: AwareDatetime
+    created_by: StrictInt | None = None
+    id: StrictInt
+    image_id: StrictInt | None = None
+    name: StrictStr
+    parent_id: StrictInt | None = None
+    tags: list[StrictStr]
+
+
+class ScenarioFolderResponse(ScenarioFolder):
+    path: StrictStr
 
 
 class ScenarioPatchForm(BaseModel):
