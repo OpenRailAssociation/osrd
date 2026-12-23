@@ -6181,6 +6181,90 @@ paths:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.unavailable'
                 - $ref: '#/components/schemas/editoast.database.unavailable'
+  /scenario_folders:
+    get:
+      tags:
+      - scenario_folders
+      summary: Return a list of folders
+      parameters:
+      - name: parent_id
+        in: query
+        description: The id of the parent folder, root folders are returned if not provided
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 1
+          minimum: 1
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 1000
+          maximum: 1000
+          minimum: 1
+      responses:
+        '200':
+          description: A paginated list of folders
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PaginationStats'
+                - type: object
+                  required:
+                  - results
+                  properties:
+                    results:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/ScenarioFolderResponse'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.middleware.unauthenticated'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.scenario_folder.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /scenario_folders/{folder_id}:
     get:
       tags:

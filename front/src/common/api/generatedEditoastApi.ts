@@ -988,6 +988,20 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ["round_trips"],
       }),
+      getScenarioFolders: build.query<
+        GetScenarioFoldersApiResponse,
+        GetScenarioFoldersApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/scenario_folders`,
+          params: {
+            parent_id: queryArg.parentId,
+            page: queryArg.page,
+            page_size: queryArg.pageSize,
+          },
+        }),
+        providesTags: ["scenario_folders"],
+      }),
       getScenarioFoldersByFolderId: build.query<
         GetScenarioFoldersByFolderIdApiResponse,
         GetScenarioFoldersByFolderIdApiArg
@@ -2585,6 +2599,16 @@ export type PostRoundTripsDeleteApiResponse = unknown;
 export type PostRoundTripsDeleteApiArg = {
   /** IDs of train schedules to remove from round trips or one-way. */
   body: number[];
+};
+export type GetScenarioFoldersApiResponse =
+  /** status 200 A paginated list of folders */ PaginationStats & {
+    results: ScenarioFolderResponse[];
+  };
+export type GetScenarioFoldersApiArg = {
+  /** The id of the parent folder, root folders are returned if not provided */
+  parentId?: number;
+  page?: number;
+  pageSize?: number;
 };
 export type GetScenarioFoldersByFolderIdApiResponse =
   /** status 200 The requested folder */ ScenarioFolderResponse;
