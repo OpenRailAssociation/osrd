@@ -24,7 +24,7 @@ export function useCreateTrainSchedule(setIsWorking: (isWorking: boolean) => voi
   const { t } = useTranslation('operational-studies', { keyPrefix: 'manageTrainSchedule' });
   const dateTimeLocale = useDateTimeLocale();
 
-  const { sandboxId, scenario } = useScenarioContext();
+  const { timetableId, scenario } = useScenarioContext();
   const { upsertTrainSchedules } = useTimetableContext();
 
   return async (trainState: ItineraryModalTrainState): Promise<boolean> => {
@@ -51,7 +51,7 @@ export function useCreateTrainSchedule(setIsWorking: (isWorking: boolean) => voi
       }
 
       const formattedNewTrainSchedule: TrainScheduleResponse = (
-        await createTrainSchedules(dispatch, sandboxId, [newTrainSchedulePayload])
+        await createTrainSchedules(dispatch, timetableId, [newTrainSchedulePayload])
       )[0];
       dispatch(
         updateSelectedTrain({

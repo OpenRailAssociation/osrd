@@ -221,8 +221,7 @@ export const isTrainScheduleSet = <T extends Timetable>(
   timetable: T
 ): timetable is T & TrainScheduleSetTimetable => timetable.is_train_schedule_set;
 
-export const isSandbox = (timetable: Timetable): boolean =>
-  isTrainScheduleSet(timetable) && !timetable.name;
+export const isSandbox = (timetable: Timetable): boolean => !isTrainScheduleSet(timetable);
 
 export const computeTrainScheduleSetName = (
   trainScheduleSetName: string,
@@ -230,8 +229,8 @@ export const computeTrainScheduleSetName = (
 ): string => (catalogName ? `${catalogName} | ${trainScheduleSetName}` : trainScheduleSetName);
 
 export const sortTrainScheduleSets = (
-  set1: TrainScheduleSetTimetable,
-  set2: TrainScheduleSetTimetable,
+  set1: Timetable,
+  set2: Timetable,
   catalogEntryNameById: Map<number, CatalogEntry>
 ): number => {
   const set1CatalogId = set1.catalog_entry_id;

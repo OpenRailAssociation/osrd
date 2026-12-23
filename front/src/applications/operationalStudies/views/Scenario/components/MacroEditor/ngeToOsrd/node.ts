@@ -45,7 +45,6 @@ export const handleNodeOperation = async ({
   netzgrafikDto,
   dispatch,
   infraId,
-  tssTimetableId,
   addUpsertedTrainSchedules,
   addDeletedTrainScheduleIds,
 }: {
@@ -55,7 +54,6 @@ export const handleNodeOperation = async ({
   netzgrafikDto: NetzgrafikDto;
   dispatch: AppDispatch;
   infraId: number;
-  tssTimetableId: number;
   addUpsertedTrainSchedules: (trainSchedules: TrainScheduleResponse[]) => void;
   addDeletedTrainScheduleIds: (trainScheduleIds: number[]) => void;
 }): Promise<void> => {
@@ -124,7 +122,6 @@ export const handleNodeOperation = async ({
               netzgrafikDto,
               dispatch,
               infraId,
-              tssTimetableId,
               addUpsertedTrainSchedules,
               addDeletedTrainScheduleIds,
               node,

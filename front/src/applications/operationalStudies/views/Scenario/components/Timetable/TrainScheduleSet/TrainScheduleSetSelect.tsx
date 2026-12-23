@@ -3,13 +3,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { Select } from '@osrd-project/ui-core';
 import { useTranslation } from 'react-i18next';
 
-import type { CatalogEntry } from 'common/api/osrdEditoastApi';
+import type { CatalogEntry, Timetable } from 'common/api/osrdEditoastApi';
 
-import type { TrainScheduleSetTimetable } from '../utils';
+import { isSandbox } from '../utils';
 
 type TrainScheduleSetSelectProps = {
   formId: string;
-  trainScheduleSets: TrainScheduleSetTimetable[];
+  trainScheduleSets: Timetable[];
   setTrainScheduleSetIdSelected: (id: number | undefined) => void;
   trainScheduleSetIdSelected: number | undefined;
   catalogEntries: CatalogEntry[];
@@ -28,7 +28,7 @@ const TrainScheduleSetSelect = ({
     keyPrefix: 'main.timetable.trainScheduleSets',
   });
 
-  const [catalogEntry, setCatalogEntry] = useState<TrainScheduleSetTimetable['catalog_entry_id']>();
+  const [catalogEntry, setCatalogEntry] = useState<Timetable['catalog_entry_id']>();
 
   const catalogSorted = useMemo(
     () => [...catalogEntries].sort((a, b) => (a.name && b.name ? a.name.localeCompare(b.name) : 0)),
@@ -42,8 +42,9 @@ const TrainScheduleSetSelect = ({
       catalogSelected ? tts.catalog_entry_id === catalogSelected.id : tts.catalog_entry_id === null
     );
 
+    // The timetable itself may have a name, but it is always displayed as the sandbox
     const normalized = filtered.map((schedule) =>
-      schedule.name ? schedule : { ...schedule, name: t('sandbox') }
+      isSandbox(schedule) ? { ...schedule, name: t('sandbox') } : schedule
     );
 
     const withName = normalized
@@ -92,7 +93,7 @@ const TrainScheduleSetSelect = ({
 
       {/* Train Schedule Set */}
       <div className="train-schedule-set-id">
-        <Select<TrainScheduleSetTimetable>
+        <Select<Timetable>
           id="train-schedule-set-id"
           label={t('package')}
           placeholder={t('choose')}
