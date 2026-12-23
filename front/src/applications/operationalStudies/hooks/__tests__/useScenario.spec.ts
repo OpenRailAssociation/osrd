@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 
 import useScenario from '../useScenario';
@@ -15,9 +15,6 @@ const mocks = vi.hoisted(() => ({
     payload: id,
   })),
   useGetScenario: vi.fn(),
-  useGetTimetableById: vi.fn(),
-  postTimetable: vi.fn(),
-  linkTrainScheduleSets: vi.fn(),
   getParamFromUrlOrStorage: vi.fn(),
   setParamsInUrlAndStorage: vi.fn(),
 }));
@@ -49,9 +46,6 @@ vi.mock('common/api/osrdEditoastApi', () => ({
   osrdEditoastApi: {
     endpoints: {
       getScenariosByScenarioId: { useQuery: mocks.useGetScenario },
-      getTimetableById: { useQuery: mocks.useGetTimetableById },
-      postTimetable: { useMutation: () => [mocks.postTimetable] },
-      putTimetableByIdInners: { useMutation: () => [mocks.linkTrainScheduleSets] },
     },
   },
 }));
@@ -71,13 +65,6 @@ describe('useScenario', () => {
       isError: false,
       error: undefined,
     });
-    mocks.useGetTimetableById.mockReturnValue({ currentData: undefined });
-    mocks.postTimetable.mockReturnValue({
-      unwrap: vi.fn().mockResolvedValue({ id: 1999 }),
-    });
-    mocks.linkTrainScheduleSets.mockReturnValue({
-      unwrap: vi.fn().mockResolvedValue({}),
-    });
   });
 
   afterEach(() => {
@@ -90,7 +77,6 @@ describe('useScenario', () => {
       isError: false,
       error: undefined,
     });
-    mocks.useGetTimetableById.mockReturnValue({ currentData: { id: 100, inners: [] } });
 
     const { result } = renderHook(() => useScenario());
 
@@ -98,73 +84,6 @@ describe('useScenario', () => {
     expect(mocks.dispatch).toHaveBeenCalledWith({
       type: 'operationalStudiesConf/updateInfraID',
       payload: mockScenario.infra_id,
-    });
-  });
-
-  it('should return existing sandboxId when a nameless train schedule set exists', () => {
-    const sandbox = { id: 155, is_train_schedule_set: true, name: null };
-    mocks.useGetScenario.mockReturnValue({
-      data: mockScenario,
-      isError: false,
-      error: undefined,
-    });
-    mocks.useGetTimetableById.mockReturnValue({
-      currentData: { id: 100, inners: [{ timetable: sandbox }] },
-    });
-
-    const { result } = renderHook(() => useScenario());
-
-    expect(result.current.sandboxId).toBe(155);
-    expect(mocks.postTimetable).not.toHaveBeenCalled();
-  });
-
-  it('should create a new sandbox and link it to the timetable when none exists', async () => {
-    const namedTss = { id: 110, is_train_schedule_set: true, name: 'Named set' };
-    mocks.useGetScenario.mockReturnValue({
-      data: mockScenario,
-      isError: false,
-      error: undefined,
-    });
-    mocks.useGetTimetableById.mockReturnValue({
-      currentData: { id: 100, inners: [{ timetable: namedTss }] },
-    });
-
-    const { result } = renderHook(() => useScenario());
-
-    await waitFor(() => expect(result.current.sandboxId).toBe(1999));
-    expect(mocks.postTimetable).toHaveBeenCalledWith({
-      timetableForm: {
-        is_train_schedule_set: true,
-        name: null,
-        description: '',
-        published: false,
-        type: 'CALENDAR',
-      },
-    });
-    expect(mocks.linkTrainScheduleSets).toHaveBeenCalledWith({
-      id: mockScenario.timetable_summaries[0].id,
-      body: { inner_timetable_ids: [1999] },
-    });
-  });
-
-  it('should create the sandbox with the timetable type of the scenario', async () => {
-    mocks.useGetScenario.mockReturnValue({
-      data: { ...mockScenario, timetable_summaries: [{ id: 100, type: 'HOURLY' }] },
-      isError: false,
-      error: undefined,
-    });
-    mocks.useGetTimetableById.mockReturnValue({
-      currentData: {
-        id: 100,
-        inners: [{ timetable: { id: 110, is_train_schedule_set: true, name: 'Named set' } }],
-      },
-    });
-
-    const { result } = renderHook(() => useScenario());
-
-    await waitFor(() => expect(result.current.sandboxId).toBe(1999));
-    expect(mocks.postTimetable).toHaveBeenCalledWith({
-      timetableForm: expect.objectContaining({ type: 'HOURLY', is_train_schedule_set: true }),
     });
   });
 
@@ -208,7 +127,6 @@ describe('useScenario', () => {
       isError: false,
       error: undefined,
     });
-    mocks.useGetTimetableById.mockReturnValue({ currentData: undefined });
 
     renderHook(() => useScenario());
 
