@@ -344,8 +344,6 @@ const ItineraryModal = ({
   const {
     customOpSuggestions,
     upsertCustomOp,
-    addCreatedCustomOp,
-    isCreatedCustomOp,
     isCreatedCustomOpLocation,
     setUnknownOpName,
     getCustomOpName,
@@ -476,11 +474,7 @@ const ItineraryModal = ({
         })
       );
     }
-    // an existing custom op that was not created from the subform comes from an imported train
-    console.log('todo');
-    // TODO: on peut juste faire upsert ici maintenant
-    if (!existingCustomOp || isCreatedCustomOp(existingCustomOp)) addCreatedCustomOp(customOp);
-    else upsertCustomOp(customOp);
+    upsertCustomOp(customOp);
     applyOperationalPointToStep(stepKey, customOp, opRef.secondary_code ?? null);
   };
 

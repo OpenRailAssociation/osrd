@@ -10,7 +10,7 @@ export type OpSecondaryCode = {
   name: string | null;
   isCandidate?: boolean;
   isBestSuggestion?: boolean;
-  source: 'pending' | 'infra' | 'macro';
+  source: 'pending' | 'infra' | 'macro' | 'unknown';
 };
 
 export type OperationalPointSuggestion = {
@@ -37,9 +37,7 @@ export const ListElementComponent = ({
   onSelect,
 }: ListElementComponentProps) => {
   const [isNameHovered, setIsNameHovered] = useState(false);
-  const isCustom = suggestion.secondaryCodeList.every(
-    (sc) => sc.source === 'pending' || sc.source === 'macro'
-  );
+  const isCustom = suggestion.secondaryCodeList.every((sc) => sc.source !== 'infra');
 
   return (
     <div
@@ -87,8 +85,7 @@ export const ListElementComponent = ({
             type="button"
             className={cx('op-suggestion-secondary-code', {
               'op-suggestion-secondary-code--best': secondaryCode.isBestSuggestion,
-              'op-suggestion-secondary-code--pending':
-                secondaryCode.source === 'pending' || secondaryCode.source === 'macro',
+              'op-suggestion-secondary-code--pending': secondaryCode.source !== 'infra',
               'op-suggestion-secondary-code--inactive': secondaryCode.isCandidate === false,
             })}
             disabled={secondaryCode.isCandidate === false}

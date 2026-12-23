@@ -9,7 +9,7 @@ import { useInfraID } from 'common/osrdContext';
 import type { PathStep, PathStepMetadata } from 'reducers/osrdconf/types';
 
 import {
-  buildCustomOpSuggestion,
+  buildUnknownOpSuggestion,
   buildOperationalPointSuggestionId,
   hasSameCountryAndMainCodes,
 } from '../views/Scenario/components/ManageTrainSchedule/helpers/buildOpSuggestion';
@@ -30,11 +30,6 @@ export const useCustomOps = ({ scenarioId, pathSteps, pathStepsMetadataByKey }: 
     osrdEditoastApi.endpoints.postScenariosByScenarioIdMatchMacroNodes.useLazyQuery();
 
   const [customOps, setCustomOps] = useState<OperationalPointSuggestion[]>([]);
-  // ids of the custom ops created from the path step subform, not persisted yet
-  const [createdCustomOpIds, setCreatedCustomOpIds] = useState<Set<string>>(new Set());
-  console.log('todo');
-  // TODO: pas besoin de ce state, on a l'info dans customOps. Comme on va rajouter source dans les opsuggestions,
-  // on pourra savoir ceux qui sont en pending (actuellement isPending) donc l'équivalent ici de cratedCustomOpId
 
   const upsertCustomOp = (customOp: OperationalPointSuggestion) => {
     setCustomOps((prev) => [...prev.filter((op) => op.id !== customOp.id), customOp]);
@@ -55,35 +50,21 @@ export const useCustomOps = ({ scenarioId, pathSteps, pathStepsMetadataByKey }: 
     setCustomOps((prev) =>
       prev.every((op) => usedIds.has(op.id)) ? prev : prev.filter((op) => usedIds.has(op.id))
     );
-    setCreatedCustomOpIds((prev) => {
-      const next = new Set([...prev].filter((id) => usedIds.has(id)));
-      return next.size === prev.size ? prev : next;
-    });
   }
 
-  const addCreatedCustomOp = (customOp: OperationalPointSuggestion) => {
-    upsertCustomOp(customOp);
-    setCreatedCustomOpIds((prev) => new Set(prev).add(customOp.id));
-  };
-  console.log('todo');
-  // TODO: plus besoin si on a retiré createdCustomOpIds
-
-  const isCreatedCustomOp = (op: Pick<OperationalPointSuggestion, 'id'>) =>
-    createdCustomOpIds.has(op.id);
-  console.log('todo');
-  // TODO: transformer pour chercher dans customOps plutôt que dans createdCustomOpIds ou ptet le virer complètement
-
+  // A step is a created custom op (editable) when its secondary code is pending in customOps,
+  // imported unknown ops are not pending
   const isCreatedCustomOpLocation = (location: PathStep['location']) => {
     if (location?.type !== 'operational_point_part_reference') return false;
     const opRef = location.operational_point;
     if (opRef.type !== 'domestic') return false;
-    return createdCustomOpIds.has(
-      buildOperationalPointSuggestionId(opRef.country_code, opRef.main_code)
-    );
+    const id = buildOperationalPointSuggestionId(opRef.country_code, opRef.main_code);
+    return !!customOps
+      .find((op) => op.id === id)
+      ?.secondaryCodeList.some(
+        (sc) => sc.code === (opRef.secondary_code ?? null) && sc.source === 'pending'
+      );
   };
-  console.log('todo');
-
-  // TODO: adapter cette fonction pour chercher dans customOps plutôt que dans createdCustomOpIds
 
   const getCustomOpName = (location: PathStep['location']) => {
     if (location?.type !== 'operational_point_part_reference') return undefined;
@@ -103,7 +84,7 @@ export const useCustomOps = ({ scenarioId, pathSteps, pathStepsMetadataByKey }: 
     const existingOp = customOps.find(
       (op) => op.countryCode === opRef.country_code && op.mainCode === opRef.main_code
     );
-    upsertCustomOp(existingOp ? { ...existingOp, name } : buildCustomOpSuggestion(name, opRef));
+    upsertCustomOp(existingOp ? { ...existingOp, name } : buildUnknownOpSuggestion(name, opRef));
   };
 
   const customOpSuggestions = useMemo(() => {
@@ -113,7 +94,7 @@ export const useCustomOps = ({ scenarioId, pathSteps, pathStepsMetadataByKey }: 
         if (!isInvalid || location?.type !== 'operational_point_part_reference') return null;
         const opRef = location.operational_point;
         if (opRef.type !== 'domestic') return null;
-        return buildCustomOpSuggestion('', opRef);
+        return buildUnknownOpSuggestion('', opRef);
       })
       .filter((op) => op !== null)
       .filter((op) => !customOps.some((customOp) => hasSameCountryAndMainCodes(customOp, op)));
@@ -188,8 +169,6 @@ export const useCustomOps = ({ scenarioId, pathSteps, pathStepsMetadataByKey }: 
   return {
     customOpSuggestions,
     upsertCustomOp,
-    addCreatedCustomOp,
-    isCreatedCustomOp,
     isCreatedCustomOpLocation,
     setUnknownOpName,
     getCustomOpName,

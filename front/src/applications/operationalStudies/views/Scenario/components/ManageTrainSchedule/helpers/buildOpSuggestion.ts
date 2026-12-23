@@ -56,6 +56,18 @@ export const buildCustomOpSuggestion = (
   };
 };
 
+/** Suggestion of an op from an imported path step that the infra doesn't recognize */
+export const buildUnknownOpSuggestion = (
+  name: string,
+  opRef: DomesticOperationalPointReference
+): OperationalPointSuggestion => {
+  const op = buildCustomOpSuggestion(name, opRef);
+  return {
+    ...op,
+    secondaryCodeList: op.secondaryCodeList.map((sc) => ({ ...sc, source: 'unknown' })),
+  };
+};
+
 export const buildOpSuggestion = (
   results: SearchResultItemOperationalPoint[]
 ): OperationalPointSuggestion[] => {
