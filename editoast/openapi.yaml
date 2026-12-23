@@ -6181,6 +6181,63 @@ paths:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.unavailable'
                 - $ref: '#/components/schemas/editoast.database.unavailable'
+  /scenario_folders/{folder_id}:
+    get:
+      tags:
+      - scenario_folders
+      summary: Return a specific folder
+      parameters:
+      - name: folder_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: The requested folder
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScenarioFolderResponse'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.middleware.unauthenticated'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.scenario_folder.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /scenarios:
     get:
       tags:
@@ -18995,6 +19052,48 @@ components:
         description: A fatal error occurred while processing the event stream. The WebSocket will be closed after this message.
         enum:
         - FatalError
+    ScenarioFolder:
+      type: object
+      required:
+      - id
+      - name
+      - created_at
+      - tags
+      properties:
+        created_at:
+          type: string
+          format: date-time
+        created_by:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        id:
+          type: integer
+          format: int64
+        image_id:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        name:
+          type: string
+        parent_id:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        tags:
+          $ref: '#/components/schemas/Tags'
+    ScenarioFolderResponse:
+      allOf:
+      - $ref: '#/components/schemas/ScenarioFolder'
+      - type: object
+        required:
+        - path
+        properties:
+          path:
+            type: string
     ScenarioPatchForm:
       type: object
       description: This structure is used by the patch endpoint to patch a scenario
@@ -22837,6 +22936,36 @@ components:
           type: string
           enum:
           - editoast:scenario:not_found
+    editoast.scenario_folder.not_found:
+      type: object
+      title: EditoastScenarioFolderNotFound
+      description: Folder '{folder_id}' could not be found
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastScenarioFolderNotFoundContext
+          required:
+          - folder_id
+          properties:
+            folder_id:
+              type: integer
+              format: int64
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 404
+        type:
+          type: string
+          enum:
+          - editoast:scenario_folder:not_found
     editoast.stdcm_debug.json_parse:
       type: object
       title: EditoastStdcmDebugJsonParse

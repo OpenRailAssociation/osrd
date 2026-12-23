@@ -16,6 +16,7 @@ export const addTagTypes = [
   "projects",
   "rolling_stock_livery",
   "round_trips",
+  "scenario_folders",
   "search",
   "search_journeys",
   "search_journey_environment",
@@ -986,6 +987,15 @@ const injectedRtkApi = api
           body: queryArg.body,
         }),
         invalidatesTags: ["round_trips"],
+      }),
+      getScenarioFoldersByFolderId: build.query<
+        GetScenarioFoldersByFolderIdApiResponse,
+        GetScenarioFoldersByFolderIdApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/scenario_folders/${queryArg.folderId}`,
+        }),
+        providesTags: ["scenario_folders"],
       }),
       getScenarios: build.query<GetScenariosApiResponse, GetScenariosApiArg>({
         query: (queryArg) => ({
@@ -2575,6 +2585,11 @@ export type PostRoundTripsDeleteApiResponse = unknown;
 export type PostRoundTripsDeleteApiArg = {
   /** IDs of train schedules to remove from round trips or one-way. */
   body: number[];
+};
+export type GetScenarioFoldersByFolderIdApiResponse =
+  /** status 200 The requested folder */ ScenarioFolderResponse;
+export type GetScenarioFoldersByFolderIdApiArg = {
+  folderId: number;
 };
 export type GetScenariosApiResponse =
   /** status 200 A paginated list of scenarios */ PaginationStats & {
@@ -4850,6 +4865,26 @@ export type RoundTrips = {
   one_ways?: number[];
   /** List of round trips, each represented by a tuple */
   round_trips?: number[][];
+};
+export type ScenarioFolder = {
+  created_at: string;
+  created_by?: number | null;
+  id: number;
+  image_id?: number | null;
+  name: string;
+  parent_id?: number | null;
+  tags: Tags;
+};
+export type ScenarioFolderResponse = ScenarioFolder & {
+  path: string;
+};
+export type EditoastScenarioFolderNotFound = {
+  context: {
+    folder_id: number;
+  };
+  message: string;
+  status: 404;
+  type: "editoast:scenario_folder:not_found";
 };
 export type ScenarioColor =
   | "GREY"
