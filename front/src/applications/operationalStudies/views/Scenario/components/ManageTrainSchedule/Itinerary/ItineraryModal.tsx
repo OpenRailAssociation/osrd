@@ -454,7 +454,17 @@ const ItineraryModal = ({
       previousLocation?.type === 'operational_point_part_reference'
         ? previousLocation.operational_point
         : undefined;
-    if (previousOpRef?.type === 'domestic' && isCreatedCustomOpLocation(previousLocation ?? null)) {
+    // a new secondary code only creates a variant of the op for the edited step, the other steps
+    // are synchronized only when the country or main code changes
+    const hasOpIdChanged =
+      previousOpRef?.type === 'domestic' &&
+      (previousOpRef.country_code !== opRef.country_code ||
+        previousOpRef.main_code !== opRef.main_code);
+    if (
+      previousOpRef?.type === 'domestic' &&
+      hasOpIdChanged &&
+      isCreatedCustomOpLocation(previousLocation ?? null)
+    ) {
       // the edited step shares a created custom op with other steps: keep them in sync
       const { country_code, main_code } = previousOpRef;
       const secondaryCode = previousOpRef.secondary_code ?? null;
