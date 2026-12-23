@@ -438,15 +438,16 @@ const ItineraryModal = ({
     const existingCustomOp = customOpSuggestions.find(
       (op) => op.id === buildOperationalPointSuggestionId(opRef.country_code, opRef.main_code)
     );
-    const customOp = buildCustomOpSuggestion(
-      existingCustomOp?.name || name,
-      opRef,
-      existingCustomOp
-    );
-    console.log('todo');
-    // Propal: ne pas faire buildCustomOpSuggestion si on a déjà un existingCustomOp,
-    // juste mettre à jour existingCustomOp en lui rajoutant le nouveau secondary à la liste actuelle (même si le secondary vaut null)
-    // Warning: on ne synchronise pas le nom pour le moment, c'est ok
+    // the name of an existing custom op is kept, it is not synchronized with the subform for now
+    const customOp: OperationalPointSuggestion = existingCustomOp
+      ? {
+          ...existingCustomOp,
+          secondaryCodeList: [
+            ...existingCustomOp.secondaryCodeList,
+            { code: opRef.secondary_code ?? null, name: null, source: 'pending' },
+          ],
+        }
+      : buildCustomOpSuggestion(name, opRef);
 
     const previousLocation = pathSteps.find((step) => step.key === stepKey)?.location;
     const previousOpRef =

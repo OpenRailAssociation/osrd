@@ -36,25 +36,14 @@ export const hasSameCountryAndMainCodes = (a: OpCodes, b: OpCodes) =>
 
 export const buildCustomOpSuggestion = (
   name: string,
-  opRef: DomesticOperationalPointReference,
-  existingOp?: OperationalPointSuggestion
-  // TODO: on pourra enlever ce param
-): OperationalPointSuggestion => {
-  console.log('todo');
-  const secondaryCode = opRef.secondary_code ?? null;
-  const secondaryCodeList = existingOp?.secondaryCodeList ?? [];
-
-  return {
-    id: buildOperationalPointSuggestionId(opRef.country_code, opRef.main_code),
-    name: name || opRef.main_code,
-    mainCode: opRef.main_code,
-    countryCode: opRef.country_code,
-    secondaryCodeList:
-      existingOp && secondaryCode === null
-        ? secondaryCodeList
-        : [...secondaryCodeList, { code: secondaryCode, name: null, source: 'pending' }],
-  };
-};
+  opRef: DomesticOperationalPointReference
+): OperationalPointSuggestion => ({
+  id: buildOperationalPointSuggestionId(opRef.country_code, opRef.main_code),
+  name: name || opRef.main_code,
+  mainCode: opRef.main_code,
+  countryCode: opRef.country_code,
+  secondaryCodeList: [{ code: opRef.secondary_code ?? null, name: null, source: 'pending' }],
+});
 
 /** Suggestion of an op from an imported path step that the infra doesn't recognize */
 export const buildUnknownOpSuggestion = (
