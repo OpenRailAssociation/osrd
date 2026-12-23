@@ -29,7 +29,6 @@ use crate::timetable_type::TimetableType;
 pub struct Timetable {
     pub id: i64,
     pub timetable_type: TimetableType,
-    pub train_schedule_set_id: Option<i64>,
     /// Whether this timetable is the one of a train schedule set
     pub is_train_schedule_set: bool,
     pub catalog_entry_id: Option<i64>,
