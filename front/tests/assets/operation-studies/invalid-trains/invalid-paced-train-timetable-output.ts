@@ -18,8 +18,6 @@ export const invalidPacedTrainTimetableOutput: TimesStopsTableRow[] = [
     shortSlipDistance: false,
     powerRestriction: '',
     margin: { requestedTheoretical: '0%', computedTheoretical: '', real: '', difference: '' },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '11:45:43',
   },
   {
@@ -37,8 +35,6 @@ export const invalidPacedTrainTimetableOutput: TimesStopsTableRow[] = [
     shortSlipDistance: false,
     powerRestriction: '',
     margin: { requestedTheoretical: '', computedTheoretical: '', real: '', difference: '' },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '',
   },
   {
@@ -56,8 +52,6 @@ export const invalidPacedTrainTimetableOutput: TimesStopsTableRow[] = [
     shortSlipDistance: false,
     powerRestriction: '',
     margin: { requestedTheoretical: '', computedTheoretical: '', real: '', difference: '' },
-    timeFromAboveWaypoint: '',
-    totalArrivalTime: '',
     referenceBaseArrival: '',
   },
 ];

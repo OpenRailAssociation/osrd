@@ -901,20 +901,6 @@ const TimesStopsTable = ({
             title: t('diffMargins'),
           },
         }),
-        columnHelper.accessor('timeFromPreviousOp', {
-          header: () => t('timeFromPreviousOp'),
-          meta: {
-            className: 'col-time-from-previous-op col-with-duration computed',
-            'data-testid': 'time-from-previous-op',
-          },
-        }),
-        columnHelper.accessor('totalTravelTime', {
-          header: () => t('totalTravelTime'),
-          meta: {
-            className: 'col-total-travel-time col-with-duration computed',
-            'data-testid': 'total-travel-time',
-          },
-        }),
         columnHelper.accessor('baseArrival', {
           header: () => t(isValid ? 'calculatedBaseArrival' : 'requestedBaseArrival'),
           cell: returnBaseArrivalCell,
