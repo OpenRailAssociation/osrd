@@ -190,15 +190,6 @@ const SearchJourneyOperationalPoint = ({
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [operationalPoint, setSearchTerm]);
 
-  useEffect(() => {
-    // If we start a new query with inputs (ch suggestions will be empty at load),
-    // fetch the ch list again for the corresponding CI
-    if (chSuggestions.length === 0 && operationalPoint && searchResults.length > 0) {
-      const suggestions = extractChCodes(searchResults, operationalPoint);
-      if (suggestions.length > 0) setChSuggestions(suggestions);
-    }
-  }, [searchResults, operationalPoint, chSuggestions]);
-
   const emptyChOption = chSuggestions.length > 0 ? EMPTY_CH_OPTION : undefined;
 
   return (
