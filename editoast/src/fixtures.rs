@@ -11,6 +11,7 @@ use models::prelude::*;
 use models::project::Project;
 use models::rolling_stock::RollingStock;
 use models::scenario::Scenario;
+use models::scenario_folder::ScenarioFolder;
 use models::scenario_timetable::ScenarioTimetable;
 use models::study::Study;
 use models::tags::Tags;
@@ -41,6 +42,21 @@ pub async fn create_study(conn: &mut DbConnection, name: &str, project_id: i64) 
         .create(conn)
         .await
         .expect("Failed to create study")
+}
+
+pub async fn create_scenario_folder(
+    conn: &mut DbConnection,
+    name: &str,
+    parent_id: Option<i64>,
+) -> ScenarioFolder {
+    ScenarioFolder::changeset()
+        .name(name.to_owned())
+        .created_at(Timestamp::now())
+        .tags(Tags::default())
+        .parent_id(parent_id)
+        .create(conn)
+        .await
+        .expect("Failed to create folder")
 }
 
 /// Returns a tuple of (timetable, included train_schedule_set)
