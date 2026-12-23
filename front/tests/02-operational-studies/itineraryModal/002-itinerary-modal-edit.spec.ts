@@ -1,9 +1,8 @@
 import type { Infra, Project, Scenario, Study, TrainSchedule } from 'common/api/osrdEditoastApi';
 
 import test from '../../page-object-fixture';
-import { waitForInfraStateToBeCached } from '../../utils';
-import { getInfra } from '../../utils/api-utils';
 import { readJsonFile } from '../../utils/file-utils';
+import { getInfra, waitForInfraStateToBeCached } from '../../utils/infra-utils';
 import createScenario from '../../utils/scenario';
 import sendTrains from '../../utils/send-trains';
 import { deleteScenario } from '../../utils/teardown-utils';

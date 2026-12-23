@@ -117,6 +117,7 @@ const ActionsBar = ({
         </button>
         <button
           className="infraslist-item-action check"
+          data-testid="infra-rename-confirm-button"
           type="button"
           aria-label={t('infraManagement.actions.check')}
           title={t('infraManagement.actions.check')}
@@ -148,6 +149,7 @@ const ActionsBar = ({
       {/* LOCK/UNLOCK */}
       <ProtectedButton
         className="infraslist-item-action unlock"
+        data-testid="infra-lock-button"
         title={lockButtonTitle}
         onClick={toggleLockedState}
         userPrivileges={userPrivileges}
@@ -159,6 +161,7 @@ const ActionsBar = ({
       {/* RENAME */}
       <ProtectedButton
         className="infraslist-item-action rename"
+        data-testid="infra-rename-button"
         title={t('infraManagement.actions.rename')}
         onClick={() => setIsFocused(infra.id)}
         userPrivileges={userPrivileges}
@@ -170,6 +173,7 @@ const ActionsBar = ({
       {/* DUPLICATE */}
       <ProtectedButton
         className="infraslist-item-action copy"
+        data-testid="infra-copy-button"
         title={t('infraManagement.actions.copy')}
         onClick={handleDuplicate}
         userPrivileges={userPrivileges}
@@ -181,6 +185,7 @@ const ActionsBar = ({
       {/* EXPORT */}
       <ProtectedButton
         className="infraslist-item-action export"
+        data-testid="infra-export-button"
         title={t('infraManagement.actions.export')}
         onClick={handleExport}
         userPrivileges={userPrivileges}

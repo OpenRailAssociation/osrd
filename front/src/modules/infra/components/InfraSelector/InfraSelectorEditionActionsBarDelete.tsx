@@ -49,6 +49,7 @@ const InfraSelectorEditionActionsBarDelete = ({
         <button
           type="button"
           className="infraslist-item-edition-delete-buttons yes"
+          data-testid="infra-delete-confirm-button"
           onClick={handleDeleteInfra}
         >
           {t('infraManagement.yes')}
