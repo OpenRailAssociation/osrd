@@ -1,45 +1,106 @@
-import { describe, it, expect } from 'vitest';
+import { renderHookWithStore } from 'store/__tests__';
+import { describe, it, expect, vi } from 'vitest';
 
+import type { ScheduleItem } from 'common/api/osrdEditoastApi';
 import type { Train } from 'reducers/osrdconf/types';
-import { addDurationToStartTime, Duration, type StartTime } from 'utils/duration';
+import { Duration } from 'utils/duration';
 
-import type { PropagationMode, TimesStopsRow } from '../../types';
-import { formatPropagationDeltaLabelByMode, propagateTime } from '../timePropagation';
+import useUpdateTimesStopsTable from '../../hooks/useUpdateTimesStopsTable';
+import type { ArrivalUpdate, DepartureUpdate, PropagationMode, TimesStopsRow } from '../../types';
+import { formatPropagationDeltaLabelByMode } from '../timePropagation';
 
-// time constants
+// The hook reads the scenario contexts: only the timetable type matters to compute an edit.
+vi.mock('applications/operationalStudies/hooks/useScenarioContext', () => ({
+  useScenarioContext: () => ({ timetableType: 'CALENDAR' }),
+}));
+vi.mock('applications/operationalStudies/hooks/useTimetableContext', () => ({
+  useTimetableContext: () => ({ upsertTrainSchedules: vi.fn() }),
+}));
 
-const _17H20 = new Date('2026-01-01T17:20:00.000Z');
-const _17H50 = new Date('2026-01-01T17:50:00.000Z');
-const _18H00 = new Date('2026-01-01T18:00:00.000Z');
-const _18H10 = new Date('2026-01-01T18:10:00.000Z');
-const _18H30 = new Date('2026-01-01T18:30:00.000Z');
-const _18H40 = new Date('2026-01-01T18:40:00.000Z');
-const _18H50 = new Date('2026-01-01T18:50:00.000Z');
-const _19H00 = new Date('2026-01-01T19:00:00.000Z');
-const _19H10 = new Date('2026-01-01T19:10:00.000Z');
-const _19H20 = new Date('2026-01-01T19:20:00.000Z');
-const _19H30 = new Date('2026-01-01T19:30:00.000Z');
-// midnight crossing constants — arise when an offset crosses midnight after propagation
-const _17H50_MIDNIGHT_CROSSING = new Date('2026-01-02T17:50:00.000Z');
-const _18H10_MIDNIGHT_CROSSING = new Date('2026-01-02T18:10:00.000Z');
-const _18H30_MIDNIGHT_CROSSING = new Date('2026-01-02T18:30:00.000Z');
-const _18H50_MIDNIGHT_CROSSING = new Date('2026-01-02T18:50:00.000Z');
+// Arrival and departure edits, with and without a stop, in every propagation mode.
 
-// Mocked train — only op11 (index 10) and op17 (index 16) have a scheduled arrival.
-const makeTrain = (): Train =>
+const at = (time: string, day = 1) => new Date(`2026-01-0${day}T${time}:00.000Z`);
+
+const makeTrain = (schedule: Train['schedule']): Train =>
   ({
-    start_time: _18H00.getTime(),
+    start_time: at('18:00').getTime(),
     // op1 at index 0 through op20 at index 19
     path: Array.from({ length: 20 }, (_, i) => ({ key: `op${i + 1}`, location: {} })),
-    schedule: [
-      { at: 'op11', arrival: 'PT30M' }, // arrives at 18:30
-      { at: 'op17', arrival: 'PT50M' }, // arrives at 18:50
-    ],
+    schedule,
   }) as unknown as Train;
 
-/** Converts a start time and a duration offset (e.g. 'PT30M') into an absolute arrival Date. */
-const toComputedArrival = (startTime: Date | Duration, offsetIso: string): StartTime =>
-  addDurationToStartTime(startTime, Duration.parse(offsetIso));
+// Mocked trains - OP11: arrival 18:30, with or without a 15 min stop; OP17: arrival 18:50.
+const trainWithoutStop = makeTrain([
+  { at: 'op11', arrival: 'PT30M' },
+  { at: 'op17', arrival: 'PT50M' },
+]);
+const trainWithStop = makeTrain([
+  { at: 'op11', arrival: 'PT30M', stop_for: 'PT15M' },
+  { at: 'op17', arrival: 'PT50M' },
+]);
+
+const originRow = {
+  pathStepKey: 'op1',
+  opOnPathIndex: 0,
+  requestedArrival: at('18:00'),
+  stopDuration: null,
+  requestedDeparture: null,
+} as unknown as TimesStopsRow;
+
+const rowWithoutStop = {
+  pathStepKey: 'op11',
+  opOnPathIndex: 10,
+  requestedArrival: at('18:30'),
+  stopDuration: null,
+  requestedDeparture: null,
+} as unknown as TimesStopsRow;
+
+const rowWithStop = {
+  pathStepKey: 'op11',
+  opOnPathIndex: 10,
+  requestedArrival: at('18:30'),
+  stopDuration: Duration.parse('PT15M'),
+  requestedDeparture: at('18:45'),
+} as unknown as TimesStopsRow;
+
+/** The train fields computed by useUpdateTimesStopsTable for an edit, before they are saved. */
+const computeTrainPatch = (train: Train, update: ArrivalUpdate | DepartureUpdate) => {
+  const { result } = renderHookWithStore(() => useUpdateTimesStopsTable(train, [update.row], []));
+  return result.current.computeTrainUpdate(update).patch!;
+};
+
+type Case = {
+  mode: PropagationMode;
+  label: string; // delta displayed in the menu
+  startTime: Date;
+  op11: Partial<ScheduleItem>;
+  op17: string;
+};
+
+const runCases = (
+  train: Train,
+  row: TimesStopsRow,
+  field: 'requestedArrival' | 'requestedDeparture',
+  typed: Date,
+  cases: Case[]
+) => {
+  const isOriginArrival = field === 'requestedArrival' && row.opOnPathIndex === 0;
+  it.each(cases)('$mode', ({ mode, label, startTime, op11, op17 }) => {
+    expect(formatPropagationDeltaLabelByMode(row[field], typed, mode, isOriginArrival)).toBe(label);
+
+    const patch = computeTrainPatch(train, {
+      field,
+      row,
+      value: typed,
+      propagationMode: mode,
+    });
+    const scheduleByAt = Object.fromEntries(patch.schedule!.map((item) => [item.at, item]));
+
+    expect(patch.start_time).toBe(startTime.getTime());
+    expect(scheduleByAt['op11']).toMatchObject(op11);
+    expect(scheduleByAt['op17']?.arrival).toBe(op17);
+  });
+};
 
 // HH:mm:ss diff = 29s, but raw ms diff = 29 700ms → would round up to 30s without the fix
 it('formatPropagationDeltaLabelByMode: ignores sub-second precision', () => {
@@ -48,352 +109,472 @@ it('formatPropagationDeltaLabelByMode: ignores sub-second precision', () => {
   expect(formatPropagationDeltaLabelByMode(oldValue, newValue, 'atThisWaypoint')).toBe('+00:00:29');
 });
 
-const train = makeTrain();
-const row = {
-  pathStepKey: 'op11',
-  opOnPathIndex: 10,
-  requestedArrival: _18H30,
-} as unknown as TimesStopsRow;
-
-// Scenario 1 — +10 min at OP11 (18:30 → 18:40)
-describe('Scenario 1 — +10 min at OP11', () => {
-  // Delta label (shown in the propagation modal)
-  describe('formatPropagationDeltaLabelByMode', () => {
-    it.each<PropagationMode>([
-      'atThisWaypoint',
-      'toDestination',
-      'fromDeparture',
-      'shiftAllWaypoints',
-    ])('%s — should display +00:10:00', (mode) => {
-      expect(formatPropagationDeltaLabelByMode(_18H30, _18H40, mode)).toBe('+00:10:00');
-    });
+describe('Arrival edit at OP11 (18:30, no stop)', () => {
+  describe('+10 min (18:30 → 18:40)', () => {
+    runCases(trainWithoutStop, rowWithoutStop, 'requestedArrival', at('18:40'), [
+      {
+        mode: 'atThisWaypoint',
+        label: '+00:10:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT40M' },
+        op17: 'PT50M',
+      },
+      {
+        mode: 'toDestination',
+        label: '+00:10:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT40M' },
+        op17: 'PT1H',
+      },
+      {
+        mode: 'fromDeparture',
+        label: '+00:10:00',
+        startTime: at('18:10'),
+        op11: { arrival: 'PT30M' },
+        op17: 'PT40M', // 18:10 + 40min = 18:50, same as before the edit
+      },
+      {
+        mode: 'shiftAllWaypoints',
+        label: '+00:10:00',
+        startTime: at('18:10'),
+        op11: { arrival: 'PT30M' },
+        op17: 'PT50M',
+      },
+    ]);
   });
 
-  describe('propagateTime', () => {
-    it('atThisWaypoint — should return undefined (non-origin: cell update handled outside propagateTime)', () => {
-      expect(
-        propagateTime(
-          { field: 'requestedArrival', row, value: _18H40, propagationMode: 'atThisWaypoint' },
-          train,
-          'CALENDAR'
-        )
-      ).toBeUndefined();
-    });
-
-    it('toDestination — should leave start_time unchanged, OP11 → 18:40, OP17 → 19:00', () => {
-      const result = propagateTime(
-        { field: 'requestedArrival', row, value: _18H40, propagationMode: 'toDestination' },
-        train,
-        'CALENDAR'
-      );
-      expect(result).toBeDefined();
-      const { updatedStartTime, updatedSchedule } = result!;
-      const scheduleByAt = Object.fromEntries(updatedSchedule.map((item) => [item.at, item]));
-
-      expect(updatedStartTime).toEqual(_18H00); // start_time unchanged
-      expect(scheduleByAt['op11']?.arrival).toBe('PT40M'); // 30min + 10min
-      expect(scheduleByAt['op17']?.arrival).toBe('PT1H'); // 50min + 10min = PT1H
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op11'].arrival!)).toEqual(_18H40);
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op17'].arrival!)).toEqual(_19H00);
-    });
-
-    it('fromDeparture — should shift start_time → 18:10, OP11 → 18:40, OP17 stays at 18:50', () => {
-      const result = propagateTime(
-        { field: 'requestedArrival', row, value: _18H40, propagationMode: 'fromDeparture' },
-        train,
-        'CALENDAR'
-      );
-      expect(result).toBeDefined();
-      const { updatedStartTime, updatedSchedule } = result!;
-      const scheduleByAt = Object.fromEntries(updatedSchedule.map((item) => [item.at, item]));
-
-      expect(updatedStartTime).toEqual(_18H10);
-      expect(scheduleByAt['op11']?.arrival).toBe('PT30M'); // offset unchanged — only steps after OP11 are shifted
-      expect(scheduleByAt['op17']?.arrival).toBe('PT40M'); // 50min - 10min
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op11'].arrival!)).toEqual(_18H40);
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op17'].arrival!)).toEqual(_18H50); // same as before the edit
-    });
-
-    it('shiftAllWaypoints — should shift start_time → 18:10, all offsets unchanged, entire train +10min', () => {
-      const result = propagateTime(
-        { field: 'requestedArrival', row, value: _18H40, propagationMode: 'shiftAllWaypoints' },
-        train,
-        'CALENDAR'
-      );
-      expect(result).toBeDefined();
-      const { updatedStartTime, updatedSchedule } = result!;
-      const scheduleByAt = Object.fromEntries(updatedSchedule.map((item) => [item.at, item]));
-
-      expect(updatedStartTime).toEqual(_18H10);
-      expect(scheduleByAt['op11']?.arrival).toBe('PT30M'); // offset unchanged
-      expect(scheduleByAt['op17']?.arrival).toBe('PT50M'); // offset unchanged
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op11'].arrival!)).toEqual(_18H40); // 18:30 -> 18:40
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op17'].arrival!)).toEqual(_19H00); // 18:50 -> 19:00
-    });
-  });
-});
-
-// Scenario 2 — +30 min at OP11 (18:30 → 19:00)
-describe('Scenario 2 — +30 min at OP11', () => {
-  // Delta label (shown in the propagation modal)
-  describe('formatPropagationDeltaLabelByMode', () => {
-    it.each<PropagationMode>([
-      'atThisWaypoint',
-      'toDestination',
-      'fromDeparture',
-      'shiftAllWaypoints',
-    ])('%s — should display +00:30:00', (mode) => {
-      expect(formatPropagationDeltaLabelByMode(_18H30, _19H00, mode)).toBe('+00:30:00');
-    });
+  describe('+30 min (18:30 → 19:00)', () => {
+    runCases(trainWithoutStop, rowWithoutStop, 'requestedArrival', at('19:00'), [
+      {
+        mode: 'atThisWaypoint',
+        label: '+00:30:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT1H' },
+        op17: 'PT24H50M', // 19:00 > 18:50 → midnight crossing
+      },
+      {
+        mode: 'toDestination',
+        label: '+00:30:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT1H' },
+        op17: 'PT1H20M',
+      },
+      {
+        mode: 'fromDeparture',
+        label: '+00:30:00',
+        startTime: at('18:30'),
+        op11: { arrival: 'PT30M' },
+        op17: 'PT24H20M', // 50min - 30min = 20min < 30min (OP11 offset) → midnight crossing
+      },
+      {
+        mode: 'shiftAllWaypoints',
+        label: '+00:30:00',
+        startTime: at('18:30'),
+        op11: { arrival: 'PT30M' },
+        op17: 'PT50M',
+      },
+    ]);
   });
 
-  describe('propagateTime', () => {
-    it('atThisWaypoint — should return undefined (non-origin: cell update handled outside propagateTime)', () => {
-      expect(
-        propagateTime(
-          { field: 'requestedArrival', row, value: _19H00, propagationMode: 'atThisWaypoint' },
-          train,
-          'CALENDAR'
-        )
-      ).toBeUndefined();
-    });
-
-    it('toDestination — should leave start_time unchanged, OP11 → 19:00, OP17 → 19:20', () => {
-      const result = propagateTime(
-        { field: 'requestedArrival', row, value: _19H00, propagationMode: 'toDestination' },
-        train,
-        'CALENDAR'
-      );
-      expect(result).toBeDefined();
-      const { updatedStartTime, updatedSchedule } = result!;
-      const scheduleByAt = Object.fromEntries(updatedSchedule.map((item) => [item.at, item]));
-
-      expect(updatedStartTime).toEqual(_18H00); // start_time unchanged
-      expect(scheduleByAt['op11']?.arrival).toBe('PT1H'); // 30min + 30min = PT1H
-      expect(scheduleByAt['op17']?.arrival).toBe('PT1H20M'); // 50min + 30min = PT1H20M
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op11'].arrival!)).toEqual(_19H00);
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op17'].arrival!)).toEqual(_19H20);
-    });
-
-    it('fromDeparture — should shift start_time → 18:30, OP11 → 19:00, OP17 midnight crossing → next day 18:50', () => {
-      const result = propagateTime(
-        { field: 'requestedArrival', row, value: _19H00, propagationMode: 'fromDeparture' },
-        train,
-        'CALENDAR'
-      );
-      expect(result).toBeDefined();
-      const { updatedStartTime, updatedSchedule } = result!;
-      const scheduleByAt = Object.fromEntries(updatedSchedule.map((item) => [item.at, item]));
-
-      expect(updatedStartTime).toEqual(_18H30);
-      expect(scheduleByAt['op11']?.arrival).toBe('PT30M'); // offset unchanged — only steps after OP11 are shifted
-      expect(scheduleByAt['op17']?.arrival).toBe('PT24H20M'); // 50min - 30min = 20min < 30min (OP11 offset) → midnight crossing
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op11'].arrival!)).toEqual(_19H00);
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op17'].arrival!)).toEqual(
-        _18H50_MIDNIGHT_CROSSING
-      );
-    });
-
-    it('shiftAllWaypoints — should shift start_time → 18:30, all offsets unchanged, entire train +30min', () => {
-      const result = propagateTime(
-        { field: 'requestedArrival', row, value: _19H00, propagationMode: 'shiftAllWaypoints' },
-        train,
-        'CALENDAR'
-      );
-      expect(result).toBeDefined();
-      const { updatedStartTime, updatedSchedule } = result!;
-      const scheduleByAt = Object.fromEntries(updatedSchedule.map((item) => [item.at, item]));
-
-      expect(updatedStartTime).toEqual(_18H30);
-      expect(scheduleByAt['op11']?.arrival).toBe('PT30M'); // offset unchanged
-      expect(scheduleByAt['op17']?.arrival).toBe('PT50M'); // offset unchanged
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op11'].arrival!)).toEqual(_19H00);
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op17'].arrival!)).toEqual(_19H20);
-    });
+  // 17:50 < 18:30 → typed value is on the next day
+  describe('+23h20min (18:30 → next day 17:50)', () => {
+    runCases(trainWithoutStop, rowWithoutStop, 'requestedArrival', at('17:50', 2), [
+      {
+        mode: 'atThisWaypoint',
+        label: '+23:20:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT23H50M' },
+        op17: 'PT24H50M',
+      },
+      {
+        mode: 'toDestination',
+        label: '+23:20:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT23H50M' },
+        op17: 'PT24H10M',
+      },
+      {
+        mode: 'fromDeparture',
+        label: '-00:40:00',
+        startTime: at('17:20'),
+        op11: { arrival: 'PT30M' },
+        op17: 'PT1H30M', // 17:20 + 1h30 = 18:50, same as before the edit
+      },
+      {
+        mode: 'shiftAllWaypoints',
+        label: '-00:40:00',
+        startTime: at('17:20'),
+        op11: { arrival: 'PT30M' },
+        op17: 'PT50M',
+      },
+    ]);
   });
 });
 
-// Scenario 3 — -40 min at OP11 (typed 17:50, was 18:30)
-describe('Scenario 3 — -40 min at OP11', () => {
-  // Delta label (shown in the propagation modal)
-  // atThisWaypoint/toDestination → +23:20:00
-  // fromDeparture/shiftAllWaypoints → -00:40:00
-  describe('formatPropagationDeltaLabelByMode', () => {
-    it.each<PropagationMode>(['atThisWaypoint', 'toDestination'])(
-      '%s — should display +23:20:00',
-      (mode) => {
-        expect(formatPropagationDeltaLabelByMode(_18H30, _17H50_MIDNIGHT_CROSSING, mode)).toBe(
-          '+23:20:00'
-        );
-      }
-    );
-    it.each<PropagationMode>(['fromDeparture', 'shiftAllWaypoints'])(
-      '%s — should display -00:40:00',
-      (mode) => {
-        expect(formatPropagationDeltaLabelByMode(_18H30, _17H50_MIDNIGHT_CROSSING, mode)).toBe(
-          '-00:40:00'
-        );
-      }
-    );
-  });
-
-  describe('propagateTime', () => {
-    it('atThisWaypoint — should return undefined (non-origin: cell update handled outside propagateTime)', () => {
-      expect(
-        propagateTime(
-          {
-            field: 'requestedArrival',
-            row,
-            value: _17H50_MIDNIGHT_CROSSING,
-            propagationMode: 'atThisWaypoint',
-          },
-          train,
-          'CALENDAR'
-        )
-      ).toBeUndefined();
-    });
-
-    it('toDestination — should leave start_time unchanged, OP11 → next day 17:50, OP17 → next day 18:10', () => {
-      const result = propagateTime(
-        {
-          field: 'requestedArrival',
-          row,
-          value: _17H50_MIDNIGHT_CROSSING,
-          propagationMode: 'toDestination',
-        },
-        train,
-        'CALENDAR'
-      );
-      expect(result).toBeDefined();
-      const { updatedStartTime, updatedSchedule } = result!;
-      const scheduleByAt = Object.fromEntries(updatedSchedule.map((item) => [item.at, item]));
-
-      expect(updatedStartTime).toEqual(_18H00); // start_time unchanged
-      expect(scheduleByAt['op11']?.arrival).toBe('PT23H50M'); // 30min + 23h20m
-      expect(scheduleByAt['op17']?.arrival).toBe('PT24H10M'); // 50min + 23h20m = 24h10m
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op11'].arrival!)).toEqual(
-        _17H50_MIDNIGHT_CROSSING
-      );
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op17'].arrival!)).toEqual(
-        _18H10_MIDNIGHT_CROSSING
-      );
-    });
-
-    it('fromDeparture — should shift start_time → 17:20, OP11 → 17:50, OP17 stays at 18:50', () => {
-      const result = propagateTime(
-        {
-          field: 'requestedArrival',
-          row,
-          value: _17H50_MIDNIGHT_CROSSING,
-          propagationMode: 'fromDeparture',
-        },
-        train,
-        'CALENDAR'
-      );
-      expect(result).toBeDefined();
-      const { updatedStartTime, updatedSchedule } = result!;
-      const scheduleByAt = Object.fromEntries(updatedSchedule.map((item) => [item.at, item]));
-
-      expect(updatedStartTime).toEqual(_17H20);
-      expect(scheduleByAt['op11']?.arrival).toBe('PT30M'); // offset unchanged — only steps after OP11 are shifted
-      expect(scheduleByAt['op17']?.arrival).toBe('PT1H30M'); // 50min - (-40min) = 90min, no midnight crossing
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op11'].arrival!)).toEqual(_17H50);
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op17'].arrival!)).toEqual(_18H50); // same as before the edit
-    });
-
-    it('shiftAllWaypoints — should shift start_time → 17:20, all offsets unchanged, entire train -40min', () => {
-      const result = propagateTime(
-        {
-          field: 'requestedArrival',
-          row,
-          value: _17H50_MIDNIGHT_CROSSING,
-          propagationMode: 'shiftAllWaypoints',
-        },
-        train,
-        'CALENDAR'
-      );
-      expect(result).toBeDefined();
-      const { updatedStartTime, updatedSchedule } = result!;
-      const scheduleByAt = Object.fromEntries(updatedSchedule.map((item) => [item.at, item]));
-
-      expect(updatedStartTime).toEqual(_17H20);
-      expect(scheduleByAt['op11']?.arrival).toBe('PT30M'); // offset unchanged
-      expect(scheduleByAt['op17']?.arrival).toBe('PT50M'); // offset unchanged
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op11'].arrival!)).toEqual(_17H50); // 18:30 -> 17:50
-      expect(toComputedArrival(updatedStartTime, scheduleByAt['op17'].arrival!)).toEqual(_18H10); // 18:50 -> 18:10
-    });
+// At the origin, the label compares HH:mm:ss whatever the mode, as start_time absorbs the shift.
+describe('Arrival edit at the origin (OP1, 18:00)', () => {
+  describe('+40 min (18:00 → 18:40)', () => {
+    runCases(trainWithoutStop, originRow, 'requestedArrival', at('18:40'), [
+      // atThisWaypoint and fromDeparture shift start_time only, absolute times after are preserved:
+      // 30min - 40min = -10min → midnight crossing, then OP17 cascades after it.
+      {
+        mode: 'atThisWaypoint',
+        label: '+00:40:00',
+        startTime: at('18:40'),
+        op11: { arrival: 'PT23H50M' },
+        op17: 'PT24H10M',
+      },
+      {
+        mode: 'fromDeparture',
+        label: '+00:40:00',
+        startTime: at('18:40'),
+        op11: { arrival: 'PT23H50M' },
+        op17: 'PT24H10M',
+      },
+      // toDestination and shiftAllWaypoints shift the entire train.
+      {
+        mode: 'toDestination',
+        label: '+00:40:00',
+        startTime: at('18:40'),
+        op11: { arrival: 'PT30M' },
+        op17: 'PT50M',
+      },
+      {
+        mode: 'shiftAllWaypoints',
+        label: '+00:40:00',
+        startTime: at('18:40'),
+        op11: { arrival: 'PT30M' },
+        op17: 'PT50M',
+      },
+    ]);
   });
 });
 
-// Scenario 4 — +40 min at origin (OP1)
-// At origin, each mode behaves differently from the non-origin case.
-// +40min causes OP11's offset to go negative (30min - 40min) → midnight crossing for atThisWaypoint.
-describe('Scenario 4 — +40 min at origin (OP1)', () => {
-  const originRow = {
-    pathStepKey: 'op1',
-    opOnPathIndex: 0,
-    requestedArrival: _18H00,
-  } as unknown as TimesStopsRow;
-
-  // At origin, all modes use HH:mm delta regardless of mode (isOriginArrival = true).
-  describe('formatPropagationDeltaLabelByMode', () => {
-    it.each<PropagationMode>([
-      'atThisWaypoint',
-      'toDestination',
-      'fromDeparture',
-      'shiftAllWaypoints',
-    ])('%s — should display +00:40:00', (mode) => {
-      expect(formatPropagationDeltaLabelByMode(_18H00, _18H40, mode, true)).toBe('+00:40:00');
-    });
+describe('Arrival edit at OP11 (18:30, 15 min stop)', () => {
+  describe('+2 min (18:30 → 18:32)', () => {
+    runCases(trainWithStop, rowWithStop, 'requestedArrival', at('18:32'), [
+      {
+        mode: 'atThisTime',
+        label: '+00:02:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT32M', stop_for: 'PT13M' },
+        op17: 'PT50M',
+      },
+      {
+        mode: 'atThisWaypoint',
+        label: '+00:02:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT32M', stop_for: 'PT15M' },
+        op17: 'PT50M',
+      },
+      {
+        mode: 'toDestination',
+        label: '+00:02:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT32M', stop_for: 'PT15M' },
+        op17: 'PT52M',
+      },
+      {
+        mode: 'fromDeparture',
+        label: '+00:02:00',
+        startTime: at('18:02'),
+        op11: { arrival: 'PT30M', stop_for: 'PT13M' },
+        op17: 'PT48M',
+      },
+      {
+        mode: 'shiftAllWaypoints',
+        label: '+00:02:00',
+        startTime: at('18:02'),
+        op11: { arrival: 'PT30M', stop_for: 'PT15M' },
+        op17: 'PT50M',
+      },
+    ]);
   });
 
-  describe('propagateTime', () => {
-    // At origin, atThisWaypoint and fromDeparture both shift start_time only.
-    // OP11: 30min - 40min = -10min → midnight crossing → PT23H50M.
-    // OP17: 50min - 40min = 10min → midnight crossing → PT24H10M.
-    it.each<PropagationMode>(['atThisWaypoint', 'fromDeparture'])(
-      '%s — should shift start_time → 18:40, OP11 and OP17 midnight crossing, absolute times preserved',
-      (mode) => {
-        const result = propagateTime(
-          { field: 'requestedArrival', row: originRow, value: _18H40, propagationMode: mode },
-          train,
-          'CALENDAR'
-        );
-        expect(result).toBeDefined();
-        const { updatedStartTime, updatedSchedule } = result!;
-        const scheduleByAt = Object.fromEntries(updatedSchedule.map((item) => [item.at, item]));
+  // 18:47 > 18:45 departure → the stop crosses midnight (15min - 17min → 23h58min)
+  describe('+17 min (18:30 → 18:47)', () => {
+    runCases(trainWithStop, rowWithStop, 'requestedArrival', at('18:47'), [
+      {
+        mode: 'atThisTime',
+        label: '+00:17:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT47M', stop_for: 'PT23H58M' },
+        op17: 'PT24H50M',
+      },
+      {
+        mode: 'atThisWaypoint',
+        label: '+00:17:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT47M', stop_for: 'PT15M' },
+        op17: 'PT24H50M',
+      },
+      {
+        mode: 'toDestination',
+        label: '+00:17:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT47M', stop_for: 'PT15M' },
+        op17: 'PT1H7M',
+      },
+      {
+        mode: 'fromDeparture',
+        label: '+00:17:00',
+        startTime: at('18:17'),
+        op11: { arrival: 'PT30M', stop_for: 'PT23H58M' },
+        op17: 'PT24H33M',
+      },
+      {
+        mode: 'shiftAllWaypoints',
+        label: '+00:17:00',
+        startTime: at('18:17'),
+        op11: { arrival: 'PT30M', stop_for: 'PT15M' },
+        op17: 'PT50M',
+      },
+    ]);
+  });
 
-        expect(updatedStartTime).toEqual(_18H40);
-        expect(scheduleByAt['op11']?.arrival).toBe('PT23H50M'); // 30min - 40min = -10min → midnight crossing
-        expect(scheduleByAt['op17']?.arrival).toBe('PT24H10M'); // 10min < PT23H50M (cascade) → midnight crossing
-        expect(toComputedArrival(updatedStartTime, scheduleByAt['op11'].arrival!)).toEqual(
-          _18H30_MIDNIGHT_CROSSING
-        );
-        expect(toComputedArrival(updatedStartTime, scheduleByAt['op17'].arrival!)).toEqual(
-          _18H50_MIDNIGHT_CROSSING
-        );
-      }
-    );
+  describe('+30 min (18:30 → 19:00)', () => {
+    runCases(trainWithStop, rowWithStop, 'requestedArrival', at('19:00'), [
+      {
+        mode: 'atThisTime',
+        label: '+00:30:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT1H', stop_for: 'PT23H45M' },
+        op17: 'PT24H50M',
+      },
+      {
+        mode: 'atThisWaypoint',
+        label: '+00:30:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT1H', stop_for: 'PT15M' },
+        op17: 'PT24H50M',
+      },
+      {
+        mode: 'toDestination',
+        label: '+00:30:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT1H', stop_for: 'PT15M' },
+        op17: 'PT1H20M',
+      },
+      {
+        mode: 'fromDeparture',
+        label: '+00:30:00',
+        startTime: at('18:30'),
+        op11: { arrival: 'PT30M', stop_for: 'PT23H45M' },
+        op17: 'PT24H20M',
+      },
+      {
+        mode: 'shiftAllWaypoints',
+        label: '+00:30:00',
+        startTime: at('18:30'),
+        op11: { arrival: 'PT30M', stop_for: 'PT15M' },
+        op17: 'PT50M',
+      },
+    ]);
+  });
 
-    // At origin, toDestination and shiftAllWaypoints both call propagateShiftAll — same result.
-    it.each<PropagationMode>(['toDestination', 'shiftAllWaypoints'])(
-      '%s — should shift start_time → 18:40, all offsets unchanged, entire train +40min',
-      (mode) => {
-        const result = propagateTime(
-          { field: 'requestedArrival', row: originRow, value: _18H40, propagationMode: mode },
-          train,
-          'CALENDAR'
-        );
-        expect(result).toBeDefined();
-        const { updatedStartTime, updatedSchedule } = result!;
-        const scheduleByAt = Object.fromEntries(updatedSchedule.map((item) => [item.at, item]));
+  // 17:50 < 18:30 → typed value is on the next day
+  describe('+23h20min (18:30 → next day 17:50)', () => {
+    runCases(trainWithStop, rowWithStop, 'requestedArrival', at('17:50', 2), [
+      {
+        mode: 'atThisTime',
+        label: '+23:20:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT23H50M', stop_for: 'PT55M' },
+        op17: 'PT24H50M',
+      },
+      {
+        mode: 'atThisWaypoint',
+        label: '+23:20:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT23H50M', stop_for: 'PT15M' },
+        op17: 'PT24H50M',
+      },
+      {
+        mode: 'toDestination',
+        label: '+23:20:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT23H50M', stop_for: 'PT15M' },
+        op17: 'PT24H10M',
+      },
+      {
+        mode: 'fromDeparture',
+        label: '-00:40:00',
+        startTime: at('17:20'),
+        op11: { arrival: 'PT30M', stop_for: 'PT55M' },
+        op17: 'PT1H30M',
+      },
+      {
+        mode: 'shiftAllWaypoints',
+        label: '-00:40:00',
+        startTime: at('17:20'),
+        op11: { arrival: 'PT30M', stop_for: 'PT15M' },
+        op17: 'PT50M',
+      },
+    ]);
+  });
+});
 
-        expect(updatedStartTime).toEqual(_18H40);
-        expect(scheduleByAt['op11']?.arrival).toBe('PT30M'); // offset unchanged
-        expect(scheduleByAt['op17']?.arrival).toBe('PT50M'); // offset unchanged
-        expect(toComputedArrival(updatedStartTime, scheduleByAt['op11'].arrival!)).toEqual(_19H10);
-        expect(toComputedArrival(updatedStartTime, scheduleByAt['op17'].arrival!)).toEqual(_19H30);
-      }
-    );
+describe('Departure edit at OP11 (18:45, 15 min stop)', () => {
+  describe('-2 min (18:45 → 18:43)', () => {
+    runCases(trainWithStop, rowWithStop, 'requestedDeparture', at('18:43'), [
+      {
+        mode: 'atThisTime',
+        label: '-00:02:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT30M', stop_for: 'PT13M' },
+        op17: 'PT50M',
+      },
+      {
+        mode: 'atThisWaypoint',
+        label: '-00:02:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT28M', stop_for: 'PT15M' },
+        op17: 'PT50M',
+      },
+      {
+        mode: 'toDestination',
+        label: '-00:02:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT30M', stop_for: 'PT13M' },
+        op17: 'PT48M',
+      },
+      {
+        mode: 'fromDeparture',
+        label: '-00:02:00',
+        startTime: at('17:58'),
+        op11: { arrival: 'PT30M', stop_for: 'PT15M' },
+        op17: 'PT52M',
+      },
+      {
+        mode: 'shiftAllWaypoints',
+        label: '-00:02:00',
+        startTime: at('17:58'),
+        op11: { arrival: 'PT30M', stop_for: 'PT15M' },
+        op17: 'PT50M',
+      },
+    ]);
+  });
+
+  // 18:10 < 18:45 → typed value is on the next day
+  describe('+23h25min (18:45 → next day 18:10)', () => {
+    runCases(trainWithStop, rowWithStop, 'requestedDeparture', at('18:10', 2), [
+      {
+        mode: 'atThisTime',
+        label: '+23:25:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT30M', stop_for: 'PT23H40M' },
+        op17: 'PT24H50M',
+      },
+      {
+        mode: 'atThisWaypoint',
+        label: '+23:25:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT23H55M', stop_for: 'PT15M' },
+        op17: 'PT24H50M',
+      },
+      {
+        mode: 'toDestination',
+        label: '+23:25:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT30M', stop_for: 'PT23H40M' },
+        op17: 'PT24H15M',
+      },
+      {
+        mode: 'fromDeparture',
+        label: '-00:35:00',
+        startTime: at('17:25'),
+        op11: { arrival: 'PT30M', stop_for: 'PT15M' },
+        op17: 'PT1H25M',
+      },
+      {
+        mode: 'shiftAllWaypoints',
+        label: '-00:35:00',
+        startTime: at('17:25'),
+        op11: { arrival: 'PT30M', stop_for: 'PT15M' },
+        op17: 'PT50M',
+      },
+    ]);
+  });
+
+  // 19:00 > 18:50 → OP17 midnight crossing
+  describe('+15 min (18:45 → 19:00)', () => {
+    runCases(trainWithStop, rowWithStop, 'requestedDeparture', at('19:00'), [
+      {
+        mode: 'atThisTime',
+        label: '+00:15:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT30M', stop_for: 'PT30M' },
+        op17: 'PT24H50M',
+      },
+      {
+        mode: 'atThisWaypoint',
+        label: '+00:15:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT45M', stop_for: 'PT15M' },
+        op17: 'PT24H50M',
+      },
+      {
+        mode: 'toDestination',
+        label: '+00:15:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT30M', stop_for: 'PT30M' },
+        op17: 'PT1H5M',
+      },
+      {
+        mode: 'fromDeparture',
+        label: '+00:15:00',
+        startTime: at('18:15'),
+        op11: { arrival: 'PT30M', stop_for: 'PT15M' },
+        op17: 'PT24H35M',
+      },
+      {
+        mode: 'shiftAllWaypoints',
+        label: '+00:15:00',
+        startTime: at('18:15'),
+        op11: { arrival: 'PT30M', stop_for: 'PT15M' },
+        op17: 'PT50M',
+      },
+    ]);
+  });
+
+  // 17:50 < 18:45 → typed value is on the next day
+  describe('+23h05min (18:45 → next day 17:50)', () => {
+    runCases(trainWithStop, rowWithStop, 'requestedDeparture', at('17:50', 2), [
+      {
+        mode: 'atThisTime',
+        label: '+23:05:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT30M', stop_for: 'PT23H20M' },
+        op17: 'PT24H50M',
+      },
+      {
+        mode: 'atThisWaypoint',
+        label: '+23:05:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT23H35M', stop_for: 'PT15M' },
+        op17: 'PT24H50M',
+      },
+      {
+        mode: 'toDestination',
+        label: '+23:05:00',
+        startTime: at('18:00'),
+        op11: { arrival: 'PT30M', stop_for: 'PT23H20M' },
+        op17: 'PT23H55M',
+      },
+      {
+        mode: 'fromDeparture',
+        label: '-00:55:00',
+        startTime: at('17:05'),
+        op11: { arrival: 'PT30M', stop_for: 'PT15M' },
+        op17: 'PT1H45M',
+      },
+      {
+        mode: 'shiftAllWaypoints',
+        label: '-00:55:00',
+        startTime: at('17:05'),
+        op11: { arrival: 'PT30M', stop_for: 'PT15M' },
+        op17: 'PT50M',
+      },
+    ]);
   });
 });
