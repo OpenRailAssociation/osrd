@@ -29,7 +29,8 @@ pub async fn run_garbage_collector(
     Ok(())
 }
 
-/// Deletes timetables that are not referenced by any Scenario or StdcmSearchEnvironment or SearchJourneyEnvironment
+/// Deletes timetables that are neither published nor referenced by any Scenario, StdcmSearchEnvironment,
+/// SearchJourneyEnvironment or remaining Timetable
 async fn clean_orphaned_timetables(db_pool: &Arc<DbConnectionPool>) -> anyhow::Result<()> {
     let conn = &mut db_pool.get().await?;
 
@@ -220,10 +221,12 @@ fn is_tuple_orphaned(untyped: &UntypedTuple, entities: &ExistingEntities) -> boo
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fixtures::create_catalog_entry;
     use crate::fixtures::create_empty_infra;
     use crate::fixtures::create_project;
     use crate::fixtures::create_scenario_fixtures_set;
     use crate::fixtures::create_timetable;
+    use crate::fixtures::create_timetable_with_train_schedule_set;
     use crate::fixtures::create_train_schedule_set;
     use jiff::SignedDuration;
     use jiff::Timestamp;
@@ -267,24 +270,40 @@ mod tests {
         .await
         .expect("Failed to create SearchJourneyEnvironment");
 
-        // Timetable of a train schedule set: only deleted along with its train schedule set
-        let train_schedule_set = create_train_schedule_set(conn).await;
+        // Published train schedule set
+        let catalog_entry = create_catalog_entry(conn).await;
+        let published_train_schedule_set = Timetable::changeset()
+            .is_train_schedule_set(true)
+            .name(Some("published".into()))
+            .catalog_entry_id(Some(catalog_entry.id))
+            .published(true)
+            .create(conn)
+            .await
+            .expect("Failed to create published train schedule set");
 
         // Orphaned timetables
-        let orphaned1 = create_timetable(conn).await;
-        let orphaned2 = create_timetable(conn).await;
+        let orphaned_timetable = create_timetable(conn).await;
+        let orphaned_train_schedule_set = create_train_schedule_set(conn).await;
+        let (orphaned_outer_timetable, orphaned_inner_train_schedule_set) =
+            create_timetable_with_train_schedule_set(conn).await;
 
         clean_orphaned_timetables(&db_pool).await.unwrap();
 
-        for orphaned_id in &[orphaned1.id, orphaned2.id] {
-            let found = Timetable::exists(conn, *orphaned_id).await.unwrap();
+        for orphaned_id in [
+            orphaned_timetable.id,
+            orphaned_train_schedule_set.id,
+            orphaned_outer_timetable.id,
+            orphaned_inner_train_schedule_set.id,
+        ] {
+            let found = Timetable::exists(conn, orphaned_id).await.unwrap();
             assert!(!found, "Timetable should not exist anymore")
         }
 
         for kept_id in [
             scenario_set.timetable.id,
+            scenario_set.train_schedule_set.id,
             stdcm_timetable.id,
-            train_schedule_set.id,
+            published_train_schedule_set.id,
         ]
         .into_iter()
         .chain(
