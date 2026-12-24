@@ -1,4 +1,5 @@
 use diesel::prelude::*;
+use diesel::sql_query;
 #[expect(
     clippy::unused_trait_names,
     reason = "if not in scope, collides with `diesel::prelude::RunQueryDsl`"
@@ -144,32 +145,39 @@ impl Timetable {
             .collect())
     }
 
-    /// Deletes timetables that are not referenced by any Scenario or StdcmSearchEnvironment
+    /// Deletes timetables that are neither published nor referenced by any Scenario, StdcmSearchEnvironment,
+    /// SearchJourneyEnvironment or remaining Timetable
     /// Returns the number of deleted timetables
     pub async fn delete_orphaned(
         conn: &mut DbConnection,
     ) -> Result<usize, database::DatabaseError> {
-        use database::tables::scenario_timetable::dsl as st_dsl;
-        use database::tables::search_journey_environment_timetable::dsl as timetable_search_journey_env_dsl;
-        use database::tables::stdcm_search_environment::dsl as stdcm_dsl;
-        use database::tables::timetable::dsl as timetable_dsl;
-
-        diesel::delete(timetable_dsl::timetable)
-            .filter(timetable_dsl::is_train_schedule_set.eq(false))
-            .filter(diesel::dsl::not(diesel::dsl::exists(
-                st_dsl::scenario_timetable.filter(st_dsl::timetable_id.eq(timetable_dsl::id)),
-            )))
-            .filter(diesel::dsl::not(diesel::dsl::exists(
-                stdcm_dsl::stdcm_search_environment
-                    .filter(stdcm_dsl::timetable_id.eq(timetable_dsl::id)),
-            )))
-            .filter(diesel::dsl::not(diesel::dsl::exists(
-                timetable_search_journey_env_dsl::search_journey_environment_timetable
-                    .filter(timetable_search_journey_env_dsl::timetable_id.eq(timetable_dsl::id)),
-            )))
-            .execute(conn.write().await.deref_mut())
-            .await
-            .map_err(Into::into)
+        sql_query(
+            "WITH RECURSIVE alive(id) AS (
+                SELECT timetable.id FROM timetable
+                WHERE timetable.published
+                    OR EXISTS (
+                        SELECT 1 FROM scenario_timetable
+                        WHERE scenario_timetable.timetable_id = timetable.id
+                    )
+                    OR EXISTS (
+                        SELECT 1 FROM stdcm_search_environment
+                        WHERE stdcm_search_environment.timetable_id = timetable.id
+                    )
+                    OR EXISTS (
+                        SELECT 1 FROM search_journey_environment_timetable
+                        WHERE search_journey_environment_timetable.timetable_id = timetable.id
+                    )
+                UNION
+                SELECT timetable_inheritance.inner_timetable_id
+                FROM timetable_inheritance
+                INNER JOIN alive ON alive.id = timetable_inheritance.outer_timetable_id
+            )
+            DELETE FROM timetable
+            WHERE NOT EXISTS (SELECT 1 FROM alive WHERE alive.id = timetable.id)",
+        )
+        .execute(conn.write().await.deref_mut())
+        .await
+        .map_err(Into::into)
     }
 }
 
