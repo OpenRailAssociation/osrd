@@ -1,5 +1,6 @@
 pub mod project;
 pub mod scenario;
+pub mod scenario_folder;
 pub mod study;
 
 use models::prelude::*;

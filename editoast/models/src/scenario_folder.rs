@@ -1,3 +1,11 @@
+use std::ops::DerefMut as _;
+
+use database::DbConnection;
+use diesel::QueryableByName;
+use diesel::sql_query;
+use diesel::sql_types::BigInt;
+use diesel::sql_types::Text;
+use diesel_async::RunQueryDsl as _;
 use editoast_derive::Model;
 use jiff::Timestamp;
 use serde::Deserialize;
@@ -18,4 +26,22 @@ pub struct ScenarioFolder {
     pub tags: Tags,
     pub parent_id: Option<i64>,
     pub image_id: Option<i64>,
+}
+
+impl ScenarioFolder {
+    pub async fn path(&self, conn: &mut DbConnection) -> Result<String, database::DatabaseError> {
+        #[derive(QueryableByName)]
+        struct ScenarioFolderPath {
+            #[diesel(sql_type = Text)]
+            path: String,
+        }
+
+        let ScenarioFolderPath { path } = sql_query(include_str!(
+            "scenario_folder/sql/get_scenario_folder_path.sql"
+        ))
+        .bind::<BigInt, _>(self.id)
+        .get_result(conn.write().await.deref_mut())
+        .await?;
+        Ok(path)
+    }
 }

@@ -201,6 +201,9 @@
     "scenario": {
       "not_found": "Scenario not found"
     },
+    "scenario_folder": {
+      "not_found": "Folder '{{folder_id}}' could not be found"
+    },
     "search": {
       "ArgMissing": "Expected argument of type {{expected}} at position {{arg_pos}} is missing",
       "ArgTypeMismatch": "Expected argument of type {{expected}} at position {{arg_pos}}, but got {{actual}}",
