@@ -329,7 +329,7 @@ dependencies = [
  "fga",
  "fga_migrations",
  "futures 0.3.34",
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "pretty_assertions",
  "rstest",
  "serde",
@@ -682,7 +682,7 @@ version = "0.1.0"
 dependencies = [
  "deadpool-redis",
  "futures 0.3.34",
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "rand 0.10.5",
  "redis-test",
  "serde",
@@ -836,7 +836,7 @@ dependencies = [
 name = "common"
 version = "0.1.0"
 dependencies = [
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "opentelemetry",
  "opentelemetry_sdk",
  "serde",
@@ -959,7 +959,7 @@ dependencies = [
  "geos",
  "hostname",
  "http",
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "jiff",
  "lapin",
  "opentelemetry",
@@ -997,7 +997,7 @@ dependencies = [
  "educe 0.8.2",
  "futures 0.3.34",
  "http",
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "ordered-float",
  "pretty_assertions",
  "rangemap",
@@ -1500,7 +1500,7 @@ dependencies = [
  "image",
  "infra_cache",
  "inventory",
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "jiff",
  "json-patch",
  "linkme",
@@ -1763,7 +1763,7 @@ dependencies = [
  "fga_derive",
  "futures 0.3.34",
  "futures-util",
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "reqwest",
  "serde",
  "serde_json",
@@ -1797,7 +1797,7 @@ dependencies = [
  "fga",
  "futures 0.3.34",
  "indexmap",
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "opentelemetry-otlp",
  "serde",
  "serde_json",
@@ -2718,7 +2718,7 @@ dependencies = [
  "educe 0.8.2",
  "enum-map",
  "geos",
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "jiff",
  "json-patch",
  "models",
@@ -2803,6 +2803,15 @@ name = "itertools"
 version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8b4baf93f58d4425749ca49a51c50ebab072c5df6994d08fed93541c331481dc"
+dependencies = [
+ "either",
+]
+
+[[package]]
+name = "itertools"
+version = "0.16.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "de7aab33a5f321dcd218eee5771b2b5fab21fcc09c39b40b7e2adb8fd882bfe8"
 dependencies = [
  "either",
 ]
@@ -3178,7 +3187,7 @@ dependencies = [
  "futures 0.3.34",
  "futures-util",
  "geos",
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "jiff",
  "models",
  "mvt",
@@ -3567,7 +3576,7 @@ dependencies = [
  "clap",
  "geo-types",
  "geos",
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "osm4routing",
  "rstest",
  "schemas",
@@ -4744,7 +4753,7 @@ dependencies = [
  "enum-map",
  "geos",
  "iso8601",
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "jiff",
  "proptest",
  "rand 0.10.5",
@@ -4770,7 +4779,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 name = "search"
 version = "0.1.0"
 dependencies = [
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "serde",
  "serde_json",
  "strum",
@@ -5007,7 +5016,7 @@ version = "0.1.0"
 dependencies = [
  "derive_more",
  "educe 0.8.2",
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "jiff",
  "petgraph",
  "serde",
