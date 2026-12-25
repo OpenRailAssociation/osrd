@@ -128,7 +128,7 @@ indexmap = "2.13"
 infra_cache = { path = "./infra_cache" }
 itertools = "0.15.0"
 jiff = { version = "1.1.0", default-features = false, features = ["serde"] }
-json-patch = { version = "5.0.0", default-features = false, features = [
+json-patch = { version = "6.0.0", default-features = false, features = [
   "utoipa",
 ] }
 lapin = { version = "4.7.4", default-features = false, features = ["tokio"] }
