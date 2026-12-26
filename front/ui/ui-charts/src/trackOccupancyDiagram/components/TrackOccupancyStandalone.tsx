@@ -21,6 +21,7 @@ const TrackOccupancyStandalone = ({
   draggingOccupancyZones,
   linkings,
   brokenLinkings,
+  linkingIconUrl,
   deleteIconUrl,
   onDeleteBrokenLinking,
   selectedPathId,
@@ -34,6 +35,7 @@ const TrackOccupancyStandalone = ({
   draggingOccupancyZones?: OccupancyZone[];
   linkings?: Linking[];
   brokenLinkings?: BrokenLinking[];
+  linkingIconUrl?: string;
   deleteIconUrl?: string;
   onDeleteBrokenLinking?: (brokenLinkingId: string) => void;
   selectedPathId?: string;
@@ -88,6 +90,7 @@ const TrackOccupancyStandalone = ({
             draggingOccupancyZones={draggingOccupancyZones}
             linkings={linkings}
             brokenLinkings={brokenLinkings}
+            linkingIconUrl={linkingIconUrl}
             deleteIconUrl={deleteIconUrl}
             onDragOver={handleDragOver}
             hideBorders
@@ -105,6 +108,7 @@ const TrackOccupancyStandalone = ({
       draggingOccupancyZones,
       linkings,
       brokenLinkings,
+      linkingIconUrl,
       deleteIconUrl,
       highlightedTrackId,
       handleDragOver,

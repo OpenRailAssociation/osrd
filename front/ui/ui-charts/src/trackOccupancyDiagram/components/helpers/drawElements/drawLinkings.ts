@@ -1,5 +1,6 @@
 import { WHITE_ALPHA_100 } from '../../../../common/helpers/colors';
-import type { TimeChartContextType } from '../../../../common/types';
+import { drawSvgImageWithColor } from '../../../../common/helpers/utils';
+import type { Point, TimeChartContextType } from '../../../../common/types';
 import { OCCUPANCY_SEPARATOR_WIDTH, OCCUPANCY_ZONE_HEIGHT } from '../../../lib/consts';
 import type { Linking, LinkingColors } from '../../../lib/types';
 import { getOccupancyZonesY } from './drawOccupancyZones';
@@ -12,27 +13,58 @@ const CAPSULE_OUTLINE_WIDTH = 4;
 const STRIPE_WIDTH = OCCUPANCY_ZONE_HEIGHT - OCCUPANCY_SEPARATOR_WIDTH;
 const STRIPE_DASH_PATTERN = [6, 6];
 const OUTLINE_OVERHANG = CAPSULE_OUTLINE_WIDTH / 2;
-const TOUCHING_LINKING_WIDTH = 32;
+export const TIGHT_LINKING_WIDTH = 36;
+const SYMBOL_SIZE = 16;
+/** From the middle of the occupancy bars down to the middle of the symbol, below the minutes. */
+const SYMBOL_Y_OFFSET = 24.5;
+type XRange = { x1: number; x2: number };
+type LinkingGeometry = {
+  /** The space between the two occupancies */
+  gap: XRange;
+  /** Where the capsule is drawn. It is wider than the gap when the linking is tight */
+  capsule: XRange;
+  highlighted: boolean;
+  /** Top left corner of the symbol of a tight linking */
+  symbol?: Point & { size: number };
+};
 
 /**
- * A linking between two occupancies that touch has no width. It is given a fixed one, centered on
- * the time they meet, and so lies over the ends of both occupancies.
+ * Where a linking is drawn along its track.
+ *
+ * A linking is tight when it is too narrow on screen for its capsule to fit between the two
+ * occupancies. A symbol below the minutes shows that the linking is there. Its capsule is only
+ * drawn when the linking is highlighted: it then has a fixed width and covers the ends of both
+ * occupancies.
  */
-export const getLinkingXRange = (
+export const getLinkingGeometry = (
   { getTimePixel }: Pick<TimeChartContextType, 'getTimePixel'>,
-  { startTime, endTime }: Linking
-) => {
-  const x1 = getTimePixel(startTime);
-  const x2 = getTimePixel(endTime);
-  if (startTime === endTime) {
-    return { x1: x1 - TOUCHING_LINKING_WIDTH / 2, x2: x1 + TOUCHING_LINKING_WIDTH / 2 };
-  }
-  return { x1, x2 };
+  { startTime, endTime, hover, hoveredByOccupancy }: Linking,
+  yCenter: number
+): LinkingGeometry => {
+  const gap: XRange = { x1: getTimePixel(startTime), x2: getTimePixel(endTime) };
+  const xCenter = (gap.x1 + gap.x2) / 2;
+  const isTight = gap.x2 - gap.x1 <= TIGHT_LINKING_WIDTH;
+  const capsule: XRange = isTight
+    ? { x1: xCenter - TIGHT_LINKING_WIDTH / 2, x2: xCenter + TIGHT_LINKING_WIDTH / 2 }
+    : gap;
+
+  return {
+    gap,
+    capsule,
+    highlighted: !!hover || (isTight && !!hoveredByOccupancy),
+    symbol: isTight
+      ? {
+          x: Math.round(xCenter - SYMBOL_SIZE / 2),
+          y: yCenter + SYMBOL_Y_OFFSET - SYMBOL_SIZE / 2,
+          size: SYMBOL_SIZE,
+        }
+      : undefined,
+  };
 };
 
 // The capsule fills the gap between the two occupancies, and must touch them without covering them:
 // that is what the inset is for. The same path is also used to clip the stripes.
-const buildCapsulePath = (x1: number, x2: number, yCenter: number, inset = 0) => {
+const buildCapsulePath = ({ x1, x2 }: XRange, yCenter: number, inset = 0) => {
   const path = new Path2D();
   path.roundRect(
     x1 + inset,
@@ -68,7 +100,8 @@ const drawCapsule = (
 const drawStripes = (
   ctx: CanvasRenderingContext2D,
   path: Path2D,
-  { x1, x2, yCenter }: { x1: number; x2: number; yCenter: number },
+  { x1, x2 }: XRange,
+  yCenter: number,
   { line, dashes }: { line: string; dashes: string }
 ) => {
   ctx.save();
@@ -90,33 +123,40 @@ const drawStripes = (
 export const drawLinking = (
   ctx: CanvasRenderingContext2D,
   tcContext: TimeChartContextType,
-  { linking, top, yOffset }: { linking: Linking; top: number; yOffset: number }
+  {
+    linking,
+    top,
+    yOffset,
+    symbolIcon,
+  }: { linking: Linking; top: number; yOffset: number; symbolIcon?: HTMLImageElement }
 ) => {
-  const { x1, x2 } = getLinkingXRange(tcContext, linking);
   const yCenter = getOccupancyZonesY(top) + yOffset + OCCUPANCY_ZONE_HEIGHT / 2;
-  const capsulePath = buildCapsulePath(x1, x2, yCenter, OUTLINE_OVERHANG);
-  const bridgePath = buildCapsulePath(x1, x2, yCenter);
-
-  const geometry = { x1, x2, yCenter };
+  const { gap, capsule, highlighted, symbol } = getLinkingGeometry(tcContext, linking, yCenter);
   const { colors } = linking;
-  // The stripes of the linking under the cursor take the most contrasted shades:
-  const stripes = linking.hover
-    ? { line: colors.surface, dashes: colors.strong }
-    : { line: colors.soft, dashes: colors.base };
 
   // Two kinds of linking:
   //   - suggested: an empty capsule you click to create the linking
   //   - non-suggested: an existing linking, shown as stripes
-  // On hover, both draw stripes inside the capsule.
-  if (linking.suggested) {
+  // Highlighted, both draw stripes inside the capsule, in the most contrasted shades.
+  // A tight suggestion is too narrow for its empty capsule: only its symbol is drawn.
+  if (highlighted) {
+    const capsulePath = buildCapsulePath(capsule, yCenter, OUTLINE_OVERHANG);
     drawCapsule(ctx, capsulePath, colors);
-    if (linking.hover) {
-      drawStripes(ctx, capsulePath, geometry, stripes);
-    }
-  } else if (linking.hover) {
-    drawCapsule(ctx, capsulePath, colors);
-    drawStripes(ctx, capsulePath, geometry, stripes);
-  } else {
-    drawStripes(ctx, bridgePath, geometry, stripes);
+    drawStripes(ctx, capsulePath, capsule, yCenter, {
+      line: colors.surface,
+      dashes: colors.strong,
+    });
+  } else if (!linking.suggested) {
+    drawStripes(ctx, buildCapsulePath(gap, yCenter), gap, yCenter, {
+      line: colors.soft,
+      dashes: colors.base,
+    });
+  } else if (!symbol) {
+    drawCapsule(ctx, buildCapsulePath(capsule, yCenter, OUTLINE_OVERHANG), colors);
+  }
+
+  if (symbol && symbolIcon) {
+    const { x, y, size } = symbol;
+    drawSvgImageWithColor(ctx, symbolIcon, x, y, size, size, colors.soft);
   }
 };
