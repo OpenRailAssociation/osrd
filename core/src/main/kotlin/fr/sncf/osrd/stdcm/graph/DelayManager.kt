@@ -44,7 +44,7 @@ internal constructor(
         val endOffset = startOffset + fromMeters(envelope.endPos)
         var time = startTime
         var prevConflict: BlockAvailabilityInterface.Unavailable? = null
-        while (java.lang.Double.isFinite(time)) {
+        while (time.isFinite()) {
             if (time - startTime > maximumDelay) break
             val availability =
                 getLastBlockAvailability(infraExplorerWithNewEnvelope, startOffset, endOffset, time)

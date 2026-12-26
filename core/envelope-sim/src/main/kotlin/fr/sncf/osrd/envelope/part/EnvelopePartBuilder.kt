@@ -63,6 +63,7 @@ class EnvelopePartBuilder : EnvelopePartConsumer {
 
     /** Creates an envelope part */
     fun build(): EnvelopePart {
+        assert(!direction.isNaN())
         val positions = this.positions.toArray()
         val speeds = this.speeds.toArray()
         val times = this.times.toArray()

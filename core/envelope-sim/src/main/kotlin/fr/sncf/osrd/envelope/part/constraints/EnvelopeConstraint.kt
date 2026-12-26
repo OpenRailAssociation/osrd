@@ -53,12 +53,12 @@ class EnvelopeConstraint(val envelope: Envelope, private val type: EnvelopePartC
         BOTH_POINTS,
     }
 
-    private class NextPoint {
-        var kind: NextPointKind? = null
-        var pointPosition: Double = 0.0
-        var baseSpeed: Double = 0.0
-        var overlaySpeed: Double = 0.0
-    }
+    private data class NextPoint(
+        var kind: NextPointKind,
+        var pointPosition: Double,
+        var baseSpeed: Double,
+        var overlaySpeed: Double,
+    )
 
     /**
      * Given the next point of the overlay, finds the next point after the cursor, which could
@@ -70,7 +70,6 @@ class EnvelopeConstraint(val envelope: Envelope, private val type: EnvelopePartC
         overlayPos: Double,
         overlaySpeed: Double,
     ): NextPoint {
-        val res = NextPoint()
         // two possible cases:
         //  - either the overlay step ends first, and interpolation needs
         //    to be performed on the base curve side
@@ -78,40 +77,45 @@ class EnvelopeConstraint(val envelope: Envelope, private val type: EnvelopePartC
         //    performed on the overlay step
         val baseStepEnd = cursor!!.stepEndPos
         val delta = cursor!!.comparePos(overlayPos, baseStepEnd)
-        if (delta == 0.0) {
-            res.kind = NextPointKind.BOTH_POINTS
-            res.pointPosition = overlayPos
-            res.baseSpeed = cursor!!.stepEndSpeed
-            res.overlaySpeed = overlaySpeed
+        return if (delta == 0.0) {
+            NextPoint(
+                kind = NextPointKind.BOTH_POINTS,
+                pointPosition = overlayPos,
+                baseSpeed = cursor!!.stepEndSpeed,
+                overlaySpeed = overlaySpeed,
+            )
         } else if (delta < 0) {
             // the overlay point comes first, interpolate on the base
-            res.kind = NextPointKind.OVERLAY_POINT
-            res.pointPosition = overlayPos
             val baseBeginPos = cursor!!.stepBeginPos
-            res.baseSpeed =
-                interpolateStepSpeed(
-                    baseBeginPos,
-                    cursor!!.stepEndPos,
-                    cursor!!.stepBeginSpeed,
-                    cursor!!.stepEndSpeed,
-                    overlayPos - baseBeginPos,
-                )
-            res.overlaySpeed = overlaySpeed
+            NextPoint(
+                kind = NextPointKind.OVERLAY_POINT,
+                pointPosition = overlayPos,
+                baseSpeed =
+                    interpolateStepSpeed(
+                        baseBeginPos,
+                        cursor!!.stepEndPos,
+                        cursor!!.stepBeginSpeed,
+                        cursor!!.stepEndSpeed,
+                        overlayPos - baseBeginPos,
+                    ),
+                overlaySpeed = overlaySpeed,
+            )
         } else {
             // the base point comes first, interpolate on the overlay
-            res.kind = NextPointKind.BASE_POINT
-            res.pointPosition = baseStepEnd
-            res.baseSpeed = cursor!!.stepEndSpeed
-            res.overlaySpeed =
-                interpolateStepSpeed(
-                    lastOverlayPos,
-                    overlayPos,
-                    lastOverlaySpeed,
-                    overlaySpeed,
-                    baseStepEnd - lastOverlayPos,
-                )
+            NextPoint(
+                kind = NextPointKind.BASE_POINT,
+                pointPosition = baseStepEnd,
+                baseSpeed = cursor!!.stepEndSpeed,
+                overlaySpeed =
+                    interpolateStepSpeed(
+                        lastOverlayPos,
+                        overlayPos,
+                        lastOverlaySpeed,
+                        overlaySpeed,
+                        baseStepEnd - lastOverlayPos,
+                    ),
+            )
         }
-        return res
     }
 
     /**

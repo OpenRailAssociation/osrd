@@ -9,7 +9,6 @@ import fr.sncf.osrd.envelope_utils.ExcludeFromGeneratedCodeCoverage
 import fr.sncf.osrd.utils.SelfTypeHolder
 import fr.sncf.osrd.utils.TIME_EPSILON
 import fr.sncf.osrd.utils.arePositionsEqual
-import java.lang.Double.isNaN
 import java.util.*
 import java.util.stream.Collectors
 import kotlin.math.abs
@@ -132,7 +131,7 @@ class EnvelopePart(
     val maxSpeed: Double
         /** Returns the maximum speed of the envelope part */
         get() {
-            if (!isNaN(maxSpeedCache)) return maxSpeedCache
+            if (!maxSpeedCache.isNaN()) return maxSpeedCache
 
             val maxSpeed = speeds.maxOrNull() ?: Double.NEGATIVE_INFINITY
             this.maxSpeedCache = maxSpeed
@@ -142,7 +141,7 @@ class EnvelopePart(
     val minSpeed: Double
         /** Returns the minimum speed of the envelope part */
         get() {
-            if (!isNaN(minSpeedCache)) return minSpeedCache
+            if (!minSpeedCache.isNaN()) return minSpeedCache
 
             val minSpeed = speeds.minOrNull() ?: Double.POSITIVE_INFINITY
             this.minSpeedCache = minSpeed
@@ -488,8 +487,8 @@ class EnvelopePart(
                 newEndStepIndex == stepCount() - 1 &&
                 newBeginPos == Double.NEGATIVE_INFINITY &&
                 newEndPos == Double.POSITIVE_INFINITY &&
-                isNaN(newBeginSpeed) &&
-                isNaN(newEndSpeed)
+                newBeginSpeed.isNaN() &&
+                newEndSpeed.isNaN()
         )
             return this
 
@@ -498,13 +497,13 @@ class EnvelopePart(
 
         // interpolate if necessary
         if (newEndPos != Double.POSITIVE_INFINITY) {
-            if (isNaN(newEndSpeed)) newEndSpeed = interpolateSpeed(newEndStepIndex, newEndPos)
+            if (newEndSpeed.isNaN()) newEndSpeed = interpolateSpeed(newEndStepIndex, newEndPos)
             val interpolatedTimeDelta = interpolateTimeDelta(newEndStepIndex, newEndPos)
             sliced.positions[sliced.pointCount() - 1] = newEndPos
             sliced.timeDeltas[sliced.stepCount() - 1] = interpolatedTimeDelta
         }
         if (newBeginPos != Double.NEGATIVE_INFINITY) {
-            if (isNaN(newBeginSpeed))
+            if (newBeginSpeed.isNaN())
                 newBeginSpeed = interpolateSpeed(newBeginStepIndex, newBeginPos)
             val interpolatedTimeDelta = interpolateTimeDelta(newBeginStepIndex, newBeginPos)
             sliced.positions[0] = newBeginPos
@@ -516,8 +515,8 @@ class EnvelopePart(
             }
             sliced.timeDeltas[0] = firstTimeDelta
         }
-        if (!isNaN(newBeginSpeed)) sliced.speeds[0] = newBeginSpeed
-        if (!isNaN(newEndSpeed)) sliced.speeds[sliced.pointCount() - 1] = newEndSpeed
+        if (!newBeginSpeed.isNaN()) sliced.speeds[0] = newBeginSpeed
+        if (!newEndSpeed.isNaN()) sliced.speeds[sliced.pointCount() - 1] = newEndSpeed
         sliced.runSanityChecks()
         return sliced
     }
@@ -606,7 +605,7 @@ class EnvelopePart(
         }
 
         private fun checkNaNFree(values: DoubleArray): Boolean {
-            for (`val` in values) if (isNaN(`val`)) return false
+            for (`val` in values) if (`val`.isNaN()) return false
             return true
         }
 
