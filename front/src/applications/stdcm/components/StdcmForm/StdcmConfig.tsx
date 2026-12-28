@@ -220,11 +220,6 @@ const StdcmConfig = ({
     });
   }, [t, dateTimeLocale, stdcmConf, consistErrors, submittedFormErrors]);
 
-  const disabled =
-    requestStatus === STDCM_REQUEST_STATUS.in_progress ||
-    requestStatus === STDCM_REQUEST_STATUS.pending ||
-    retainedSimulationIndex !== undefined;
-
   const markersInfo = useMemo(() => extractMarkersInfo(pathSteps), [pathSteps]);
 
   const startSimulation = async () => {
@@ -264,6 +259,12 @@ const StdcmConfig = ({
   };
 
   const handleReverseItinerary = () => {
+    if (retainedSimulationIndex !== undefined) {
+      // TODO: open a new tab with the reversed itinerary
+      console.info('not yet implemented');
+      return;
+    }
+
     dispatch(
       reverseItinerary({
         rollingStockName: initialConsist.rollingStockName,
@@ -334,6 +335,8 @@ const StdcmConfig = ({
     [requestStatus]
   );
 
+  const disabled = isLoading || retainedSimulationIndex !== undefined;
+
   const effectiveFormErrors = updatedFormErrors ?? formErrors;
 
   return (
@@ -387,6 +390,7 @@ const StdcmConfig = ({
 
           <div className="stdcm-reverse-itinerary-button">
             <Button
+              isDisabled={isLoading}
               label={t('reverseItinerary')}
               size="small"
               onClick={handleReverseItinerary}
