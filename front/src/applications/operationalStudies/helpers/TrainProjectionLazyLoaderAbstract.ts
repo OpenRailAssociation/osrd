@@ -5,7 +5,7 @@ import {
 } from 'common/api/osrdEditoastApi';
 import type { AppDispatch } from 'store';
 
-const BATCH_SIZE = 20;
+const BATCH_SIZE = 200;
 
 export type ProjectionResult = {
   space_time_curves: SpaceTimeCurve[];
