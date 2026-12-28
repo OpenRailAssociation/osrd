@@ -202,7 +202,8 @@
       "not_found": "Scenario not found"
     },
     "scenario_folder": {
-      "not_found": "Folder '{{folder_id}}' could not be found"
+      "not_found": "Folder '{{folder_id}}' could not be found",
+      "parent_cycle": "A folder cannot be its own ancestor"
     },
     "search": {
       "ArgMissing": "Expected argument of type {{expected}} at position {{arg_pos}} is missing",

@@ -1022,6 +1022,17 @@ const injectedRtkApi = api
         }),
         providesTags: ["scenario_folders"],
       }),
+      patchScenarioFoldersByFolderId: build.mutation<
+        PatchScenarioFoldersByFolderIdApiResponse,
+        PatchScenarioFoldersByFolderIdApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/scenario_folders/${queryArg.folderId}`,
+          method: "PATCH",
+          body: queryArg.scenarioFolderPatchForm,
+        }),
+        invalidatesTags: ["scenario_folders"],
+      }),
       getScenarios: build.query<GetScenariosApiResponse, GetScenariosApiArg>({
         query: (queryArg) => ({
           url: `/scenarios`,
@@ -2630,6 +2641,12 @@ export type GetScenarioFoldersByFolderIdApiResponse =
   /** status 200 The requested folder */ ScenarioFolderResponse;
 export type GetScenarioFoldersByFolderIdApiArg = {
   folderId: number;
+};
+export type PatchScenarioFoldersByFolderIdApiResponse =
+  /** status 200 The scenario folder was updated successfully */ ScenarioFolderResponse;
+export type PatchScenarioFoldersByFolderIdApiArg = {
+  folderId: number;
+  scenarioFolderPatchForm: ScenarioFolderPatchForm;
 };
 export type GetScenariosApiResponse =
   /** status 200 A paginated list of scenarios */ PaginationStats & {
@@ -4931,6 +4948,18 @@ export type ScenarioFolderCreateForm = {
   name: string;
   parent_id?: number | null;
   tags?: Tags;
+};
+export type EditoastScenarioFolderParentCycle = {
+  context: object;
+  message: string;
+  status: 409;
+  type: "editoast:scenario_folder:parent_cycle";
+};
+export type ScenarioFolderPatchForm = {
+  image_id?: number | null;
+  name?: string | null;
+  parent_id?: number | null;
+  tags?: null | Tags;
 };
 export type ScenarioColor =
   | "GREY"

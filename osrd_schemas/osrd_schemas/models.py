@@ -4224,6 +4224,21 @@ class EditoastScenarioFolderNotFound(BaseModel):
     )
 
 
+class EditoastScenarioFolderParentCycle(BaseModel):
+    """
+    A folder cannot be its own ancestor
+    """
+
+    context: Annotated[
+        dict[str, Any], Field(title="EditoastScenarioFolderParentCycleContext")
+    ]
+    message: StrictStr
+    status: Literal[409] = 409
+    type: Literal["editoast:scenario_folder:parent_cycle"] = (
+        "editoast:scenario_folder:parent_cycle"
+    )
+
+
 class EditoastStdcmDebugJsonParseContext(BaseModel):
     message: StrictStr
     path: StrictStr
@@ -6158,6 +6173,13 @@ class ScenarioFolder(BaseModel):
 class ScenarioFolderCreateForm(BaseModel):
     image_id: StrictInt | None = None
     name: Annotated[StrictStr, Field(max_length=255, min_length=1)]
+    parent_id: StrictInt | None = None
+    tags: list[StrictStr] | None = None
+
+
+class ScenarioFolderPatchForm(BaseModel):
+    image_id: StrictInt | None = None
+    name: Annotated[StrictStr | None, Field(max_length=255, min_length=1)] = None
     parent_id: StrictInt | None = None
     tags: list[StrictStr] | None = None
 

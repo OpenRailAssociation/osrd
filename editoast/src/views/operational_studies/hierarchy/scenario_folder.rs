@@ -15,6 +15,7 @@ use models::tags::Tags;
 use schemas::primitives::NonBlankString;
 use serde::Deserialize;
 use serde::Serialize;
+use serde_with::rust::double_option;
 use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
@@ -247,6 +248,109 @@ pub(in crate::views) async fn list(
     Ok(Json(ListScenarioFoldersResponse { stats, results }))
 }
 
+#[derive(Serialize, Deserialize, Default, PartialEq, ToSchema)]
+pub(in crate::views) struct ScenarioFolderPatchForm {
+    #[schema(value_type = Option<String>, min_length = 1, max_length = 255)]
+    pub name: Option<NonBlankString>,
+    pub tags: Option<Tags>,
+    #[serde(default, with = "double_option")]
+    pub parent_id: Option<Option<i64>>,
+    #[serde(default, with = "double_option")]
+    pub image_id: Option<Option<i64>>,
+}
+
+impl ScenarioFolderPatchForm {
+    fn into_changeset(self) -> Changeset<ScenarioFolder> {
+        ScenarioFolder::changeset()
+            .flat_name(self.name.map(|name| name.0))
+            .flat_tags(self.tags)
+            .flat_parent_id(self.parent_id)
+            .flat_image_id(self.image_id)
+    }
+}
+
+#[derive(Debug, Error, ViewError, From)]
+#[view_error(path = scenario_folder)]
+pub(in crate::views) enum PatchScenarioFolderError {
+    #[error(transparent)]
+    NotFound(
+        #[from]
+        #[view_error]
+        ScenarioFolderNotFound,
+    ),
+    #[error("A folder cannot be its own ancestor")]
+    #[view_error(status = CONFLICT, path = parent_cycle)]
+    ParentCycle,
+    #[error(transparent)]
+    Image(
+        #[from]
+        #[view_error]
+        ImageError,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
+impl From<models::scenario_folder::Error> for PatchScenarioFolderError {
+    fn from(e: models::scenario_folder::Error) -> Self {
+        match e {
+            models::scenario_folder::Error::ParentCycle => Self::ParentCycle,
+            models::scenario_folder::Error::Database(e) => Self::from(e),
+        }
+    }
+}
+
+/// Update a scenario folder
+#[editoast_derive::route(Role::OperationalStudies)]
+#[utoipa::path(
+    patch, path = "",
+    tag = "scenario_folders",
+    params(ScenarioFolderIdParam),
+    request_body = ScenarioFolderPatchForm,
+    responses(
+        (status = 200, body = ScenarioFolderResponse, description = "The scenario folder was updated successfully"),
+        PatchScenarioFolderError
+    )
+)]
+pub(in crate::views) async fn patch(
+    State(AppState { db_pool, .. }): State<AppState>,
+    Path(ScenarioFolderIdParam { folder_id }): Path<ScenarioFolderIdParam>,
+    Json(form): Json<ScenarioFolderPatchForm>,
+) -> Result<Json<ScenarioFolderResponse>, PatchScenarioFolderError> {
+    let response = db_pool
+        .get()
+        .await?
+        .transaction(async move |mut conn| {
+            if let Some(Some(folder_id)) = form.parent_id {
+                ScenarioFolder::exists_or_fail(&mut conn, folder_id, || {
+                    PatchScenarioFolderError::from(ScenarioFolderNotFound { folder_id })
+                })
+                .await?;
+            }
+            if let Some(Some(image_id)) = form.image_id {
+                check_image_content(&mut conn, image_id).await?;
+            }
+
+            let not_found = || PatchScenarioFolderError::from(ScenarioFolderNotFound { folder_id });
+            let scenario_folder = if form == ScenarioFolderPatchForm::default() {
+                ScenarioFolder::retrieve_or_fail(conn.clone(), folder_id, not_found).await?
+            } else {
+                form.into_changeset()
+                    .update_or_fail(&mut conn, folder_id, not_found)
+                    .await?
+            };
+
+            Ok::<_, PatchScenarioFolderError>(ScenarioFolderResponse {
+                path: scenario_folder.path(&mut conn).await?,
+                scenario_folder,
+            })
+        })
+        .await?;
+
+    Ok(Json(response))
+}
+
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_eq;
@@ -476,6 +580,153 @@ mod tests {
         app.get("/scenario_folders")
             .by_user(user.as_ref())
             .add_query_param("parent_id", -1)
+            .await
+            .assert_status_not_found();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn scenario_folder_patch() {
+        let app = test_app!().build();
+        let conn = &mut app.db_pool().get_ok();
+        let parent = create_scenario_folder(conn, "parent", None).await;
+        let folder = create_scenario_folder(conn, "folder", None).await;
+        let user = app
+            .user("user", "User")
+            .with_roles([Role::OperationalStudies])
+            .create()
+            .await;
+
+        let response: ScenarioFolderResponse = app
+            .patch(&format!("/scenario_folders/{}", folder.id))
+            .by_user(user.as_ref())
+            .json(&json!({
+                "name": "renamed",
+                "tags": ["tag"],
+                "parent_id": parent.id,
+            }))
+            .await
+            .assert_status_ok()
+            .json();
+
+        let updated = ScenarioFolder::retrieve(app.db_pool().get_ok(), folder.id)
+            .await
+            .expect("Failed to retrieve folder")
+            .expect("Folder not found");
+        assert_eq!(response.scenario_folder, updated);
+        assert_eq!(response.path, "/parent/renamed/");
+        assert_eq!(
+            updated,
+            ScenarioFolder {
+                name: "renamed".to_owned(),
+                tags: Tags::new(vec!["tag".to_owned()]),
+                parent_id: Some(parent.id),
+                ..folder
+            }
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn scenario_folder_patch_move_to_root() {
+        let app = test_app!().build();
+        let conn = &mut app.db_pool().get_ok();
+        let parent = create_scenario_folder(conn, "parent", None).await;
+        let folder = create_scenario_folder(conn, "folder", Some(parent.id)).await;
+        let user = app
+            .user("user", "User")
+            .with_roles([Role::OperationalStudies])
+            .create()
+            .await;
+
+        let response: ScenarioFolderResponse = app
+            .patch(&format!("/scenario_folders/{}", folder.id))
+            .by_user(user.as_ref())
+            .json(&json!({ "parent_id": null }))
+            .await
+            .assert_status_ok()
+            .json();
+
+        assert_eq!(response.scenario_folder.parent_id, None);
+        assert_eq!(response.path, "/folder/");
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn scenario_folder_patch_empty_form() {
+        let app = test_app!().build();
+        let folder = create_scenario_folder(&mut app.db_pool().get_ok(), "folder", None).await;
+        let user = app
+            .user("user", "User")
+            .with_roles([Role::OperationalStudies])
+            .create()
+            .await;
+
+        let response: ScenarioFolderResponse = app
+            .patch(&format!("/scenario_folders/{}", folder.id))
+            .by_user(user.as_ref())
+            .json(&json!({}))
+            .await
+            .assert_status_ok()
+            .json();
+
+        assert_eq!(response.scenario_folder, folder);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn scenario_folder_patch_parent_cycle() {
+        let app = test_app!().build();
+        let conn = &mut app.db_pool().get_ok();
+        let parent = create_scenario_folder(conn, "parent", None).await;
+        let child = create_scenario_folder(conn, "child", Some(parent.id)).await;
+        let user = app
+            .user("user", "User")
+            .with_roles([Role::OperationalStudies])
+            .create()
+            .await;
+
+        for parent_id in [parent.id, child.id] {
+            app.patch(&format!("/scenario_folders/{}", parent.id))
+                .by_user(user.as_ref())
+                .json(&json!({ "parent_id": parent_id }))
+                .await
+                .assert_status(StatusCode::CONFLICT);
+        }
+    }
+
+    #[rstest]
+    #[case::blank_name(json!({ "name": "" }), StatusCode::UNPROCESSABLE_ENTITY)]
+    #[case::parent_not_found(json!({ "parent_id": -1 }), StatusCode::NOT_FOUND)]
+    #[case::image_not_found(json!({ "image_id": -1 }), StatusCode::NOT_FOUND)]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn scenario_folder_patch_failure(
+        #[case] body: serde_json::Value,
+        #[case] expected_status: StatusCode,
+    ) {
+        let app = test_app!().build();
+        let folder = create_scenario_folder(&mut app.db_pool().get_ok(), "folder", None).await;
+        let user = app
+            .user("user", "User")
+            .with_roles([Role::OperationalStudies])
+            .create()
+            .await;
+
+        app.patch(&format!("/scenario_folders/{}", folder.id))
+            .by_user(user.as_ref())
+            .json(&body)
+            .await
+            .assert_status(expected_status);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn scenario_folder_patch_not_found() {
+        let app = test_app!().build();
+        let user = app
+            .user("user", "User")
+            .with_roles([Role::OperationalStudies])
+            .create()
+            .await;
+
+        app.patch("/scenario_folders/-1")
+            .by_user(user.as_ref())
+            .json(&json!({ "name": "renamed" }))
             .await
             .assert_status_not_found();
     }

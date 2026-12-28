@@ -363,6 +363,7 @@ fn service_router() -> server::router::DocumentedRouter {
                     .route("/", get!(operational_studies::hierarchy::scenario_folder::list))
                     .nests("/{folder_id}", |path| {
                         path.route("/", get!(operational_studies::hierarchy::scenario_folder::get))
+                            .route("/", patch!(operational_studies::hierarchy::scenario_folder::patch))
                     })
             })
             .nests("/scenarios", |path| {
