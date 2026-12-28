@@ -8,6 +8,7 @@
     "alwaysStrict": true,
     "declaration": true,
     "declarationDir": "./dist",
+    "declarationMap": true,
     "diagnostics": false,
     "emitBOM": false,
     "emitDecoratorMetadata": false,

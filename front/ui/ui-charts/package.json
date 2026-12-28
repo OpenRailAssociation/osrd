@@ -28,7 +28,7 @@
   },
   "scripts": {
     "clean": "rimraf dist",
-    "build": "tsdown --fail-on-warn",
+    "build": "tsdown --fail-on-warn --suppress-warnings 'TypeScript Go is experimental'",
     "watch": "tsdown -w",
     "test": "vitest run",
     "prepublishOnly": "npm run clean && npm run build",
