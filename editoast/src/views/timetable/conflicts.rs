@@ -373,7 +373,8 @@ pub(in crate::views) async fn conflicts(
     let (timetable_type, trains) = retrieve_trains(conn.clone(), timetable_id).await?;
 
     let timetable_period = match timetable_type {
-        TimetableType::Calendar => None,
+        // TODO: handle daily timetables when the conflicts endpoint is reworked
+        TimetableType::Calendar | TimetableType::Daily => None,
         TimetableType::Hourly => compute_hourly_pattern_period(&trains),
     };
     // Reject a timetable period longer than 24h: an hourly timetable is not meant to span more than a day

@@ -1350,6 +1350,8 @@ mod tests {
     #[expect(deprecated, reason = "ViewError migration is ongoing")]
     use crate::error::InternalError;
     use crate::fixtures::create_catalog_entry_with_name;
+    use crate::fixtures::create_daily_timetable;
+    use crate::fixtures::create_daily_train_schedule_set;
     use crate::fixtures::create_hourly_timetable;
     use crate::fixtures::create_hourly_train_schedule_set;
     use crate::fixtures::create_simple_paced_train;
@@ -2340,6 +2342,10 @@ mod tests {
                 }
                 Self::TrainScheduleSet(TimetableType::Hourly) => {
                     create_hourly_train_schedule_set(conn).await.id
+                }
+                Self::Timetable(TimetableType::Daily) => create_daily_timetable(conn).await.id,
+                Self::TrainScheduleSet(TimetableType::Daily) => {
+                    create_daily_train_schedule_set(conn).await.id
                 }
             }
         }

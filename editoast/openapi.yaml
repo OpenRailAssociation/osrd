@@ -21433,6 +21433,7 @@ components:
       enum:
       - CALENDAR
       - HOURLY
+      - DAILY
     TowedRollingStock:
       type: object
       required:
@@ -23673,6 +23674,7 @@ components:
               enum:
               - CALENDAR
               - HOURLY
+              - DAILY
         message:
           type: string
         status:

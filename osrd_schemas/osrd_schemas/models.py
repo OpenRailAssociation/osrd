@@ -3521,6 +3521,7 @@ class TimetableRange(BaseModel):
 class TimetableType(Enum):
     CALENDAR = "CALENDAR"
     HOURLY = "HOURLY"
+    DAILY = "DAILY"
 
 
 class TowedRollingStock(BaseModel):

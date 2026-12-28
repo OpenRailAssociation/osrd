@@ -110,7 +110,7 @@ export type StatisticalCategory = {
 export type StatisticalCategoriesResponse = {
   results: StatisticalCategory[];
 };
-export type TimetableType = "CALENDAR" | "HOURLY";
+export type TimetableType = "CALENDAR" | "HOURLY" | "DAILY";
 export type ComponentsSchemasTransformTimetableResponsePropertiesPacedTrainsItemsAllOf0PropertiesSpeedLimitTagOneOf1 =
   string;
 export type OperationalPointReference =

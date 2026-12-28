@@ -214,6 +214,10 @@
         "empty": "No calendar timetable",
         "title": "Calendar timetables"
       },
+      "DAILY": {
+        "empty": "No daily timetable",
+        "title": "Daily timetables"
+      },
       "HOURLY": {
         "empty": "No hourly timetable",
         "title": "Hourly timetables"

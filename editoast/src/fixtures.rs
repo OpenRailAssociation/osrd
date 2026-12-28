@@ -139,6 +139,28 @@ pub async fn create_hourly_train_schedule_set(conn: &mut DbConnection) -> Timeta
         .expect("Failed to create hourly train schedule set")
 }
 
+pub async fn create_daily_timetable(conn: &mut DbConnection) -> Timetable {
+    Timetable::changeset()
+        .timetable_type(models::timetable_type::TimetableType(
+            schemas::timetable_type::TimetableType::Daily,
+        ))
+        .create(conn)
+        .await
+        .expect("Failed to create daily timetable")
+}
+
+pub async fn create_daily_train_schedule_set(conn: &mut DbConnection) -> Timetable {
+    Timetable::changeset()
+        .is_train_schedule_set(true)
+        .name(None)
+        .timetable_type(models::timetable_type::TimetableType(
+            schemas::timetable_type::TimetableType::Daily,
+        ))
+        .create(conn)
+        .await
+        .expect("Failed to create daily train schedule set")
+}
+
 pub async fn create_catalog_entry_with_name(conn: &mut DbConnection, name: &str) -> CatalogEntry {
     CatalogEntry::changeset()
         .name(Some(name.into()))

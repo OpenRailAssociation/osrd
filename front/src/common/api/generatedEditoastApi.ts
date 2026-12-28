@@ -4874,7 +4874,7 @@ export type Scenario = {
   study_id?: number | null;
   tags: Tags;
 };
-export type TimetableType = "CALENDAR" | "HOURLY";
+export type TimetableType = "CALENDAR" | "HOURLY" | "DAILY";
 export type TimetableSummary = {
   id: number;
   name?: string | null;
@@ -5979,7 +5979,7 @@ export type EditoastTrainScheduleLinkingTargetAlreadyUsed = {
 export type EditoastTrainScheduleLinkingRequestIncompatibleWithTimetableType = {
   context: {
     timetable_id: number;
-    timetable_type: "CALENDAR" | "HOURLY";
+    timetable_type: "CALENDAR" | "HOURLY" | "DAILY";
   };
   message: string;
   status: 409;
