@@ -17,6 +17,7 @@ use crate::tags::Tags;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Model, ToSchema)]
 #[model(table = database::tables::scenario_folder)]
 #[model(gen(ops = crud, list))]
+#[model(error(update = Error))]
 pub struct ScenarioFolder {
     pub id: i64,
     pub name: String,
@@ -26,6 +27,27 @@ pub struct ScenarioFolder {
     pub tags: Tags,
     pub parent_id: Option<i64>,
     pub image_id: Option<i64>,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum Error {
+    #[error("A folder cannot be its own ancestor")]
+    ParentCycle,
+    #[error(transparent)]
+    Database(crate::Error),
+}
+
+impl From<crate::Error> for Error {
+    fn from(e: crate::Error) -> Self {
+        match e {
+            crate::Error::CheckViolation { constraint }
+                if constraint == "scenario_folder_parent_cycle" =>
+            {
+                Self::ParentCycle
+            }
+            e => Self::Database(e),
+        }
+    }
 }
 
 impl ScenarioFolder {

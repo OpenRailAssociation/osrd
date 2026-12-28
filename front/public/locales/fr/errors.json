@@ -203,7 +203,8 @@
       "not_found": "Scénario non trouvé"
     },
     "scenario_folder": {
-      "not_found": "Dossier '{{folder_id}}' non trouvé"
+      "not_found": "Dossier '{{folder_id}}' non trouvé",
+      "parent_cycle": "Un dossier ne peut pas être son propre ancêtre"
     },
     "search": {
       "ArgMissing": "Argument de type {{expected}} manquant à la position {{arg_pos}}",

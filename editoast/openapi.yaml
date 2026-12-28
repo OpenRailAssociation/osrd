@@ -6389,6 +6389,86 @@ paths:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.unavailable'
                 - $ref: '#/components/schemas/editoast.database.unavailable'
+    patch:
+      tags:
+      - scenario_folders
+      summary: Update a scenario folder
+      parameters:
+      - name: folder_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScenarioFolderPatchForm'
+        required: true
+      responses:
+        '200':
+          description: The scenario folder was updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScenarioFolderResponse'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.project.invalid_image'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.middleware.unauthenticated'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.scenario_folder.not_found'
+                  - $ref: '#/components/schemas/editoast.project.image_not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.scenario_folder.parent_cycle'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /scenarios:
     get:
       tags:
@@ -19257,6 +19337,29 @@ components:
           format: int64
         tags:
           $ref: '#/components/schemas/Tags'
+    ScenarioFolderPatchForm:
+      type: object
+      properties:
+        image_id:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        name:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+          minLength: 1
+        parent_id:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        tags:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/Tags'
     ScenarioFolderResponse:
       allOf:
       - $ref: '#/components/schemas/ScenarioFolder'
@@ -23138,6 +23241,30 @@ components:
           type: string
           enum:
           - editoast:scenario_folder:not_found
+    editoast.scenario_folder.parent_cycle:
+      type: object
+      title: EditoastScenarioFolderParentCycle
+      description: A folder cannot be its own ancestor
+      required:
+      - type
+      - status
+      - message
+      - context
+      properties:
+        context:
+          type: object
+          title: EditoastScenarioFolderParentCycleContext
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+          enum:
+          - 409
+        type:
+          type: string
+          enum:
+          - editoast:scenario_folder:parent_cycle
     editoast.stdcm_debug.json_parse:
       type: object
       title: EditoastStdcmDebugJsonParse
