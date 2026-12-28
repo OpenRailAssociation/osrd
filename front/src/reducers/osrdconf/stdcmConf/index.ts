@@ -430,6 +430,11 @@ export const stdcmConfSlice = createSlice({
 
       const [origin, ...rest] = state.stdcmPathSteps;
       const destination = rest.pop()!;
+
+      if (!origin.operationalPoint && !destination.operationalPoint) {
+        return;
+      }
+
       const originOp = origin.operationalPoint;
       origin.operationalPoint = destination.operationalPoint;
       destination.operationalPoint = originOp;

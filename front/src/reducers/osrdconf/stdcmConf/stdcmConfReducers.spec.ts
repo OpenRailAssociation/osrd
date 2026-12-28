@@ -413,6 +413,44 @@ describe('stdcmConfReducers', () => {
       ]);
     });
 
+    it('should not reverse anything when origin and destination have no operational point', () => {
+      const steps = withConsistChanges({ '2': firstConsistChange });
+      const pathStepsWithoutExtremities = [
+        { ...steps[0], operationalPoint: undefined },
+        ...steps.slice(1, -1),
+        { ...steps.at(-1)!, operationalPoint: undefined },
+      ];
+      const store = createStore({
+        ...initialConsist,
+        stdcmPathSteps: pathStepsWithoutExtremities,
+      });
+      store.dispatch(reverseItinerary(initialConsistNames));
+      const state = store.getState()[stdcmConfSlice.name];
+
+      expect(state.stdcmPathSteps).toEqual(pathStepsWithoutExtremities);
+      expect(state).toMatchObject(initialConsist);
+    });
+
+    it('should still reverse when only the origin has an operational point', () => {
+      const store = createStore({
+        ...initialConsist,
+        stdcmPathSteps: [
+          ...stdcmPathSteps.slice(0, -1),
+          { ...stdcmPathSteps.at(-1)!, operationalPoint: undefined },
+        ],
+      });
+      store.dispatch(reverseItinerary(initialConsistNames));
+      const state = store.getState()[stdcmConfSlice.name];
+
+      expect(state.stdcmPathSteps.map((step) => step.operationalPoint?.name)).toEqual([
+        undefined,
+        'Paris',
+        'Lemans',
+        'Rennes',
+        'Brest',
+      ]);
+    });
+
     it('should clear linked trains', () => {
       const linkedTrain = { date: '12/08/24', time: '15:45', trainName: 'linked train' };
       const store = createStore({
