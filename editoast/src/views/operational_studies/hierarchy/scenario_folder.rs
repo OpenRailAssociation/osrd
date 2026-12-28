@@ -351,13 +351,37 @@ pub(in crate::views) async fn patch(
     Ok(Json(response))
 }
 
+/// Delete a scenario folder and all its content
+#[editoast_derive::route(Role::OperationalStudies)]
+#[utoipa::path(
+    delete, path = "",
+    tag = "scenario_folders",
+    params(ScenarioFolderIdParam),
+    responses(
+        (status = 204, description = "The scenario folder was deleted successfully"),
+        ScenarioFolderError
+    )
+)]
+pub(in crate::views) async fn delete(
+    State(AppState { db_pool, .. }): State<AppState>,
+    Path(ScenarioFolderIdParam { folder_id }): Path<ScenarioFolderIdParam>,
+) -> Result<impl IntoResponse, ScenarioFolderError> {
+    ScenarioFolder::delete_static_or_fail(&mut db_pool.get().await?, folder_id, || {
+        ScenarioFolderError::from(ScenarioFolderNotFound { folder_id })
+    })
+    .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
 #[cfg(test)]
 mod tests {
+    use models::scenario::Scenario;
     use pretty_assertions::assert_eq;
     use rstest::rstest;
     use serde_json::json;
 
     use super::*;
+    use crate::fixtures::create_scenario_fixtures_set;
     use crate::fixtures::create_scenario_folder;
     use crate::views::test_app;
     use crate::views::test_app::TestRequestExt as _;
@@ -727,6 +751,54 @@ mod tests {
         app.patch("/scenario_folders/-1")
             .by_user(user.as_ref())
             .json(&json!({ "name": "renamed" }))
+            .await
+            .assert_status_not_found();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn scenario_folder_delete() {
+        let app = test_app!().build();
+        let conn = &mut app.db_pool().get_ok();
+        let parent = create_scenario_folder(conn, "parent", None).await;
+        let folder = create_scenario_folder(conn, "folder", Some(parent.id)).await;
+        let child = create_scenario_folder(conn, "child", Some(folder.id)).await;
+        let scenario = create_scenario_fixtures_set(conn, "scenario")
+            .await
+            .scenario;
+        Scenario::changeset()
+            .study_id(None)
+            .folder_id(Some(child.id))
+            .update(conn, scenario.id)
+            .await
+            .expect("Failed to move scenario");
+        let user = app
+            .user("user", "User")
+            .with_roles([Role::OperationalStudies])
+            .create()
+            .await;
+
+        app.delete(&format!("/scenario_folders/{}", folder.id))
+            .by_user(user.as_ref())
+            .await
+            .assert_status_no_content();
+
+        assert!(ScenarioFolder::exists(conn, parent.id).await.unwrap());
+        assert!(!ScenarioFolder::exists(conn, folder.id).await.unwrap());
+        assert!(!ScenarioFolder::exists(conn, child.id).await.unwrap());
+        assert!(!Scenario::exists(conn, scenario.id).await.unwrap());
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn scenario_folder_delete_not_found() {
+        let app = test_app!().build();
+        let user = app
+            .user("user", "User")
+            .with_roles([Role::OperationalStudies])
+            .create()
+            .await;
+
+        app.delete("/scenario_folders/-1")
+            .by_user(user.as_ref())
             .await
             .assert_status_not_found();
     }

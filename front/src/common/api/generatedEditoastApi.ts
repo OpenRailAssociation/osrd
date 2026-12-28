@@ -1022,6 +1022,16 @@ const injectedRtkApi = api
         }),
         providesTags: ["scenario_folders"],
       }),
+      deleteScenarioFoldersByFolderId: build.mutation<
+        DeleteScenarioFoldersByFolderIdApiResponse,
+        DeleteScenarioFoldersByFolderIdApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/scenario_folders/${queryArg.folderId}`,
+          method: "DELETE",
+        }),
+        invalidatesTags: ["scenario_folders"],
+      }),
       patchScenarioFoldersByFolderId: build.mutation<
         PatchScenarioFoldersByFolderIdApiResponse,
         PatchScenarioFoldersByFolderIdApiArg
@@ -2640,6 +2650,10 @@ export type PostScenarioFoldersApiArg = {
 export type GetScenarioFoldersByFolderIdApiResponse =
   /** status 200 The requested folder */ ScenarioFolderResponse;
 export type GetScenarioFoldersByFolderIdApiArg = {
+  folderId: number;
+};
+export type DeleteScenarioFoldersByFolderIdApiResponse = unknown;
+export type DeleteScenarioFoldersByFolderIdApiArg = {
   folderId: number;
 };
 export type PatchScenarioFoldersByFolderIdApiResponse =
