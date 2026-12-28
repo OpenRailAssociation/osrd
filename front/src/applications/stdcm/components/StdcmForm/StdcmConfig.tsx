@@ -194,6 +194,8 @@ const StdcmConfig = ({
 
   const [viaConsistErrors, setViaConsistErrors] = useState<ConsistErrors[]>([]);
 
+  const [linkedTrainSearchKey, setLinkedTrainSearchKey] = useState(0);
+
   const consistErrors = useMemo(
     () => [initialConsistErrors, ...viaConsistErrors],
     [initialConsistErrors, viaConsistErrors]
@@ -268,6 +270,9 @@ const StdcmConfig = ({
         towedRollingStockName: initialConsist.towedRollingStockName,
       })
     );
+
+    // Reset the linked train search
+    setLinkedTrainSearchKey((prev) => prev + 1);
   };
 
   const onItineraryChange = () => setSkipPathfindingStatusMessage(false);
@@ -341,6 +346,7 @@ const StdcmConfig = ({
       <div className="d-flex">
         <div className="stdcm-parameters">
           <StdcmLinkedTrainSearch
+            key={`anterior-${linkedTrainSearchKey}`}
             disabled={disabled}
             linkedTrainType="anterior"
             linkedOpKey={origin.key}
@@ -373,6 +379,7 @@ const StdcmConfig = ({
           />
           <StdcmDestination disabled={disabled} onItineraryChange={onItineraryChange} />
           <StdcmLinkedTrainSearch
+            key={`posterior-${linkedTrainSearchKey}`}
             disabled={disabled}
             linkedTrainType="posterior"
             linkedOpKey={destination.key}

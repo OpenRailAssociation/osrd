@@ -426,6 +426,8 @@ export const stdcmConfSlice = createSlice({
       state: Draft<OsrdStdcmConfState>,
       action: PayloadAction<Pick<ConsistData, 'rollingStockName' | 'towedRollingStockName'>>
     ) {
+      state.linkedTrains = stdcmConfInitialState.linkedTrains;
+
       const [origin, ...rest] = state.stdcmPathSteps;
       const destination = rest.pop()!;
       const originOp = origin.operationalPoint;

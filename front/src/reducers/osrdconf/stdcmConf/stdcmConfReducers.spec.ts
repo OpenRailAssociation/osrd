@@ -413,6 +413,19 @@ describe('stdcmConfReducers', () => {
       ]);
     });
 
+    it('should clear linked trains', () => {
+      const linkedTrain = { date: '12/08/24', time: '15:45', trainName: 'linked train' };
+      const store = createStore({
+        stdcmPathSteps,
+        linkedTrains: { anteriorTrain: linkedTrain, posteriorTrain: linkedTrain },
+      });
+      store.dispatch(reverseItinerary(initialConsistNames));
+      const state = store.getState()[stdcmConfSlice.name];
+
+      expect(state.linkedTrains.anteriorTrain).toBeUndefined();
+      expect(state.linkedTrains.posteriorTrain).toBeUndefined();
+    });
+
     it('should leave consist untouched when there is no consist change', () => {
       const store = createStore({ ...initialConsist, stdcmPathSteps });
       store.dispatch(reverseItinerary(initialConsistNames));
