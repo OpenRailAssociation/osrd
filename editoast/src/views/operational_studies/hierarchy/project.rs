@@ -114,7 +114,10 @@ impl ProjectCreateForm {
     }
 }
 
-async fn check_image_content(conn: &mut DbConnection, document_key: i64) -> Result<(), ImageError> {
+pub(super) async fn check_image_content(
+    conn: &mut DbConnection,
+    document_key: i64,
+) -> Result<(), ImageError> {
     let doc = Document::retrieve_or_fail(conn.clone(), document_key, || ImageError::NotFound {
         document_key,
     })

@@ -1,19 +1,28 @@
 use authz::Role;
+use axum::Extension;
 use axum::extract::Json;
 use axum::extract::Path;
 use axum::extract::Query;
 use axum::extract::State;
+use axum::http::StatusCode;
+use axum::response::IntoResponse;
 use derive_more::From;
 use editoast_derive::ViewError;
+use jiff::Timestamp;
 use models::prelude::*;
 use models::scenario_folder::ScenarioFolder;
+use models::tags::Tags;
+use schemas::primitives::NonBlankString;
 use serde::Deserialize;
 use serde::Serialize;
 use thiserror::Error;
 use utoipa::IntoParams;
 use utoipa::ToSchema;
 
+use super::project::ImageError;
+use super::project::check_image_content;
 use crate::AppState;
+use crate::authentication;
 use crate::views::DatabaseError;
 use crate::views::pagination::PaginatedList as _;
 use crate::views::pagination::PaginationQueryParams;
@@ -36,6 +45,92 @@ pub struct ScenarioFolderResponse {
     #[serde(flatten)]
     pub scenario_folder: ScenarioFolder,
     pub path: String,
+}
+
+#[derive(Serialize, Deserialize, ToSchema)]
+pub(in crate::views) struct ScenarioFolderCreateForm {
+    #[schema(value_type = String, min_length = 1, max_length = 255)]
+    pub name: NonBlankString,
+    #[serde(default)]
+    pub tags: Tags,
+    pub parent_id: Option<i64>,
+    pub image_id: Option<i64>,
+}
+
+impl ScenarioFolderCreateForm {
+    fn into_changeset(self) -> Changeset<ScenarioFolder> {
+        ScenarioFolder::changeset()
+            .name(self.name.0)
+            .created_at(Timestamp::now())
+            .tags(self.tags)
+            .parent_id(self.parent_id)
+            .image_id(self.image_id)
+    }
+}
+
+#[derive(Debug, Error, ViewError, From)]
+pub(in crate::views) enum CreateScenarioFolderError {
+    #[error(transparent)]
+    ParentNotFound(
+        #[from]
+        #[view_error]
+        ScenarioFolderNotFound,
+    ),
+    #[error(transparent)]
+    Image(
+        #[from]
+        #[view_error]
+        ImageError,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
+}
+
+/// Create a scenario folder
+#[editoast_derive::route(Role::OperationalStudies)]
+#[utoipa::path(
+    post, path = "",
+    tag = "scenario_folders",
+    request_body = ScenarioFolderCreateForm,
+    responses(
+        (status = 201, body = ScenarioFolderResponse, description = "The created folder"),
+        CreateScenarioFolderError
+    )
+)]
+pub(in crate::views) async fn create(
+    State(AppState { db_pool, .. }): State<AppState>,
+    Extension(authn_state): Extension<authentication::State>,
+    Json(form): Json<ScenarioFolderCreateForm>,
+) -> Result<impl IntoResponse, CreateScenarioFolderError> {
+    let created_by = authn_state.user().map(|user| user.0);
+    let response = db_pool
+        .get()
+        .await?
+        .transaction(async move |mut conn| {
+            if let Some(folder_id) = form.parent_id {
+                ScenarioFolder::exists_or_fail(&mut conn, folder_id, || {
+                    CreateScenarioFolderError::from(ScenarioFolderNotFound { folder_id })
+                })
+                .await?;
+            }
+            if let Some(image_id) = form.image_id {
+                check_image_content(&mut conn, image_id).await?;
+            }
+
+            let scenario_folder = form
+                .into_changeset()
+                .created_by(created_by)
+                .create(&mut conn)
+                .await?;
+            Ok::<_, CreateScenarioFolderError>(ScenarioFolderResponse {
+                path: scenario_folder.path(&mut conn).await?,
+                scenario_folder,
+            })
+        })
+        .await?;
+
+    Ok((StatusCode::CREATED, Json(response)))
 }
 
 #[derive(Debug, Error, ViewError, From)]
@@ -155,11 +250,70 @@ pub(in crate::views) async fn list(
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_eq;
+    use rstest::rstest;
+    use serde_json::json;
 
     use super::*;
     use crate::fixtures::create_scenario_folder;
     use crate::views::test_app;
     use crate::views::test_app::TestRequestExt as _;
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn scenario_folder_post() {
+        let app = test_app!().build();
+        let parent = create_scenario_folder(&mut app.db_pool().get_ok(), "parent", None).await;
+        let user = app
+            .user("user", "User")
+            .with_roles([Role::OperationalStudies])
+            .create()
+            .await;
+
+        let response: ScenarioFolderResponse = app
+            .post("/scenario_folders")
+            .by_user(user.as_ref())
+            .json(&json!({
+                "name": "folder",
+                "tags": ["tag"],
+                "parent_id": parent.id,
+            }))
+            .await
+            .assert_status(StatusCode::CREATED)
+            .json();
+
+        let folder = ScenarioFolder::retrieve(app.db_pool().get_ok(), response.scenario_folder.id)
+            .await
+            .expect("Failed to retrieve folder")
+            .expect("Folder not found");
+        assert_eq!(response.scenario_folder, folder);
+        assert_eq!(response.path, "/parent/folder/");
+        assert_eq!(folder.name, "folder");
+        assert_eq!(folder.tags, Tags::new(vec!["tag".to_owned()]));
+        assert_eq!(folder.parent_id, Some(parent.id));
+        assert_eq!(folder.created_by, Some(user.id));
+    }
+
+    #[rstest]
+    #[case::blank_name(json!({ "name": "" }), StatusCode::UNPROCESSABLE_ENTITY)]
+    #[case::parent_not_found(json!({ "name": "folder", "parent_id": -1 }), StatusCode::NOT_FOUND)]
+    #[case::image_not_found(json!({ "name": "folder", "image_id": -1 }), StatusCode::NOT_FOUND)]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn scenario_folder_post_failure(
+        #[case] body: serde_json::Value,
+        #[case] expected_status: StatusCode,
+    ) {
+        let app = test_app!().build();
+        let user = app
+            .user("user", "User")
+            .with_roles([Role::OperationalStudies])
+            .create()
+            .await;
+
+        app.post("/scenario_folders")
+            .by_user(user.as_ref())
+            .json(&body)
+            .await
+            .assert_status(expected_status);
+    }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
     async fn scenario_folder_get() {

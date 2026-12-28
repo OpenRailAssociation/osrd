@@ -6155,6 +6155,13 @@ class ScenarioFolder(BaseModel):
     tags: list[StrictStr]
 
 
+class ScenarioFolderCreateForm(BaseModel):
+    image_id: StrictInt | None = None
+    name: Annotated[StrictStr, Field(max_length=255, min_length=1)]
+    parent_id: StrictInt | None = None
+    tags: list[StrictStr] | None = None
+
+
 class ScenarioFolderResponse(ScenarioFolder):
     path: StrictStr
 
