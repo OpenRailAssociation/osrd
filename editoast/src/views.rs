@@ -359,7 +359,8 @@ fn service_router() -> server::router::DocumentedRouter {
                     })
             })
             .nests("/scenario_folders", |path| {
-                path.route("/", get!(operational_studies::hierarchy::scenario_folder::list))
+                path.route("/", post!(operational_studies::hierarchy::scenario_folder::create))
+                    .route("/", get!(operational_studies::hierarchy::scenario_folder::list))
                     .nests("/{folder_id}", |path| {
                         path.route("/", get!(operational_studies::hierarchy::scenario_folder::get))
                     })

@@ -1002,6 +1002,17 @@ const injectedRtkApi = api
         }),
         providesTags: ["scenario_folders"],
       }),
+      postScenarioFolders: build.mutation<
+        PostScenarioFoldersApiResponse,
+        PostScenarioFoldersApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/scenario_folders`,
+          method: "POST",
+          body: queryArg.scenarioFolderCreateForm,
+        }),
+        invalidatesTags: ["scenario_folders"],
+      }),
       getScenarioFoldersByFolderId: build.query<
         GetScenarioFoldersByFolderIdApiResponse,
         GetScenarioFoldersByFolderIdApiArg
@@ -2609,6 +2620,11 @@ export type GetScenarioFoldersApiArg = {
   parentId?: number;
   page?: number;
   pageSize?: number;
+};
+export type PostScenarioFoldersApiResponse =
+  /** status 201 The created folder */ ScenarioFolderResponse;
+export type PostScenarioFoldersApiArg = {
+  scenarioFolderCreateForm: ScenarioFolderCreateForm;
 };
 export type GetScenarioFoldersByFolderIdApiResponse =
   /** status 200 The requested folder */ ScenarioFolderResponse;
@@ -4909,6 +4925,12 @@ export type EditoastScenarioFolderNotFound = {
   message: string;
   status: 404;
   type: "editoast:scenario_folder:not_found";
+};
+export type ScenarioFolderCreateForm = {
+  image_id?: number | null;
+  name: string;
+  parent_id?: number | null;
+  tags?: Tags;
 };
 export type ScenarioColor =
   | "GREY"

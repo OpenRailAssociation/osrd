@@ -6265,6 +6265,73 @@ paths:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.unavailable'
                 - $ref: '#/components/schemas/editoast.database.unavailable'
+    post:
+      tags:
+      - scenario_folders
+      summary: Create a scenario folder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScenarioFolderCreateForm'
+        required: true
+      responses:
+        '201':
+          description: The created folder
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScenarioFolderResponse'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.project.invalid_image'
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.middleware.unauthenticated'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.scenario_folder.not_found'
+                  - $ref: '#/components/schemas/editoast.project.image_not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                  - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
   /scenario_folders/{folder_id}:
     get:
       tags:
@@ -19162,6 +19229,27 @@ components:
           format: int64
         name:
           type: string
+        parent_id:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        tags:
+          $ref: '#/components/schemas/Tags'
+    ScenarioFolderCreateForm:
+      type: object
+      required:
+      - name
+      properties:
+        image_id:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        name:
+          type: string
+          maxLength: 255
+          minLength: 1
         parent_id:
           type:
           - integer
