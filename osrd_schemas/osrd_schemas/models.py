@@ -5075,6 +5075,32 @@ class RequestStatus(Enum):
     CANCELLED = "CANCELLED"
 
 
+class RequestFormItem(BaseModel):
+    """
+    Existing last-minute request item formatted for OSRD.
+    """
+
+    rolling_stock: Annotated[StrictStr, Field(title="Rolling Stock")]
+    towed_rolling_stock: Annotated[
+        StrictStr | None, Field(title="Towed Rolling Stock")
+    ] = None
+    loading_gauge_type: RmiLoadingGaugeType
+    speed_limit_tags: Annotated[StrictStr, Field(title="Speed Limit Tags")]
+    total_mass: Annotated[StrictInt, Field(title="Total Mass")]
+    """
+    Total mass of the train in kg
+    """
+    max_speed: Annotated[StrictFloat, Field(title="Max Speed")]
+    """
+    Maximum speed in m/s
+    """
+    total_length: Annotated[StrictInt, Field(title="Total Length")]
+    """
+    Total length of the train in m
+    """
+    steps: list[RequestedStep]
+
+
 class SendLastMinuteRequestAuthorizedGetResponse(BaseModel):
     authorized: StrictBool
     """
