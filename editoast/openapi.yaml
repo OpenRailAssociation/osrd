@@ -6389,6 +6389,58 @@ paths:
                 oneOf:
                 - $ref: '#/components/schemas/editoast.database.unavailable'
                 - $ref: '#/components/schemas/editoast.database.unavailable'
+    delete:
+      tags:
+      - scenario_folders
+      summary: Delete a scenario folder and all its content
+      parameters:
+      - name: folder_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '204':
+          description: The scenario folder was deleted successfully
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.middleware.unauthenticated'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/editoast.middleware.forbidden_impersonation'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.scenario_folder.not_found'
+                - $ref: '#/components/schemas/editoast.middleware.impersonated_user_not_found'
+        '500':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.internal'
+                - oneOf:
+                  - $ref: '#/components/schemas/editoast.database.internal'
+                  - $ref: '#/components/schemas/editoast.openfga'
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/editoast.database.unavailable'
+                - $ref: '#/components/schemas/editoast.database.unavailable'
     patch:
       tags:
       - scenario_folders
