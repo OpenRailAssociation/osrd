@@ -26,7 +26,7 @@
       "Valkey": "Errore in Valkey"
     },
     "attached": {
-      "TrackNotFound": "Binario {{track_id}} non trovato"
+      "track_not_found": "Binario {{track_id}} non trovato"
     },
     "authorization": {
       "DbError": "Errore fatale di accesso al database",

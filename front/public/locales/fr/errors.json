@@ -26,7 +26,7 @@
       "Valkey": "Erreur de Valkey"
     },
     "attached": {
-      "TrackNotFound": "Section de voie {{track_id}} non trouvée"
+      "track_not_found": "Section de voie {{track_id}} non trouvée"
     },
     "authorization": {
       "DbError": "Erreur interne de base de données, veuillez réessayer ou contacter le support",

@@ -589,20 +589,6 @@ class EditoastAppHealthErrorValkey(BaseModel):
     type: Literal["editoast:app_health:Valkey"] = "editoast:app_health:Valkey"
 
 
-class EditoastAttachedErrorTrackNotFoundContext(BaseModel):
-    track_id: StrictStr
-
-
-class EditoastAttachedErrorTrackNotFound(BaseModel):
-    context: Annotated[
-        EditoastAttachedErrorTrackNotFoundContext | None,
-        Field(title="EditoastAttachedErrorTrackNotFoundContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[404] = 404
-    type: Literal["editoast:attached:TrackNotFound"] = "editoast:attached:TrackNotFound"
-
-
 class EditoastAuthorizationErrorDbError(BaseModel):
     context: Annotated[
         dict[str, Any] | None, Field(title="EditoastAuthorizationErrorDbErrorContext")
@@ -3690,6 +3676,26 @@ class WorkerStatus(Enum):
     ERROR = "ERROR"
 
 
+class EditoastAttachedTrackNotFoundContext(BaseModel):
+    track_id: StrictStr
+
+
+class EditoastAttachedTrackNotFound(BaseModel):
+    """
+    Track '{track_id}' not found
+    """
+
+    context: Annotated[
+        EditoastAttachedTrackNotFoundContext,
+        Field(title="EditoastAttachedTrackNotFoundContext"),
+    ]
+    message: StrictStr
+    status: Literal[404] = 404
+    type: Literal["editoast:attached:track_not_found"] = (
+        "editoast:attached:track_not_found"
+    )
+
+
 class EditoastAuthorizerForbidden(BaseModel):
     """
     Forbidden (403) — user has insufficient privileges
@@ -5307,7 +5313,6 @@ class EditoastError(
         | EditoastAppHealthErrorOpenfga
         | EditoastAppHealthErrorTimeout
         | EditoastAppHealthErrorValkey
-        | EditoastAttachedErrorTrackNotFound
         | EditoastAuthorizationErrorDbError
         | EditoastAuthorizationErrorForbidden
         | EditoastAuthorizationErrorForbiddenRevokeLastOwner
@@ -5410,7 +5415,6 @@ class EditoastError(
         | EditoastAppHealthErrorOpenfga
         | EditoastAppHealthErrorTimeout
         | EditoastAppHealthErrorValkey
-        | EditoastAttachedErrorTrackNotFound
         | EditoastAuthorizationErrorDbError
         | EditoastAuthorizationErrorForbidden
         | EditoastAuthorizationErrorForbiddenRevokeLastOwner
