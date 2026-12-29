@@ -15,8 +15,8 @@ class CommonPage {
   private readonly loader: Locator;
   private readonly spinner: Locator;
   private readonly error403: Locator;
-  private readonly userGrant: Locator;
-  protected readonly grantDetailsButton: Locator;
+  private readonly userGrant: (scope: Page | Locator) => Locator;
+  private readonly grantDetailsButton: (scope: Page | Locator) => Locator;
   protected readonly uploadFileDropzone: Locator;
   protected readonly uploadFileSubmitButton: Locator;
 
@@ -31,8 +31,8 @@ class CommonPage {
     this.loader = page.getByTestId('loader');
     this.spinner = page.getByTestId('spinner');
     this.error403 = page.getByTestId('error-403');
-    this.userGrant = page.getByTestId('grant-manager-user-grant');
-    this.grantDetailsButton = page.getByTestId('grant-manager-details-button');
+    this.userGrant = (scope) => scope.getByTestId('grant-manager-user-grant');
+    this.grantDetailsButton = (scope) => scope.getByTestId('grant-manager-details-button');
     this.uploadFileDropzone = page.getByTestId('upload-file-modal-dropzone');
     this.uploadFileSubmitButton = page.getByTestId('upload-file-modal-download-button');
   }
@@ -56,6 +56,10 @@ class CommonPage {
         }
       })
     );
+  }
+
+  async expectToastTitle(expectedText: string): Promise<void> {
+    await expect(this.toastTitle.filter({ hasText: expectedText }).first()).toBeVisible();
   }
 
   async checkToastHasBeenLaunched(translation: string) {
@@ -89,8 +93,9 @@ class CommonPage {
     await expect(this.error403).toBeVisible();
   }
 
-  async expectUserGrant(grantLabel: string) {
-    await expect(this.userGrant).toHaveText(getUserGrantText(grantLabel));
+  async expectUserGrantAndDetailsButton(grantLabel: string, scope: Page | Locator = this.page) {
+    await expect(this.userGrant(scope)).toHaveText(getUserGrantText(grantLabel));
+    await expect(this.grantDetailsButton(scope)).toBeVisible();
   }
 
   async waitForLoaderToDisappear({ timeout }: { timeout?: number } = {}): Promise<void> {

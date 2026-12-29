@@ -6,7 +6,7 @@ import { ROLLING_STOCK_EDITOR_URL } from '../../assets/constants/homepage-const'
 import {
   COMMON_DETAIL_FIELDS,
   FULL_DETAIL_FIELDS,
-  type RollingStockPermissions,
+  type RollingStockPrivileges,
 } from '../../assets/constants/permission-const';
 import {
   type ExpectedListing,
@@ -375,15 +375,14 @@ class RollingstockEditorPage extends RollingStockSelector {
     await this.confirmModalButtonYes.click();
   }
 
-  async expectRollingStockPermissions({
+  async expectRollingStockPrivileges({
     grantLabel,
     canSeeFullInformation,
     canEdit,
     canDuplicate,
     canDelete,
-  }: RollingStockPermissions) {
-    await this.expectUserGrant(grantLabel);
-    await expect(this.grantDetailsButton).toBeVisible();
+  }: RollingStockPrivileges) {
+    await this.expectUserGrantAndDetailsButton(grantLabel);
     await this.expectRollingStockDetailRows(canSeeFullInformation);
     await expect(this.rollingStockFullInformation).toBeVisible({ visible: canSeeFullInformation });
     await expect(this.exportRollingStockButton).toBeVisible({ visible: canSeeFullInformation });

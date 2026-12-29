@@ -19,10 +19,9 @@ import {
   TRACTION_ENGINE_PREFILLED_VALUES,
   VALID_CONSIST_DATA,
 } from '../assets/constants/stdcm/stdcm-const';
+import { getInfra, waitForInfraStateToBeCached } from '../utils/infra-utils';
 import { electricRollingStockName } from './../assets/constants/project-const';
 import test from './../page-object-fixture';
-import { waitForInfraStateToBeCached } from './../utils';
-import { getInfra } from './../utils/api-utils';
 
 test.describe(
   'STDCM missing fields and warning handling',

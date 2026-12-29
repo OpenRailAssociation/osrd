@@ -17,9 +17,9 @@ import {
   VALID_UNIQUE_TRAIN,
 } from '../../assets/constants/train-schedules-count';
 import test from '../../page-object-fixture';
-import { waitForInfraStateToBeCached } from '../../utils';
-import { getInfra, getProject, getScenario, getStudy } from '../../utils/api-utils';
+import { getProject, getScenario, getStudy } from '../../utils/api-utils';
 import { readJsonFile } from '../../utils/file-utils';
+import { getInfra, waitForInfraStateToBeCached } from '../../utils/infra-utils';
 import type { CommonTranslations, TimetableFilterTranslations } from '../../utils/types';
 
 const frScenarioTranslations: TimetableFilterTranslations = readJsonFile<{

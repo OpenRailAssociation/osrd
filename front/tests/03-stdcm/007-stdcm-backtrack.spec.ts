@@ -15,9 +15,8 @@ import {
   TRACTION_ENGINE_PREFILLED_VALUES,
   VIA_STOP_TIMES,
 } from '../assets/constants/stdcm/stdcm-const';
+import { getInfra, waitForInfraStateToBeCached } from '../utils/infra-utils';
 import test from './../page-object-fixture';
-import { waitForInfraStateToBeCached } from './../utils';
-import { getInfra } from './../utils/api-utils';
 import { hasNamedDestination, parsePdfText, readFirstPdf } from './../utils/pdf-parser';
 
 test.describe(

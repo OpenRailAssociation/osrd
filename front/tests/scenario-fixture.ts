@@ -9,8 +9,9 @@ import type {
 
 import { trainScheduleProjectName, trainScheduleStudyName } from './assets/constants/project-const';
 import test from './page-object-fixture';
-import { generateUniqueName, waitForInfraStateToBeCached } from './utils';
-import { getInfra, getProject, getStudy } from './utils/api-utils';
+import { generateUniqueName } from './utils';
+import { getProject, getStudy } from './utils/api-utils';
+import { getInfra, waitForInfraStateToBeCached } from './utils/infra-utils';
 import createScenario from './utils/scenario';
 import sendTrains from './utils/send-trains';
 import { deleteScenario } from './utils/teardown-utils';

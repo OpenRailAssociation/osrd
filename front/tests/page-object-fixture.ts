@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test';
 
 import testWithLogging from './logging-fixture';
 import HomePage from './pages/home-page';
+import InfraEditorPage from './pages/infra-editor/infra-editor-page';
+import InfraSelectorModal from './pages/infra-editor/infra-selector-modal';
 import GetManchetteComponent from './pages/operational-studies/get-manchette-component';
 import HeaderPageObject from './pages/operational-studies/header-page-object';
 import ImportExportPage from './pages/operational-studies/import-export-page';
@@ -47,6 +49,10 @@ type Fixtures = {
   // Rolling stock
   rollingStockSelector: RollingStockSelector;
   rollingStockEditorPage: RollingstockEditorPage;
+
+  // Infrastructure
+  infraSelectorModal: InfraSelectorModal;
+  infraEditorPage: InfraEditorPage;
 
   // STDCM
   stdcmPage: STDCMPage;
@@ -128,6 +134,14 @@ const test = testWithLogging.extend<Fixtures>({
   },
   rollingStockEditorPage: async ({ page }, use) => {
     await use(new RollingstockEditorPage(page));
+  },
+
+  // Infrastructure
+  infraSelectorModal: async ({ page }, use) => {
+    await use(new InfraSelectorModal(page));
+  },
+  infraEditorPage: async ({ page }, use) => {
+    await use(new InfraEditorPage(page));
   },
 
   // STDCM

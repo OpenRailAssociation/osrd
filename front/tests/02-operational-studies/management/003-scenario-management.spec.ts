@@ -12,8 +12,9 @@ import {
 } from '../../assets/operation-studies/scenario-const';
 import test from '../../page-object-fixture';
 import setupScenarioFixture from '../../scenario-fixture';
-import { generateUniqueName, waitForInfraStateToBeCached } from '../../utils';
+import { generateUniqueName } from '../../utils';
 import { deleteApiRequest, setElectricalProfile } from '../../utils/api-utils';
+import { waitForInfraStateToBeCached } from '../../utils/infra-utils';
 import createScenario from '../../utils/scenario';
 import { deleteScenario } from '../../utils/teardown-utils';
 
