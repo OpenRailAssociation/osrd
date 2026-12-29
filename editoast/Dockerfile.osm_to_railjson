@@ -1,0 +1,25 @@
+FROM rust:1.100.1-alpine3.25 AS build
+ENV CARGO_HOME=/cargo_osm_to_railjson
+
+WORKDIR /osmium-tool
+RUN --mount=type=cache,target=/var/cache/apk \
+    apk add git cmake ninja g++ boost-dev libosmium-dev protozero-dev nlohmann-json expat-dev zlib-dev bzip2-dev
+ADD https://github.com/osmcode/osmium-tool.git#v1.19.1 .
+RUN cmake -B build -G Ninja -DBUILD_TESTING=OFF
+RUN ninja -C build/
+RUN ninja -C build/ install
+
+WORKDIR /osm_to_railjson
+RUN --mount=type=cache,target=/var/cache/apk \
+    apk add pkgconf geos-dev libpq-dev
+ENV RUSTFLAGS="-C target-feature=-crt-static"
+ENV ZSTD_SYS_USE_PKG_CONFIG=1
+COPY . .
+RUN --mount=type=cache,target=/cargo_osm_to_railjson/registry \
+    --mount=type=cache,target=/osm_to_railjson/target \
+    cargo install --path osm_to_railjson --root /usr/local
+
+FROM alpine:3.25 AS run
+RUN --mount=type=cache,target=/var/cache/apk \
+    apk add boost libosmium protozero expat zlib bzip2 geos libpq
+COPY --from=build /usr/local /usr/local

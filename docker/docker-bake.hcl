@@ -6,6 +6,7 @@ group "default" {
     "core-build",
     "editoast",
     "editoast-test",
+    "osm-to-railjson",
     "front-devel",
     "front-tests",
     "gateway-standalone",
@@ -86,6 +87,14 @@ target "editoast" {
   contexts = {
     static_assets = "./assets"
   }
+}
+
+target "base-osm-to-railjson" {}
+target "osm-to-railjson" {
+  inherits = ["base", "base-osm-to-railjson"]
+  context = "editoast"
+  dockerfile = "Dockerfile.osm_to_railjson"
+  target = "run"
 }
 
 ###########

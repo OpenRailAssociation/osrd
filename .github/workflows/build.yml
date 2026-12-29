@@ -44,6 +44,16 @@ jobs:
         osrd-editoast-test.tar
     secrets: inherit
 
+  build-osm-to-railjson:
+    uses: ./.github/workflows/build-images.yml
+    name: Build (osm_to_railjson)
+    with:
+      targets: osm-to-railjson
+      artifact_name: images-editoast-test
+      artifact_paths: |
+        osrd-osm-to-railjson.tar
+    secrets: inherit
+
   build-gateway:
     uses: ./.github/workflows/build-images.yml
     name: Build (gateway-test, gateway-standalone, gateway-front)
