@@ -128,7 +128,7 @@ const StdcmResults = ({
     const { simulationPathSteps, rollingStock } = outputs.results;
     const maxConsistLength = Math.max(
       selectedSimulation.inputs.consist.totalLength ?? rollingStock.length,
-      ...simulationPathSteps.map((step) => (step.isVia && step.consistChange?.totalLength) || 0)
+      ...simulationPathSteps.map((step) => (step.isVia && step.consist?.totalLength) || 0)
     );
 
     return getOperationalPointsWithTimes({
