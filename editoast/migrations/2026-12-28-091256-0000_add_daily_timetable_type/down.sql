@@ -31,8 +31,6 @@ BEGIN
 END;
 $$;
 
--- Inclusions with ranges only exist between DAILY and HOURLY timetables
-DELETE FROM timetable_inheritance WHERE ranges IS NOT NULL;
 -- Cascades to their train schedules, inclusions and scenario links
 DELETE FROM timetable WHERE timetable_type = 'DAILY';
 

@@ -1020,23 +1020,24 @@ mod tests {
         #[case] allowed: bool,
     ) {
         let pool = DbConnectionPool::for_tests();
-        let mut timetable_ids = vec![];
-        for timetable_type in [from_type, to_type] {
-            let timetable = Timetable::changeset()
-                .timetable_type(TimetableType(timetable_type))
-                .create(&mut pool.get_ok())
-                .await
-                .expect("Failed to create timetable");
-            timetable_ids.push(timetable.id);
-        }
-        let train_schedule = simple_paced_train_changeset(timetable_ids[0])
+        let from_timetable = Timetable::changeset()
+            .timetable_type(TimetableType(from_type))
+            .create(&mut pool.get_ok())
+            .await
+            .expect("Failed to create timetable");
+        let to_timetable = Timetable::changeset()
+            .timetable_type(TimetableType(to_type))
+            .create(&mut pool.get_ok())
+            .await
+            .expect("Failed to create timetable");
+        let train_schedule = simple_paced_train_changeset(from_timetable.id)
             .start_time(millisecond::i64::new(0))
             .create(&mut pool.get_ok())
             .await
             .expect("Failed to create train schedule");
 
         let result = TrainSchedule::changeset()
-            .timetable_id(timetable_ids[1])
+            .timetable_id(to_timetable.id)
             .update(&mut pool.get_ok(), train_schedule.id)
             .await;
 
