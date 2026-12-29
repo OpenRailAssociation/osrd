@@ -109,8 +109,6 @@ const SimulationResults = ({
 
   const [SDDHeight, setSDDHeight] = useState(SDD_INITIAL_HEIGHT);
 
-  const [mapCanvas, setMapCanvas] = useState<string>();
-
   const [trainScheduleProjections, setTrainScheduleProjections] = useState<TrainSpaceTimeData[]>(
     []
   );
@@ -360,7 +358,6 @@ const SimulationResults = ({
                   simulation={simulationResults.simulation}
                   pathProperties={simulationResults.pathProperties}
                   rollingStock={simulationResults.rollingStock}
-                  mapCanvas={mapCanvas}
                 />
               </div>
             )
@@ -426,7 +423,6 @@ const SimulationResults = ({
               simulationResults?.isValid ? simulationResults.pathProperties : undefined
             }
             pathfindingResults={simulationResults?.isValid ? simulationResults.path : undefined}
-            setMapCanvas={setMapCanvas}
           />
         </div>
       </BoardWrapper>

@@ -477,14 +477,6 @@ const styles = {
       color: '#000000',
       letterSpacing: '-0.22',
     },
-    viewSimulation: {
-      color: '#1844EF',
-      textDecoration: 'none',
-      fontWeight: 'semibold',
-      fontSize: '14',
-      marginTop: '18',
-      marginLeft: '900',
-    },
     simulationLength: {
       fontSize: '21',
       fontWeight: 400,
@@ -714,17 +706,6 @@ const styles = {
       fontFamily: 'IBM Plex Mono',
       fontSize: '14',
       fontWeight: 'normal',
-    },
-  }),
-  map: StyleSheet.create({
-    map: {
-      width: '1312',
-      height: 'auto',
-      marginTop: '17',
-      marginLeft: '16',
-      marginRight: '16',
-      border: '1 solid #1F1B17',
-      backgroundColor: '#EBEBEA',
     },
   }),
   footer: StyleSheet.create({

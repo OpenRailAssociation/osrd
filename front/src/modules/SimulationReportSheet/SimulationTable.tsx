@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 
 import { Table, TR, TH, TD } from '@ag-media/react-pdf-table';
-import { Image, Link, Text, View } from '@react-pdf/renderer';
+import { Image, Text, View } from '@react-pdf/renderer';
 import { useTranslation } from 'react-i18next';
 
 import iconBacktrack from 'assets/simulationReportSheet/backtrack-16@4x.png';
@@ -36,11 +36,6 @@ const SimulationTable = ({
     <View style={styles.simulation.simulation}>
       <View style={styles.simulation.simulationContainer}>
         <Text style={styles.simulation.simulationUppercase}>{t('reportSheet.simulation')}</Text>
-        {!isStdcm && (
-          <Link href="#simulationMap" src="#simulationMap" style={styles.simulation.viewSimulation}>
-            {t('reportSheet.viewSimulation')}
-          </Link>
-        )}
         <Text
           style={styles.simulation.simulationLength}
         >{`${Math.round(mmToKm(pathLength))} km`}</Text>
