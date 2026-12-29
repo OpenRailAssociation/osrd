@@ -34,6 +34,7 @@ import { STDCM_REQUEST_STATUS } from './consts';
 import useStdcm from './hooks/useStdcm';
 import useStdcmEnvironment, { NO_CONFIG_FOUND_MSG } from './hooks/useStdcmEnv';
 import useStdcmForm from './hooks/useStdcmForm';
+import openStdcmWindow from './utils/openStdcmWindow';
 
 const StdcmViewContent = ({
   isDebugMode,
@@ -80,32 +81,15 @@ const StdcmViewContent = ({
     }
   };
 
-  const openNewWindow = (keepForm: boolean) => {
-    const newWindow = window.open(window.location.href, '_blank');
-    if (newWindow) {
-      if (keepForm) {
-        newWindow.osrdStdcmConfState = {
-          ...stdcmConf,
-          simulations: [],
-          selectedSimulationIndex: undefined,
-          retainedSimulationIndex: undefined,
-        };
-      }
-      newWindow.onload = () => {
-        newWindow.focus();
-      };
-    }
-  };
-
   const handleStartNewQuery = () => {
     setButtonsVisible(false);
     resetStdcmState();
-    openNewWindow(false);
+    openStdcmWindow();
   };
 
   const handleStartNewQueryWithData = () => {
     setButtonsVisible(false);
-    openNewWindow(true);
+    openStdcmWindow(stdcmConf);
   };
 
   useEffect(() => {
