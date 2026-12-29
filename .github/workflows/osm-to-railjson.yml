@@ -1,5 +1,6 @@
 on:
   workflow_dispatch:
+  pull_request: # TODO: drop me
 
 name: Generate infrastructure from OSM
 jobs:
@@ -11,16 +12,17 @@ jobs:
       max-parallel: 1 # Be gentle with the OSM dump server
       matrix:
         # See https://data.bbbike.org/osm/region/
-        area:
-          - africa/morocco
-          - asia/japan
-          - australia-oceania/australia
-          - europe/belgium
-          - europe/france
-          - europe/germany
-          - europe/italy
-          - europe/spain
-          - europe/switzerland
+        area: ["europe/france/haute-normandie", "europe/france/basse-normandie"] # TODO: drop me
+        #area:
+        #  - africa/morocco
+        #  - asia/japan
+        #  - australia-oceania/australia
+        #  - europe/belgium
+        #  - europe/france
+        #  - europe/germany
+        #  - europe/italy
+        #  - europe/spain
+        #  - europe/switzerland
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -55,3 +57,15 @@ jobs:
         with:
           name: ${{ steps.artifact-name.outputs.artifact_name }}
           path: railjson.json
+
+  merge:
+    needs: generate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v8.0.2
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: world
+          path: .
