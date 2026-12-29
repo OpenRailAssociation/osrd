@@ -114,9 +114,9 @@
         "DuplicateIdsProvided": "Identificadores de objeto duplicados fornecidos"
       },
       "pathfinding": {
-        "EndingTrackLocationNotFound": "Localização do fim da secção de via não encontrada",
-        "InvalidNumberOfPaths": "A procura de caminho não pode devolver mais de 5 caminhos",
-        "StartingTrackLocationNotFound": "Localização do início de secção de via não encontrado"
+        "ending_track_location_not_found": "Localização do fim da secção de via não encontrada",
+        "invalid_number_of_paths": "A procura de caminho não pode devolver mais de 5 caminhos",
+        "starting_track_location_not_found": "Localização do início de secção de via não encontrado"
       }
     },
     "infra_cache": {

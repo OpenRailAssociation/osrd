@@ -7,7 +7,8 @@ use axum::extract::Json;
 use axum::extract::Path;
 use axum::extract::Query;
 use axum::extract::State;
-use editoast_derive::EditoastError;
+use derive_more::From;
+use editoast_derive::ViewError;
 use educe::Educe;
 use pathfinding::prelude::yen;
 use serde::Deserialize;
@@ -18,11 +19,11 @@ use utoipa::ToSchema;
 
 use crate::AppState;
 use crate::authentication;
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-use crate::error::Result;
-use crate::views::AuthorizationError;
-use crate::views::infra::InfraApiError;
+use crate::views::AuthorizerError;
+use crate::views::DatabaseError;
+use crate::views::infra::CacheOperationError;
 use crate::views::infra::InfraIdParam;
+use crate::views::infra::InfraNotFound;
 use infra_cache::Graph;
 use infra_cache::InfraCache;
 use models::Infra;
@@ -37,15 +38,36 @@ use schemas::primitives::ObjectType;
 const DEFAULT_NUMBER_OF_PATHS: u8 = 5;
 const MAX_NUMBER_OF_PATHS: u8 = 5;
 
-#[derive(Debug, Error, EditoastError)]
-#[editoast_error(base_id = "infra:pathfinding")]
-enum PathfindingViewErrors {
+#[derive(Debug, Error, ViewError, From)]
+#[view_error(path = infra::pathfinding)]
+pub(in crate::views) enum PathfindingViewError {
     #[error("Starting track location was not found")]
+    #[view_error(status = NOT_FOUND)]
     StartingTrackLocationNotFound,
     #[error("Ending track location was not found")]
+    #[view_error(status = NOT_FOUND)]
     EndingTrackLocationNotFound,
     #[error("The pathfinding cannot return {path_number} paths (expected: [1-{max_number}])")]
+    #[view_error(status = BAD_REQUEST, context)]
     InvalidNumberOfPaths { path_number: u8, max_number: u8 },
+    #[error(transparent)]
+    #[from(infra_cache::CacheOperationError)]
+    CacheOperation(#[view_error] CacheOperationError),
+    #[error(transparent)]
+    InfraNotFound(
+        #[from]
+        #[view_error]
+        InfraNotFound,
+    ),
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -87,7 +109,6 @@ pub(in crate::views) struct QueryParam {
         (status = 200, description = "A list of shortest paths between starting and ending track locations", body = Vec<PathfindingOutput>)
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn pathfinding_view(
     State(AppState {
         db_pool,
@@ -101,20 +122,19 @@ pub(in crate::views) async fn pathfinding_view(
     Path(InfraIdParam { infra_id }): Path<InfraIdParam>,
     Query(params): Query<QueryParam>,
     Json(input): Json<InfraPathfindingInput>,
-) -> Result<Json<Vec<PathfindingOutput>>> {
+) -> Result<Json<Vec<PathfindingOutput>>, PathfindingViewError> {
     // Parse and check input
     let number = params.number.unwrap_or(DEFAULT_NUMBER_OF_PATHS);
     if !(1..=MAX_NUMBER_OF_PATHS).contains(&number) {
-        return Err(PathfindingViewErrors::InvalidNumberOfPaths {
+        return Err(PathfindingViewError::InvalidNumberOfPaths {
             path_number: number,
             max_number: MAX_NUMBER_OF_PATHS,
-        }
-        .into());
+        });
     }
 
     // TODO: lock for share
     let infra = Infra::retrieve_or_fail(db_pool.get().await?, infra_id, || {
-        InfraApiError::NotFound { infra_id }
+        PathfindingViewError::from(InfraNotFound { infra_id })
     })
     .await?;
 
@@ -122,7 +142,7 @@ pub(in crate::views) async fn pathfinding_view(
         authz::Infra(infra_id),
         authz::InfraPrivilege::CanRestrictedRead,
     )
-    .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
+    .run::<AuthorizerError, _>(&authn_state.authorizer(&openfga))
     .await?;
 
     let infra_cache = InfraCache::get_or_load(
@@ -139,12 +159,12 @@ pub(in crate::views) async fn pathfinding_view(
         .track_sections()
         .contains_key(&input.starting.track.0)
     {
-        return Err(PathfindingViewErrors::StartingTrackLocationNotFound.into());
+        return Err(PathfindingViewError::StartingTrackLocationNotFound);
     } else if !infra_cache
         .track_sections()
         .contains_key(&input.ending.track.0)
     {
-        return Err(PathfindingViewErrors::EndingTrackLocationNotFound.into());
+        return Err(PathfindingViewError::EndingTrackLocationNotFound);
     }
     // Generating the graph
     let graph = Graph::load(&infra_cache);

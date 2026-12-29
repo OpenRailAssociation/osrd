@@ -128,9 +128,9 @@
         "DuplicateIdsProvided": "Duplicate object ids provided"
       },
       "pathfinding": {
-        "EndingTrackLocationNotFound": "Ending track location was not found",
-        "InvalidNumberOfPaths": "The pathfinding cannot return 5 paths (expected: [1-5])",
-        "StartingTrackLocationNotFound": "Starting track location was not found"
+        "ending_track_location_not_found": "Ending track location was not found",
+        "invalid_number_of_paths": "The pathfinding cannot return 5 paths (expected: [1-5])",
+        "starting_track_location_not_found": "Starting track location was not found"
       }
     },
     "infra_cache": {
