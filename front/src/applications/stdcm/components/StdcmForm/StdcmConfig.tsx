@@ -22,7 +22,7 @@ import DefaultBaseMap from 'common/Map/DefaultBaseMap';
 import useWorkerStatus from 'modules/pathfinding/hooks/useWorkerStatus';
 import { useMapSettings, useMapSettingsActions } from 'reducers/commonMap';
 import type { MapSettings, Viewport } from 'reducers/commonMap/types';
-import {
+import stdcmConfReducer, {
   restoreStdcmConfig,
   reverseItinerary,
   updateInitialConsist,
@@ -62,6 +62,7 @@ import type {
 } from '../../types';
 import { ArrivalTimeTypes, StdcmConfigErrorTypes } from '../../types';
 import checkStdcmConfigErrors from '../../utils/checkStdcmConfigErrors';
+import openStdcmWindow from '../../utils/openStdcmWindow';
 import StdcmLoader from '../StdcmLoader';
 import StdcmMapProgressLayer from '../StdcmMapProgressLayer';
 import StdcmSimulationParams from '../StdcmSimulationParams';
@@ -259,18 +260,17 @@ const StdcmConfig = ({
   };
 
   const handleReverseItinerary = () => {
+    const reverseAction = reverseItinerary({
+      rollingStockName: initialConsist.rollingStockName,
+      towedRollingStockName: initialConsist.towedRollingStockName,
+    });
+
     if (retainedSimulationIndex !== undefined) {
-      // TODO: open a new tab with the reversed itinerary
-      console.info('not yet implemented');
+      openStdcmWindow(stdcmConfReducer(stdcmConf, reverseAction));
       return;
     }
 
-    dispatch(
-      reverseItinerary({
-        rollingStockName: initialConsist.rollingStockName,
-        towedRollingStockName: initialConsist.towedRollingStockName,
-      })
-    );
+    dispatch(reverseAction);
 
     // Reset the linked train search
     setLinkedTrainSearchKey((prev) => prev + 1);
