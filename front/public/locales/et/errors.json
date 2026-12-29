@@ -121,7 +121,7 @@
         "WrongErrorTypeProvided": "Esitati vale veatüüp"
       },
       "lines": {
-        "LineNotFound": "Liini koodiga {{line_code}} ei leitud"
+        "line_not_found": "Liini koodiga {{line_code}} ei leitud"
       },
       "not_found": "Taristut '{{infra_id}}' ei leitud",
       "objects": {

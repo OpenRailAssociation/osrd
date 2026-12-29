@@ -124,7 +124,7 @@
         "WrongErrorTypeProvided": "Tipo di errore fornito errato"
       },
       "lines": {
-        "LineNotFound": "No linea con codice {{line_code}} trovata"
+        "line_not_found": "No linea con codice {{line_code}} trovata"
       },
       "not_found": "Infrastruttura '{{infra_id}}' non trovata",
       "objects": {

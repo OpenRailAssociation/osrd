@@ -4,27 +4,43 @@ use axum::Extension;
 use axum::extract::Json;
 use axum::extract::Path;
 use axum::extract::State;
-use editoast_derive::EditoastError;
+use derive_more::From;
+use editoast_derive::ViewError;
 use schemas::infra::TrackSection;
 use schemas::primitives::BoundingBox;
 use thiserror::Error;
 
 use crate::AppState;
 use crate::authentication;
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
-use crate::error::Result;
-use crate::views::AuthorizationError;
-use crate::views::infra::InfraApiError;
+use crate::views::AuthorizerError;
+use crate::views::DatabaseError;
 use crate::views::infra::InfraIdParam;
+use crate::views::infra::InfraNotFound;
 use models::Infra;
 use models::TrackSectionModel;
 use models::prelude::*;
 
-#[derive(Debug, Error, EditoastError)]
-#[editoast_error(base_id = "infra:lines")]
-enum LinesErrors {
+#[derive(Debug, Error, ViewError, From)]
+#[view_error(path = infra::lines)]
+pub(in crate::views) enum LinesError {
     #[error("no line with code {line_code} found")]
+    #[view_error(status = BAD_REQUEST, context)]
     LineNotFound { line_code: i32 },
+    #[error(transparent)]
+    InfraNotFound(
+        #[from]
+        #[view_error]
+        InfraNotFound,
+    ),
+    #[error(transparent)]
+    Authorizer(
+        #[from]
+        #[view_error]
+        AuthorizerError,
+    ),
+    #[error(transparent)]
+    #[from(forward)]
+    Database(#[view_error] DatabaseError),
 }
 
 /// Returns the BBoxes of a line
@@ -38,21 +54,21 @@ enum LinesErrors {
     ),
     responses(
         (status = 200, body = BoundingBox, description = "The BBox of the line"),
+        LinesError
     )
 )]
-#[expect(deprecated, reason = "ViewError migration is ongoing")]
 pub(in crate::views) async fn get_line_bbox(
     Path((infra_id, line_code)): Path<(i64, i64)>,
     State(AppState {
         db_pool, openfga, ..
     }): State<AppState>,
     Extension(authn_state): Extension<authentication::State>,
-) -> Result<Json<BoundingBox>> {
+) -> Result<Json<BoundingBox>, LinesError> {
     let line_code: i32 = line_code.try_into().unwrap();
 
     let mut conn = db_pool.get().await?;
-    let infra = Infra::retrieve_or_fail(conn.clone(), infra_id, || InfraApiError::NotFound {
-        infra_id,
+    let infra = Infra::retrieve_or_fail(conn.clone(), infra_id, || {
+        LinesError::from(InfraNotFound { infra_id })
     })
     .await?;
 
@@ -60,7 +76,7 @@ pub(in crate::views) async fn get_line_bbox(
         authz::Infra(infra_id),
         authz::InfraPrivilege::CanRestrictedRead,
     )
-    .run::<AuthorizationError, _>(&authn_state.authorizer(&openfga))
+    .run::<AuthorizerError, _>(&authn_state.authorizer(&openfga))
     .await?;
 
     let mut bbox = BoundingBox::default();
@@ -74,7 +90,7 @@ pub(in crate::views) async fn get_line_bbox(
         .peekable();
 
     if tracksections.peek().is_none() {
-        return Err(LinesErrors::LineNotFound { line_code }.into());
+        return Err(LinesError::LineNotFound { line_code });
     }
     tracksections.for_each(|track| {
         bbox.union(&track.geo_bbox());

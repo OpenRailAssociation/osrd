@@ -107,7 +107,7 @@
         "WrongErrorTypeProvided": "Tipo de erro fornecido incorreto"
       },
       "lines": {
-        "LineNotFound": "Nenhuma linha encontrada com o código {{line_code}}"
+        "line_not_found": "Nenhuma linha encontrada com o código {{line_code}}"
       },
       "not_found": "Infraestrutura '{{infra_id}}' não existe",
       "objects": {

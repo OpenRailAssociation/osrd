@@ -121,7 +121,7 @@
         "WrongErrorTypeProvided": "Wrong Error type provided"
       },
       "lines": {
-        "LineNotFound": "No line with code {{line_code}} found"
+        "line_not_found": "No line with code {{line_code}} found"
       },
       "not_found": "Infrastructure '{{infra_id}}' could not be found",
       "objects": {
