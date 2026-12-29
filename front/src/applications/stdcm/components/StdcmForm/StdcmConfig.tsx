@@ -390,6 +390,7 @@ const StdcmConfig = ({
 
           <div className="stdcm-reverse-itinerary-button">
             <Button
+              testIdPrefix="reverse-itinerary"
               isDisabled={isLoading}
               label={t('reverseItinerary')}
               size="small"

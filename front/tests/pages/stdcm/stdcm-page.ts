@@ -24,6 +24,7 @@ class STDCMPage {
   private readonly viaMarker: Locator;
   private readonly helpButton: Locator;
   private readonly pathfindingStatusMessage: Locator;
+  private readonly reverseItinerary: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -59,6 +60,8 @@ class STDCMPage {
 
     this.warningBox = page.getByTestId('warning-box');
     this.pathfindingStatusMessage = page.getByTestId('pathfinding-status-message');
+
+    this.reverseItinerary = page.getByTestId('reverse-itinerary');
   }
 
   async verifySuggestions(expectedSuggestions: string[]) {
@@ -180,6 +183,15 @@ class STDCMPage {
         )
       );
     }
+  }
+
+  async expectReverseItineraryButtonVisible() {
+    await expect(this.reverseItinerary).toBeVisible();
+    await expect(this.reverseItinerary).toBeEnabled();
+  }
+
+  async clickReverseItineraryButton() {
+    await this.reverseItinerary.click();
   }
 }
 
