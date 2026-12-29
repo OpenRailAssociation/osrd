@@ -107,8 +107,8 @@
       "Database": "內部錯誤",
       "NotFound": "找不到基礎設施「{{infra_id}}」",
       "edition": {
-        "InfraIsLocked": "基礎設施已鎖定",
-        "SplitTrackSectionBadOffset": "基礎設施「{{infra_id}}」中軌道區段「{{tracksection_id}}」的分割距離無效，必須介於 0 至 {{tracksection_length}} 公尺之間。"
+        "infra_is_locked": "基礎設施已鎖定",
+        "split_track_section_bad_offset": "基礎設施「{{infra_id}}」中軌道區段「{{tracksection_id}}」的分割距離無效，必須介於 0 至 {{tracksection_length}} 公尺之間。"
       },
       "errors": {
         "WrongErrorTypeProvided": "提供的錯誤類型不正確"
@@ -157,7 +157,11 @@
       "EmptyId": "禁止使用空字串編號",
       "InvalidPatch": "發生 JSON Patch 錯誤",
       "ModifyId": "更新操作嘗試修改物件編號，此行為已被禁止",
-      "ObjectNotFound": "在基礎設施「{{infra_id}}」中找不到物件「{{obj_id}}」"
+      "ObjectNotFound": "在基礎設施「{{infra_id}}」中找不到物件「{{obj_id}}」",
+      "empty_id": "禁止使用空字串編號",
+      "invalid_patch": "發生 JSON Patch 錯誤",
+      "modify_id": "更新操作嘗試修改物件編號，此行為已被禁止",
+      "object_not_found": "在基礎設施「{{infra_id}}」中找不到物件「{{obj_id}}」"
     },
     "operationalPointProjection": {
       "InvalidNumberOfDistances": "預期取得 {{expected}} 個距離，但實際取得 {{found}} 個",

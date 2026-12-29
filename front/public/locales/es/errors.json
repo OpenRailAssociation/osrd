@@ -62,7 +62,7 @@
       "Database": "Error interno",
       "NotFound": "No se pudo encontrar la infraestructura «{{infra_id}}»",
       "edition": {
-        "InfraIsLocked": "Infraestructura bloqueada"
+        "infra_is_locked": "Infraestructura bloqueada"
       }
     },
     "macro_note": {

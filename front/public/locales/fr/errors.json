@@ -115,8 +115,8 @@
       "Database": "Erreur interne",
       "NotFound": "Infrastructure '{{infra_id}}' n'existe pas",
       "edition": {
-        "InfraIsLocked": "Infrastructure verrouillée",
-        "SplitTrackSectionBadOffset": "La distance pour scinder la section de voie '{{tracksection_id}}' de l'infrastructure '{{infra_id}}' est invalide. La valeur doit être comprise entre 0 et {{tracksection_length}} mètres."
+        "infra_is_locked": "Infrastructure verrouillée",
+        "split_track_section_bad_offset": "La distance pour scinder la section de voie '{{tracksection_id}}' de l'infrastructure '{{infra_id}}' est invalide. La valeur doit être comprise entre 0 et {{tracksection_length}} mètres."
       },
       "errors": {
         "WrongErrorTypeProvided": "Mauvais type d'erreur fourni"
@@ -165,7 +165,11 @@
       "EmptyId": "Une chaine de caractères vide est interdit comme identifiant",
       "InvalidPatch": "Une erreur de correctif JSON est survenue",
       "ModifyId": "L'opération de mise à jour tente de modifier l'ID de l'objet, ce qui est interdit",
-      "ObjectNotFound": "Objet '{{obj_id}}' non trouvé dans l'infrastructure '{{infra_id}}'"
+      "ObjectNotFound": "Objet '{{obj_id}}' non trouvé dans l'infrastructure '{{infra_id}}'",
+      "empty_id": "Une chaine de caractères vide est interdit comme identifiant",
+      "invalid_patch": "Une erreur de correctif JSON est survenue",
+      "modify_id": "L'opération de mise à jour tente de modifier l'ID de l'objet, ce qui est interdit",
+      "object_not_found": "Objet '{{obj_id}}' non trouvé dans l'infrastructure '{{infra_id}}'"
     },
     "operationalPointProjection": {
       "InvalidNumberOfDistances": "{{expected}} distances attendues, mais {{found}} reçues",

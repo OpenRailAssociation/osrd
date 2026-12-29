@@ -98,8 +98,8 @@
       "Database": "Interner Fehler",
       "NotFound": "Infrastruktur '{{infra_id}}' existiert nicht",
       "edition": {
-        "InfraIsLocked": "Infrastruktur ist schreibgeschützt",
-        "SplitTrackSectionBadOffset": "Der Abstand zum Teilen des Gleisabschnitts '{{tracksection_id}}' in Infrastruktur '{{infra_id}}' ist ungültig. Der Wert muss zwischen 0 und {{tracksection_length}} Metern liegen."
+        "infra_is_locked": "Infrastruktur ist schreibgeschützt",
+        "split_track_section_bad_offset": "Der Abstand zum Teilen des Gleisabschnitts '{{tracksection_id}}' in Infrastruktur '{{infra_id}}' ist ungültig. Der Wert muss zwischen 0 und {{tracksection_length}} Metern liegen."
       },
       "errors": {
         "WrongErrorTypeProvided": "Falscher Fehlertyp angegeben"
@@ -146,7 +146,11 @@
       "EmptyId": "Eine leere Zeichenkette ist als Kennung nicht erlaubt",
       "InvalidPatch": "Ein JSON-Patch-Fehler ist aufgetreten",
       "ModifyId": "Die Aktualisierungsoperation versucht, die Objekt-ID zu ändern, was nicht erlaubt ist",
-      "ObjectNotFound": "Objekt '{{obj_id}}' konnte in der Infrastruktur '{{infra_id}}' nicht gefunden werden"
+      "ObjectNotFound": "Objekt '{{obj_id}}' konnte in der Infrastruktur '{{infra_id}}' nicht gefunden werden",
+      "empty_id": "Eine leere Zeichenkette ist als Kennung nicht erlaubt",
+      "invalid_patch": "Ein JSON-Patch-Fehler ist aufgetreten",
+      "modify_id": "Die Aktualisierungsoperation versucht, die Objekt-ID zu ändern, was nicht erlaubt ist",
+      "object_not_found": "Objekt '{{obj_id}}' konnte in der Infrastruktur '{{infra_id}}' nicht gefunden werden"
     },
     "operationalPointProjection": {
       "InvalidNumberOfDistances": "{{expected}} Abstände erwartet, aber {{found}} erhalten",

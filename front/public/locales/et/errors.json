@@ -114,8 +114,8 @@
       "Database": "Sisemine viga",
       "NotFound": "Taristut '{{infra_id}}' ei leitud",
       "edition": {
-        "InfraIsLocked": "Taristu on lukustatud",
-        "SplitTrackSectionBadOffset": "Teelõigu '{{tracksection_id}}' jagamiskaugus taristus '{{infra_id}}' on vigane. See peab olema vahemikus 0 kuni {{tracksection_length}} meetrit."
+        "infra_is_locked": "Taristu on lukustatud",
+        "split_track_section_bad_offset": "Teelõigu '{{tracksection_id}}' jagamiskaugus taristus '{{infra_id}}' on vigane. See peab olema vahemikus 0 kuni {{tracksection_length}} meetrit."
       },
       "errors": {
         "WrongErrorTypeProvided": "Esitati vale veatüüp"
@@ -164,7 +164,11 @@
       "EmptyId": "Tühi tunnus ei ole lubatud",
       "InvalidPatch": "JSON Patchi viga",
       "ModifyId": "Uuendamistoiming püüab muuta objekti tunnust, mis ei ole lubatud",
-      "ObjectNotFound": "Objekti '{{obj_id}}' ei leitud taristust '{{infra_id}}'"
+      "ObjectNotFound": "Objekti '{{obj_id}}' ei leitud taristust '{{infra_id}}'",
+      "empty_id": "Tühi tunnus ei ole lubatud",
+      "invalid_patch": "JSON Patchi viga",
+      "modify_id": "Uuendamistoiming püüab muuta objekti tunnust, mis ei ole lubatud",
+      "object_not_found": "Objekti '{{obj_id}}' ei leitud taristust '{{infra_id}}'"
     },
     "operationalPointProjection": {
       "InvalidNumberOfDistances": "Oodati {{expected}} kaugust, kuid leiti {{found}}",

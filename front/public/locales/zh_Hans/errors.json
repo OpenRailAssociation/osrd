@@ -25,7 +25,8 @@
       "UnsupportedTimetableType": "不支持每小时的时间表。"
     },
     "operation": {
-      "EmptyId": "不允许使用空字符串id"
+      "EmptyId": "不允许使用空字符串id",
+      "empty_id": "不允许使用空字符串id"
     },
     "postgres": {
       "Username": "无效的用户名"
