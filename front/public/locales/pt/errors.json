@@ -104,7 +104,7 @@
         "split_track_section_bad_offset": "A distância para dividir a secção de via '{{tracksection_id}}' da infraestrutura '{{infra_id}}' é inválida. O valor deve estar compreendido entre 0 e {{tracksection_length}} metros."
       },
       "errors": {
-        "WrongErrorTypeProvided": "Tipo de erro fornecido incorreto"
+        "wrong_error_type_provided": "Tipo de erro fornecido incorreto"
       },
       "lines": {
         "line_not_found": "Nenhuma linha encontrada com o código {{line_code}}"

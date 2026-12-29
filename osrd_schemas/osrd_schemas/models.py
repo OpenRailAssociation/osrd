@@ -1054,18 +1054,6 @@ class EditoastLevelCrossingErrorUnsupportedTimetableType(BaseModel):
     )
 
 
-class EditoastListErrorsErrorsWrongErrorTypeProvided(BaseModel):
-    context: Annotated[
-        dict[str, Any] | None,
-        Field(title="EditoastListErrorsErrorsWrongErrorTypeProvidedContext"),
-    ] = None
-    message: StrictStr
-    status: Literal[400] = 400
-    type: Literal["editoast:infra:errors:WrongErrorTypeProvided"] = (
-        "editoast:infra:errors:WrongErrorTypeProvided"
-    )
-
-
 class EditoastModelError(BaseModel):
     context: Annotated[
         dict[str, Any] | None, Field(title="EditoastModelErrorContext")
@@ -5434,7 +5422,6 @@ class EditoastError(
         | EditoastLevelCrossingErrorTimetableNotFound
         | EditoastLevelCrossingErrorTrainBatchNotFound
         | EditoastLevelCrossingErrorUnsupportedTimetableType
-        | EditoastListErrorsErrorsWrongErrorTypeProvided
         | EditoastModelError
         | EditoastOperationErrorEmptyId
         | EditoastOperationErrorInvalidPatch
@@ -5533,7 +5520,6 @@ class EditoastError(
         | EditoastLevelCrossingErrorTimetableNotFound
         | EditoastLevelCrossingErrorTrainBatchNotFound
         | EditoastLevelCrossingErrorUnsupportedTimetableType
-        | EditoastListErrorsErrorsWrongErrorTypeProvided
         | EditoastModelError
         | EditoastOperationErrorEmptyId
         | EditoastOperationErrorInvalidPatch

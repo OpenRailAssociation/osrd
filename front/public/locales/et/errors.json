@@ -118,7 +118,7 @@
         "split_track_section_bad_offset": "Teelõigu '{{tracksection_id}}' jagamiskaugus taristus '{{infra_id}}' on vigane. See peab olema vahemikus 0 kuni {{tracksection_length}} meetrit."
       },
       "errors": {
-        "WrongErrorTypeProvided": "Esitati vale veatüüp"
+        "wrong_error_type_provided": "Esitati vale veatüüp"
       },
       "lines": {
         "line_not_found": "Liini koodiga {{line_code}} ei leitud"
