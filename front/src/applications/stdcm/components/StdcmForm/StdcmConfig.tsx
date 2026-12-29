@@ -24,6 +24,7 @@ import { useMapSettings, useMapSettingsActions } from 'reducers/commonMap';
 import type { MapSettings, Viewport } from 'reducers/commonMap/types';
 import {
   restoreStdcmConfig,
+  reverseItinerary,
   updateInitialConsist,
   updateStdcmPathStep,
 } from 'reducers/osrdconf/stdcmConf';
@@ -193,6 +194,8 @@ const StdcmConfig = ({
 
   const [viaConsistErrors, setViaConsistErrors] = useState<ConsistErrors[]>([]);
 
+  const [linkedTrainSearchKey, setLinkedTrainSearchKey] = useState(0);
+
   const consistErrors = useMemo(
     () => [initialConsistErrors, ...viaConsistErrors],
     [initialConsistErrors, viaConsistErrors]
@@ -216,11 +219,6 @@ const StdcmConfig = ({
       shouldCheckMandatoryFields: false,
     });
   }, [t, dateTimeLocale, stdcmConf, consistErrors, submittedFormErrors]);
-
-  const disabled =
-    requestStatus === STDCM_REQUEST_STATUS.in_progress ||
-    requestStatus === STDCM_REQUEST_STATUS.pending ||
-    retainedSimulationIndex !== undefined;
 
   const markersInfo = useMemo(() => extractMarkersInfo(pathSteps), [pathSteps]);
 
@@ -258,6 +256,24 @@ const StdcmConfig = ({
     dispatch(
       updateStdcmPathStep({ key: destination.key, updates: { arrivalType: ArrivalTimeTypes.ASAP } })
     );
+  };
+
+  const handleReverseItinerary = () => {
+    if (retainedSimulationIndex !== undefined) {
+      // TODO: open a new tab with the reversed itinerary
+      console.info('not yet implemented');
+      return;
+    }
+
+    dispatch(
+      reverseItinerary({
+        rollingStockName: initialConsist.rollingStockName,
+        towedRollingStockName: initialConsist.towedRollingStockName,
+      })
+    );
+
+    // Reset the linked train search
+    setLinkedTrainSearchKey((prev) => prev + 1);
   };
 
   const onItineraryChange = () => setSkipPathfindingStatusMessage(false);
@@ -319,6 +335,8 @@ const StdcmConfig = ({
     [requestStatus]
   );
 
+  const disabled = isLoading || retainedSimulationIndex !== undefined;
+
   const effectiveFormErrors = updatedFormErrors ?? formErrors;
 
   return (
@@ -331,6 +349,7 @@ const StdcmConfig = ({
       <div className="d-flex">
         <div className="stdcm-parameters">
           <StdcmLinkedTrainSearch
+            key={`anterior-${linkedTrainSearchKey}`}
             disabled={disabled}
             linkedTrainType="anterior"
             linkedOpKey={origin.key}
@@ -363,11 +382,21 @@ const StdcmConfig = ({
           />
           <StdcmDestination disabled={disabled} onItineraryChange={onItineraryChange} />
           <StdcmLinkedTrainSearch
+            key={`posterior-${linkedTrainSearchKey}`}
             disabled={disabled}
             linkedTrainType="posterior"
             linkedOpKey={destination.key}
           />
 
+          <div className="stdcm-reverse-itinerary-button">
+            <Button
+              isDisabled={isLoading}
+              label={t('reverseItinerary')}
+              size="small"
+              onClick={handleReverseItinerary}
+              variant="Normal"
+            />
+          </div>
           <div
             className={cx('stdcm-launch-request', {
               'wizz-effect': pathfinding?.status !== 'success' || effectiveFormErrors,

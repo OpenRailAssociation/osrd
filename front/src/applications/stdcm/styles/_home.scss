@@ -179,6 +179,13 @@
       align-self: baseline;
     }
 
+    .stdcm-reverse-itinerary-button {
+      grid-column: via-col;
+      display: flex;
+      justify-content: center;
+      margin: 0 0 32px;
+    }
+
     /* TODO Waiting to fix the button in ui-core... */
     .stdcm-launch-request {
       grid-column: via-col;

@@ -154,6 +154,7 @@
     "updateDate": "Updated",
     "updatedAt": "updated at"
   },
+  "reverseItinerary": "Reverse itinerary",
   "scenario": "Scenario",
   "scenarioExplorer": {
     "infraLegend": "infra",
