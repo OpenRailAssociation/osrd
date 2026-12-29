@@ -6597,7 +6597,7 @@ class WorkSchedule(BaseModel):
 
 class SimulationReport(BaseModel):
     """
-    Gather information from the LMR request and data input by the user.
+    Gather information from the STDCM request and data input by the user.
     """
 
     is_international: Annotated[
