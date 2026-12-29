@@ -125,7 +125,7 @@
     "oxc-transform-react": "^0.156.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.93.0",
-    "oxlint-tsgolint": "^7.0.2009",
+    "oxlint-tsgolint": "^7.1.2000",
     "pdfjs-dist": "^6.5.438",
     "sass": "^1.109.0",
     "stylelint": "^18.2.0",
