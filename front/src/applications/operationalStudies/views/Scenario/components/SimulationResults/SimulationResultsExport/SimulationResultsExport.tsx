@@ -26,8 +26,7 @@ const exportTrainPDF = async (
   simulation: SimulationResponseSuccess,
   rollingStock: LightRollingStockWithLiveries,
   operationalPoints: OperationalPointWithTimeAndSpeed[],
-  t: TFunction<'stdcm'>,
-  mapCanvas?: string
+  t: TFunction<'stdcm'>
 ) => {
   const doc = (
     <SimulationReportSheet
@@ -42,7 +41,6 @@ const exportTrainPDF = async (
         speedLimitByTag: train.speed_limit_tag,
       }}
       operationalPointsList={operationalPoints}
-      mapCanvas={mapCanvas}
       t={t}
     />
   );
@@ -69,7 +67,6 @@ type SimulationResultsExportProps = {
   simulation: SimulationResponseSuccess;
   pathProperties: PathPropertiesFormatted;
   rollingStock: LightRollingStockWithLiveries;
-  mapCanvas?: string;
 };
 
 const SimulationResultsExport = ({
@@ -79,7 +76,6 @@ const SimulationResultsExport = ({
   simulation,
   pathProperties,
   rollingStock,
-  mapCanvas,
 }: SimulationResultsExportProps) => {
   const { t } = useTranslation('operational-studies');
   const { t: tSimulationReportSheet } = useTranslation('stdcm');
@@ -97,8 +93,7 @@ const SimulationResultsExport = ({
             simulation,
             rollingStock,
             operationalPoints,
-            tSimulationReportSheet,
-            mapCanvas
+            tSimulationReportSheet
           )
         }
         variant="Quiet"

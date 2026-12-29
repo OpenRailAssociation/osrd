@@ -6,7 +6,6 @@ import { compact } from 'lodash';
 import { useTranslation } from 'react-i18next';
 import type { MapRef } from 'react-map-gl/maplibre';
 
-import captureMap from 'applications/operationalStudies/helpers/captureMap';
 import usePathOps from 'applications/operationalStudies/hooks/usePathOps';
 import { useScenarioContext } from 'applications/operationalStudies/hooks/useScenarioContext';
 import type { PathPropertiesFormatted } from 'applications/operationalStudies/types';
@@ -35,14 +34,12 @@ type SimulationResultMapProps = {
   pathSteps?: TrainSchedule['path'];
   pathProperties?: PathPropertiesFormatted;
   pathfindingResults?: CorePathfindingResult;
-  setMapCanvas?: (mapCanvas: string) => void;
 };
 
 const SimulationResultMap = ({
   pathSteps,
   pathProperties,
   pathfindingResults,
-  setMapCanvas,
 }: SimulationResultMapProps) => {
   const { t } = useTranslation('operational-studies', {
     keyPrefix: 'main',
@@ -268,9 +265,6 @@ const SimulationResultMap = ({
         cooperativeGestures
         onClick={() => {
           dispatch(removeMapSearchMarker());
-        }}
-        onIdle={async () => {
-          await captureMap(viewport, MAP_ID, setMapCanvas, pathProperties?.geometry);
         }}
         updatePartialViewPort={updateViewportChange}
         mapSettings={mapSettings}

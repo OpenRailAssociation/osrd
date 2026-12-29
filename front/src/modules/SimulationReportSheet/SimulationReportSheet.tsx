@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { Page, Text, Image, Document, View } from '@react-pdf/renderer';
+import { Page, Text, Document, View } from '@react-pdf/renderer';
 import type { TFunction } from 'i18next';
 
 import type { OperationalPointWithTimeAndSpeed } from 'applications/operationalStudies/types';
@@ -19,7 +19,6 @@ type SimulationReportSheetProps = {
   path: CorePathfindingResult;
   scenarioData: { name: string; infraName: string };
   trainData: SimulationSheetData;
-  mapCanvas?: string;
   operationalPointsList: OperationalPointWithTimeAndSpeed[];
   t: TFunction<'stdcm'>;
 };
@@ -28,7 +27,6 @@ const SimulationReportSheet = ({
   path,
   scenarioData,
   trainData,
-  mapCanvas,
   operationalPointsList,
   t,
 }: SimulationReportSheetProps) => {
@@ -80,11 +78,6 @@ const SimulationReportSheet = ({
         <Header trainName={trainName} scenarioData={scenarioData} />
         <ConsistAndRoute initialConsist={consistData} routeTableRows={routeOperationalPoints} />
         <SimulationTable pathLength={path.length} rows={simulationTableRows} />
-        {mapCanvas && (
-          <View style={styles.map.map} id="simulationMap">
-            <Image src={mapCanvas} />
-          </View>
-        )}
         <View style={styles.footer.creationDate}>
           <Text>
             {t('reportSheet.formattedDateScenario', {
