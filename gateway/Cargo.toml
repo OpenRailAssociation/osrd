@@ -51,7 +51,7 @@ phf = "0.14"
 regex = "1.12.3"
 
 # actix_auth
-actix-web-httpauth = "0.8"
+actix-web-httpauth = "0.9"
 
 openidconnect = "4.0.1"
 reqwest = { version = "0.12", default-features = false, features = [
