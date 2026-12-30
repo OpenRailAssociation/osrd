@@ -11,9 +11,7 @@ export const getSearchJourneyTimetableIds = makeSearchJourneySelector('timetable
 export const getSearchJourneyStartTime = makeSearchJourneySelector('startTime');
 export const getSearchJourneyOrigin = makeSearchJourneySelector('origin');
 export const getSearchJourneyDestination = makeSearchJourneySelector('destination');
-export const getSearchJourneyHasSecondaryCodeMismatch = makeSearchJourneySelector(
-  'hasSecondaryCodeMismatch'
-);
+export const getSearchJourneyIsExtendedSearch = makeSearchJourneySelector('isExtendedSearch');
 export const getSearchJourneyJourneys = makeSearchJourneySelector('journeys');
 export const getSearchJourneySelectedSolutionIndex =
   makeSearchJourneySelector('selectedSolutionIndex');
@@ -31,7 +29,7 @@ const selectors = {
   getSearchJourneyStartTime,
   getSearchJourneyOrigin,
   getSearchJourneyDestination,
-  getSearchJourneyHasSecondaryCodeMismatch,
+  getSearchJourneyIsExtendedSearch,
   getSearchJourneyJourneys,
   getSearchJourneySelectedSolutionIndex,
   getSearchJourneySelectedSolution,

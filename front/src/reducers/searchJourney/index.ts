@@ -30,7 +30,7 @@ export type SearchJourneyState = {
   startTime: SearchJourneyStartTime;
   origin?: SearchJourneyOperationalPoint;
   destination?: SearchJourneyOperationalPoint;
-  hasSecondaryCodeMismatch: boolean;
+  isExtendedSearch: boolean;
   journeys?: SearchJourneySolution[];
   selectedSolutionIndex?: number;
 };
@@ -41,7 +41,7 @@ export const searchJourneyInitialState: SearchJourneyState = {
   startTime: { hours: 0, minutes: 0 },
   origin: undefined,
   destination: undefined,
-  hasSecondaryCodeMismatch: false,
+  isExtendedSearch: false,
   journeys: undefined,
   selectedSolutionIndex: undefined,
 };
@@ -80,11 +80,11 @@ export const searchJourneySlice = createSlice({
     setSearchJourneyResults(
       state: Draft<SearchJourneyState>,
       action: PayloadAction<{
-        hasSecondaryCodeMismatch: boolean;
+        isExtendedSearch: boolean;
         journeys: SearchJourneySolution[];
       }>
     ) {
-      state.hasSecondaryCodeMismatch = action.payload.hasSecondaryCodeMismatch;
+      state.isExtendedSearch = action.payload.isExtendedSearch;
       state.journeys = action.payload.journeys;
       state.selectedSolutionIndex = action.payload.journeys.length > 0 ? 0 : undefined;
     },
@@ -93,7 +93,7 @@ export const searchJourneySlice = createSlice({
     },
     clearSearchJourneyResults(state: Draft<SearchJourneyState>) {
       state.journeys = undefined;
-      state.hasSecondaryCodeMismatch = false;
+      state.isExtendedSearch = false;
       state.selectedSolutionIndex = undefined;
     },
     resetSearchJourneyConfig() {

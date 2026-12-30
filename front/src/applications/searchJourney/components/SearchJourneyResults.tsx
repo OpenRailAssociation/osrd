@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 
 import Banner from 'common/Banner';
 import {
-  getSearchJourneyHasSecondaryCodeMismatch,
+  getSearchJourneyIsExtendedSearch,
   getSearchJourneyJourneys,
   getSearchJourneySelectedSolution,
 } from 'reducers/searchJourney/selectors';
@@ -19,7 +19,7 @@ type SearchJourneyResultsProps = {
 const SearchJourneyResults = ({ trainNames, operationalPointNames }: SearchJourneyResultsProps) => {
   const { t } = useTranslation('search-journey');
   const journeys = useSelector(getSearchJourneyJourneys);
-  const hasSecondaryCodeMismatch = useSelector(getSearchJourneyHasSecondaryCodeMismatch);
+  const isExtendedSearch = useSelector(getSearchJourneyIsExtendedSearch);
   const selectedSolution = useSelector(getSearchJourneySelectedSolution);
 
   if (!journeys) return null;
@@ -34,9 +34,7 @@ const SearchJourneyResults = ({ trainNames, operationalPointNames }: SearchJourn
 
   return (
     <>
-      {hasSecondaryCodeMismatch && (
-        <Banner type="warning" message={t('results.extendedSearchWarning')} />
-      )}
+      {isExtendedSearch && <Banner type="warning" message={t('results.extendedSearchWarning')} />}
       <div className="search-journey-results">
         <SearchJourneySolutionNavigator />
         <div className="search-journey-results__segments">
