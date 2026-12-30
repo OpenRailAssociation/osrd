@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import type { GeoJsonLineString } from 'common/api/osrdEditoastApi';
+import { LoaderFill } from 'common/Loaders/Loader';
 import DefaultBaseMap from 'common/Map/DefaultBaseMap';
 import type { MarkerInformation } from 'common/Map/types';
 import { defaultMapSettings } from 'reducers/commonMap';
@@ -12,13 +13,14 @@ import { getSearchJourneyInfraId } from 'reducers/searchJourney/selectors';
 type SearchJourneyResultsMapProps = {
   geometry?: GeoJsonLineString;
   markers: MarkerInformation[];
+  loading?: boolean;
 };
 
 /**
  * Shows the selected solution's path and stop markers (origin, destination,
  * merged intermediate stops). Uses its own local map state, like `SearchJourneyMap`.
  */
-const SearchJourneyResultsMap = ({ geometry, markers }: SearchJourneyResultsMapProps) => {
+const SearchJourneyResultsMap = ({ geometry, markers, loading }: SearchJourneyResultsMapProps) => {
   const infraId = useSelector(getSearchJourneyInfraId);
 
   const [mapSettings, setMapSettings] = useState<MapSettings>(defaultMapSettings);
@@ -40,6 +42,7 @@ const SearchJourneyResultsMap = ({ geometry, markers }: SearchJourneyResultsMapP
         updateViewport={updateViewport}
         withToggleLayersButton={false}
       />
+      {loading && <LoaderFill />}
     </div>
   );
 };

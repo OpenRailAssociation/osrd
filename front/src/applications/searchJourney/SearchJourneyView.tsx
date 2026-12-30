@@ -18,7 +18,8 @@ import SearchJourneyMap from './components/SearchJourneyMap';
 import SearchJourneyResults from './components/SearchJourneyResults';
 import SearchJourneyResultsMap from './components/SearchJourneyResultsMap';
 import useSearchJourneyEnv from './hooks/useSearchJourneyEnv';
-import useSearchJourneySolutionDetails from './hooks/useSearchJourneySolutionDetails';
+import useSearchJourneyNames from './hooks/useSearchJourneyNames';
+import useSearchJourneyResultsMap from './hooks/useSearchJourneyResultsMap';
 
 const SearchJourneyView = () => {
   const { t } = useTranslation('search-journey');
@@ -28,10 +29,13 @@ const SearchJourneyView = () => {
   const {
     geometry,
     markers,
+    loading: resultsMapLoading,
+  } = useSearchJourneyResultsMap(selectedSolution);
+  const {
     trainNames,
     operationalPointNames,
-    loading: solutionDetailsLoading,
-  } = useSearchJourneySolutionDetails(selectedSolution);
+    loading: namesLoading,
+  } = useSearchJourneyNames(journeys);
 
   const resultsSectionRef = useRef<HTMLDivElement>(null);
 
@@ -60,7 +64,7 @@ const SearchJourneyView = () => {
             <SearchJourneyMap />
             {journeys && (
               <div ref={resultsSectionRef} className="search-journey-results-section">
-                {solutionDetailsLoading ? (
+                {namesLoading ? (
                   <Loader position="center" className="mt-5" />
                 ) : (
                   <SearchJourneyResults
@@ -70,7 +74,13 @@ const SearchJourneyView = () => {
                 )}
               </div>
             )}
-            {selectedSolution && <SearchJourneyResultsMap geometry={geometry} markers={markers} />}
+            {selectedSolution && (
+              <SearchJourneyResultsMap
+                geometry={geometry}
+                markers={markers}
+                loading={resultsMapLoading}
+              />
+            )}
           </div>
         )}
       </div>
