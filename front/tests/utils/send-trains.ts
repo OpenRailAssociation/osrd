@@ -68,22 +68,21 @@ const extractChangeGroups = (exception: ExceptionFormat): TrainScheduleException
  * Send trains to the API for a specific timetable and returns the result.
  *
  * 1. Strips paced.exceptions from the payload and sends trains first.
- * 2. If exceptionsTimetableId is provided, uses the returned train_schedule_ids to create
- *    each exception separately. If exceptionsTimetableId is absent, exceptions are ignored.
+ * 2. If withExceptions is true, uses the returned train_schedule_ids to create
+ *    each exception separately. Otherwise, exceptions are ignored.
  *
  * @param timetableId           - The ID of the timetable the trains are created in.
  * @param trains                - The train schedules to create.
- * @param exceptionsTimetableId - Optional. The ID of the timetable used for the exception endpoint.
- *                                If not provided, exceptions are not created.
+ * @param withExceptions        - Whether to create the exceptions of the trains. Defaults to false.
  * @returns {Promise<TrainScheduleResponse[]>} - The API response containing the train schedule response.
  */
 async function sendTrains(
   timetableId: number,
   trains: TrainSchedule[],
-  exceptionsTimetableId?: number
+  withExceptions = false
 ): Promise<TrainScheduleResponse[]> {
   // Collect exceptions per train index before stripping them
-  // Only if exceptionsTimetableId is provided, otherwise treat as no exceptions
+  // Only if withExceptions is true, otherwise treat as no exceptions
 
   const exceptionsToCreate: {
     trainIndex: number;
@@ -91,7 +90,7 @@ async function sendTrains(
     exceptions: ExceptionFormat[];
   }[] = [];
 
-  if (exceptionsTimetableId !== undefined) {
+  if (withExceptions) {
     trains.forEach((train, index) => {
       if (train.paced?.exceptions?.length) {
         exceptionsToCreate.push({
@@ -133,7 +132,7 @@ async function sendTrains(
 
       for (const exception of exceptions) {
         const exceptionResponse = await apiContext.post(
-          `/api/timetable/${exceptionsTimetableId}/train_schedule_exception`,
+          `/api/timetable/${timetableId}/train_schedule_exception`,
           {
             data: {
               train_schedule_id: trainScheduleId,

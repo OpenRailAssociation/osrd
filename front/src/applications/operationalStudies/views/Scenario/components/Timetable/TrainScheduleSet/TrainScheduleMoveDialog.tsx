@@ -5,14 +5,13 @@ import { Blocked } from '@osrd-project/ui-icons';
 import cx from 'classnames';
 import { noop } from 'lodash';
 
-import type { CatalogEntry } from 'common/api/osrdEditoastApi';
+import type { CatalogEntry, Timetable } from 'common/api/osrdEditoastApi';
 import { getErrorMessage } from 'utils/error';
 
-import type { TrainScheduleSetTimetable } from '../utils';
 import TrainScheduleSetSelect from './TrainScheduleSetSelect';
 
 type TrainScheduleMoveDialogProps = {
-  trainScheduleSets: TrainScheduleSetTimetable[];
+  trainScheduleSets: Timetable[];
   setTrainScheduleSetIdSelected: (id: number | undefined) => void;
   trainScheduleSetIdSelected?: number;
   onCancel: () => void;

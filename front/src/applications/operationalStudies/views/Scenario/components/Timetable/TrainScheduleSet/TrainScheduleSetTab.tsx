@@ -19,11 +19,11 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
 import type { TrainScheduleSetManager } from 'applications/operationalStudies/hooks/useScenarioTrainScheduleSet';
-import type { CatalogEntry } from 'common/api/osrdEditoastApi';
+import type { CatalogEntry, Timetable } from 'common/api/osrdEditoastApi';
 import MenuTriggerButton, { type MenuProps } from 'common/MenuTriggerButton';
 import type { TrainScheduleWithDetails } from 'modules/trainSchedule/types';
 
-import { computeTrainScheduleSetName, isSandbox, type TrainScheduleSetTimetable } from '../utils';
+import { computeTrainScheduleSetName, isSandbox, isTrainScheduleSet } from '../utils';
 import LocalCopyTrainScheduleSetDialog from './LocalCopyTrainScheduleSetDialog';
 import TrainScheduleDeleteDialog from './TrainScheduleDeleteDialog';
 import TrainScheduleSetDialog from './TrainScheduleSetDialog';
@@ -38,7 +38,7 @@ type OpenDialogName =
   | 'transformToLocalCopy';
 
 type TrainScheduleSetTabProps = PropsWithChildren<{
-  trainScheduleSet: TrainScheduleSetTimetable;
+  trainScheduleSet: Timetable;
   catalogName?: string | null;
   handleClickTrainScheduleSet: (id: number) => void;
   handleSelectTrainScheduleSet: () => void;
@@ -150,6 +150,90 @@ const TrainScheduleSetTab = ({
 
   const checkboxRef: React.RefObject<HTMLInputElement | null> = useRef(null);
 
+  const renderDialog = () => {
+    if (!isTrainScheduleSet(trainScheduleSet)) return null;
+    switch (openedDialog) {
+      case 'publishToCatalog':
+        return (
+          <TrainScheduleSetDialog
+            trainScheduleSet={trainScheduleSet}
+            catalogEntries={catalogEntries}
+            labels={{
+              title: t('publishDialogTitle'),
+              submit: t('publishSubmit'),
+              submitWithChanges: t('editAndPublish'),
+              cancel: t('cancel'),
+            }}
+            onCancel={() => setOpenedDialog(null)}
+            onSubmit={async (data) => {
+              await manageTrainScheduleSet.publishSet(trainScheduleSet, data);
+            }}
+            checkNameInCatalogIsUniq={async (name, catalogId) => {
+              const result = manageTrainScheduleSet.getSetByCatalogAndName(name, catalogId);
+              if (!result) return true;
+              return result.id === trainScheduleSet.id;
+            }}
+          />
+        );
+      case 'transformToLocalCopy':
+        return (
+          <LocalCopyTrainScheduleSetDialog
+            trainScheduleSet={trainScheduleSet}
+            onCancel={() => setOpenedDialog(null)}
+            onSubmit={async () => {
+              await manageTrainScheduleSet.localCopySet(trainScheduleSet);
+            }}
+          />
+        );
+      case 'editPublished':
+      case 'editLocal':
+        return (
+          <TrainScheduleSetDialog
+            trainScheduleSet={trainScheduleSet}
+            catalogEntries={catalogEntries}
+            labels={{
+              title: t(openedDialog === 'editLocal' ? 'editLocalTitle' : 'editPublishedTitle'),
+              submit: t(openedDialog === 'editLocal' ? 'edit' : 'editAndPublish'),
+              cancel: t('cancel'),
+            }}
+            onCancel={() => setOpenedDialog(null)}
+            onSubmit={async (data) => {
+              await manageTrainScheduleSet.updateSet(trainScheduleSet, data);
+            }}
+          />
+        );
+      case 'removePublished':
+      case 'removeLocal':
+        return (
+          <TrainScheduleDeleteDialog
+            trainScheduleSet={trainScheduleSet}
+            labels={{
+              title: t(
+                openedDialog === 'removeLocal' ? 'localRemoveDialogTitle' : 'removeDialogTitle'
+              ),
+              texts: [
+                t('removeDialogText', {
+                  name: computeTrainScheduleSetName(trainScheduleSet.name!, catalogName),
+                }),
+                computeRemoveDialogWarning(),
+              ],
+              submit: t(
+                openedDialog === 'removeLocal' ? 'localRemoveFromScenario' : 'removeFromScenario'
+              ),
+              cancel: t('cancel'),
+            }}
+            onCancel={() => setOpenedDialog(null)}
+            onDelete={async () => {
+              await manageTrainScheduleSet.removeSet(trainScheduleSet);
+            }}
+          />
+        );
+      default:
+        return null;
+    }
+  };
+  const dialog = renderDialog();
+
   return (
     <>
       <div
@@ -196,85 +280,7 @@ const TrainScheduleSetTab = ({
           <MenuTriggerButton buttonProps={{}} menuProps={menuProps} />
         )}
       </div>
-      {openedDialog === 'publishToCatalog' &&
-        createPortal(
-          <TrainScheduleSetDialog
-            trainScheduleSet={trainScheduleSet}
-            catalogEntries={catalogEntries}
-            labels={{
-              title: t('publishDialogTitle'),
-              submit: t('publishSubmit'),
-              submitWithChanges: t('editAndPublish'),
-              cancel: t('cancel'),
-            }}
-            onCancel={() => setOpenedDialog(null)}
-            onSubmit={async (data) => {
-              await manageTrainScheduleSet.publishSet(trainScheduleSet, data);
-            }}
-            checkNameInCatalogIsUniq={async (name, catalogId) => {
-              const result = manageTrainScheduleSet.getSetByCatalogAndName(name, catalogId);
-              if (!result) return true;
-              return result.id === trainScheduleSet.id;
-            }}
-          />,
-          document.body
-        )}
-
-      {openedDialog === 'transformToLocalCopy' &&
-        createPortal(
-          <LocalCopyTrainScheduleSetDialog
-            trainScheduleSet={trainScheduleSet}
-            onCancel={() => setOpenedDialog(null)}
-            onSubmit={async () => {
-              await manageTrainScheduleSet.localCopySet(trainScheduleSet);
-            }}
-          />,
-          document.body
-        )}
-      {(openedDialog === 'editPublished' || openedDialog === 'editLocal') &&
-        createPortal(
-          <TrainScheduleSetDialog
-            trainScheduleSet={trainScheduleSet}
-            catalogEntries={catalogEntries}
-            labels={{
-              title: t(openedDialog === 'editLocal' ? 'editLocalTitle' : 'editPublishedTitle'),
-              submit: t(openedDialog === 'editLocal' ? 'edit' : 'editAndPublish'),
-              cancel: t('cancel'),
-            }}
-            onCancel={() => setOpenedDialog(null)}
-            onSubmit={async (data) => {
-              await manageTrainScheduleSet.updateSet(trainScheduleSet, data);
-            }}
-          />,
-          document.body
-        )}
-
-      {(openedDialog === 'removePublished' || openedDialog === 'removeLocal') &&
-        createPortal(
-          <TrainScheduleDeleteDialog
-            trainScheduleSet={trainScheduleSet}
-            labels={{
-              title: t(
-                openedDialog === 'removeLocal' ? 'localRemoveDialogTitle' : 'removeDialogTitle'
-              ),
-              texts: [
-                t('removeDialogText', {
-                  name: computeTrainScheduleSetName(trainScheduleSet.name!, catalogName),
-                }),
-                computeRemoveDialogWarning(),
-              ],
-              submit: t(
-                openedDialog === 'removeLocal' ? 'localRemoveFromScenario' : 'removeFromScenario'
-              ),
-              cancel: t('cancel'),
-            }}
-            onCancel={() => setOpenedDialog(null)}
-            onDelete={async () => {
-              await manageTrainScheduleSet.removeSet(trainScheduleSet);
-            }}
-          />,
-          document.body
-        )}
+      {dialog && createPortal(dialog, document.body)}
     </>
   );
 };

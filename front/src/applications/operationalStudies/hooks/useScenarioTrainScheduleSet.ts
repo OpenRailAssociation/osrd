@@ -6,6 +6,7 @@ import { useTimetableContext } from 'applications/operationalStudies/hooks/useTi
 import {
   osrdEditoastApi,
   type CatalogEntry,
+  type Timetable,
   type TrainSchedule,
   type TrainScheduleResponse,
 } from 'common/api/osrdEditoastApi';
@@ -39,7 +40,7 @@ export type ImportTrainScheduleSetsPayload = Array<{
 }>;
 
 export type TrainSchedulesByTrainScheduleSet = {
-  trainScheduleSet: TrainScheduleSetTimetable;
+  trainScheduleSet: Timetable;
   trains: TrainScheduleWithDetails[];
   catalog?: CatalogEntry;
 };
@@ -424,7 +425,10 @@ export default function useScenarioTrainScheduleSet(
   );
 
   const trainSchedulesByTrainScheduleSets = useMemo(() => {
-    if (!trainScheduleSets) return null;
+    if (!timetable || !trainScheduleSets) return null;
+
+    // The sandbox is the timetable itself, holding the trains which are in no train schedule set
+    const { inners: _inners, train_schedules_count: _count, ...sandbox } = timetable;
 
     // We group trains by the timetable of their trainScheduleSet
     const trainsByTimetableId = new Map<number, TrainScheduleWithDetails[]>();
@@ -447,7 +451,7 @@ export default function useScenarioTrainScheduleSet(
       }
     }
 
-    return [...trainScheduleSets]
+    return [sandbox, ...trainScheduleSets]
       .sort((a, b) => sortTrainScheduleSets(a, b, catalogEntriesIndex))
       .map((trainScheduleSet): TrainSchedulesByTrainScheduleSet => ({
         trainScheduleSet,
@@ -456,7 +460,7 @@ export default function useScenarioTrainScheduleSet(
           ? catalogEntriesIndex.get(trainScheduleSet.catalog_entry_id)
           : undefined, // can happen if it's the sandbox
       }));
-  }, [trainScheduleSets, catalogEntries, trainSchedulesWithDetails]);
+  }, [timetable, trainScheduleSets, catalogEntries, trainSchedulesWithDetails]);
 
   const manageTrainScheduleSet = useMemo(
     (): TrainScheduleSetManager => ({

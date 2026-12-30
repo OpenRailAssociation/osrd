@@ -42,7 +42,6 @@ const handleLabelOperation = async ({
   type,
   netzgrafikDto,
   label,
-  tssTimetableId,
   infraId,
   state,
   dispatch,
@@ -52,7 +51,6 @@ const handleLabelOperation = async ({
   type: Operation['type'];
   netzgrafikDto: NetzgrafikDto;
   label: LabelDto;
-  tssTimetableId: number;
   infraId: number;
   state: MacroEditorState;
   dispatch: AppDispatch;
@@ -70,7 +68,6 @@ const handleLabelOperation = async ({
           netzgrafikDto,
           trainrun,
           tags: ['labelIds'],
-          tssTimetableId,
           infraId,
           state,
           dispatch,
@@ -130,7 +127,6 @@ const handleFilterSettingOperation = async ({
 export const handleOperation = async ({
   operation,
   netzgrafikDto,
-  tssTimetableId,
   infraId,
   state,
   dispatch,
@@ -139,7 +135,6 @@ export const handleOperation = async ({
 }: {
   operation: Operation;
   netzgrafikDto: NetzgrafikDto;
-  tssTimetableId: number;
   infraId: number;
   state: MacroEditorState;
   dispatch: AppDispatch;
@@ -154,7 +149,6 @@ export const handleOperation = async ({
         dispatch,
         netzgrafikDto,
         infraId,
-        tssTimetableId,
         addUpsertedTrainSchedules,
         addDeletedTrainScheduleIds,
         type,
@@ -165,7 +159,6 @@ export const handleOperation = async ({
       await handleTrainrunOperation({
         netzgrafikDto,
         operation,
-        tssTimetableId,
         infraId,
         state,
         dispatch,
@@ -179,7 +172,6 @@ export const handleOperation = async ({
         type,
         netzgrafikDto,
         label: operation.label,
-        tssTimetableId,
         infraId,
         state,
         dispatch,

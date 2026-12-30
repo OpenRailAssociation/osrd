@@ -44,7 +44,7 @@ const TimetableBoardWrapper = ({
 }: TimetableBoardWrapperProps) => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  const { scenario, sandboxId, timetableId, timetableType } = useScenarioContext();
+  const { scenario, timetableId, timetableType } = useScenarioContext();
   const { trainSchedules, removeTrainSchedules, upsertTrainSchedules } = useTimetableContext();
 
   const [getTimetableRoundTrips] =
@@ -220,7 +220,7 @@ const TimetableBoardWrapper = ({
             ]);
 
       const newTrainSchedules = await postFullImportPayload(
-        sandboxId,
+        timetableId,
         scenario.id,
         importedPayload,
         subCategories,
@@ -242,7 +242,7 @@ const TimetableBoardWrapper = ({
       }
     }
   }, [
-    sandboxId,
+    timetableId,
     subCategories,
     trainSchedules,
     upsertTrainSchedules,
