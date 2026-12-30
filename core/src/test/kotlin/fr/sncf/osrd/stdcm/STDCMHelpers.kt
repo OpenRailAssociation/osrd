@@ -90,7 +90,7 @@ fun occupancyTest(
     occupancyGraph: ImmutableMultimap<BlockId, OccupancySegment>,
     tolerance: Double = 0.0,
 ) {
-    val envelopeWrapper = EnvelopeStopWrapper(res.envelope, res.stopResults)
+    val envelopeWrapper = EnvelopeStopWrapper(res.envelope, res.stepResults.filter { it.isStop })
     val blocks = res.trainPath.getBlocks()
     for (blockRange in blocks) {
         val block = blockRange.value

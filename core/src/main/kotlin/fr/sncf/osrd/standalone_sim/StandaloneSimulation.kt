@@ -152,10 +152,23 @@ fun runStandaloneSimulation(
                 DistanceRangeMap.RangeMapEntry(0.meters, finalEnvelope.endPos.meters, rollingStock),
             ),
         )
+    val inputStepOffsets = schedule.map { it.pathOffset }
     val maxEffortResult =
-        makeSimpleReportTrain(maxEffortEnvelope, trainPath, rollingStocks, schedule)
+        makeSimpleReportTrain(
+            maxEffortEnvelope,
+            trainPath,
+            rollingStocks,
+            schedule,
+            inputStepOffsets,
+        )
     val provisionalResult =
-        makeSimpleReportTrain(provisionalEnvelope, trainPath, rollingStocks, schedule)
+        makeSimpleReportTrain(
+            provisionalEnvelope,
+            trainPath,
+            rollingStocks,
+            schedule,
+            inputStepOffsets,
+        )
     val finalEnvelopeResult =
         runScheduleMetadataExtractor(
             finalEnvelope,
@@ -164,6 +177,8 @@ fun runStandaloneSimulation(
             infra,
             rollingStocks,
             schedule,
+            inputStepOffsets,
+            false,
             context,
         )
 

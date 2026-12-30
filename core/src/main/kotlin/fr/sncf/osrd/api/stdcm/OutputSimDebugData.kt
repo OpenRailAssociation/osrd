@@ -89,7 +89,7 @@ fun generateDebugData(
 ): OutputSimDebugData {
     val minRelevantTime = -includedOccupancyMargin
     val maxRelevantTime =
-        path.envelope.totalTime + path.stopResults.sumOf { it.duration } + includedOccupancyMargin
+        path.envelope.totalTime + path.stepResults.sumOf { it.duration } + includedOccupancyMargin
     return OutputSimDebugData(
         simOutput = simulationResponse,
         pathProperties = makePathPropResponse(path.trainPath, rawInfra),

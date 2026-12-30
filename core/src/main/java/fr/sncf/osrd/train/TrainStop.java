@@ -20,6 +20,14 @@ public class TrainStop {
         this.stepTypes = stepTypes;
     }
 
+    public boolean isStop() {
+        return stepTypes.stream().anyMatch(StepType::isStop);
+    }
+
+    public boolean isInput() {
+        return stepTypes.stream().anyMatch(StepType::isInput);
+    }
+
     @Override
     @ExcludeFromGeneratedCodeCoverage
     public boolean equals(Object o) {
