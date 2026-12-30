@@ -2,14 +2,15 @@ import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
 import Banner from 'common/Banner';
+import { selectSearchJourneySolution } from 'reducers/searchJourney';
 import {
   getSearchJourneyIsExtendedSearch,
   getSearchJourneyJourneys,
-  getSearchJourneySelectedSolution,
+  getSearchJourneySelectedSolutionKey,
 } from 'reducers/searchJourney/selectors';
+import { useAppDispatch } from 'store';
 
-import SearchJourneySolutionNavigator from './SearchJourneySolutionNavigator';
-import SolutionSegmentCard from './SolutionSegmentCard';
+import SolutionCard from './SolutionCard';
 
 type SearchJourneyResultsProps = {
   trainNames: Record<number, string>;
@@ -18,13 +19,15 @@ type SearchJourneyResultsProps = {
 
 const SearchJourneyResults = ({ trainNames, operationalPointNames }: SearchJourneyResultsProps) => {
   const { t } = useTranslation('search-journey');
+  const dispatch = useAppDispatch();
   const journeys = useSelector(getSearchJourneyJourneys);
   const isExtendedSearch = useSelector(getSearchJourneyIsExtendedSearch);
-  const selectedSolution = useSelector(getSearchJourneySelectedSolution);
+  const selectedSolutionKey = useSelector(getSearchJourneySelectedSolutionKey);
+  const selectedCriterion = selectedSolutionKey?.criterion ?? 'closest';
 
   if (!journeys) return null;
 
-  if (journeys.length === 0) {
+  if (journeys.closest.length === 0) {
     return (
       <div className="search-journey-results search-journey-results--empty">
         {t('results.noResult')}
@@ -36,18 +39,18 @@ const SearchJourneyResults = ({ trainNames, operationalPointNames }: SearchJourn
     <>
       {isExtendedSearch && <Banner type="warning" message={t('results.extendedSearchWarning')} />}
       <div className="search-journey-results">
-        <SearchJourneySolutionNavigator />
-        <div className="search-journey-results__segments">
-          {selectedSolution?.map((part, index) => (
-            <SolutionSegmentCard
-              key={`${part.train_schedule_id}-${part.from.path_step_index}-${part.to.path_step_index}`}
+        <div className="search-journey-results__solutions">
+          {journeys[selectedCriterion].map((solution, index) => (
+            <SolutionCard
+              key={index}
               index={index + 1}
-              isFirst={index === 0}
-              isLast={index === selectedSolution.length - 1}
-              part={part}
-              trainName={trainNames[part.train_schedule_id]}
-              fromOperationalPointName={operationalPointNames[part.from.op_id]}
-              toOperationalPointName={operationalPointNames[part.to.op_id]}
+              solution={solution}
+              selected={selectedSolutionKey?.index === index}
+              onClick={() =>
+                dispatch(selectSearchJourneySolution({ criterion: selectedCriterion, index }))
+              }
+              trainNames={trainNames}
+              operationalPointNames={operationalPointNames}
             />
           ))}
         </div>

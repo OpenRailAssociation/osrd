@@ -17,11 +17,10 @@
   "results": {
     "extendedSearchWarning": "No results for the requested CH: the proposed solutions include other CH of the same stations.",
     "noResult": "No results",
-    "solution": "Solution {{number}}",
     "solutionTitles": {
-      "closestDeparture": "Closest to requested departure time",
+      "closest": "Closest to requested time",
       "fastest": "Fastest",
-      "fewestTransfers": "Using fewest transfers"
+      "fewestTransfers": "Fewest transfers"
     },
     "trainPathPrefix": "Train path no. "
   },

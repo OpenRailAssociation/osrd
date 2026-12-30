@@ -2,6 +2,7 @@
 @use './styles/configError';
 
 .search-journey-view {
+  font-family: 'IBM Plex Sans', sans-serif;
   background-color: rgb(239, 243, 245);
   padding: 32px;
   display: flex;
@@ -17,7 +18,7 @@
   .search-journey-content-grid {
     display: grid;
     grid-template-columns: [content-col] auto [map-col] 1fr;
-    grid-template-rows: [form-row] auto [results-row] auto;
+    grid-template-rows: [form-row] auto [criteria-row] auto [results-row] auto;
     column-gap: 32px;
     row-gap: 24px;
     align-items: start;
@@ -27,7 +28,7 @@
       &::before {
         content: '';
         grid-column: 1 / -1;
-        grid-row: results-row;
+        grid-row: criteria-row / -1;
         align-self: stretch;
         justify-self: stretch;
         margin: -24px -32px -32px;
@@ -36,10 +37,16 @@
     }
   }
 
+  .search-journey-criteria {
+    grid-column: 1 / -1;
+    grid-row: criteria-row;
+    padding-top: 29px;
+    margin-bottom: 12px;
+  }
+
   .search-journey-results-section {
     grid-column: content-col;
     grid-row: results-row;
-    padding-top: 85px;
   }
 
   .search-journey-parameters {
@@ -154,23 +161,17 @@
   grid-row: results-row;
   min-width: 450px;
   height: 60vh;
-  margin-top: 85px;
   position: relative;
 }
 
 .search-journey-results {
-  grid-column: content-col;
-  display: grid;
-  grid-template-rows: 63px auto;
-  row-gap: 12px;
-
   &--empty {
     color: var(--grey50);
     text-align: center;
     padding: 32px;
   }
 
-  &__segments {
+  &__solutions {
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -179,64 +180,76 @@
 
 .search-journey-solution-navigator {
   display: flex;
-  gap: 8px;
+  gap: 24px;
+  border-bottom: 1px solid var(--grey30);
 
   &__tab {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-    padding: 8px 16px;
-    border-radius: 4px;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    background-color: white;
-
-    &.selected {
-      border-color: var(--primary60);
-      font-weight: 600;
-    }
-  }
-
-  &__tab-departure {
-    color: var(--grey50);
-    font-family: IBMPlexSans-Regular, 'IBM Plex Sans', system-ui, sans-serif;
-    font-size: 0.75rem;
-    font-weight: 400;
-  }
-
-  &__tab-title {
-    font-family: IBMPlexSans-SemiBold, 'IBM Plex Sans', system-ui, sans-serif;
+    margin-bottom: -4px;
+    padding: 8px 0;
+    border: none;
+    border-bottom: 4px solid transparent;
+    background: none;
     font-size: 18px;
     font-weight: 600;
+    color: var(--grey50);
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary60);
+      outline-offset: 1px;
+    }
+
+    &.selected {
+      border-bottom-color: var(--grey60);
+      color: var(--black100);
+    }
   }
 }
 
-.solution-segment-card {
+.search-journey-solution-card {
   display: flex;
-  align-items: stretch;
-  height: 80px;
+  width: 100%;
+  padding: 0;
+  border: 2px solid transparent;
   border-radius: 8px;
   overflow: hidden;
+  text-align: left;
+  background: none;
   box-shadow:
     0 1px 2px 0 rgba(0, 0, 0, 0.1),
     0 2px 2px -1px rgba(24, 68, 239, 0.16);
 
-  &__left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex: 1 1 auto;
-    padding: 8px 16px;
-    background-color: var(--ambientA5);
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary60);
+    outline-offset: 1px;
+  }
+
+  &.selected {
+    border-color: var(--grey80);
   }
 
   &__index {
     flex: 0 0 56px;
+    background-color: var(--ambientA5);
+    padding: 8px 0 0 16px;
     color: var(--info60);
-    font-family: IBMPlexSans-Regular, 'IBM Plex Sans', system-ui, sans-serif;
     font-size: 32px;
-    font-weight: 400;
     text-align: center;
+  }
+
+  &__segments {
+    flex: 1 1 auto;
+  }
+
+  &__segment {
+    display: flex;
   }
 
   &__endpoints {
@@ -244,37 +257,26 @@
     flex-direction: column;
     flex: 1 1 auto;
     gap: 4px;
+    padding: 8px 16px;
+    background-color: var(--ambientA5);
+    color: var(--grey80);
   }
 
   &__endpoint {
     display: flex;
     gap: 6px;
 
-    span:last-child {
-      font-family: IBMPlexSans-Regular, 'IBM Plex Sans', system-ui, sans-serif;
-      font-size: 16px;
-      font-weight: 400;
-
-      &.font-weight-bold {
-        font-family: IBMPlexSans-SemiBold, 'IBM Plex Sans', system-ui, sans-serif;
-        font-weight: 600 !important;
-      }
+    &--highlighted {
+      color: var(--black100);
+      font-weight: 600;
     }
   }
 
-  &__right {
+  &__train {
     flex: 0 0 450px;
-    display: flex;
-    align-items: center;
-    padding-left: 24px;
+    padding: 8px 0 0 24px;
+    color: var(--grey80);
     background-color: var(--white100);
-  }
-
-  &__train-name {
-    color: var(--grey50);
-    font-family: IBMPlexSans-Regular, 'IBM Plex Sans', system-ui, sans-serif;
-    font-size: 18px;
-    font-weight: 400;
   }
 }
 

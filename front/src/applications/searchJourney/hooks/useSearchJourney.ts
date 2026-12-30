@@ -89,19 +89,12 @@ export default function useSearchJourney() {
         },
       });
       currentRequestRef.current = request;
-      return (
-        request
-          .unwrap()
-          // Only the best journey of each criterion is displayed for now
-          .then(({ closest, fastest, fewest_transfers }) =>
-            [closest, fastest, fewest_transfers].flatMap((journeys) => journeys.slice(0, 1))
-          )
-      );
+      return request.unwrap();
     };
     try {
       let isExtendedSearch = false;
       let journeys = await searchJourney(hasMissingSelectedCh);
-      if (!hasMissingSelectedCh && journeys.length === 0) {
+      if (!hasMissingSelectedCh && journeys.closest.length === 0) {
         isExtendedSearch = true;
         journeys = await searchJourney(true);
       }

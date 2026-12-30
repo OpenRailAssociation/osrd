@@ -2,15 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useSelector } from 'react-redux';
 
-import { osrdEditoastApi } from 'common/api/osrdEditoastApi';
-import type { SearchJourneySolution } from 'reducers/searchJourney';
+import { osrdEditoastApi, type JourneyProposals } from 'common/api/osrdEditoastApi';
 import { getSearchJourneyInfraId } from 'reducers/searchJourney/selectors';
 import { useAppDispatch } from 'store';
 
 /**
  * For the given journeys, fetches each segment's train name (sillon) and operational point names.
  */
-export default function useSearchJourneyNames(journeys?: SearchJourneySolution[]) {
+export default function useSearchJourneyNames(journeys?: JourneyProposals) {
   const infraId = useSelector(getSearchJourneyInfraId);
   const dispatch = useAppDispatch();
 
@@ -18,7 +17,7 @@ export default function useSearchJourneyNames(journeys?: SearchJourneySolution[]
   const [operationalPointNames, setOperationalPointNames] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-  const dataJourneysRef = useRef<SearchJourneySolution[] | undefined>(undefined);
+  const dataJourneysRef = useRef<JourneyProposals | undefined>(undefined);
 
   useEffect(() => {
     if (!infraId || !journeys) {
@@ -35,7 +34,7 @@ export default function useSearchJourneyNames(journeys?: SearchJourneySolution[]
       setLoading(true);
       setError(null);
       try {
-        const parts = journeys.flat();
+        const parts = Object.values(journeys).flat(2);
         const trainIds = [...new Set(parts.map((part) => part.train_schedule_id))];
         const opIds = [...new Set(parts.flatMap((part) => [part.from.op_id, part.to.op_id]))];
 
