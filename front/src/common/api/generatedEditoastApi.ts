@@ -5219,8 +5219,12 @@ export type TrainSchedulePart = {
   train_schedule_id: number;
 };
 export type JourneyProposals = {
-  /** Each journey is a list of train schedule parts. */
-  journeys: TrainSchedulePart[][];
+  /** Journeys departing closest to the requested start time */
+  closest: TrainSchedulePart[][];
+  /** Fastest journeys */
+  fastest: TrainSchedulePart[][];
+  /** Journeys with the fewest transfers, whatever their duration */
+  fewest_transfers: TrainSchedulePart[][];
 };
 export type JourneySearchQuery = {
   destination: OperationalPointPartReference;

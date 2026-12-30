@@ -147,12 +147,20 @@ pub struct JourneyListParams {
     pub start: Vec<StopId>,
     pub end: Vec<StopId>,
     pub transfer_ms: u32,
+    pub max_results_per_criterion: usize,
 }
 
-/// This returns 3 journeys if they exist, each journey being the list of [Leg] to take:
-/// - the one departing closest to [`JourneyListParams::start_ms`] on the earliest arrival front
-/// - the fastest one
-/// - the one taking the fewest legs, whatever its duration
+pub struct JourneyProposals {
+    pub closest: Vec<Vec<Leg>>,
+    pub fastest: Vec<Vec<Leg>>,
+    pub fewest_legs: Vec<Vec<Leg>>,
+}
+
+/// This returns up to [`JourneyListParams::max_results_per_criterion`] journeys for each of 3 criteria,
+/// each journey being the list of [Leg] to take:
+/// - the ones departing closest to [`JourneyListParams::start_ms`] on the earliest arrival front
+/// - the fastest ones
+/// - the ones taking the fewest legs, whatever their duration
 ///
 /// A journey satisfying several criteria is returned several times.
 ///
@@ -163,24 +171,29 @@ pub struct JourneyListParams {
 /// - All connections' `departure`s and `arrival`s must be strictly lower than [`JourneyListParams::stop_count`]
 ///
 /// See asserts below for more pre-conditions.
-pub fn journey_list(p: JourneyListParams) -> Vec<Vec<Leg>> {
+pub fn journey_list(p: JourneyListParams) -> JourneyProposals {
     assert!(p.start.iter().all(|&s| s < p.stop_count));
     assert!(p.end.iter().all(|&e| e < p.stop_count));
     if p.start.iter().any(|s| p.end.contains(s)) {
-        return Vec::new();
+        return JourneyProposals {
+            closest: Vec::new(),
+            fastest: Vec::new(),
+            fewest_legs: Vec::new(),
+        };
     }
 
-    let (profiles_by_time, start_profiles_by_time) = scan_connections(&p, order_by_time);
-    let (profiles_by_legs, start_profiles_by_legs) = scan_connections(&p, order_by_legs);
+    let (profiles_by_time, mut start_profiles_by_time) = scan_connections(&p, order_by_time);
+    let (profiles_by_legs, mut start_profiles_by_legs) = scan_connections(&p, order_by_legs);
 
-    let closest_departure_journey = start_profiles_by_time
+    start_profiles_by_time.sort_by_key(|profile| {
+        (
+            u32::abs_diff(profile.departure_ms, p.start_ms),
+            profile.arrival_ms,
+        )
+    });
+    let closest = start_profiles_by_time
         .iter()
-        .min_by_key(|profile| {
-            (
-                u32::abs_diff(profile.departure_ms, p.start_ms),
-                profile.arrival_ms,
-            )
-        })
+        .take(p.max_results_per_criterion)
         .map(|profile| {
             extract_journey(
                 &profiles_by_time,
@@ -189,17 +202,20 @@ pub fn journey_list(p: JourneyListParams) -> Vec<Vec<Leg>> {
                 &p.end,
                 profile,
             )
-        });
-
-    let fastest_journey = start_profiles_by_time
-        .iter()
-        .min_by_key(|profile| {
-            (
-                profile.arrival_ms - profile.departure_ms,
-                u32::abs_diff(profile.departure_ms, p.start_ms),
-                profile.arrival_ms,
-            )
         })
+        .collect();
+
+    start_profiles_by_time.sort_by_key(|profile| {
+        (
+            profile.arrival_ms - profile.departure_ms,
+            u32::abs_diff(profile.departure_ms, p.start_ms),
+            profile.arrival_ms,
+        )
+    });
+
+    let fastest = start_profiles_by_time
+        .iter()
+        .take(p.max_results_per_criterion)
         .map(|profile| {
             extract_journey(
                 &profiles_by_time,
@@ -208,17 +224,20 @@ pub fn journey_list(p: JourneyListParams) -> Vec<Vec<Leg>> {
                 &p.end,
                 profile,
             )
-        });
-
-    let fewest_legs_journey = start_profiles_by_legs
-        .iter()
-        .min_by_key(|profile| {
-            (
-                profile.leg_count,
-                u32::abs_diff(profile.departure_ms, p.start_ms),
-                profile.arrival_ms,
-            )
         })
+        .collect();
+
+    start_profiles_by_legs.sort_by_key(|profile| {
+        (
+            profile.leg_count,
+            u32::abs_diff(profile.departure_ms, p.start_ms),
+            profile.arrival_ms,
+        )
+    });
+
+    let fewest_legs = start_profiles_by_legs
+        .iter()
+        .take(p.max_results_per_criterion)
         .map(|profile| {
             extract_journey(
                 &profiles_by_legs,
@@ -227,13 +246,14 @@ pub fn journey_list(p: JourneyListParams) -> Vec<Vec<Leg>> {
                 &p.end,
                 profile,
             )
-        });
+        })
+        .collect();
 
-    closest_departure_journey
-        .into_iter()
-        .chain(fastest_journey)
-        .chain(fewest_legs_journey)
-        .collect()
+    JourneyProposals {
+        closest,
+        fastest,
+        fewest_legs,
+    }
 }
 
 /// Scans every connection and returns the profiles of each stop, indexed by stop id,

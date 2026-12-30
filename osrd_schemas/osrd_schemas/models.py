@@ -6914,9 +6914,21 @@ class InnerTimetable(BaseModel):
 
 
 class JourneyProposals(BaseModel):
-    journeys: list[list[TrainSchedulePart]]
     """
     Each journey is a list of train schedule parts.
+    """
+
+    closest: list[list[TrainSchedulePart]]
+    """
+    Journeys departing closest to the requested start time
+    """
+    fastest: list[list[TrainSchedulePart]]
+    """
+    Fastest journeys
+    """
+    fewest_transfers: list[list[TrainSchedulePart]]
+    """
+    Journeys with the fewest transfers, whatever their duration
     """
 
 
