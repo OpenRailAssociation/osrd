@@ -90,7 +90,7 @@ class IncrementalRequirementEnvelopeAdapter(
 
         val end = pathEndOff.meters
 
-        val trainBegin = -rollingStocks.first().value.length
+        val trainBegin = -rollingStocks.first().value.length.meters
         val trainEnd = 0.0
 
         if (max(trainBegin, begin) < min(trainEnd, end)) return 0.0
@@ -106,7 +106,7 @@ class IncrementalRequirementEnvelopeAdapter(
         val end = pathEndOff.meters
         val rollingStock = rollingStocks.get(pathEndOff.distance) ?: return Double.POSITIVE_INFINITY
 
-        val criticalPoint = end + rollingStock.length
+        val criticalPoint = end + rollingStock.length.meters
         if (criticalPoint >= 0.0 && criticalPoint <= envelopeWithStops.endPos)
             return envelopeWithStops.interpolateDepartureFrom(criticalPoint)
 

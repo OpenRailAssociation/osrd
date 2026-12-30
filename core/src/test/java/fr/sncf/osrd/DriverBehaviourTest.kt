@@ -41,7 +41,7 @@ class DriverBehaviourTest {
         Assertions.assertEquals(10.0, mrsp.interpolateSpeedRightDir((100 - 3).toDouble(), 1.0))
         Assertions.assertEquals(
             20.0,
-            mrsp.interpolateSpeedRightDir(200 + 2 + testRollingStock.length, 1.0),
+            mrsp.interpolateSpeedRightDir(200 + 2 + testRollingStock.length.meters, 1.0),
         )
     }
 }

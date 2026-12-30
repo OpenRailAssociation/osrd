@@ -145,7 +145,7 @@ private fun accelerate(
         err.context["offset"] = String.format("%.0fm", offset)
         val headPosition = min(max(0.0, offset), context.path.length)
         val tailPosition =
-            min(max(0.0, headPosition - context.rollingStock.length), context.path.length)
+            min(max(0.0, headPosition - context.rollingStock.length.meters), context.path.length)
         val grade = context.path.getAverageGrade(headPosition, tailPosition)
         err.context["grade"] = String.format("%.2fm/km", grade)
         val map = context.tractiveEffortCurveMap.get(cursor.getPosition().meters)!!

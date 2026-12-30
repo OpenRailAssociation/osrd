@@ -14,6 +14,7 @@ import fr.sncf.osrd.utils.SelfTypeHolder
 import fr.sncf.osrd.utils.distanceRangeMapOf
 import fr.sncf.osrd.utils.units.Distance
 import fr.sncf.osrd.utils.units.Distance.Companion.toMeters
+import fr.sncf.osrd.utils.units.Length
 import fr.sncf.osrd.utils.units.Speed
 import fr.sncf.osrd.utils.units.Speed.Companion.toMetersPerSecond
 import fr.sncf.osrd.utils.units.meters
@@ -59,7 +60,7 @@ fun computeMRSP(
  *
  * @param path corresponding path.
  * @param rsMaxSpeed rolling stock max speed (m/s)
- * @param rsLength length of the rolling stock (m)
+ * @param rsLength length of the rolling stock
  * @param addRollingStockLength whether the rolling stock length should be taken into account in the
  *   computation.
  * @param trainTag corresponding train.
@@ -72,7 +73,7 @@ fun computeMRSP(
 fun computeMRSP(
     path: TrainPath,
     rsMaxSpeed: Double,
-    rsLength: Double,
+    rsLength: Length<PhysicsRollingStock>,
     addRollingStockLength: Boolean,
     trainTag: String?,
     temporarySpeedLimitManager: TemporarySpeedLimitManager?,
@@ -82,7 +83,7 @@ fun computeMRSP(
     val builder = MRSPEnvelopeBuilder()
     val pathLength = path.getLength().meters
 
-    val offset = if (addRollingStockLength) rsLength else 0.0
+    val offset = if (addRollingStockLength) rsLength.meters else 0.0
     val speedLimitProperties =
         if (useSpeedLimits) path.getSpeedLimitProperties(trainTag, temporarySpeedLimitManager)
         else distanceRangeMapOf()

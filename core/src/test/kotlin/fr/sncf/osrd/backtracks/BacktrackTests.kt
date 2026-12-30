@@ -328,14 +328,14 @@ class BacktrackTests {
     fun testPathProperties() {
         // Smoke test, we only test for uncaught exceptions and failed asserts
         makePathPropResponse(
-            buildPathBacktrackingOverNothing(infra, rollingStock.length.meters),
+            buildPathBacktrackingOverNothing(infra, rollingStock.length.distance),
             infra.rawInfra,
         )
     }
 
     @Test
     fun testPathSplit() {
-        val path = buildPathBacktrackingOverNothing(infra, rollingStock.length.meters)
+        val path = buildPathBacktrackingOverNothing(infra, rollingStock.length.distance)
         val paths = path.splitAtBacktracks()
         assertEquals(2, paths.size)
         val first = paths[0]
@@ -387,7 +387,7 @@ class BacktrackTests {
 
     @Test
     fun testZoneOccupationBacktrackOverNothing() {
-        val path = buildPathBacktrackingOverNothing(infra, rollingStock.length.meters)
+        val path = buildPathBacktrackingOverNothing(infra, rollingStock.length.distance)
         val rollingStocks =
             distanceRangeMapOf(
                 DistanceRangeMap.RangeMapEntry(
@@ -455,7 +455,7 @@ class BacktrackTests {
 
     @Test
     fun testZoneOccupationBacktrackingOverRouteDelimiter() {
-        val path = buildPathBacktrackingOverRouteDelimiter(infra, rollingStock.length.meters)
+        val path = buildPathBacktrackingOverRouteDelimiter(infra, rollingStock.length.distance)
         val rollingStocks =
             distanceRangeMapOf(
                 DistanceRangeMap.RangeMapEntry(
@@ -500,7 +500,7 @@ class BacktrackTests {
     @Test
     fun testZoneOccupationBacktrackShortlyAfterRouteDelimiter() {
         val path =
-            buildPathBacktrackingShortlyAfterRouteDelimiter(infra, rollingStock.length.meters)
+            buildPathBacktrackingShortlyAfterRouteDelimiter(infra, rollingStock.length.distance)
         val rollingStocks =
             distanceRangeMapOf(
                 DistanceRangeMap.RangeMapEntry(
@@ -563,7 +563,7 @@ class BacktrackTests {
 
     @Test
     fun testSignalCriticalPositionBacktrackingOverNothing() {
-        val path = buildPathBacktrackingOverNothing(infra, rollingStock.length.meters)
+        val path = buildPathBacktrackingOverNothing(infra, rollingStock.length.distance)
         val stops =
             listOf(
                 TrainStop(9700.0, 60.0, SHORT_SLIP_STOP, listOf(StepType.INPUT_STOP)),
@@ -593,7 +593,7 @@ class BacktrackTests {
 
     @Test
     fun testSignalCriticalPositionBacktrackingOverRouteDelimiter() {
-        val path = buildPathBacktrackingOverRouteDelimiter(infra, rollingStock.length.meters)
+        val path = buildPathBacktrackingOverRouteDelimiter(infra, rollingStock.length.distance)
         val stops =
             listOf(
                 TrainStop(8000.0, 60.0, SHORT_SLIP_STOP, listOf(StepType.INPUT_STOP)),
@@ -623,7 +623,7 @@ class BacktrackTests {
     @Test
     fun testSignalCriticalPositionBacktrackingShortlyAfterRouteDelimiter() {
         val path =
-            buildPathBacktrackingShortlyAfterRouteDelimiter(infra, rollingStock.length.meters)
+            buildPathBacktrackingShortlyAfterRouteDelimiter(infra, rollingStock.length.distance)
         val stops =
             listOf(
                 TrainStop(8400.0, 60.0, STOP, listOf(StepType.INPUT_STOP)),
@@ -654,7 +654,7 @@ class BacktrackTests {
 
     @Test
     fun testSimulationBacktrackingOverNothing() {
-        val path = buildPathBacktrackingOverNothing(infra, rollingStock.length.meters)
+        val path = buildPathBacktrackingOverNothing(infra, rollingStock.length.distance)
         val resp =
             runStandaloneSimulation(
                 infra = infra,
@@ -822,7 +822,7 @@ class BacktrackTests {
 
     @Test
     fun testSimulationBacktrackingOverRouteDelimiter() {
-        val path = buildPathBacktrackingOverRouteDelimiter(infra, rollingStock.length.meters)
+        val path = buildPathBacktrackingOverRouteDelimiter(infra, rollingStock.length.distance)
         val resp =
             runStandaloneSimulation(
                 infra = infra,
@@ -936,7 +936,7 @@ class BacktrackTests {
     @Test
     fun testSimulationBacktrackingShortlyAfterRouteDelimiter() {
         val path =
-            buildPathBacktrackingShortlyAfterRouteDelimiter(infra, rollingStock.length.meters)
+            buildPathBacktrackingShortlyAfterRouteDelimiter(infra, rollingStock.length.distance)
         val resp =
             runStandaloneSimulation(
                 infra = infra,

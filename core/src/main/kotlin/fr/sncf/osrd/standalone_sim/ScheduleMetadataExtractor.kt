@@ -40,6 +40,7 @@ import fr.sncf.osrd.utils.arePositionsEqual
 import fr.sncf.osrd.utils.simplifyEnvelopePoints
 import fr.sncf.osrd.utils.units.Distance
 import fr.sncf.osrd.utils.units.Duration
+import fr.sncf.osrd.utils.units.Length
 import fr.sncf.osrd.utils.units.Offset
 import fr.sncf.osrd.utils.units.Speed
 import fr.sncf.osrd.utils.units.TimeDelta
@@ -726,11 +727,11 @@ data class ZoneOccupationChangeEvent(
 
 private fun getBacktrackWithTrainTailOverOffset(
     ascendingBacktrackLocations: List<Offset<PhysicsPath>>,
-    trainLength: Distance,
+    trainLength: Length<PhysicsRollingStock>,
     offset: Offset<PhysicsPath>,
 ): Offset<PhysicsPath>? {
     for (backtracking in ascendingBacktrackLocations) {
-        if (offset < backtracking - trainLength) continue
+        if (offset < backtracking - trainLength.distance) continue
         if (offset <= backtracking) return backtracking
         break
     }
@@ -739,7 +740,7 @@ private fun getBacktrackWithTrainTailOverOffset(
 
 private fun zoneRangeExitOffset(
     ascendingBacktrackLocations: List<Offset<PhysicsPath>>,
-    trainLength: Distance,
+    trainLength: Length<PhysicsRollingStock>,
     zoneRange: ZoneRange,
 ): Offset<PhysicsPath> {
     val backtrackOverZoneBeginOffset =
@@ -771,7 +772,7 @@ private fun zoneRangeExitOffset(
     }
 
     // regular case: wait until tail crosses exit
-    return zoneRange.pathEnd + trainLength
+    return zoneRange.pathEnd + trainLength.distance
 }
 
 private fun sortAndMergeSameZoneOverlappingOrContiguousOccupations(
@@ -818,7 +819,7 @@ fun zoneOccupationChangeEvents(
             .getBacktrackLocations()
             .asSequence()
             .zipWithNext { current, next ->
-                current < next - rollingStocks.get(next.distance)!!.length.meters
+                current < next - rollingStocks.get(next.distance)!!.length.distance
             }
             .all { it },
     )
@@ -827,7 +828,7 @@ fun zoneOccupationChangeEvents(
     for (zoneRange in trainPath.getZoneRanges()) {
         // We ignore the case when the rolling stock length increases in the next zones and
         // re-enters the current zone
-        val trainLengthAtExit = rollingStocks.get(zoneRange.pathEnd.distance)!!.length.meters
+        val trainLengthAtExit = rollingStocks.get(zoneRange.pathEnd.distance)!!.length
         // entry is always at the start of the zone (might lead to some adjacent identical zone
         // occupation for the same zone at backtrack)
         val entryOffset = zoneRange.pathBegin

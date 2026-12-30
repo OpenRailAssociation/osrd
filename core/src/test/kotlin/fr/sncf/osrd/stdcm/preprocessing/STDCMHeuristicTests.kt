@@ -98,7 +98,7 @@ class STDCMHeuristicTests {
             initInfraExplorers(
                     infra,
                     infra,
-                    STANDARD_TRAIN.length.meters,
+                    STANDARD_TRAIN.length,
                     steps.first().locations.first(),
                     steps,
                 )
@@ -198,7 +198,7 @@ class STDCMHeuristicTests {
             initInfraExplorers(
                     infra,
                     infra,
-                    STANDARD_TRAIN.length.meters,
+                    STANDARD_TRAIN.length,
                     steps.first().locations.first(),
                     steps,
                 )
@@ -271,7 +271,7 @@ class STDCMHeuristicTests {
             initInfraExplorers(
                     infra,
                     infra,
-                    STANDARD_TRAIN.length.meters,
+                    STANDARD_TRAIN.length,
                     steps.first().locations.first(),
                     steps,
                 )
@@ -297,7 +297,7 @@ class STDCMHeuristicTests {
             initInfraExplorers(
                     infra,
                     infra,
-                    STANDARD_TRAIN.length.meters,
+                    STANDARD_TRAIN.length,
                     steps.first().locations.first(),
                     steps,
                 )
@@ -366,7 +366,7 @@ class STDCMHeuristicTests {
                 )
                 .build()
 
-        val trainLength = VERY_SHORT_FAST_TRAIN.length.meters
+        val trainLength = VERY_SHORT_FAST_TRAIN.length
         var explorers =
             initInfraExplorers(
                 infra,

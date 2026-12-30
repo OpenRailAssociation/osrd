@@ -5,6 +5,7 @@ import fr.sncf.osrd.envelope_sim.etcs.M_ROTATING_MAX
 import fr.sncf.osrd.envelope_sim.etcs.M_ROTATING_MIN
 import fr.sncf.osrd.path.interfaces.Electrification
 import fr.sncf.osrd.utils.DistanceRangeMap
+import fr.sncf.osrd.utils.units.Length
 import kotlin.math.abs
 
 enum class Comfort {
@@ -20,8 +21,8 @@ interface PhysicsRollingStock {
     /** The inertia of the train, in newtons (usually computed from mass * inertiaCoefficient) */
     val inertia: Double
 
-    /** The length of the train, in meters */
-    val length: Double
+    /** The length of the train */
+    val length: Length<PhysicsRollingStock>
 
     /** The maximum speed the train can reach, in m/s */
     val maxSpeed: Double

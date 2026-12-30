@@ -7,12 +7,14 @@ import fr.sncf.osrd.path.interfaces.Electrification
 import fr.sncf.osrd.utils.DistanceRangeMap
 import fr.sncf.osrd.utils.distanceRangeMapOf
 import fr.sncf.osrd.utils.units.Distance
+import fr.sncf.osrd.utils.units.Length
+import fr.sncf.osrd.utils.units.meters
 import kotlin.math.abs
 import kotlin.math.max
 
 class SimpleRollingStock(
-    /** the length of the train, in meters. */
-    override val length: Double,
+    /** the length of the train. */
+    override val length: Length<PhysicsRollingStock>,
     /** The mass of the train, in kilograms. */
     override val mass: Double,
     /**
@@ -122,7 +124,7 @@ class SimpleRollingStock(
          * curves
          * ===========================================================
          */
-        fun build(length: Double, constGamma: Double): SimpleRollingStock {
+        fun build(length: Length<PhysicsRollingStock>, constGamma: Double): SimpleRollingStock {
             val trainMass = 850000.0 // in kilos
             return SimpleRollingStock(
                 length,
@@ -143,10 +145,10 @@ class SimpleRollingStock(
         val HYPERBOLIC_EFFORT_CURVE_MAP: DistanceRangeMap<Array<TractiveEffortPoint>> =
             createEffortCurveMap(MAX_SPEED, CurveShape.HYPERBOLIC)
 
-        val SHORT_TRAIN: SimpleRollingStock = build(1.0, .5)
+        val SHORT_TRAIN: SimpleRollingStock = build(Length(1.meters), .5)
 
-        @JvmField val STANDARD_TRAIN: SimpleRollingStock = build(400.0, .5)
+        @JvmField val STANDARD_TRAIN: SimpleRollingStock = build(Length(400.meters), .5)
 
-        val MAX_DEC_TRAIN: SimpleRollingStock = build(400.0, .95)
+        val MAX_DEC_TRAIN: SimpleRollingStock = build(Length(400.meters), .95)
     }
 }

@@ -2,6 +2,7 @@ package fr.sncf.osrd.stdcm.infra_exploration
 
 import fr.sncf.osrd.api.StepType
 import fr.sncf.osrd.conflicts.PathStop
+import fr.sncf.osrd.envelope_sim.PhysicsRollingStock
 import fr.sncf.osrd.graph.PathfindingConstraint
 import fr.sncf.osrd.path.implementations.buildTrainPathFromBlock
 import fr.sncf.osrd.path.implementations.buildTrainPathFromBlockRanges
@@ -238,7 +239,7 @@ data class ExplorerStep(
 fun initInfraExplorers(
     rawInfra: RawInfra,
     blockInfra: BlockInfra,
-    rollingStockLength: Distance,
+    rollingStockLength: Length<PhysicsRollingStock>,
     location: BlockLocation,
     targets: List<ExplorerStep> = listOf(),
     forcedOpStops: Collection<ExplorerStep> = listOf(),
@@ -280,7 +281,7 @@ fun initInfraExplorers(
 private class InfraExplorerImpl(
     private val rawInfra: RawInfra,
     private val blockInfra: BlockInfra,
-    private val rollingStockLength: Distance,
+    private val rollingStockLength: Length<PhysicsRollingStock>,
     // The "teleporting" part during backtracking (tail location becomes head location) is skipped
     // so there is a spatial discontinuity in this range list.
     private var blockRanges: AppendOnlyLinkedList<BlockRange>,
@@ -728,7 +729,7 @@ private class InfraExplorerImpl(
     ): List<BlockLocation> {
         val tailOffsetBeforeBacktracking =
             Offset.max(
-                headStepBeforeBacktracking.travelledPathOffset - rollingStockLength,
+                headStepBeforeBacktracking.travelledPathOffset - rollingStockLength.distance,
                 Offset(0.meters),
             )
         val tailBlockRangeBeforeBacktracking =
@@ -754,7 +755,7 @@ private class InfraExplorerImpl(
         val blockRangesUnderTrainBeforeBacktracking =
             getSubRanges(
                 blockRanges,
-                headStepBeforeBacktracking.travelledPathOffset - rollingStockLength,
+                headStepBeforeBacktracking.travelledPathOffset - rollingStockLength.distance,
                 headStepBeforeBacktracking.travelledPathOffset,
             )
         val chunkRangesUnderTrainBeforeBacktracking: List<DirChunkRange> =

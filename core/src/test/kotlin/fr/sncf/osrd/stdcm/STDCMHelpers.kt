@@ -5,6 +5,7 @@ import fr.sncf.osrd.api.FullInfra
 import fr.sncf.osrd.conflicts.SpacingRequirement
 import fr.sncf.osrd.envelope.Envelope
 import fr.sncf.osrd.envelope_sim.Comfort
+import fr.sncf.osrd.envelope_sim.PhysicsRollingStock
 import fr.sncf.osrd.sim_infra.api.*
 import fr.sncf.osrd.sim_infra.api.BlockLocation
 import fr.sncf.osrd.sim_infra.impl.TemporarySpeedLimitManager
@@ -16,7 +17,7 @@ import fr.sncf.osrd.stdcm.infra_exploration.initInfraExplorers
 import fr.sncf.osrd.stdcm.preprocessing.OccupancySegment
 import fr.sncf.osrd.train.RollingStock
 import fr.sncf.osrd.train.TestTrains
-import fr.sncf.osrd.utils.units.Distance
+import fr.sncf.osrd.utils.units.Length
 import fr.sncf.osrd.utils.units.Offset
 import fr.sncf.osrd.utils.units.meters
 import org.junit.jupiter.api.Assertions
@@ -34,7 +35,7 @@ fun getBlocksRunTime(infra: FullInfra, blocks: List<BlockId>): Double {
                 infraExplorerFromBlock(
                     infra.rawInfra,
                     infra.blockInfra,
-                    TestTrains.REALISTIC_FAST_TRAIN.length.meters,
+                    TestTrains.REALISTIC_FAST_TRAIN.length,
                     block,
                 ),
                 speed,
@@ -117,7 +118,7 @@ fun occupancyTest(
 fun infraExplorerFromBlock(
     rawInfra: RawInfra,
     blockInfra: BlockInfra,
-    rollingStockLength: Distance,
+    rollingStockLength: Length<PhysicsRollingStock>,
     block: BlockId,
 ): InfraExplorer {
     return initInfraExplorers(

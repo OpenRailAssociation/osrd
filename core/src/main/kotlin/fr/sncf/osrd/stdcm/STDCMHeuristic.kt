@@ -16,7 +16,6 @@ import fr.sncf.osrd.stdcm.infra_exploration.StepTracker
 import fr.sncf.osrd.stdcm.infra_exploration.getOppositeBlockLocations
 import fr.sncf.osrd.utils.TIME_EPSILON
 import fr.sncf.osrd.utils.units.Offset
-import fr.sncf.osrd.utils.units.meters
 import fr.sncf.osrd.utils.units.seconds
 import io.opentelemetry.api.trace.SpanKind
 import io.opentelemetry.instrumentation.annotations.WithSpan
@@ -327,7 +326,7 @@ class STDCMHeuristicBuilder(
                     // TODO: this is still pessimistic if the train covers more than a single block
                     // during the backtrack
                     val trainLength =
-                        maxSpeedEnvBuilder.consistSchedule.rollingStocks.first().length.meters
+                        maxSpeedEnvBuilder.consistSchedule.rollingStocks.first().length.distance
                     val restartOffset =
                         Offset.min(
                             newStep.blockLocation.offset + trainLength,

@@ -144,7 +144,7 @@ private constructor(
             headPosition: Double,
         ): Double {
             var headPosition = headPosition
-            val tailPosition = min(max(0.0, headPosition - rollingStock.length), path.length)
+            val tailPosition = min(max(0.0, headPosition - rollingStock.length.meters), path.length)
             headPosition = min(max(0.0, headPosition), path.length)
             return path.getAverageGrade(tailPosition, headPosition)
         }
@@ -164,7 +164,7 @@ private constructor(
             headPosition: Double,
         ): Double {
             var headPosition = headPosition
-            val tailPosition = min(max(0.0, headPosition - rollingStock.length), path.length)
+            val tailPosition = min(max(0.0, headPosition - rollingStock.length.meters), path.length)
             headPosition = min(max(0.0, headPosition), path.length)
             return path.getMinGrade(tailPosition, headPosition)
         }

@@ -12,6 +12,7 @@ import fr.sncf.osrd.sim_infra.api.BlockId
 import fr.sncf.osrd.sim_infra.api.BlockInfra
 import fr.sncf.osrd.sim_infra.api.RawInfra
 import fr.sncf.osrd.sim_infra.impl.TemporarySpeedLimitManager
+import fr.sncf.osrd.utils.units.Length
 import fr.sncf.osrd.utils.units.Offset
 import fr.sncf.osrd.utils.units.meters
 import java.util.concurrent.ConcurrentHashMap
@@ -27,7 +28,7 @@ data class CachedBlockMRSPBuilder(
     val rawInfra: RawInfra,
     val blockInfra: BlockInfra,
     private val rsMaxSpeed: Double,
-    private val rsLength: Double,
+    private val rsLength: Length<PhysicsRollingStock>,
     private val speedLimitTag: String? = null,
     val temporarySpeedLimitManager: TemporarySpeedLimitManager = TemporarySpeedLimitManager(),
     val addRollingStockLength: Boolean = true,
@@ -45,7 +46,7 @@ data class CachedBlockMRSPBuilder(
         rawInfra,
         blockInfra,
         rollingStock?.maxSpeed ?: DEFAULT_MAX_ROLLING_STOCK_SPEED,
-        rollingStock?.length ?: 0.0,
+        rollingStock?.length ?: Length.zero(),
         speedLimitTag,
         temporarySpeedLimitManager,
         addRollingStockLength,
@@ -88,7 +89,7 @@ data class CachedBlockMRSPBuilder(
 
         data class CacheParameters(
             private val rsMaxSpeed: Double,
-            private val rsLength: Double,
+            private val rsLength: Length<PhysicsRollingStock>,
             private val speedLimitTag: String?,
             val addRollingStockLength: Boolean,
         )
@@ -99,7 +100,7 @@ data class CachedBlockMRSPBuilder(
         fun getCachedBlockMRSPBuilder(
             infra: FullInfra,
             rsMaxSpeed: Double,
-            rsLength: Double,
+            rsLength: Length<PhysicsRollingStock>,
             speedLimitTag: String? = null,
             addRollingStockLength: Boolean = true,
             temporarySpeedLimitManager: TemporarySpeedLimitManager = TemporarySpeedLimitManager(),
