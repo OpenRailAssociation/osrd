@@ -23,8 +23,6 @@ import fr.sncf.osrd.stdcm.preprocessing.interfaces.BlockAvailabilityInterface
 import fr.sncf.osrd.stdcm.tracing.FailureRegister
 import fr.sncf.osrd.utils.units.Offset
 import fr.sncf.osrd.utils.units.meters
-import java.lang.Double.isFinite
-import java.lang.Double.isNaN
 import java.time.ZonedDateTime
 import kotlin.math.max
 import kotlin.math.min
@@ -123,7 +121,7 @@ class STDCMGraph(
         val distance = envelope.totalDistance
         val allowanceRatio = standardAllowance.getAllowanceRatio(runTime, distance)
         val res = 1 / (1 + allowanceRatio)
-        assert(!isNaN(res) && isFinite(res))
+        assert(!res.isNaN() && res.isFinite())
         return res
     }
 

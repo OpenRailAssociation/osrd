@@ -621,7 +621,7 @@ class StandardAllowanceTests {
             tolerance: Double,
         ) {
             var mutTolerance = tolerance
-            if (java.lang.Double.isNaN(mutTolerance)) mutTolerance = 2 * TIME_STEP
+            if (mutTolerance.isNaN()) mutTolerance = 2 * TIME_STEP
             val baseEnvelope = (results.withoutAllowance!! as STDCMCompleteResult).envelope
             val extraTime =
                 value.getAllowanceTime(baseEnvelope.totalTime, baseEnvelope.totalDistance)

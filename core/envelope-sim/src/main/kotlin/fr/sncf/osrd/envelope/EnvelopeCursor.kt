@@ -211,7 +211,7 @@ class EnvelopeCursor {
 
     /** Returns the speed at the location of the cursor */
     fun getSpeed(): Double {
-        if (!java.lang.Double.isNaN(speed)) return speed
+        if (!speed.isNaN()) return speed
         return part.interpolateSpeed(stepIndex, position)
     }
 
@@ -254,17 +254,12 @@ class EnvelopeCursor {
     private fun setPosition(newPosition: Double, newSpeed: Double) {
         // when setting newPosition is the same as current and the speed is force-set, avoid
         // overriding the forced value
-        if (
-            newPosition == this.position &&
-                !java.lang.Double.isNaN(speed) &&
-                java.lang.Double.isNaN(newSpeed)
-        )
-            return
+        if (newPosition == this.position && !speed.isNaN() && newSpeed.isNaN()) return
 
-        assert(!java.lang.Double.isInfinite(newPosition))
-        assert(java.lang.Double.isNaN(newPosition) || comparePos(position, newPosition) <= 0)
+        assert(!newPosition.isInfinite())
+        assert(newPosition.isNaN() || comparePos(position, newPosition) <= 0)
         assert(
-            java.lang.Double.isNaN(newSpeed) ||
+            newSpeed.isNaN() ||
                 abs(
                     newSpeed -
                         part.interpolateSpeed(

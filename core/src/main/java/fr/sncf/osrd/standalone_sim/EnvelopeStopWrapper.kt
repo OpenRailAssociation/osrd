@@ -60,9 +60,7 @@ class EnvelopeStopWrapper(val envelope: EnvelopeInterpolate, val stops: List<Tra
         get() = envelope.endPos
 
     override val totalTime: Double
-        get() =
-            (envelope.totalTime +
-                stops.stream().mapToDouble { stop: TrainStop? -> stop!!.duration }.sum())
+        get() = envelope.totalTime + stops.sumOf { it.duration }
 
     override val rawEnvelopeIfSingle: Envelope?
         get() = envelope.rawEnvelopeIfSingle

@@ -167,7 +167,7 @@ internal constructor(
 
     /** Creates a single STDCM edge, adding the given amount of delay */
     private fun makeSingleEdge(delayNeeded: Double): STDCMEdge? {
-        if (java.lang.Double.isInfinite(delayNeeded)) return null
+        if (delayNeeded.isInfinite()) return null
         val actualStartTime = prevNode.timeData.earliestReachableTime + delayNeeded
 
         var maximumDelay = 0.0

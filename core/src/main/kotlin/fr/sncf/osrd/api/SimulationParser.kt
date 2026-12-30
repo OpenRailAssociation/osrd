@@ -10,7 +10,7 @@ import fr.sncf.osrd.railjson.schema.schedule.RJSTrainStop.RJSReceptionSignal.STO
 import fr.sncf.osrd.utils.OffsetRangeMap
 import fr.sncf.osrd.utils.offsetRangeMapOf
 import fr.sncf.osrd.utils.units.TimeDelta
-import java.lang.Long.min
+import kotlin.math.min
 import mu.KotlinLogging
 
 val simulationScheduleItemParserLogger = KotlinLogging.logger {}

@@ -501,7 +501,7 @@ protected constructor(
         imposedBeginSpeed: Double,
     ): EnvelopePart? {
         // if there is no imposed begin speed, no junction needs to be computed
-        if (java.lang.Double.isNaN(imposedBeginSpeed)) return null
+        if (imposedBeginSpeed.isNaN()) return null
 
         val constraints = ArrayList<EnvelopePartConstraint>()
         constraints.add(PositionConstraint(envelopeSection.beginPos, envelopeSection.endPos))
@@ -564,7 +564,7 @@ protected constructor(
         context: EnvelopeSimContext,
         imposedEndSpeed: Double,
     ): EnvelopePart? {
-        if (java.lang.Double.isNaN(imposedEndSpeed)) return null
+        if (imposedEndSpeed.isNaN()) return null
 
         val constraints = ArrayList<EnvelopePartConstraint>()
         constraints.add(PositionConstraint(envelopeSection.beginPos, envelopeSection.endPos))

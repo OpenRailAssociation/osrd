@@ -11,7 +11,6 @@ import fr.sncf.osrd.envelope_sim.pipelines.maxEffortPlateau
 import fr.sncf.osrd.envelope_utils.DistanceAverage
 import fr.sncf.osrd.utils.arePositionsEqual
 import fr.sncf.osrd.utils.areSpeedsEqual
-import java.lang.Double.isNaN
 import kotlin.math.max
 import kotlin.math.min
 
@@ -43,10 +42,10 @@ private constructor(
         this.slopeAverageAcceleration = meanAccelerationBuilder.average
         this.previousAccelerationEstimate = estimatePreviousAcceleration(context)
         this.endPosition = endPos
-        assert(!isNaN(slopeAverageAcceleration))
-        assert(!isNaN(endPos))
-        assert(!isNaN(previousAccelerationEstimate))
-        assert(!isNaN(speedLimit))
+        assert(!slopeAverageAcceleration.isNaN())
+        assert(!endPos.isNaN())
+        assert(!previousAccelerationEstimate.isNaN())
+        assert(!speedLimit.isNaN())
         return this
     }
 
@@ -200,7 +199,7 @@ private constructor(
             currentPosition: Double,
             previousPosition: Double,
         ): Double {
-            assert(!isNaN(previousAcceleration))
+            assert(!previousAcceleration.isNaN())
             if (arePositionsEqual(currentPosition, previousPosition)) return currentPosition
             if (areSpeedsEqual(currentAcceleration, previousAcceleration)) return currentPosition
             val factor =
