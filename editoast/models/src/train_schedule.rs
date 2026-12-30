@@ -522,8 +522,11 @@ mod tests {
     use schemas::paced_train::StartTimeChangeGroup;
     use schemas::primitives::duration::jiff_duration_to_pg_interval;
     use unit_system::quantities::Offset;
+    use unit_system::units::millisecond;
 
     use crate::prelude::*;
+    use crate::timetable_type::TimetableType;
+    use schemas::timetable_type::TimetableType as SchemasTimetableType;
     use schemas::train_schedule::Comfort;
     use schemas::train_schedule::Distribution;
     use schemas::train_schedule::Margins;
@@ -997,5 +1000,54 @@ mod tests {
                 constraint: "only_one_category".to_string(),
             }
         );
+    }
+
+    #[rstest]
+    #[case::calendar_to_calendar(
+        SchemasTimetableType::Calendar,
+        SchemasTimetableType::Calendar,
+        true
+    )]
+    #[case::hourly_to_hourly(SchemasTimetableType::Hourly, SchemasTimetableType::Hourly, true)]
+    #[case::daily_to_daily(SchemasTimetableType::Daily, SchemasTimetableType::Daily, true)]
+    #[case::calendar_to_hourly(SchemasTimetableType::Calendar, SchemasTimetableType::Hourly, false)]
+    #[case::hourly_to_daily(SchemasTimetableType::Hourly, SchemasTimetableType::Daily, false)]
+    #[case::daily_to_calendar(SchemasTimetableType::Daily, SchemasTimetableType::Calendar, false)]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn train_schedule_moves_only_to_timetable_of_same_type(
+        #[case] from_type: SchemasTimetableType,
+        #[case] to_type: SchemasTimetableType,
+        #[case] allowed: bool,
+    ) {
+        let pool = DbConnectionPool::for_tests();
+        let from_timetable = Timetable::changeset()
+            .timetable_type(TimetableType(from_type))
+            .create(&mut pool.get_ok())
+            .await
+            .expect("Failed to create timetable");
+        let to_timetable = Timetable::changeset()
+            .timetable_type(TimetableType(to_type))
+            .create(&mut pool.get_ok())
+            .await
+            .expect("Failed to create timetable");
+        let train_schedule = simple_paced_train_changeset(from_timetable.id)
+            .start_time(millisecond::i64::new(0))
+            .create(&mut pool.get_ok())
+            .await
+            .expect("Failed to create train schedule");
+
+        let result = TrainSchedule::changeset()
+            .timetable_id(to_timetable.id)
+            .update(&mut pool.get_ok(), train_schedule.id)
+            .await;
+
+        if allowed {
+            result.expect("Failed to move train schedule");
+        } else {
+            let error = result.unwrap_err();
+            assert!(error.to_string().contains(
+                "Cannot move train_schedule to a timetable of a different timetable_type"
+            ));
+        }
     }
 }

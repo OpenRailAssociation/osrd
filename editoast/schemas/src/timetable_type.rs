@@ -27,4 +27,5 @@ pub enum TimetableType {
     #[default]
     Calendar,
     Hourly,
+    Daily,
 }

@@ -214,6 +214,10 @@
         "empty": "Pas de grille calendaire",
         "title": "Grilles calendaires"
       },
+      "DAILY": {
+        "empty": "Pas de maquette 24h",
+        "title": "Maquettes 24h"
+      },
       "HOURLY": {
         "empty": "Pas de trame",
         "title": "Trames"
