@@ -637,6 +637,12 @@
     "selected_other": "{{count}} selected scenarios",
     "updatedOn": "Edited on"
   },
+  "scenarioFolder": {
+    "identification": "Folder identification",
+    "labels": "Labels",
+    "name": "Name",
+    "nameInvalid": "You have to set a name for the folder which does not exceed 128 characters"
+  },
   "simulationResults": {
     "curveSelection": {
       "all": "{{count}} occurrence(s)",
