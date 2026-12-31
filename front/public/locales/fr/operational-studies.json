@@ -637,6 +637,12 @@
     "selected_other": "{{count}} scénarios sélectionnés",
     "updatedOn": "Modifié le"
   },
+  "scenarioFolder": {
+    "identification": "Identification du dossier",
+    "labels": "Étiquettes",
+    "name": "Nom",
+    "nameInvalid": "Vous devez donner au dossier un nom qui ne dépasse pas 128 caractères"
+  },
   "simulationResults": {
     "curveSelection": {
       "all": "{{count}} Occurrence(s)",

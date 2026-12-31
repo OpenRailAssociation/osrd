@@ -59,13 +59,13 @@ const PicturePlaceholder = ({ image, isValid, tempProjectImage }: PicturePlaceho
   }, [image]);
 
   if (tempProjectImage) {
-    return <img src={URL.createObjectURL(tempProjectImage)} alt="Project illustration" />;
+    return <img src={URL.createObjectURL(tempProjectImage)} alt="Illustration" />;
   }
   if (tempProjectImage === null) {
     return <>{displayNoImageMessages(isValid, t)}</>;
   }
   if (projectImage) {
-    return <img src={URL.createObjectURL(projectImage)} alt="Project illustration" />;
+    return <img src={URL.createObjectURL(projectImage)} alt="Illustration" />;
   }
   return <>{displayNoImageMessages(isValid, t)}</>;
 };
