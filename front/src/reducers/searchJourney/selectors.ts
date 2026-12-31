@@ -11,17 +11,16 @@ export const getSearchJourneyTimetableIds = makeSearchJourneySelector('timetable
 export const getSearchJourneyStartTime = makeSearchJourneySelector('startTime');
 export const getSearchJourneyOrigin = makeSearchJourneySelector('origin');
 export const getSearchJourneyDestination = makeSearchJourneySelector('destination');
-export const getSearchJourneyHasSecondaryCodeMismatch = makeSearchJourneySelector(
-  'hasSecondaryCodeMismatch'
-);
+export const getSearchJourneyIsExtendedSearch = makeSearchJourneySelector('isExtendedSearch');
 export const getSearchJourneyJourneys = makeSearchJourneySelector('journeys');
-export const getSearchJourneySelectedSolutionIndex =
-  makeSearchJourneySelector('selectedSolutionIndex');
+export const getSearchJourneySelectedSolutionKey = makeSearchJourneySelector('selectedSolutionKey');
 
 export const getSearchJourneySelectedSolution = (state: RootState) => {
   const journeys = getSearchJourneyJourneys(state);
-  const selectedSolutionIndex = getSearchJourneySelectedSolutionIndex(state);
-  return selectedSolutionIndex !== undefined ? journeys?.[selectedSolutionIndex] : undefined;
+  const selectedSolutionKey = getSearchJourneySelectedSolutionKey(state);
+  return selectedSolutionKey !== undefined
+    ? journeys?.[selectedSolutionKey.criterion][selectedSolutionKey.index]
+    : undefined;
 };
 
 const selectors = {
@@ -31,9 +30,9 @@ const selectors = {
   getSearchJourneyStartTime,
   getSearchJourneyOrigin,
   getSearchJourneyDestination,
-  getSearchJourneyHasSecondaryCodeMismatch,
+  getSearchJourneyIsExtendedSearch,
   getSearchJourneyJourneys,
-  getSearchJourneySelectedSolutionIndex,
+  getSearchJourneySelectedSolutionKey,
   getSearchJourneySelectedSolution,
 };
 

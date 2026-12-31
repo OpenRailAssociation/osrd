@@ -48,6 +48,8 @@ enum Error {
     InvalidInput { message: &'static str },
 }
 
+const MAX_RESULTS_PER_CRITERION: usize = 5;
+
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 pub(in crate::views) struct JourneySearchQuery {
     infra_id: i64,
@@ -98,10 +100,17 @@ struct TrainSchedulePart {
     to: TrainSchedulePartBound,
 }
 
+/// Each journey is a list of train schedule parts.
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub(in crate::views) struct JourneyProposals {
-    /// Each journey is a list of train schedule parts.
-    journeys: Vec<Vec<TrainSchedulePart>>,
+    /// Journeys departing closest to the requested start time
+    closest: Vec<Vec<TrainSchedulePart>>,
+
+    /// Fastest journeys
+    fastest: Vec<Vec<TrainSchedulePart>>,
+
+    /// Journeys with the fewest transfers, whatever their duration
+    fewest_transfers: Vec<Vec<TrainSchedulePart>>,
 }
 
 /// A step of a train schedule's path that can be used in a connection
@@ -347,48 +356,61 @@ pub(in crate::views) async fn search_journeys(
             .map(|path_indexed_connection| path_indexed_connection.connection)
             .collect_vec();
 
-        let journeys =
-            profile_connection_scan::journey_list(profile_connection_scan::JourneyListParams {
-                stop_count: op_ids.len(),
-                trip_count: train_schedule_ids.len(),
-                connections,
-                start_ms,
-                start: origin_indices,
-                end: destination_indices,
-                transfer_ms,
-            });
+        let profile_connection_scan::JourneyProposals {
+            closest,
+            fastest,
+            fewest_legs,
+        } = profile_connection_scan::journey_list(profile_connection_scan::JourneyListParams {
+            stop_count: op_ids.len(),
+            trip_count: train_schedule_ids.len(),
+            connections,
+            start_ms,
+            start: origin_indices,
+            end: destination_indices,
+            transfer_ms,
+            max_results_per_criterion: MAX_RESULTS_PER_CRITERION,
+        });
 
-        journeys
-            .into_iter()
-            .map(|journey| {
-                journey
+        let [closest, fastest, fewest_transfers] =
+            [closest, fastest, fewest_legs].map(|journeys| {
+                journeys
                     .into_iter()
-                    .map(|leg| {
-                        let enter = path_indexed_connections[leg.enter_connection_id];
-                        let exit = path_indexed_connections[leg.exit_connection_id];
+                    .map(|journey| {
+                        journey
+                            .into_iter()
+                            .map(|leg| {
+                                let enter = path_indexed_connections[leg.enter_connection_id];
+                                let exit = path_indexed_connections[leg.exit_connection_id];
 
-                        TrainSchedulePart {
-                            train_schedule_id: train_schedule_ids[enter.connection.trip],
-                            from: TrainSchedulePartBound {
-                                path_step_index: enter.departure_path_index,
-                                op_id: op_ids[enter.connection.departure].clone(),
-                                time_ms: enter.connection.departure_ms,
-                            },
-                            to: TrainSchedulePartBound {
-                                path_step_index: exit.arrival_path_index,
-                                op_id: op_ids[exit.connection.arrival].clone(),
-                                time_ms: exit.connection.arrival_ms,
-                            },
-                        }
+                                TrainSchedulePart {
+                                    train_schedule_id: train_schedule_ids[enter.connection.trip],
+                                    from: TrainSchedulePartBound {
+                                        path_step_index: enter.departure_path_index,
+                                        op_id: op_ids[enter.connection.departure].clone(),
+                                        time_ms: enter.connection.departure_ms,
+                                    },
+                                    to: TrainSchedulePartBound {
+                                        path_step_index: exit.arrival_path_index,
+                                        op_id: op_ids[exit.connection.arrival].clone(),
+                                        time_ms: exit.connection.arrival_ms,
+                                    },
+                                }
+                            })
+                            .collect()
                     })
                     .collect()
-            })
-            .collect()
+            });
+
+        JourneyProposals {
+            closest,
+            fastest,
+            fewest_transfers,
+        }
     })
     .instrument(tracing::info_span!("Building journeys"))
     .await
     .expect("Failed to build journeys");
-    Ok(Json(JourneyProposals { journeys }))
+    Ok(Json(journeys))
 }
 
 /// Find the index of an operational point reference

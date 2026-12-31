@@ -2,46 +2,35 @@ import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
+import type { JourneyProposals } from 'common/api/osrdEditoastApi';
 import { selectSearchJourneySolution } from 'reducers/searchJourney';
-import {
-  getSearchJourneyJourneys,
-  getSearchJourneySelectedSolutionIndex,
-} from 'reducers/searchJourney/selectors';
+import { getSearchJourneySelectedSolutionKey } from 'reducers/searchJourney/selectors';
 import { useAppDispatch } from 'store';
-import { msSinceMidnightToTime } from 'utils/date';
 
-const SOLUTION_TITLE_KEYS = [
-  'results.solutionTitles.closestDeparture',
-  'results.solutionTitles.fastest',
-  'results.solutionTitles.fewestTransfers',
-] as const;
+const SOLUTION_TITLE_KEYS = {
+  closest: 'results.solutionTitles.closest',
+  fastest: 'results.solutionTitles.fastest',
+  fewest_transfers: 'results.solutionTitles.fewestTransfers',
+} as const;
 
 const SearchJourneySolutionNavigator = () => {
   const { t } = useTranslation('search-journey');
   const dispatch = useAppDispatch();
-  const journeys = useSelector(getSearchJourneyJourneys);
-  const selectedSolutionIndex = useSelector(getSearchJourneySelectedSolutionIndex);
+  const selectedSolutionKey = useSelector(getSearchJourneySelectedSolutionKey);
 
   return (
     <div className="search-journey-solution-navigator">
-      {(journeys ?? []).map((journey, index) => (
+      {(Object.keys(SOLUTION_TITLE_KEYS) as (keyof JourneyProposals)[]).map((criterion) => (
         <button
-          key={index}
+          key={criterion}
           type="button"
           data-testid="search-journey-solution-tab"
           className={cx('search-journey-solution-navigator__tab', {
-            selected: selectedSolutionIndex === index,
+            selected: selectedSolutionKey?.criterion === criterion,
           })}
-          onClick={() => dispatch(selectSearchJourneySolution(index))}
+          onClick={() => dispatch(selectSearchJourneySolution({ criterion, index: 0 }))}
         >
-          <span className="search-journey-solution-navigator__tab-title">
-            {index < SOLUTION_TITLE_KEYS.length
-              ? t(SOLUTION_TITLE_KEYS[index])
-              : t('results.solution', { number: index + 1 })}
-          </span>
-          <span className="search-journey-solution-navigator__tab-departure">
-            {msSinceMidnightToTime(journey[0].from.time_ms)}
-          </span>
+          {t(SOLUTION_TITLE_KEYS[criterion])}
         </button>
       ))}
     </div>

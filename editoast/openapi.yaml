@@ -16557,16 +16557,33 @@ components:
           minimum: 0
     JourneyProposals:
       type: object
+      description: Each journey is a list of train schedule parts.
       required:
-      - journeys
+      - closest
+      - fastest
+      - fewest_transfers
       properties:
-        journeys:
+        closest:
           type: array
           items:
             type: array
             items:
               $ref: '#/components/schemas/TrainSchedulePart'
-          description: Each journey is a list of train schedule parts.
+          description: Journeys departing closest to the requested start time
+        fastest:
+          type: array
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/TrainSchedulePart'
+          description: Fastest journeys
+        fewest_transfers:
+          type: array
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/TrainSchedulePart'
+          description: Journeys with the fewest transfers, whatever their duration
     JourneySearchQuery:
       type: object
       required:

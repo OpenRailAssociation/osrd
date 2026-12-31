@@ -39,17 +39,14 @@ const buildStops = (solution: SearchJourneySolution) => {
 /**
  * For the given solution (an ordered list of train schedule segments), fetches
  * the whole solution's concatenated geometry (for the map), its stop markers
- * (origin/destination/intermediate, merged where two segments share a stop),
- * and each segment's train name (sillon).
+ * (origin/destination/intermediate, merged where two segments share a stop).
  */
-export default function useSearchJourneySolutionDetails(solution?: SearchJourneySolution) {
+export default function useSearchJourneyResultsMap(solution?: SearchJourneySolution) {
   const infraId = useSelector(getSearchJourneyInfraId);
   const dispatch = useAppDispatch();
 
   const [geometry, setGeometry] = useState<GeoJsonLineString>();
   const [markers, setMarkers] = useState<MarkerInformation[]>([]);
-  const [trainNames, setTrainNames] = useState<Record<number, string>>({});
-  const [operationalPointNames, setOperationalPointNames] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const dataSolutionRef = useRef<SearchJourneySolution | undefined>(undefined);
@@ -59,8 +56,6 @@ export default function useSearchJourneySolutionDetails(solution?: SearchJourney
       /* eslint-disable-next-line react/set-state-in-effect */
       setGeometry(undefined);
       setMarkers([]);
-      setTrainNames({});
-      setOperationalPointNames({});
       dataSolutionRef.current = solution;
       return undefined;
     }
@@ -72,7 +67,6 @@ export default function useSearchJourneySolutionDetails(solution?: SearchJourney
       setError(null);
       try {
         const allTrackRanges: CoreTrackRange[] = [];
-        const newTrainNames: Record<number, string> = {};
 
         for (const part of solution) {
           const path = await dispatch(
@@ -94,18 +88,6 @@ export default function useSearchJourneySolutionDetails(solution?: SearchJourney
             path.error_type === 'incompatible_constraints'
           ) {
             allTrackRanges.push(...path.relaxed_constraints_path.path.track_section_ranges);
-          }
-
-          if (!(part.train_schedule_id in newTrainNames)) {
-            const trainSchedule = await dispatch(
-              osrdEditoastApi.endpoints.getTrainSchedulesById.initiate(
-                {
-                  id: part.train_schedule_id,
-                },
-                { subscribe: false }
-              )
-            ).unwrap();
-            newTrainNames[part.train_schedule_id] = trainSchedule.train_name;
           }
         }
 
@@ -154,28 +136,19 @@ export default function useSearchJourneySolutionDetails(solution?: SearchJourney
             },
           ];
         });
-        const newOperationalPointNames = stops.reduce<Record<string, string>>(
-          (names, stop, index) => {
-            const relatedOp = relatedOps[index];
-            if (relatedOp) {
-              names[stop.opId] = relatedOp.secondary_code
-                ? `${relatedOp.name} ${relatedOp.secondary_code}`
-                : relatedOp.name;
-            }
-            return names;
-          },
-          {}
-        );
 
         if (!cancelled) {
           setGeometry(newGeometry);
           setMarkers(newMarkers);
-          setTrainNames(newTrainNames);
-          setOperationalPointNames(newOperationalPointNames);
           dataSolutionRef.current = solution;
         }
       } catch (e) {
-        if (!cancelled) setError(e as Error);
+        if (!cancelled) {
+          setError(e as Error);
+          setGeometry(undefined);
+          setMarkers([]);
+          dataSolutionRef.current = solution;
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -189,8 +162,6 @@ export default function useSearchJourneySolutionDetails(solution?: SearchJourney
   return {
     geometry,
     markers,
-    trainNames,
-    operationalPointNames,
     /* eslint-disable-next-line react/refs */
     loading: loading || solution !== dataSolutionRef.current,
     error,

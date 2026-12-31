@@ -17,11 +17,10 @@
   "results": {
     "extendedSearchWarning": "Aucun résultat pour les CH demandés: les solutions proposées incluent d'autres CH des mêmes gares.",
     "noResult": "Aucun résultat",
-    "solution": "Solution {{number}}",
     "solutionTitles": {
-      "closestDeparture": "Horaire le plus proche",
-      "fastest": "Plus rapide",
-      "fewestTransfers": "Moins de transferts"
+      "closest": "Les plus proches de l'horaire demandé",
+      "fastest": "Les plus rapides",
+      "fewestTransfers": "Avec le moins de correspondances"
     },
     "trainPathPrefix": "Sillon n° "
   },

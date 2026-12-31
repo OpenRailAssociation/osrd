@@ -1,7 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { Draft } from 'immer';
 
-import type { TrainSchedulePart } from 'common/api/osrdEditoastApi';
+import type { JourneyProposals, TrainSchedulePart } from 'common/api/osrdEditoastApi';
 
 export type SearchJourneyOperationalPoint = {
   id: string;
@@ -30,9 +30,9 @@ export type SearchJourneyState = {
   startTime: SearchJourneyStartTime;
   origin?: SearchJourneyOperationalPoint;
   destination?: SearchJourneyOperationalPoint;
-  hasSecondaryCodeMismatch: boolean;
-  journeys?: SearchJourneySolution[];
-  selectedSolutionIndex?: number;
+  isExtendedSearch: boolean;
+  journeys?: JourneyProposals;
+  selectedSolutionKey?: { criterion: keyof JourneyProposals; index: number };
 };
 
 export const searchJourneyInitialState: SearchJourneyState = {
@@ -41,9 +41,9 @@ export const searchJourneyInitialState: SearchJourneyState = {
   startTime: { hours: 0, minutes: 0 },
   origin: undefined,
   destination: undefined,
-  hasSecondaryCodeMismatch: false,
+  isExtendedSearch: false,
   journeys: undefined,
-  selectedSolutionIndex: undefined,
+  selectedSolutionKey: undefined,
 };
 
 export const searchJourneySlice = createSlice({
@@ -80,21 +80,25 @@ export const searchJourneySlice = createSlice({
     setSearchJourneyResults(
       state: Draft<SearchJourneyState>,
       action: PayloadAction<{
-        hasSecondaryCodeMismatch: boolean;
-        journeys: SearchJourneySolution[];
+        isExtendedSearch: boolean;
+        journeys: JourneyProposals;
       }>
     ) {
-      state.hasSecondaryCodeMismatch = action.payload.hasSecondaryCodeMismatch;
+      state.isExtendedSearch = action.payload.isExtendedSearch;
       state.journeys = action.payload.journeys;
-      state.selectedSolutionIndex = action.payload.journeys.length > 0 ? 0 : undefined;
+      state.selectedSolutionKey =
+        action.payload.journeys.closest.length > 0 ? { criterion: 'closest', index: 0 } : undefined;
     },
-    selectSearchJourneySolution(state: Draft<SearchJourneyState>, action: PayloadAction<number>) {
-      state.selectedSolutionIndex = action.payload;
+    selectSearchJourneySolution(
+      state: Draft<SearchJourneyState>,
+      action: PayloadAction<NonNullable<SearchJourneyState['selectedSolutionKey']>>
+    ) {
+      state.selectedSolutionKey = action.payload;
     },
     clearSearchJourneyResults(state: Draft<SearchJourneyState>) {
       state.journeys = undefined;
-      state.hasSecondaryCodeMismatch = false;
-      state.selectedSolutionIndex = undefined;
+      state.isExtendedSearch = false;
+      state.selectedSolutionKey = undefined;
     },
     resetSearchJourneyConfig() {
       return searchJourneyInitialState;

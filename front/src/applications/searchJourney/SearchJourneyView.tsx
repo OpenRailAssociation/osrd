@@ -17,8 +17,10 @@ import SearchJourneyEmptyConfigError from './components/SearchJourneyEmptyConfig
 import SearchJourneyMap from './components/SearchJourneyMap';
 import SearchJourneyResults from './components/SearchJourneyResults';
 import SearchJourneyResultsMap from './components/SearchJourneyResultsMap';
+import SearchJourneySolutionNavigator from './components/SearchJourneySolutionNavigator';
 import useSearchJourneyEnv from './hooks/useSearchJourneyEnv';
-import useSearchJourneySolutionDetails from './hooks/useSearchJourneySolutionDetails';
+import useSearchJourneyNames from './hooks/useSearchJourneyNames';
+import useSearchJourneyResultsMap from './hooks/useSearchJourneyResultsMap';
 
 const SearchJourneyView = () => {
   const { t } = useTranslation('search-journey');
@@ -28,18 +30,23 @@ const SearchJourneyView = () => {
   const {
     geometry,
     markers,
+    loading: resultsMapLoading,
+  } = useSearchJourneyResultsMap(selectedSolution);
+  const {
     trainNames,
     operationalPointNames,
-    loading: solutionDetailsLoading,
-  } = useSearchJourneySolutionDetails(selectedSolution);
+    loading: namesLoading,
+  } = useSearchJourneyNames(journeys);
 
+  const hasResults = (journeys?.closest.length ?? 0) > 0;
+  const criteriaRef = useRef<HTMLDivElement>(null);
   const resultsSectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if ((journeys?.length ?? 0) > 0 && resultsSectionRef.current) {
-      resultsSectionRef.current.scrollIntoView({ behavior: 'smooth' });
+    if (journeys) {
+      (criteriaRef.current ?? resultsSectionRef.current)?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [journeys?.length]);
+  }, [journeys]);
 
   return (
     <>
@@ -53,14 +60,19 @@ const SearchJourneyView = () => {
         {!loading && error === null && (
           <div
             className={cx('search-journey-content-grid', {
-              'search-journey-content-grid--with-results': journeys && journeys.length > 0,
+              'search-journey-content-grid--with-results': hasResults,
             })}
           >
             <SearchJourneyConfig />
             <SearchJourneyMap />
+            {hasResults && (
+              <div ref={criteriaRef} className="search-journey-criteria">
+                <SearchJourneySolutionNavigator />
+              </div>
+            )}
             {journeys && (
               <div ref={resultsSectionRef} className="search-journey-results-section">
-                {solutionDetailsLoading ? (
+                {namesLoading ? (
                   <Loader position="center" className="mt-5" />
                 ) : (
                   <SearchJourneyResults
@@ -70,7 +82,13 @@ const SearchJourneyView = () => {
                 )}
               </div>
             )}
-            {selectedSolution && <SearchJourneyResultsMap geometry={geometry} markers={markers} />}
+            {selectedSolution && (
+              <SearchJourneyResultsMap
+                geometry={geometry}
+                markers={markers}
+                loading={resultsMapLoading}
+              />
+            )}
           </div>
         )}
       </div>

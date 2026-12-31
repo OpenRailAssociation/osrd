@@ -33,10 +33,6 @@ const TRANSFER_MS = 0;
 const getPayloadSecondaryCode = (point: SearchJourneyOperationalPoint) =>
   point.secondaryCode === undefined ? point.fallbackSecondaryCode : point.secondaryCode;
 
-// Within a station, each CH identifies a single operational point.
-const hasDifferentCh = (requested: SearchJourneyOperationalPoint, opId?: string) =>
-  opId !== undefined && requested.id !== opId;
-
 /**
  * Builds and sends the `/search_journeys` payload from the searchJourney store.
  */
@@ -96,17 +92,16 @@ export default function useSearchJourney() {
       return request.unwrap();
     };
     try {
-      let { journeys } = await searchJourney(hasMissingSelectedCh);
-      if (!hasMissingSelectedCh && journeys.length === 0) {
-        ({ journeys } = await searchJourney(true));
+      let isExtendedSearch = false;
+      let journeys = await searchJourney(hasMissingSelectedCh);
+      if (!hasMissingSelectedCh && journeys.closest.length === 0) {
+        isExtendedSearch = true;
+        journeys = await searchJourney(true);
       }
-      const [journey] = journeys;
       dispatch(
         setSearchJourneyResults({
           journeys,
-          hasSecondaryCodeMismatch:
-            hasDifferentCh(origin, journey.at(0)?.from.op_id) ||
-            hasDifferentCh(destination, journey.at(-1)?.to.op_id),
+          isExtendedSearch,
         })
       );
       setRequestStatus(SEARCH_JOURNEY_REQUEST_STATUS.success);
