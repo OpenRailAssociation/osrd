@@ -5,7 +5,7 @@ import { Duration, subtractDurationFromStartTime } from 'utils/duration';
 import { ONE_DAY } from '../consts';
 import type { StopDurationUpdate, PropagationResult } from '../types';
 import { cascadeArrivals } from './arrivalCascade';
-import { insertScheduleItemInOrder } from './cellUpdate';
+import { insertScheduleItemInOrder, upsertScheduleItem } from './cellUpdate';
 import {
   formatSignedDelta,
   getTruncatedToSecondSchedule,
@@ -37,19 +37,14 @@ export const formatStopDurationDeltaLabel = (
  *   arrivals after, +delta to cancel the start_time shift back out.
  * - Day crossing: +24h bump.
  * - No previous duration: treated as 0.
+ * - Cleared: removed but treated as 0.
  */
 export const propagateStopDuration = (
   update: StopDurationUpdate,
   selectedTrain: Train,
   timetableType: TimetableType
 ): PropagationResult | undefined => {
-  // Clearing the duration falls through to the generic single-row edit path, regardless of mode.
-  if (
-    update.propagationMode === 'atThisWaypoint' ||
-    !update.row.pathStepKey ||
-    update.value === null
-  )
-    return undefined;
+  if (update.propagationMode === 'atThisWaypoint' || !update.row.pathStepKey) return undefined;
 
   const pathStepKey = update.row.pathStepKey;
   const editedPathIndex = selectedTrain.path.findIndex((step) => step.key === pathStepKey);
@@ -57,7 +52,9 @@ export const propagateStopDuration = (
 
   // Delta between the old and new stop duration — drives every shift below.
   const oldDuration = update.row.stopDuration ?? Duration.zero;
-  const newDuration = new Duration({ seconds: update.value });
+  const newDuration =
+    update.value === null ? Duration.zero : new Duration({ seconds: update.value });
+  const newStopFor = update.value === null ? null : newDuration.toISOString();
   const delta = newDuration.sub(oldDuration);
 
   // The edited point's current schedule state, if it already has one.
@@ -67,12 +64,13 @@ export const propagateStopDuration = (
 
   // Set the edited point's new duration (its arrival stays the same)
   const updatedScheduleStop: ScheduleItem[] = editedItem
-    ? currentSchedule.map((item) =>
-        item.at === pathStepKey ? { ...item, stop_for: newDuration.toISOString() } : item
-      )
+    ? (upsertScheduleItem(currentSchedule, selectedTrain.path, {
+        ...editedItem,
+        stop_for: newStopFor,
+      }) ?? currentSchedule)
     : insertScheduleItemInOrder(
         currentSchedule,
-        { at: pathStepKey, arrival: null, stop_for: newDuration.toISOString() },
+        { at: pathStepKey, arrival: null, stop_for: newStopFor },
         selectedTrain.path
       );
 
