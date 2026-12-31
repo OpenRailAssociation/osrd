@@ -1,0 +1,946 @@
+{
+  "Editor": {
+    "directions": {
+      "BOTH": "Mõlemad",
+      "START_TO_STOP": "Algusest lõppu",
+      "STOP_TO_START": "Lõpust algusesse"
+    },
+    "entities": {
+      "errors-linked": "Seotud probleemid"
+    },
+    "infra-errors": {
+      "corrector-modal": {
+        "create-actions": "{{creation_count}} objekti loomine",
+        "delete-actions": "{{deletion_count}} objekti kustutamine",
+        "loading-loader": "Võimalike paranduste arvutamine",
+        "no-fixes-found": "Parandusi ei leitud.",
+        "saving-loader": "Paranduste rakendamine taristule",
+        "text": "Mõne taristuvea parandamiseks rakendatakse järgmised toimingud:",
+        "title": "Automaatne veaparandus",
+        "update-actions": "{{update_count}} olemasoleva objekti uuendamine"
+      },
+      "error-level": {
+        "all": "Kõik",
+        "errors": "Vead",
+        "warnings": "Hoiatused"
+      },
+      "error-type": {
+        "all": "Kõik",
+        "duplicated_group": {
+          "description": "Pöörme tüüp « {{obj_id}} » sisaldab korduvat konfiguratsiooni « {{original_group_path}} »",
+          "name": "Korduv pöörmekonfiguratsioon"
+        },
+        "empty_object": {
+          "description": "Objektil « {{obj_id}} » on väli « {{field}} » tühi",
+          "name": "Tühi objekt"
+        },
+        "invalid_group": {
+          "description": "Matka « {{group}} » pööre « {{obj_id}} » on konfiguratsioonis « {{switch_type}} », mida ei ole olemas",
+          "name": "Vigane pöörme asend"
+        },
+        "invalid_reference": {
+          "description": "Objekt « {{obj_id}} » viitab objektile « {{reference.obj_id}} », mida ei ole olemas",
+          "name": "Vigane viide"
+        },
+        "invalid_route": {
+          "description": "Matk « {{obj_id}} » on vigane, soovitud teekond ei ole sidus",
+          "name": "Vigane matk"
+        },
+        "invalid_switch_ports": {
+          "description": "Pöörmel « {{obj_id}} » on haru, mis ei ühildu selle tüübiga",
+          "name": "Vigane pöörmekonfiguratsioon"
+        },
+        "missing_buffer_stop": {
+          "description": "Tee « {{obj_id}} » otspunktis « {{endpoint}} » puudub tõkisprisma",
+          "name": "Tõkisprisma puudub"
+        },
+        "missing_route": {
+          "description": "Teega « {{obj_id}} » pole seotud ühtegi matka",
+          "name": "Matk puudub"
+        },
+        "node_endpoints_not_unique": {
+          "description": "Sõlme « {{obj_id}} » tee otspunkti kasutab mitu ühenduspunkti.",
+          "name": "Sõlme otspunktid ei ole kordumatud"
+        },
+        "object_out_of_path": {
+          "description": "Tee « {{reference.obj_id}} » objekt « {{obj_id}} » ei asu vastaval teekonnal",
+          "name": "Objekt asub väljaspool teekonda"
+        },
+        "odd_buffer_stop_location": {
+          "description": "Tõkisprisma « {{obj_id}} » asukoht on ebatavaline",
+          "name": "Tõkisprisma ebatavaline asukoht"
+        },
+        "out_of_range": {
+          "description": "Objekti « {{obj_id}} » väljal « {{field}} » on vigane väärtus. Väärtus peab jääma vahemikku [{{expected_range}}].",
+          "name": "Vigane väärtus"
+        },
+        "overlapping_electrifications": {
+          "description": "Elektrifitseerimine « {{obj_id}} » kattub samal teel ja sama pingega elektrifitseerimisega « {{reference.obj_id}} »",
+          "name": "Elektrifitseerimisalade kattumine"
+        },
+        "overlapping_speed_sections": {
+          "description": "Kiiruspiirang « {{obj_id}} » kattub piiranguga « {{reference.obj_id}} »",
+          "name": "Kiiruspiirangute kattumine"
+        },
+        "overlapping_switches": {
+          "description": "Pöörmetel « {{obj_id}} » ja « {{reference.obj_id}} » on samad otspunktid",
+          "name": "Pöörmete kattumine"
+        },
+        "unknown_port_name": {
+          "description": "Pöörmel « {{obj_id}} » on haru « {{port_name}} », mida pole olemas",
+          "name": "Tundmatu haru nimi"
+        },
+        "unused_port": {
+          "description": "Pöörme tüübi « {{obj_id}} » haru « {{port_name}} » ei kasutata",
+          "name": "Kasutamata haru"
+        }
+      },
+      "infra-locked": "Pange tähele, et muudatusi ei saa salvestada.",
+      "infra-readonly": "Pange tähele, et see taristu on ainult lugemiseks",
+      "label": {
+        "title-with-filter_one": "{{count}} / {{total}} probleemi",
+        "title-with-filter_other": "{{count}} / {{total}} probleemi",
+        "title-with-filter_zero": "0 / {{total}} probleemi",
+        "title_one": "{{count}} probleem",
+        "title_other": "{{count}} probleemi",
+        "title_zero": "Probleeme pole"
+      },
+      "list": {
+        "filter-type": "Vea tüüp",
+        "goto-error": "Vali ja kuva asukoht kaardil",
+        "total-all_one": "Leiti üks viga või hoiatus",
+        "total-all_other": "Leiti {{count}} viga ja hoiatust",
+        "total-all_zero": "Vigu ega hoiatusi ei leitud",
+        "total-errors_one": "Leiti üks viga",
+        "total-errors_other": "Leiti {{count}} viga",
+        "total-errors_zero": "Vigu ei leitud",
+        "total-warnings_one": "Leiti üks hoiatus",
+        "total-warnings_other": "Leiti {{count}} hoiatust",
+        "total-warnings_zero": "Hoiatusi ei leitud"
+      },
+      "modal": {
+        "title": "Taristu {{id}} vigade loend"
+      }
+    },
+    "item-statuses": {
+      "edited": "muutmisel",
+      "selected": "Valitud"
+    },
+    "layers": {
+      "buffer_stops": "Tõkisprismad",
+      "detectors": "Tuvastusseadmed",
+      "electrifications": "Elektrifitseerimised",
+      "errors": "Vead",
+      "level_crossings": "Raudteeülesõidukohad",
+      "neutral_sections": "Neutraallõigud",
+      "operational_points": "Käituspunktid",
+      "platforms": "Platvormid",
+      "routes": "Matkad",
+      "signals": "Signaalid",
+      "sncf_psl": "Püsivad kiiruspiirangud",
+      "speed_limits": "Kiiruspiirangud",
+      "speed_sections": "Kiiruspiirangud",
+      "speedlimittag": "Koosseisukoodid",
+      "switches": "Pöörmed",
+      "track_sections": "Teelõigud"
+    },
+    "linear-metadata": {
+      "help": "Selle komponendi abil saate vaadata ja muuta lineaarset paigutust. Vaadet saab suurendada nuppude või hiirerattaga ning nihutada lohistades. Lõigu suuruse muutmiseks klõpsake lõigul ja selle all kuvatakse muutmisvorm. Samuti saate klõpsata lõigu piiril ning hoida hiirenuppu all, et piiri hiirega nihutada.",
+      "merge-with-left": "Ühenda eelmise elemendiga",
+      "merge-with-right": "Ühenda järgmise elemendiga",
+      "split": "Jaga element kaheks"
+    },
+    "nav": {
+      "choose-infra": "Vali taristu",
+      "infra-error-corrector": "Automaatne veaparandus",
+      "infra-errors-list": "Seadista probleemide kuvamist"
+    },
+    "obj-types": {
+      "BufferStop": "Tõkisprisma",
+      "Detector": "Tuvastusseade",
+      "Electrification": "Elektrifitseerimine",
+      "LevelCrossing": "Raudteeülesõidukoht",
+      "NeutralSection": "Neutraallõik",
+      "OperationalPoint": "Käituspunkt",
+      "Route": "Matk",
+      "Signal": "Signaal",
+      "SpeedSection": "Kiiruspiirang",
+      "Switch": "Pööre",
+      "SwitchType": "Pöörme tüüp",
+      "TrackSection": "Teelõik"
+    },
+    "tools": {
+      "buffer-stop-edition": {
+        "actions": {
+          "confirm-delete-entity": "Kas olete kindel, et soovite tõkisprisma eemaldada?",
+          "delete-entity": "Kustuta tõkisprisma",
+          "new-entity": "Loo uus tõkisprisma",
+          "reset-entity": "Lähtesta andmed",
+          "save-entity": "Salvesta tõkisprisma"
+        },
+        "label": "Tõkisprisma tööriist"
+      },
+      "detector-edition": {
+        "actions": {
+          "confirm-delete-entity": "Kas olete kindel, et soovite tuvastusseadme eemaldada?",
+          "delete-entity": "Kustuta tuvastusseade",
+          "new-entity": "Loo uus tuvastusseade",
+          "reset-entity": "Lähtesta andmed",
+          "save-entity": "Salvesta tuvastusseade"
+        },
+        "label": "Tuvastusseadme tööriist"
+      },
+      "electrification-edition": {
+        "actions": {
+          "confirm-delete-electrification": "Kas olete kindel, et soovite elektrifitseerimise eemaldada?",
+          "delete-electrification": "Kustuta elektrifitseerimine",
+          "new-electrification": "Loo uus elektrifitseerimine",
+          "reset-electrification": "Loobu praegustest muudatustest",
+          "save-electrification": "Salvesta elektrifitseerimine"
+        },
+        "add-new-electrification": "Lisa uus elektrifitseerimine",
+        "electrification-default": "Vaikimisi elektrifitseerimine",
+        "electrifications": "Elektrifitseerimine",
+        "help": {
+          "add-track": "Seo teelõik '{{track.id}}' elektrifitseerimisega {{voltage}}",
+          "init": "Klõpsake teelõigul, et siduda see elektrifitseerimisega",
+          "remove-range": "Eemalda teelõik elektrifitseerimisest {{voltage}}"
+        },
+        "label": "Elektrifitseerimise tööriist"
+      },
+      "op-edition": {
+        "actions": {
+          "confirm-delete-op": "Kas olete kindel, et soovite käituspunkti kustutada?",
+          "delete-op": "Kustuta käituspunkt",
+          "new-op": "Loo uus käituspunkt",
+          "reset-op": "Lähtesta käituspunkt",
+          "save-op": "Salvesta käituspunkt"
+        },
+        "add-part": "Lisa sellele teelõigule osa",
+        "center-part": "Keskenda kaart sellele osale",
+        "create-op": "Loo uus käituspunkt",
+        "edit-op": "Muuda käituspunkti",
+        "fields": {
+          "country_code": "Riigikood",
+          "is_passenger_station": "Reisijaam",
+          "main_code": "Põhikood (kolmetäheline kood)",
+          "name": "Nimi",
+          "plc": "Esmane asukohakood (PLC)",
+          "secondary_code": "Lisakood (CH)",
+          "secondary_name": "Lisanimi (CH-tähis)",
+          "uic": "UIC-kood"
+        },
+        "help": {
+          "drag-part": "Osa paigutamiseks vabastage hiirenupp",
+          "init": "Klõpsake teelõigul käituspunktile osa lisamiseks või lohistage olemasolevat osa selle nihutamiseks"
+        },
+        "label": "Käituspunkti tööriist",
+        "move-part-down": "Liiguta osa alla",
+        "move-part-up": "Liiguta osa üles",
+        "no-parts": "Osa lisamiseks klõpsake teelõigul",
+        "part-fields": {
+          "kp": "KP",
+          "local_track_name": "Kohalik teenimi",
+          "position": "Nihe"
+        },
+        "parts": "Osad",
+        "select-part": "Klõpsake selle osa valimiseks või lohistage selle nihutamiseks",
+        "track-error": "Teelõiku \"{{id}}\" ei õnnestunud laadida"
+      },
+      "point-edition": {
+        "default-routes-error": "Seotud matkade laadimisel ilmnes viga.",
+        "help": {
+          "start-dragging": "Elemendi nihutamise alustamiseks klõpsake sellel.",
+          "stop-dragging-no-line": "Element tuleb paigutada teelõigule.",
+          "stop-dragging-on-line": "Elemendi nihutamise kinnitamiseks klõpsake."
+        },
+        "linked-routes": "Seotud matkad",
+        "no-linked-route": "Seotud matku pole",
+        "routes-ending-at": "Lõppevad asukohas…",
+        "routes-starting-from": "Algavad asukohast…"
+      },
+      "range-edition": {
+        "edit-track-range-end": "Muuda lõpp-punkti",
+        "edit-track-range-start": "Muuda alguspunkti",
+        "empty-linked-track-section": "Klõpsake teelõigul, et siduda see elektrifitseerimisega",
+        "linked-track-sections": "Seotud teelõigud",
+        "only-show-n": "Kuva ainult esimesed {{count}} teelõiku",
+        "show-more-ranges_one": "Kuva veel üks teelõik",
+        "show-more-ranges_other": "Kuva veel {{count}} teelõiku"
+      },
+      "routes-edition": {
+        "actions": {
+          "delete-route": "Kustuta matk",
+          "new-route": "Loo uus matk",
+          "pick-entry_point": "Alguspunkti valimise tööriist",
+          "pick-entry_point-cancel": "Tühista alguspunkti valik",
+          "pick-entry_point-update": "Muuda valitud alguspunkti",
+          "pick-exit_point": "Lõpp-punkti valimise tööriist",
+          "pick-exit_point-cancel": "Tühista lõpp-punkti valik",
+          "pick-exit_point-update": "Muuda valitud lõpp-punkti",
+          "reset-route": "Lähtesta matk",
+          "save-route": "Salvesta matk"
+        },
+        "alternative-routes": "Loo sarnane matk",
+        "confirm-delete-route": "Kas olete kindel, et soovite selle matka kustutada?",
+        "create-route": "Loo uus matk",
+        "crossed-detectors_one": "Üks tuvastusseade",
+        "crossed-detectors_other": "{{count}} tuvastusseadet",
+        "crossed-detectors_zero": "Läbitavaid tuvastusseadmeid pole",
+        "crossed-track-ranges_one": "Rongiplokk",
+        "crossed-track-ranges_other": "{{count}} teelõiku",
+        "crossed-track-ranges_zero": "Plokk puudub",
+        "delete-route": "Kustuta matk",
+        "delete-route-success": "Matk on edukalt kustutatud.",
+        "directions": {
+          "START_TO_STOP": "Põhisuund",
+          "STOP_TO_START": "Vastassuund"
+        },
+        "edit-route": "Muuda olemasolevat matka",
+        "end": "Saabumine",
+        "endpoint": "Otspunkt:",
+        "from": "alates",
+        "geometry-error": "Selle matka arvutamisel ilmnes erand",
+        "help": {
+          "actions-on-edit-route": "Saate matka kustutada, muuta või luua uue matka.",
+          "select-endpoints": "Matkal peab olema algus- ja lõpp-punkt.",
+          "select-route": "Valige matk.",
+          "select-waypoint": "Valige tuvastusseade või tõkisprisma.",
+          "validate-route": "Saate selle matka kinnitada või valida teise matka."
+        },
+        "include-release-detectors": "Matka terviklik lukustus",
+        "label": "Matka tööriist",
+        "locked-release-detectors": "Seda omadust ei saa pärast salvestamist keelata",
+        "no-route-found": "Sobivat matka ei leitud",
+        "no-waypoint-picked-yet": "Klõpsake nupul, et valida kaardil tuvastusseade või tõkisprisma",
+        "preview-candidate": "Vali",
+        "search-routes": "Otsi sobivaid matku",
+        "search-routes-alt": "Otsi alternatiivseid matku",
+        "start": "Väljumine",
+        "start_direction": "Algussuund:",
+        "swap-endpoints": "Vaheta otspunktid",
+        "to": "kuni",
+        "untitled-track": "Nimetu tee"
+      },
+      "select-items": {
+        "actions": {
+          "confirm-delete-selection": "Kas olete kindel, et soovite valitud elemendid eemaldada?",
+          "delete-selection": "Kustuta valitud elemendid",
+          "edit-info": "Muuda valitud elemente",
+          "polygon": "Vali hulknurga abil",
+          "rectangle": "Vali ristküliku abil",
+          "single": "Üksikvalik",
+          "split-track-section": "Jaga teelõik",
+          "unselect-all": "Tühista kõik valikud"
+        },
+        "errors": {
+          "invalid-url": "Vigane URL",
+          "no-heterogenous-edition": "Mitut eri tüüpi elementi ei saa korraga muuta.",
+          "no-multi-edition": "Mitut elementi ei saa veel korraga muuta (TODO).",
+          "unable-to-select": "Valimine ei ole võimalik"
+        },
+        "focus": "Keskenda",
+        "help": {
+          "polygon-selection": "Klõpsake hulknurga joonistamiseks. Hulknurga sulgemiseks ja kõigi selles olevate elementide valimiseks topeltklõpsake.",
+          "rectangle-selection": "Ristküliku piiritlemiseks topeltklõpsake. Seejärel valitakse kõik ristkülikus olevad elemendid.",
+          "single-selection": "Elemendi valimiseks või valiku tühistamiseks klõpsake sellel. Mitme elemendi valimiseks hoidke all klahvi Ctrl."
+        },
+        "item": "Element",
+        "label": "Valiku tööriist",
+        "linked-to-line_one": "seotud teelõiguga",
+        "linked-to-line_other": "seotud teelõikudega",
+        "linked-to-n-lines_one": "seotud ühe teelõiguga",
+        "linked-to-n-lines_other": "seotud {{count}} teelõiguga",
+        "linked-to-n-lines_zero": "ühegi teelõiguga sidumata",
+        "no-selection": "Ühtegi elementi pole valitud",
+        "of-type": "tüübiga",
+        "selection": "Valitud {{count}} element",
+        "selection_plural": "Valitud {{count}} elementi",
+        "sources": "Andmeallikad",
+        "title": "Vali",
+        "unselect": "Tühista valik"
+      },
+      "signal-edition": {
+        "actions": {
+          "confirm-delete-entity": "Kas olete kindel, et soovite signaali eemaldada?",
+          "delete-entity": "Kustuta signaal",
+          "new-entity": "Loo uus signaal",
+          "reset-entity": "Lähtesta andmed",
+          "save-entity": "Salvesta signaal"
+        },
+        "label": "Signaali tööriist"
+      },
+      "speed-edition": {
+        "actions": {
+          "confirm-delete-speed-section": "Kas olete kindel, et soovite kiiruspiirangu eemaldada?",
+          "delete-speed-section": "Kustuta kiiruspiirang",
+          "new-speed-section": "Loo uus kiiruspiirang",
+          "reset-speed-section": "Loobu praegustest muudatustest",
+          "save-speed-section": "Salvesta kiiruspiirang"
+        },
+        "add-new-speed-limit": "Lisa uus kiiruspiirang",
+        "add-new-tag": "Lisa uus koosseisukood",
+        "add-sign": "Lisa tüüpi {{signType}} märk",
+        "add-track-range": "Sidumiseks klõpsake:",
+        "additional-speed-limit": "Täiendavad kiiruspiirangud",
+        "any-position": "Ükskõik milline",
+        "hovered-sign": "Märk {{signType}}",
+        "incompatible-switch": "See pöörme asend ei ühildu teiste pöörmete asenditega",
+        "label": "Kiiruspiirangu lõigu tööriist",
+        "main-speed-limit": "Vaikimisi kiiruspiirang",
+        "move-range-extremity": "Otspunkti nihutamiseks klõpsake:",
+        "new-tag": "Koosseisukood",
+        "ralen-30-60": "Kiiruspiirang",
+        "remove-track-range": "Seose eemaldamiseks klõpsake:",
+        "search-routes": "Otsi sobivaid matku",
+        "select-route": "Vali matk",
+        "select-switches-to-get-route": "Matkade otsimiseks valige pöörmed ja nende asendid",
+        "sign-category": "Märgid {{signType}}",
+        "sign-direction": "Suund",
+        "sign-kp": "Märgi kilomeetripunkt",
+        "sign-position": "Asukoht",
+        "sign-remove": "Eemalda märk",
+        "sign-select": "Vali",
+        "sign-side": "Pool",
+        "sign-track-id": "Teelõigu ID",
+        "sign-type": "Tüüp",
+        "sign-value": "Kiirus",
+        "signs-section-list": "Lõigu märkide loend",
+        "speed-limits": "Kiiruspiirangud",
+        "toggle-psl": "Püsiv kiiruspiirang",
+        "toggle-psl-help": "Selle suvandi aktiveerimiseks klõpsake esmalt teelõigul"
+      },
+      "switch-edition": {
+        "actions": {
+          "confirm-delete-switch": "Kas olete kindel, et soovite pöörme eemaldada?",
+          "delete-switch": "Kustuta pööre",
+          "new-switch": "Loo uus pööre",
+          "pick-track": "Tee kaardilt valimise tööriist",
+          "pick-track-cancel": "Tühista tee valik",
+          "save-switch": "Salvesta pööre"
+        },
+        "crossing": "Riste",
+        "double_slip_switch": "Kahekordne ristpööre",
+        "duplicate-errors": "Teed {{track}} kasutatakse juba ühenduspunktis {{port}}",
+        "endpoint": "Otspunkt:",
+        "help": {
+          "no-move": "Pöörmeid ei saa nihutada ja need paigutatakse automaatselt esimese ühenduspunkti juurde.",
+          "select-track": "Valige kaardil tee"
+        },
+        "label": "Pöörme tööriist",
+        "link": "Ühendus",
+        "no-track-picked-yet": "Teed pole veel valitud",
+        "point_switch": "Lihtpööre",
+        "port": "Ühenduspunkt {{portId}}",
+        "single_slip_switch": "Ühekordne ristpööre",
+        "switch-type": "Pöörme tüüp",
+        "switch_type_w_port_count_one": "{{type}} ({{count}} ühenduspunkt)",
+        "switch_type_w_port_count_other": "{{type}} ({{count}} ühenduspunkti)",
+        "untitled-track": "Nimetu tee"
+      },
+      "track-edition": {
+        "actions": {
+          "add-at-end": "Lisa uued punktid lõppu",
+          "add-at-start": "Lisa uued punktid algusesse",
+          "cancel-line": "Eemalda valitud joon",
+          "confirm-delete-line": "Kas olete kindel, et soovite joone eemaldada?",
+          "delete-line": "Kustuta joon",
+          "mode-add-point": "Lisa punkt",
+          "mode-delete-point": "Kustuta punktid",
+          "mode-move-point": "Nihuta punkte",
+          "reset-line": "Lähtesta andmed",
+          "save-line": "Salvesta joon",
+          "toggle-anchoring": "Lülita ankurdamine sisse/välja"
+        },
+        "attached-electrifications": "elektrifitseerimised",
+        "attached-speed-sections": "Kiiruspiirangud",
+        "default-electrifications-error": "Selle teelõiguga seotud elektrifitseerimiste laadimisel ilmnes viga.",
+        "default-speed-sections-error": "Selle teelõiguga seotud kiiruspiirangute laadimisel ilmnes erand.",
+        "help": {
+          "add-anchor-point": "Klõpsake punkti lisamiseks teelõigu lõppu. Vahepunkti lisamiseks klõpsake teel.",
+          "add-point": "Klõpsake punkti lisamiseks teelõigu lõppu.",
+          "delete-point": "Punkti eemaldamiseks teelõigult klõpsake sellel.",
+          "move-point": "Punkti nihutamise alustamiseks klõpsake sellel üks kord.",
+          "move-point-end": "Punkti nihutamise kinnitamiseks klõpsake."
+        },
+        "label": "Tee tööriist",
+        "no-linked-electrification": "Elektrifitseerimise andmed puuduvad",
+        "no-linked-speed-section": "Kiiruspiirangut pole sisestatud",
+        "only-show-n": "Kuva ainult esimesed {{count}} tulemust",
+        "show-more-ranges_one": "Kuva veel üks tulemus",
+        "show-more-ranges_other": "Kuva veel {{count}} tulemust"
+      },
+      "track-split": {
+        "actions": {
+          "save": "Salvesta jagamine"
+        },
+        "help": {
+          "default": "Klõpsake kaardil jagamispunktil või sisestage vormile selle kaugus teelõigu algusest",
+          "hover": "Punkti nihutamiseks klõpsake sellel",
+          "move": "Nihutamise kinnitamiseks klõpsake või loobumiseks vajutage Esc",
+          "split": "Teelõigu jagamiseks selles asukohas klõpsake teelõigul"
+        },
+        "label": "Tee tööriist",
+        "offset": {
+          "description": "Punkti kaugus meetrites teelõigu algusest",
+          "error": "Jagamispunkti kaugus algusest peab olema suurem kui 1 ja väiksem kui {{max}}",
+          "label": "Asukoht"
+        },
+        "title": "Jaga"
+      }
+    }
+  },
+  "applications": {
+    "infrastructures-editor": "Taristuredaktor",
+    "reference-map": "Kaardivaatur",
+    "rolling-stocks-editor": "Veeremiredaktor"
+  },
+  "authorization": {
+    "addGrantToSubject": "Anna kasutajale või rühmale juurdepääsuõigus",
+    "grants": {
+      "edit": "kirjutamisõigus",
+      "full": "täielik juurdepääs",
+      "none": "juurdepääs puudub",
+      "read": "lugemisõigus",
+      "restricted_read": "piiratud lugemisõigus"
+    },
+    "permission": "Õigus",
+    "permissionDenied": "Teil pole selle toimingu tegemiseks õigust",
+    "searchSubject": "Otsige kasutajat või rühma nime järgi",
+    "yourGrant": "Teie juurdepääs: {{grant}}"
+  },
+  "common": {
+    "add": "Lisa",
+    "and": "ja",
+    "cancel": "Loobu",
+    "close": "Sulge",
+    "collapse": "Ahenda",
+    "confirm": "Kinnita",
+    "delete": "Kustuta",
+    "details": "Üksikasjad",
+    "duplicate": "Dubleeri",
+    "edit": "Muuda",
+    "error": "Ilmnes viga",
+    "expand": "Laienda",
+    "failure": {
+      "save": {
+        "text": "Muudatuste avaldamine ebaõnnestus",
+        "title": "Muudatuste salvestamine ebaõnnestus"
+      }
+    },
+    "help": "Abi",
+    "help-display": "Kuva abi",
+    "leaveEditionMode": "Väljute muutmisrežiimist. Salvestamata muudatused lähevad kaotsi.",
+    "map-actions": {
+      "help-legend": "Kuva legend",
+      "reset-north": "Lähtesta kaameravaade"
+    },
+    "navigation": {
+      "goBack": "Tagasi eelmisele lehele",
+      "goHome": "Mine avalehele"
+    },
+    "next": "Järgmine",
+    "no": "Ei",
+    "open": "Ava",
+    "previous": "Eelmine",
+    "save": "Salvesta",
+    "saveEdits": "Salvesta muudatused",
+    "search": "Otsi",
+    "selected": "juba valitud",
+    "success": {
+      "save": {
+        "text": "Teie muudatused on avaldatud",
+        "title": "Muudatused salvestatud"
+      }
+    },
+    "toggleInfraErrors": "Kuva või peida taristuvigade kiht",
+    "units": {
+      "day": "p",
+      "hour": "h",
+      "km": "km",
+      "minute": "min"
+    },
+    "validate": "Salvesta",
+    "yes": "Jah",
+    "zoom-in": "Suurenda",
+    "zoom-out": "Vähenda",
+    "zoom-reset": "Lähtesta suurendus"
+  },
+  "home": {
+    "about": "Teave",
+    "applications": {
+      "infrastructures-editor": "Taristud",
+      "operational-studies": "Projektid",
+      "reference-map": "Kartograafia",
+      "rolling-stocks-editor": "Veeremid",
+      "stdcm": "Lühiajaline rongiliinide otsing"
+    },
+    "not-authorized-warning": "Teie juurdepääsuõigused ei võimalda seda ala kasutada."
+  },
+  "infraManagement": {
+    "actions": {
+      "cancel": "Loobu",
+      "check": "Valideeri",
+      "copy": "Dubleeri",
+      "delete": "Kustuta",
+      "export": "Ekspordi RailJSON-vormingusse",
+      "lock": "Lukusta",
+      "rename": "Nimeta ümber",
+      "unlock": "Ava lukustus",
+      "waiting": "Palun oodake"
+    },
+    "addInfra": "Loo taristu",
+    "addInfraJSON": "Loo taristu RailJSON-failist",
+    "addInfraJSONFile": "Lisa RailJSON-fail",
+    "addInfraJSONFileRemove": "Tühista RailJSON-import",
+    "createInfra": "Loo",
+    "deleteConfirm": "Kas soovite taristu kustutada?",
+    "errorMessages": {
+      "noEmptyName": "Sisestage nimi",
+      "unableToRetrieveInfraList": "Taristute loendit ei õnnestunud laadida"
+    },
+    "goToEditionMode": "Muuda",
+    "goToStandardMode": "Tagasi valiku juurde",
+    "infraChoice": "Taristud",
+    "infraDeleted": "Taristu {{name}} on kustutatud.",
+    "infraManagement": "Taristute haldus",
+    "infraName": "Taristu nimi",
+    "infrasFound_one": "Leiti {{count}} taristu",
+    "infrasFound_other": "Leiti {{count}} taristut",
+    "infrasFound_zero": "Taristut ei leitud",
+    "locked": "Lukustatud",
+    "no": "Ei",
+    "noInfraSelected": "Taristut pole valitud",
+    "yes": "Jah"
+  },
+  "infrastructure": "Taristu",
+  "jsonUpload": {
+    "badJSON": "Vigane sisu. Toetatud on ainult RailJSON-failid (tavaliselt laiendiga .json või .railjson)",
+    "emptyFile": "Fail on tühi",
+    "uploadError": "Faili üleslaadimisel ilmnes viga"
+  },
+  "map": {
+    "cooperativeGestures": {
+      "cmd": "Kaardi suurendamiseks kasutage klahvi ⌘ ja hiireratast",
+      "ctrl": "Kaardi suurendamiseks kasutage klahvi Ctrl ja hiireratast"
+    },
+    "layers-modal": {
+      "data-layers": "Andmekihid",
+      "disabled-layer": "vajalik aktiivse tööriista jaoks",
+      "layer-selected-items_one": "Valitud üks element",
+      "layer-selected-items_other": "Valitud {{count}} elementi",
+      "selection-warning_one": "Ühe elemendi valik on tühistatud.",
+      "selection-warning_other": "{{count}} elemendi valik on tühistatud.",
+      "speed-limits": "Kiiruspiirangud",
+      "toggle-layers": "Valige kuvatavate elementide tüübid"
+    }
+  },
+  "mapKey": {
+    "alternatingCurrent": "AC",
+    "directCurrent": "DC",
+    "electrifications": "Elektrifitseerimine",
+    "keyTitle": "Legend",
+    "lower_pantograph": "Pantograafi langetamise ala (\"Baissez-panto\")",
+    "neutral_sections": "Neutraallõigud",
+    "speedlimit": "Kiirus",
+    "switch_off": "Lülita veovõimsus välja"
+  },
+  "mapSearch": {
+    "all": "Kõik",
+    "aspects": "Olekud",
+    "line": "Liin",
+    "line-code": "Liini kood",
+    "main-operational-points-only": "Ainult põhipunktid",
+    "name": "Nimi",
+    "no-aspect-selected": "Ühtegi olekut pole valitud",
+    "operational-point": "Käituspunkt",
+    "placeholder-ch-code": "CH",
+    "placeholder-line": "Liini nimi või number",
+    "placeholder-name": "Nimi, tähis, CI-kood",
+    "placeholder-signal": "Signaali nimi",
+    "results-count_one": "1 tulemus",
+    "results-count_other": "{{ count }} tulemust",
+    "results-count_zero": "Tulemusi pole",
+    "signal": "Signaal",
+    "signal-settings": {
+      "Nf": "Möödumine keelatud",
+      "distant": "Eelsignaal",
+      "is_430": "430"
+    },
+    "signal-system": "Signalisatsioonisüsteem",
+    "too-many-results": "Tulemusi on üle 100, palun täpsustage otsingut.",
+    "type": "Tüüp",
+    "unable-to-search-signal": "Signaale ei õnnestunud otsida"
+  },
+  "mapSettings": {
+    "layers": {
+      "buffer_stops": "Tõkisprismad",
+      "detectors": "Tuvastusseadmed",
+      "electrifications": "Elektrifitseerimine",
+      "errors": "Vead",
+      "level_crossings": "Raudteeülesõidukohad",
+      "neutral_sections": "Neutraallõigud",
+      "operational_points": "Käituspunktid",
+      "platforms": "Platvormid",
+      "routes": "Rongiplokid",
+      "showIGNBDORTHO": "BD Ortho ortofoto ©IGN",
+      "showIGNCadastre": "Kataster ©IGN",
+      "showIGNSCAN25": "SCAN PLAN/25/100 ©IGN",
+      "showOSM": "OSM-kaardi taust",
+      "showOSM3dBuildings": "3D-hooned",
+      "showOSMtracksections": "OSM-i rööbasteed",
+      "signals": "Signaalid",
+      "sncf_psl": "Püsivad kiiruspiirangud",
+      "speed_limits": "Kiiruspiirangud",
+      "speedlimittag": "Koosseisukoodid",
+      "switches": "Pööre",
+      "track_sections": "Teelõigud"
+    },
+    "mapstyles": {
+      "darkmode": "Tume",
+      "minimal": "Minimalistlik",
+      "normal": "Tavaline"
+    },
+    "noSpeedLimitByTag": "Koosseisukood puudub",
+    "terrain3DExaggeration": "3D-reljeefi skaala",
+    "zone": "Tsoon"
+  },
+  "nav-bar": {
+    "adminDashboard": "Administraatori töölaud",
+    "disconnect": "Logi välja",
+    "featureFlags": {
+      "multipleTimetables": "Luba mitu liiklusgraafikut stsenaariumi kohta",
+      "unrecognizedWaypoints": "Luba marsruudi aknas tuvastamata teekonnapunkte"
+    },
+    "help": "Abi",
+    "impersonation": "Tegutse teise kasutajana",
+    "information": {
+      "application": "Rakendus",
+      "collaborations": "Koostöö",
+      "dataSources": "Andmeallikad",
+      "libraries": "Teegid ja litsentsid",
+      "version": "Versioon"
+    },
+    "languages": "Keeled",
+    "safeWord": "Turvamärksõna",
+    "safeWordHelp": "\"Turvamärksõna\" võimaldab projektide loendit automaatselt filtreerida sisestatud sõna alusel, mida kasutatakse märgendina. Valige keeruline sõna, et keegi seda kogemata ei kasutaks. Lisage see projektile märgendina; kui sõna on siia sisestatud, lisatakse see projekti loomisel automaatselt.",
+    "userSettings": "Kasutaja sätted",
+    "yourSafeWord": "Sisestage oma märksõna"
+  },
+  "rollingStock": {
+    "add": "Lisa",
+    "addNewRollingStock": "Uus veerem",
+    "addNewTractionMode": "Lisa uus veorežiim",
+    "basePowerClass": "Võimsusklass",
+    "cancelUpdateRollingStock": "Kas soovite tõesti muudatustest loobuda?",
+    "categoriesOptions": {
+      "COMMUTER_TRAIN": "Lähirong",
+      "FAST_FREIGHT_TRAIN": "Kiirkaubarong",
+      "FREIGHT_TRAIN": "Kaubarong",
+      "HIGH_SPEED_TRAIN": "Kiirrong",
+      "INTERCITY_TRAIN": "Linnadevaheline rong",
+      "NIGHT_TRAIN": "Öörong",
+      "REGIONAL_TRAIN": "Regionaalrong",
+      "TOURISTIC_TRAIN": "Turismirong",
+      "TRAM_TRAIN": "Tramm-rong",
+      "WORK_TRAIN": "Töörong",
+      "choose": "Valige kategooria",
+      "noCategory": "Kategooria puudub",
+      "none": "Puudub"
+    },
+    "chooseRollingStock": "Teabe kuvamiseks valige veerem",
+    "comfortAcceleration": "Mugavuskiirendus",
+    "comfortLevels": "Mugavustasemed",
+    "comfortTypes": {
+      "AIR_CONDITIONING": "Kliimaseade",
+      "HEATING": "Küte",
+      "STANDARD": "Standardne"
+    },
+    "confirmAddRollingStock": "Kas olete kindel, et soovite selle veeremi lisada?",
+    "confirmUpdateRollingStock": "Kinnitage muudatused",
+    "constGamma": "Liiklusgraafiku pidurdusaeglustus",
+    "curves": {
+      "all": "Kõik kõverad",
+      "default": "Vaikimisi kõver"
+    },
+    "delete": {
+      "comfort": "Kas soovite kindlasti selle mugavustaseme kustutada? Kõik sellega seotud kõverad lähevad kaotsi.",
+      "electrical_profile_level": "Kas soovite kindlasti selle elektriprofiili kustutada? Kõik sellega seotud kõverad lähevad kaotsi.",
+      "power_restriction_code": "Kas soovite kindlasti selle võimsuspiiranguga seotud kõvera kustutada?",
+      "tractionMode": "Kas soovite kindlasti selle veorežiimi kustutada? Kõik sellega seotud kõverad lähevad kaotsi."
+    },
+    "deleteRollingStock": "Kas soovite selle veeremi kustutada?",
+    "effort": "Veojõud (kN)",
+    "electric": "Elektriline",
+    "electricalPowerStartupTime": "Veovõimsuse taastumise aeg",
+    "electricalProfiles": "Elektriprofiilid",
+    "errorMessages": {
+      "invalidConversion": "Vigane teisendus",
+      "minMaxRangeError": "Väärtus peab jääma vahemikku {{min}} kuni {{max}}",
+      "minRangeError": "Väärtus peab olema suurem kui {{min}}",
+      "missingConversion": "Skeemis puudub selline teisendus. Väärtust ei muudetud.",
+      "missingInformation": "Teave puudub",
+      "resourcesNotFound": "Ressursse ei leitud",
+      "rollingStockUsed": "Seda veeremit kasutatakse järgmistes stsenaariumides:",
+      "unableToRetrieveRollingStock": "Veeremit ei õnnestunud laadida",
+      "unableToRetrieveRollingStockMessage": "Ilmnes viga"
+    },
+    "export": "Ekspordi",
+    "exportRollingStock": "Ekspordi veerem",
+    "importRollingStock": "Impordi veerem",
+    "inertiaCoefficient": "Inertsikoefitsient",
+    "length": "Pikkus",
+    "listDisabled": "Loendi avamiseks väljuge muutmisrežiimist",
+    "loadingGauge": "Laadimisgabariit",
+    "locked": "Lukustatud",
+    "mass": "Mass",
+    "maxSpeed": "Suurim kiirus",
+    "messages": {
+      "failure": "Toiming ebaõnnestus",
+      "invalidEffortCurves": "Vigased kõverad: {{invalidEffortCurves}}. Iga kõver peab sisaldama vähemalt kaht kiiruse ja veojõu väärtuste paari (kiiruse väärtused ei tohi korduda). Paare, mille vähemalt üks väli on tühi, ei arvestata. Kiirus ei tohi ületada 600 km/h ja veojõud 1000 kN.",
+      "invalidForm": "Vorm on puudulik",
+      "missingEffortCurves": "Sisestage kiiruse ja veojõu kõver",
+      "missingInformationAutomaticallyFilled_one": "Järgmine väli sai vaikimisi väärtuse: {{invalidFields}}.",
+      "missingInformationAutomaticallyFilled_other": "Järgmised väljad said vaikimisi väärtused: {{invalidFields}}.",
+      "missingName": "Sisestage nimi",
+      "missingPrimaryCategory": "Määrake põhikategooria",
+      "rollingStockAdded": "Veerem lisatud",
+      "rollingStockDeleted": "Veerem kustutatud",
+      "rollingStockDuplicateName": "Sama nimega veerem on juba olemas.",
+      "rollingStockNotAdded": "Veeremit ei lisatud",
+      "rollingStockNotDeleted": "Veeremit ei kustutatud",
+      "rollingStockNotUpdated": "Veeremit ei uuendatud",
+      "rollingStockUpdated": "Veerem uuendatud",
+      "success": "Rühm"
+    },
+    "metadata": {
+      "detail": "Üksikasjad",
+      "family": "Perekond",
+      "grouping": "Rühmitamine",
+      "name": "Nimi",
+      "number": "Number",
+      "reference": "Viide",
+      "series": "Seeria",
+      "subseries": "Alamseeria",
+      "type": "Tüüp",
+      "unit": "Ühik"
+    },
+    "missingPowerClass_one": "Võimsusklass puudub",
+    "missingPowerClass_other": "Võimsusklassid puuduvad",
+    "notLocked": "Lukustamata",
+    "otherCategories": "Muud kategooriad",
+    "powerRestrictions": "Võimsuspiirang ja võimsusklass",
+    "powerRestrictionsInfos": "Võimsuspiirang",
+    "primaryCategory": "Põhikategooria",
+    "project": "Projekt {{projectName}}:",
+    "raisePantographTime": "Pantograafi tõstmise aeg",
+    "resultFound_one": "Leiti 1 tulemus",
+    "resultFound_other": "Leiti {{count}} tulemust",
+    "resultFound_zero": "Tulemusi ei leitud",
+    "rollingResistance": "Liikumistakistus",
+    "rollingResistanceA": "Tahkehõõrumine (a)",
+    "rollingResistanceB": "Viskoosne hõõrumine (b)",
+    "rollingResistanceC": "Aerodünaamiline takistus (c)",
+    "rollingResistanceFormula": "R(v) = a + bv + cv²",
+    "selectRollingStock": "Vali",
+    "shortCategoriesOptions": {
+      "COMMUTER_TRAIN": "Lähirong",
+      "FAST_FREIGHT_TRAIN": "Kiirkaubarong",
+      "FREIGHT_TRAIN": "Kaubarong",
+      "HIGH_SPEED_TRAIN": "Kiirrong",
+      "INTERCITY_TRAIN": "Linnadevaheline rong",
+      "NIGHT_TRAIN": "Öörong",
+      "REGIONAL_TRAIN": "Regionaalrong",
+      "TOURISTIC_TRAIN": "Turismirong",
+      "TRAM_TRAIN": "Tramm-rong",
+      "WORK_TRAIN": "Töörong"
+    },
+    "speed": "Kiirus (km/h)",
+    "startupAcceleration": "Paigaltvõtu kiirendus",
+    "startupTime": "Paigaltvõtu kestus",
+    "supportedSignalingSystems": "Toetatud signalisatsioonisüsteemid",
+    "tabs": {
+      "rollingStockCurves": "Kiiruse ja veojõu kõverad",
+      "rollingStockDetails": "Üldised tehnilised andmed"
+    },
+    "thermal": "Sisepõlemismootor",
+    "tractionModes": "Veorežiimid",
+    "unspecified": "Määramata",
+    "waitingLoader": "Palun oodake, veeremi andmebaasi laadimine…"
+  },
+  "subCategory": {
+    "errorMessages": {
+      "unableToRetrieveSubCategory": "Alamkategooriaid ei õnnestunud laadida",
+      "unableToRetrieveSubCategoryMessage": "Ilmnes viga"
+    }
+  },
+  "timeStopTable": {
+    "calculatedArrivalTime": "arvutatud saabumisaeg",
+    "calculatedBaseArrival": "arvutatud baas-saabumisaeg",
+    "calculatedDepartureTime": "arvutatud väljumisaeg",
+    "calculatedPosition": "arvutatud teepikkus",
+    "clearRequestedArrivalTime": "Tühjenda soovitud saabumisaeg",
+    "clearRequestedBaseArrival": "Tühjenda soovitud baas-saabumisaeg",
+    "clearRequestedDepartureTime": "Tühjenda soovitud väljumisaeg",
+    "clearStopDuration": "Tühjenda peatumisaeg",
+    "columnHeader": {
+      "overwriteAllConfirm": {
+        "body_one": "See asendab {{count}} teekonnapunkti soovitud aja arvutatud ajaga. Kas soovite jätkata?",
+        "body_other": "See asendab {{count}} teekonnapunkti soovitud ajad arvutatud aegadega. Kas soovite jätkata?",
+        "cancel": "Loobu",
+        "confirm": "Kinnita",
+        "title": "Asenda soovitud ajad"
+      },
+      "requestedArrival": {
+        "fillEmpty_one": "Määra {{count}} ajakavata teekonnapunktile arvutatud saabumisaeg",
+        "fillEmpty_other": "Määra {{count}} ajakavata teekonnapunktile arvutatud saabumisajad",
+        "overwriteAll_one": "Määra {{count}} teekonnapunktile arvutatud saabumisaeg",
+        "overwriteAll_other": "Määra {{count}} teekonnapunktile arvutatud saabumisajad"
+      },
+      "requestedDeparture": {
+        "fillEmpty_one": "Määra {{count}} ajakavata teekonnapunktile arvutatud väljumisaeg",
+        "fillEmpty_other": "Määra {{count}} ajakavata teekonnapunktile arvutatud väljumisajad",
+        "overwriteAll_one": "Määra {{count}} teekonnapunktile arvutatud väljumisaeg",
+        "overwriteAll_other": "Määra {{count}} teekonnapunktile arvutatud väljumisajad"
+      }
+    },
+    "computedTheoreticalMargin": "arvutatud teoreetiline ajavaru",
+    "dayCounter": "P+{{count}}",
+    "diffMargins": "ajavarude erin.",
+    "noPathLoaded": "Teekonda pole laaditud",
+    "operational_point": "käituspunkt",
+    "powerRestriction": "võimsuspiirang",
+    "powerRestrictionDisabled": "Viimasele teekonnapunktile ei saa lisada võimsuspiirangut.",
+    "powerRestrictionIncompatibility_one": "{{count}} võimsuspiirangu kood ei ühildu elektrifitseerimise või veeremiga.",
+    "powerRestrictionIncompatibility_other": "{{count}} võimsuspiirangu koodi ei ühildu elektrifitseerimise või veeremiga.",
+    "propagationMenu": {
+      "atThisTime": "sellel ajal",
+      "atThisWaypoint": "selles teekonnapunktis",
+      "fromDeparture": "väljumisest alates",
+      "shiftAllWaypoints": "nihuta kõigi teekonnapunktide aegu",
+      "stopDurationAtThisWaypoint": "Ainult selles punktis",
+      "stopDurationFromThisPointOn": "Sellest punktist alates",
+      "stopDurationUpToThisPoint": "Kuni selle punktini",
+      "toDestination": "sihtkohani"
+    },
+    "realMargin": "tegelik ajavaru",
+    "receptionOnClosedSignal": "suletud signaal",
+    "receptionOnClosedSignalFull": "vastuvõtt suletud signaali ette",
+    "requestedArrival": "soovitud saabumisaeg",
+    "requestedBaseArrival": "soovitud baas-saabumisaeg",
+    "requestedDeparture": "soovitud väljumisaeg",
+    "requestedPosition": "soovitud teepikkus",
+    "requestedTheoreticalMargin": "soovitud teoreetiline ajavaru",
+    "shortSlipDistance": "lühike kaitsetee",
+    "statusMessage": {
+      "marginNotMet": "Ajavaru nõue on täitmata",
+      "scheduleNotMet": "Soovitud sõiduplaani nõue on täitmata",
+      "timeConstraintMet": "Ajaline nõue on täidetud",
+      "unknown": "Tundmatu teekonnapunkt"
+    },
+    "stopTime": "peatumisaeg",
+    "timeFromPreviousOp": "aeg eelmisest teekonnapunktist",
+    "totalTravelTime": "kogu sõiduaeg",
+    "trackName": "tee"
+  }
+}

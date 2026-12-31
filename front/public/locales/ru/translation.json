@@ -1,0 +1,30 @@
+{
+  "Editor": {
+    "infra-errors": {
+      "error-level": {
+        "all": "Всё",
+        "errors": "Ошибки",
+        "warnings": "Предупреждения"
+      },
+      "error-type": {
+        "all": "Всё"
+      },
+      "list": {
+        "filter-type": "Тип ошибки",
+        "total-errors_one": "Найдена одна ошибка",
+        "total-errors_other": "Ошибок найдено: {{count}}",
+        "total-errors_zero": "Ошибки не найдены",
+        "total-warnings_one": "Найдено одно предупреждение"
+      }
+    },
+    "layers": {
+      "errors": "Ошибки"
+    },
+    "obj-types": {
+      "Route": "Путь"
+    }
+  },
+  "timeStopTable": {
+    "trackName": "путь"
+  }
+}
