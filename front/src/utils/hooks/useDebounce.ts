@@ -17,25 +17,6 @@ export const useDebounce = <T = string | number>(value: T, delay: number): T => 
 };
 
 /**
- * Debounce function
- */
-export const useDebouncedFunc = <T = number | string | null>(
-  value: T,
-  delay: number,
-  func: (newValue: T) => void
-) => {
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      func(value);
-    }, delay);
-    return () => {
-      clearTimeout(handler);
-    };
-    /* eslint-disable-next-line react-hooks/exhaustive-deps */
-  }, [value, delay]);
-};
-
-/**
  * Debounce an effect (usage identical to react useEffect)
  */
 export const useDebouncedEffect = (delay: number, effect: EffectCallback, deps: DependencyList) => {

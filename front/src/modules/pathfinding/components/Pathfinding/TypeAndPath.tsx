@@ -17,7 +17,6 @@ import { useDebounce } from 'utils/hooks/useDebounce';
 import {
   isCursorSurroundedBySpace,
   findCurrentWord,
-  calculateAdjustedCursorPositionRem,
   replaceCurrentWord,
 } from 'utils/inputManipulation';
 
@@ -38,34 +37,20 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
   const { t } = useTranslation('operational-studies', { keyPrefix: 'manageTrainSchedule' });
 
   const [searchResults, setSearchResults] = useState<SearchResultItemOperationalPoint[]>([]);
-  const [searchState, setSearch] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const debouncedSearchTerm = useDebounce(searchState, 300);
-  const debouncedInputText = useDebounce(inputText.trimEnd(), 500);
-
-  const activeElement = document.activeElement as HTMLInputElement;
-  const cursorIndex = activeElement.selectionStart || 0;
-  const sortedSearchResults = [...searchResults].sort((a, b) => a.name.localeCompare(b.name));
-  const [initialCursorPositionRem, setInitialCursorPositionRem] = useState(0);
-  const [mainCodeCount, setMainCodeCount] = useState(0);
-  const [cursorPosition, setCursorPosition] = useState(0);
+  const debouncedInputText = useDebounce(inputText.trimEnd(), 300);
 
   const handleInput = (text: string, newCursorPosition: number) => {
     const trimmedTextStart = text.trimStart();
     setInputText(trimmedTextStart);
     if (isCursorSurroundedBySpace(text, newCursorPosition)) {
       setSearchResults([]);
-      setSearch('');
-    } else {
-      const currentWord = findCurrentWord(trimmedTextStart, newCursorPosition);
-      setSearch(currentWord || '');
-      setCursorPosition(newCursorPosition);
     }
   };
 
-  const searchOperationalPoints = async () => {
-    const searchQuery = ['or', ['search', ['name'], debouncedSearchTerm]];
+  const searchOperationalPoints = async (searchTerm: string) => {
+    const searchQuery = ['or', ['search', ['name'], searchTerm]];
 
     const payload: SearchPayload = {
       object: 'operationalpoint',
@@ -78,12 +63,11 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
     })
       .unwrap()
       .then((results) => {
-        const filteredResults = results.filter((result) => {
-          const searchResult = result as SearchResultItemOperationalPoint;
-          // We need to ensure the name is not null since we sort the results depending on it.
-          return searchResult.name && searchResult.is_passenger_station;
-        });
-        setSearchResults(filteredResults as SearchResultItemOperationalPoint[]);
+        const filteredResults = (results as SearchResultItemOperationalPoint[]).filter(
+          (result) => result.name && result.is_passenger_station
+        );
+        filteredResults.sort((a, b) => a.name.localeCompare(b.name));
+        setSearchResults(filteredResults);
       })
       .catch(() => {
         setSearchResults([]);
@@ -155,16 +139,15 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
 
       onSubmit(pathSteps);
       setInputText('');
-      setSearch('');
     }
   };
 
   const onResultClick = (result: SearchResultItemOperationalPoint) => {
+    const cursorPosition = inputRef.current!.selectionStart!;
     const newText = replaceCurrentWord(inputText, cursorPosition, result);
 
     setInputText(newText);
-    setSearch('');
-    setMainCodeCount((prev) => prev + 1);
+    setSearchResults([]);
 
     setTimeout(() => {
       if (inputRef.current) {
@@ -172,29 +155,19 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
         inputRef.current.focus();
         inputRef.current.selectionStart = newCursorPosition;
         inputRef.current.selectionEnd = newCursorPosition;
-        const adjustedCursorPositionRem = calculateAdjustedCursorPositionRem(
-          initialCursorPositionRem,
-          mainCodeCount,
-          monospaceOneCharREMWidth
-        );
-        document.documentElement.style.setProperty(
-          '--cursor-position',
-          `${adjustedCursorPositionRem}rem`
-        );
       }
     }, 0);
   };
 
   useEffect(() => {
-    if (debouncedSearchTerm) {
-      void searchOperationalPoints();
+    const cursorPosition = inputRef.current?.selectionStart ?? 0;
+    const currentWord = findCurrentWord(debouncedInputText, cursorPosition);
+    if (currentWord) {
+      void searchOperationalPoints(currentWord);
     } else if (searchResults.length) {
       setSearchResults([]);
     }
-    /* eslint-disable-next-line react-hooks/exhaustive-deps */
-  }, [debouncedSearchTerm, inputText]);
 
-  useEffect(() => {
     if (debouncedInputText !== '') {
       void getOpNames();
     } else {
@@ -202,22 +175,6 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
     }
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [debouncedInputText]);
-
-  useEffect(() => {
-    const cursorPositionRem = (cursorIndex - searchState.length / 2) * 0.55;
-
-    document.documentElement.style.setProperty('--cursor-position', `${cursorPositionRem}rem`);
-  }, [cursorIndex, searchState]);
-
-  useEffect(() => {
-    setInitialCursorPositionRem(0);
-  }, []);
-
-  const isSortedSearchResultsDisplayed = useMemo(() => {
-    const mainCodes = debouncedInputText.split(' ');
-    const opListFiltered = opList.filter((op) => op.name !== undefined);
-    return mainCodes.length !== opListFiltered.length;
-  }, [debouncedInputText, opList]);
 
   return (
     <form
@@ -257,10 +214,10 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
           </button>
         </div>
       </div>
-      {searchResults.length > 0 && isSortedSearchResultsDisplayed && (
+      {searchResults.length > 0 && (
         <div className="results-container">
           <div className="station-results p-2 quick-entry-visual">
-            {sortedSearchResults.map((result) => (
+            {searchResults.map((result) => (
               <button
                 id={`main-code-button-${result.name}`}
                 type="button"
@@ -273,7 +230,7 @@ const TypeAndPath = ({ onSubmit }: TypeAndPathProps) => {
                 <span className="op-suggestion-name">{result.name}</span>
               </button>
             ))}
-            {sortedSearchResults.length > 8 && (
+            {searchResults.length > 8 && (
               <div className="ellipsis-placeholder" title={t('refineSearchForMoreResults')}>
                 ...
               </div>

@@ -173,21 +173,3 @@
     }
   }
 }
-
-.arrow-img {
-  position: relative;
-  width: 1px;
-  height: 1px;
-  background-color: transparent;
-
-  &::before {
-    content: '';
-    position: absolute;
-    bottom: 25%;
-    left: var(--cursor-position);
-    border-left: 19.2px solid transparent;
-    border-right: 19.2px solid transparent;
-    border-bottom: 24px solid white;
-    z-index: 4;
-  }
-}
