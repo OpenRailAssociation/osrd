@@ -4,6 +4,7 @@ use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use database::DbConnection;
 use editoast_derive::Model;
+use jiff::Timestamp;
 use serde::Deserialize;
 use serde::Serialize;
 use utoipa::ToSchema;
@@ -16,6 +17,7 @@ pub struct StdcmRequest {
     pub rmi_id: String,
     pub created_by: i64,
     pub trace_id: Option<String>,
+    pub start_time: Timestamp,
 }
 #[derive(Debug)]
 struct DecodedCursor(i64);
@@ -150,15 +152,20 @@ impl StdcmRequest {
         query = query.limit(limit_with_next_page_probe as i64);
 
         let mut requests = query
-            .load_stream::<(i64, String, i64, Option<String>)>(conn.write().await.deref_mut())
+            .load_stream::<(i64, String, i64, Option<String>, Timestamp)>(
+                conn.write().await.deref_mut(),
+            )
             .await
             .map_err(crate::Error::from)?
-            .map_ok(|(id, rmi_id, created_by, trace_id)| StdcmRequest {
-                id,
-                rmi_id,
-                created_by,
-                trace_id,
-            })
+            .map_ok(
+                |(id, rmi_id, created_by, trace_id, start_time)| StdcmRequest {
+                    id,
+                    rmi_id,
+                    created_by,
+                    trace_id,
+                    start_time,
+                },
+            )
             .try_collect::<Vec<_>>()
             .await
             .map_err(crate::Error::from)?;
