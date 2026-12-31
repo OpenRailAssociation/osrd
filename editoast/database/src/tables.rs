@@ -7,15 +7,75 @@ pub mod sql_types {
 
     #[derive(diesel::sql_types::SqlType)]
     #[diesel(postgres_type(name = "scenario_color"))]
+    #[diesel(enum_type)]
     pub struct ScenarioColor;
 
     #[derive(diesel::sql_types::SqlType)]
     #[diesel(postgres_type(name = "timetable_type"))]
+    #[diesel(enum_type)]
     pub struct TimetableType;
 
     #[derive(diesel::sql_types::SqlType)]
     #[diesel(postgres_type(name = "train_main_category"))]
+    #[diesel(enum_type)]
     pub struct TrainMainCategory;
+}
+
+pub mod rust_types {
+    #[derive(Clone, Copy, Debug, Eq, PartialEq, diesel::types::Enum)]
+    #[diesel(sql_type = super::sql_types::ScenarioColor)]
+    pub enum ScenarioColor {
+        #[diesel(rename = "GREY")]
+        Grey,
+        #[diesel(rename = "YELLOW")]
+        Yellow,
+        #[diesel(rename = "ORANGE")]
+        Orange,
+        #[diesel(rename = "RED")]
+        Red,
+        #[diesel(rename = "BLUE")]
+        Blue,
+        #[diesel(rename = "PURPLE")]
+        Purple,
+        #[diesel(rename = "GREEN")]
+        Green,
+        #[diesel(rename = "BROWN")]
+        Brown,
+    }
+
+    #[derive(Clone, Copy, Debug, Eq, PartialEq, diesel::types::Enum)]
+    #[diesel(sql_type = super::sql_types::TimetableType)]
+    pub enum TimetableType {
+        #[diesel(rename = "CALENDAR")]
+        Calendar,
+        #[diesel(rename = "HOURLY")]
+        Hourly,
+    }
+
+    #[derive(Clone, Copy, Debug, Eq, PartialEq, diesel::types::Enum)]
+    #[diesel(sql_type = super::sql_types::TrainMainCategory)]
+    pub enum TrainMainCategory {
+        #[diesel(rename = "HIGH_SPEED_TRAIN")]
+        HighSpeedTrain,
+        #[diesel(rename = "INTERCITY_TRAIN")]
+        IntercityTrain,
+        #[diesel(rename = "REGIONAL_TRAIN")]
+        RegionalTrain,
+        #[diesel(rename = "NIGHT_TRAIN")]
+        NightTrain,
+        #[diesel(rename = "COMMUTER_TRAIN")]
+        CommuterTrain,
+        #[diesel(rename = "FREIGHT_TRAIN")]
+        FreightTrain,
+        #[diesel(rename = "FAST_FREIGHT_TRAIN")]
+        FastFreightTrain,
+        #[diesel(rename = "TRAM_TRAIN")]
+        TramTrain,
+        #[diesel(rename = "TOURISTIC_TRAIN")]
+        TouristicTrain,
+        #[diesel(rename = "WORK_TRAIN")]
+        WorkTrain,
+    }
 }
 
 diesel::table! {
@@ -789,6 +849,7 @@ diesel::table! {
         rmi_id -> Text,
         created_by -> Int8,
         trace_id -> Nullable<Text>,
+        start_time -> Timestamptz,
     }
 }
 

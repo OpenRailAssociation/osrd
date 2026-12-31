@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use authz::Role;
 use authz::authorizers::SystemAuthorizer;
 use authz::v2::group_members;
@@ -9,11 +11,15 @@ use axum::extract::Query;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
+use database::DbConnection;
 use editoast_derive::ViewError;
+use jiff::Timestamp;
 use models::StdcmRequest;
+use models::User;
 use models::prelude::Changeset;
 use models::prelude::Create as _;
 use models::prelude::DeleteStatic as _;
+use models::prelude::RetrieveBatch;
 use models::stdcm_request::PaginatedList;
 use models::stdcm_request::SelectionSettings;
 use object_store::ObjectStoreExt as _;
@@ -62,16 +68,70 @@ pub struct Links {
 pub struct ListStdcmRequestResponse {
     #[schema(inline)]
     links: Links,
-    requests: Vec<StdcmRequest>,
+    requests: Vec<StdcmRequestResponse>,
 }
 
-impl From<PaginatedList> for ListStdcmRequestResponse {
-    fn from(list: PaginatedList) -> Self {
-        ListStdcmRequestResponse {
-            requests: list.requests,
-            links: Links { next: list.next },
+#[derive(Clone, Debug, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
+pub struct StdcmRequestUser {
+    pub user_id: i64,
+    pub user_name: String,
+}
+
+impl From<User> for StdcmRequestUser {
+    fn from(user: User) -> Self {
+        StdcmRequestUser {
+            user_id: user.id,
+            user_name: user.name,
         }
     }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
+pub struct StdcmRequestResponse {
+    pub id: i64,
+    pub rmi_id: String,
+    pub created_by: StdcmRequestUser,
+    pub trace_id: Option<String>,
+    pub start_time: Timestamp,
+}
+
+async fn get_stdcm_request_list_with_users(
+    conn: &mut DbConnection,
+    list: PaginatedList,
+) -> Result<ListStdcmRequestResponse, StdcmRequestError> {
+    let user_ids: Vec<i64> = list
+        .requests
+        .iter()
+        .map(|request| request.created_by)
+        .collect();
+    let mut users_by_id = HashMap::new();
+    let users: Vec<models::User> = User::retrieve_batch_or_fail(conn, user_ids, |missing| {
+        StdcmRequestError::UserBatchNotFound {
+            count: missing.len(),
+        }
+    })
+    .await?;
+    users.into_iter().for_each(|user| {
+        users_by_id.insert(user.id, user);
+    });
+    Ok(ListStdcmRequestResponse {
+        links: Links { next: list.next },
+        requests: list
+            .requests
+            .into_iter()
+            .map(|request| StdcmRequestResponse {
+                id: request.id,
+                rmi_id: request.rmi_id,
+                trace_id: request.trace_id,
+                start_time: request.start_time,
+                created_by: users_by_id
+                    .get(&request.created_by)
+                    .expect("Every user should have been fetched")
+                    .clone()
+                    .into(),
+            })
+            .collect(),
+    })
 }
 
 #[derive(Debug, Error, ViewError, derive_more::From)]
@@ -94,6 +154,9 @@ pub(in crate::views) enum StdcmRequestError {
         #[view_error]
         OpenFgaError,
     ),
+    #[error("{count} user(s) not found.")]
+    #[view_error(status = NOT_FOUND)]
+    UserBatchNotFound { count: usize },
 }
 
 impl From<::authz::authorizers::Error> for StdcmRequestError {
@@ -171,8 +234,8 @@ pub(in crate::views) async fn list(
     let mut conn = db_pool.get().await?;
     let requests = StdcmRequest::list(&mut conn, settings)
         .await
-        .map_err(StdcmRequestError::from)?
-        .into();
+        .map_err(StdcmRequestError::from)?;
+    let requests = get_stdcm_request_list_with_users(&mut conn, requests).await?;
     Ok(Json(requests))
 }
 
@@ -192,6 +255,7 @@ pub(in crate::views) enum StdcmRequestPostError {
 pub struct StdcmRequestForm {
     rmi_id: String,
     trace_id: Option<String>,
+    start_time: Timestamp,
 }
 
 /// JSON structure saved into the s3 to match RMI ID with our trace ID.
@@ -247,6 +311,7 @@ pub(in crate::views) async fn post(
             let stdcm_request = Changeset::<StdcmRequest>::default()
                 .rmi_id(stdcm_request_create_form.rmi_id)
                 .trace_id(stdcm_request_create_form.trace_id)
+                .start_time(stdcm_request_create_form.start_time)
                 .created_by(user.0)
                 .create(&mut db_pool.get().await?)
                 .await?;

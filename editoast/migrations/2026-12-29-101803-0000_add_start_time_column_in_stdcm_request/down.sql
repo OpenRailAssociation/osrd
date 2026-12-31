@@ -1,0 +1,1 @@
+ALTER TABLE stdcm_request DROP COLUMN start_time;
