@@ -58,7 +58,7 @@ private constructor(
         // It still needs to be fairly large as the train covers a wide area.
         // We use the train length to make sure the head of the train isn't on the slope.
         val accelerationStart = findExactStartAcceleratingSlope(context)
-        val offset = context.rollingStock.length
+        val offset = context.rollingStock.length.meters
         val estimatePosition = max(0.0, accelerationStart - offset)
         return min(0.0, getNaturalAcceleration(context, estimatePosition, speedLimit))
     }

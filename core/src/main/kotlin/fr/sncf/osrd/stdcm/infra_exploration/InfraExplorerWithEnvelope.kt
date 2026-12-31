@@ -127,7 +127,7 @@ fun initInfraExplorerWithEnvelope(
     return initInfraExplorers(
             fullInfra.rawInfra,
             fullInfra.blockInfra,
-            consistSchedule.rollingStocks.first().length.meters,
+            consistSchedule.rollingStocks.first().length,
             location,
             targets = targets,
             forcedOpStops,

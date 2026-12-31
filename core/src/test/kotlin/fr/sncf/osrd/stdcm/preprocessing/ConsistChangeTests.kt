@@ -406,7 +406,7 @@ class ConsistChangeTests {
         val infra = Helpers.fullInfraFromFile("small_infra/infra.json")
         val consistSchedule = ConsistSchedule(requestConsistSchedule, infra, emptySet(), nbSteps)
         val expected = listOf(100.0, 200.0, 200.0, 100.0, 100.0, 100.0, 300.0, 300.0)
-        assertEquals(expected, consistSchedule.rollingStocks.map { it.length })
+        assertEquals(expected, consistSchedule.rollingStocks.map { it.length.meters })
     }
 
     /**
@@ -472,7 +472,7 @@ class ConsistChangeTests {
                 infra,
                 pathItems,
                 ZonedDateTime.now(),
-                consistShortLongShort.rollingStocks.maxOf { it.length }.meters,
+                consistShortLongShort.rollingStocks.maxOf { it.length }.distance,
             )
         val requestSingleShortTrain = RequestConsistSchedule(emptyList(), listOf(shorterConsist))
         val consistSingleShortTrain =
@@ -482,7 +482,7 @@ class ConsistChangeTests {
                 infra,
                 pathItems,
                 ZonedDateTime.now(),
-                consistSingleShortTrain.rollingStocks.maxOf { it.length }.meters,
+                consistSingleShortTrain.rollingStocks.maxOf { it.length }.distance,
             )
         assert(stepsShortLongShort.size == 4) // Sanity check
         assert(stepsSingleShortTrain.size == 4) // Sanity check

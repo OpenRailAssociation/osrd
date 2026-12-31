@@ -322,7 +322,7 @@ class MRSPTest {
                     EnvelopeTestUtils.makeFlatPart(
                         LimitKind.SPEED_LIMIT,
                         POSITION1,
-                        POSITION2 + TestTrains.REALISTIC_FAST_TRAIN.length,
+                        POSITION2 + TestTrains.REALISTIC_FAST_TRAIN.length.meters,
                         SPEED1,
                     ),
                     // Rolling stock length > speedSection2 length => speedSection2 not
@@ -330,7 +330,7 @@ class MRSPTest {
                     // No speed section at end => train speed limit
                     EnvelopeTestUtils.makeFlatPart(
                         LimitKind.TRAIN_LIMIT,
-                        POSITION2 + TestTrains.REALISTIC_FAST_TRAIN.length,
+                        POSITION2 + TestTrains.REALISTIC_FAST_TRAIN.length.meters,
                         pathLength,
                         TestTrains.MAX_SPEED,
                     ),

@@ -13,16 +13,15 @@ import fr.sncf.osrd.path.legacy_objects.electrification.NonElectrified
 import fr.sncf.osrd.railjson.schema.rollingstock.RJSLoadingGaugeType
 import fr.sncf.osrd.utils.DistanceRangeMap
 import fr.sncf.osrd.utils.DistanceRangeMapImpl
+import fr.sncf.osrd.utils.units.Length
 import java.util.*
 import kotlin.math.abs
 
 /** The immutable characteristics of a specific train. */
-data class RollingStock
-@JvmOverloads
-constructor(
+data class RollingStock(
     val id: String?,
-    /** the length of the train, in meters. */
-    override val length: Double,
+    /** the length of the train. */
+    override val length: Length<PhysicsRollingStock>,
     /** The mass of the train, in kilograms. */
     override val mass: Double,
     /**

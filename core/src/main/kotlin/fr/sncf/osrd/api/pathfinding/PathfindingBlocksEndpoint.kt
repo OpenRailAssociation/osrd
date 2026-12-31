@@ -170,7 +170,7 @@ private fun computePaths(
                 constraints,
                 initialRequest.speedLimitTag,
                 initialRequest.rollingStockMaximumSpeed,
-                initialRequest.rollingStockLength.distance,
+                initialRequest.rollingStockLength,
             )
             .runPathfinding()
 
@@ -210,7 +210,7 @@ private fun buildNoPathFoundException(
                     listOf(),
                     initialRequest.speedLimitTag,
                     initialRequest.rollingStockMaximumSpeed,
-                    initialRequest.rollingStockLength.distance,
+                    initialRequest.rollingStockLength,
                 )
                 .runPathfinding(timeout)
         if (possiblePathWithoutErrorNoConstraints != null) {

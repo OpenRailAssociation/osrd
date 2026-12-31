@@ -45,7 +45,7 @@ fun getPathfindingBlockRequest(
         rs.modeNames.filterNot { it == "thermal" },
         rs.supportedSignalingSystems.toList(),
         rs.maxSpeed,
-        Length<RollingStock>(rs.length.meters),
+        rs.length,
         null,
         stopsAtEndOfBlock,
         null,
@@ -635,7 +635,7 @@ class PathfindingAllowedTrackSectionsTest {
             rollingStockSupportedSignalingSystems =
                 TestTrains.REALISTIC_FAST_TRAIN.supportedSignalingSystems.toList(),
             rollingStockMaximumSpeed = TestTrains.REALISTIC_FAST_TRAIN.maxSpeed,
-            rollingStockLength = Length(TestTrains.REALISTIC_FAST_TRAIN.length.meters),
+            rollingStockLength = TestTrains.REALISTIC_FAST_TRAIN.length,
             timeout = null,
             infra = "tiny_infra/infra.json",
             expectedVersion = 1,
@@ -764,9 +764,9 @@ class PathfindingStopsAtEndOfBlock : ApiTest() {
     fun shortTrainTest() {
         // Only intermediate stops are moved to the end of their block
         val recalculatedFirstIntermediateStopDistance =
-            firstIntermediateStopDistance + TestTrains.VERY_SHORT_FAST_TRAIN.length.meters
+            firstIntermediateStopDistance + TestTrains.VERY_SHORT_FAST_TRAIN.length.distance
         val recalculatedSecondIntermediateStopDistance =
-            secondIntermediateStopDistance + TestTrains.VERY_SHORT_FAST_TRAIN.length.meters
+            secondIntermediateStopDistance + TestTrains.VERY_SHORT_FAST_TRAIN.length.distance
 
         val parsed =
             callPathfindingEndpoint(
@@ -790,9 +790,10 @@ class PathfindingStopsAtEndOfBlock : ApiTest() {
     fun reversedShortTrainTest() {
         // Only intermediate stops are moved to the end of their block
         val recalculatedFirstIntermediateStopDistance =
-            reversedFirstIntermediateStopDistance + TestTrains.VERY_SHORT_FAST_TRAIN.length.meters
+            reversedFirstIntermediateStopDistance + TestTrains.VERY_SHORT_FAST_TRAIN.length.distance
         val recalculatedSecondIntermediateStopDistance =
-            reversedSecondIntermediateStopDistance + TestTrains.VERY_SHORT_FAST_TRAIN.length.meters
+            reversedSecondIntermediateStopDistance +
+                TestTrains.VERY_SHORT_FAST_TRAIN.length.distance
 
         val parsed =
             callPathfindingEndpoint(

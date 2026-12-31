@@ -8,7 +8,6 @@ import fr.sncf.osrd.stdcm.graph.visited_node_tracking.VisitedNodes
 import fr.sncf.osrd.stdcm.infra_exploration.EdgeIdentifier
 import fr.sncf.osrd.utils.DummyInfra
 import fr.sncf.osrd.utils.units.Offset
-import fr.sncf.osrd.utils.units.meters
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -306,11 +305,11 @@ class VisitedNodesTests {
 
         // d -> e
         val lastExplorer =
-            infraExplorerFromBlock(infra, infra, STANDARD_TRAIN.length.meters, blocks.last())
+            infraExplorerFromBlock(infra, infra, STANDARD_TRAIN.length, blocks.last())
 
         // a -> b, lookahead: b -> c -> d
         var explorerWithLookahead =
-            infraExplorerFromBlock(infra, infra, STANDARD_TRAIN.length.meters, blocks.first())
+            infraExplorerFromBlock(infra, infra, STANDARD_TRAIN.length, blocks.first())
         for (i in 0..<2) explorerWithLookahead =
             explorerWithLookahead.cloneAndExtendLookahead().first()
 

@@ -176,7 +176,7 @@ class DepartureTimeShiftTests {
                 infraExplorerFromBlock(
                     infra,
                     infra,
-                    TestTrains.REALISTIC_FAST_TRAIN.length.meters,
+                    TestTrains.REALISTIC_FAST_TRAIN.length,
                     firstBlock,
                 ),
                 0.0,

@@ -2,6 +2,7 @@ package fr.sncf.osrd.pathfinding
 
 import fr.sncf.osrd.api.FullInfra
 import fr.sncf.osrd.api.pathfinding.pathfindingLogger
+import fr.sncf.osrd.envelope_sim.PhysicsRollingStock
 import fr.sncf.osrd.graph.AStarHeuristic
 import fr.sncf.osrd.graph.PathfindingConstraint
 import fr.sncf.osrd.path.interfaces.BlockRange
@@ -20,6 +21,7 @@ import fr.sncf.osrd.utils.CachedBlockMRSPBuilder
 import fr.sncf.osrd.utils.arePositionsEqual
 import fr.sncf.osrd.utils.areTimesEqual
 import fr.sncf.osrd.utils.units.Distance
+import fr.sncf.osrd.utils.units.Length
 import fr.sncf.osrd.utils.units.Offset
 import fr.sncf.osrd.utils.units.meters
 import io.opentelemetry.instrumentation.annotations.WithSpan
@@ -81,7 +83,7 @@ class Pathfinding(
     val constraints: List<PathfindingConstraint>?,
     val speedLimitTag: String?,
     val rollingStockMaxSpeed: Double,
-    val rollingStockLength: Distance,
+    val rollingStockLength: Length<PhysicsRollingStock>,
 ) {
     init {
         checkPathfindingSteps(targets)
@@ -91,7 +93,7 @@ class Pathfinding(
         CachedBlockMRSPBuilder.getCachedBlockMRSPBuilder(
             fullInfra,
             rollingStockMaxSpeed,
-            rollingStockLength.meters,
+            rollingStockLength,
             speedLimitTag,
         )
 

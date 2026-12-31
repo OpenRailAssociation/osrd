@@ -164,20 +164,20 @@ class STDCMEndpoint(
                     request.pathItems.size,
                 )
 
-            val maxRollingStockLength = consistSchedules.rollingStocks.maxOf { it.length }.meters
+            val maxRollingStockLength = consistSchedules.rollingStocks.maxOf { it.length }
             val steps =
                 parseSteps(
                     infra,
                     request.pathItems,
                     request.startTime,
-                    maxRollingStockLength,
+                    maxRollingStockLength.distance,
                 )
             val forcedOpStops =
                 parseForcedOpStops(
                     infra,
                     request.forcedOpStops,
                     steps.first(),
-                    maxRollingStockLength,
+                    maxRollingStockLength.distance,
                 )
 
             val requirements = getRequirements(request, infra, timetableCacheManager)

@@ -29,7 +29,7 @@ class BacktrackingTests {
                 infraExplorerFromBlock(
                     infra,
                     infra,
-                    TestTrains.REALISTIC_FAST_TRAIN.length.meters,
+                    TestTrains.REALISTIC_FAST_TRAIN.length,
                     block,
                 ),
                 0.0,
@@ -94,7 +94,7 @@ class BacktrackingTests {
                 infraExplorerFromBlock(
                     infra,
                     infra,
-                    TestTrains.REALISTIC_FAST_TRAIN.length.meters,
+                    TestTrains.REALISTIC_FAST_TRAIN.length,
                     firstBlock,
                 ),
                 0.0,
@@ -111,7 +111,7 @@ class BacktrackingTests {
                 infraExplorerFromBlock(
                     infra,
                     infra,
-                    TestTrains.REALISTIC_FAST_TRAIN.length.meters,
+                    TestTrains.REALISTIC_FAST_TRAIN.length,
                     secondBlock,
                 ),
                 firstBlockEnvelope.endSpeed,
@@ -128,7 +128,7 @@ class BacktrackingTests {
                 infraExplorerFromBlock(
                     infra,
                     infra,
-                    TestTrains.REALISTIC_FAST_TRAIN.length.meters,
+                    TestTrains.REALISTIC_FAST_TRAIN.length,
                     lastBlock,
                 ),
                 secondBlockEnvelope.endSpeed,
@@ -195,7 +195,7 @@ class BacktrackingTests {
                 infraExplorerFromBlock(
                     infra,
                     infra,
-                    TestTrains.REALISTIC_FAST_TRAIN.length.meters,
+                    TestTrains.REALISTIC_FAST_TRAIN.length,
                     firstBlock,
                 ),
                 0.0,

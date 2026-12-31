@@ -34,7 +34,7 @@ class InfraExplorerTests {
             initInfraExplorers(
                     infra,
                     infra,
-                    TestTrains.REALISTIC_FAST_TRAIN.length.meters,
+                    TestTrains.REALISTIC_FAST_TRAIN.length,
                     BlockLocation(block, Offset(0.meters)),
                     listOf(
                         ExplorerStep(
@@ -69,7 +69,7 @@ class InfraExplorerTests {
             initInfraExplorers(
                 infra,
                 infra,
-                TestTrains.REALISTIC_FAST_TRAIN.length.meters,
+                TestTrains.REALISTIC_FAST_TRAIN.length,
                 BlockLocation(block, Offset(0.meters)),
                 stepsFromLocations(BlockLocation(block, infra.getBlockLength(block))),
             )
@@ -97,7 +97,7 @@ class InfraExplorerTests {
             initInfraExplorers(
                 infra,
                 infra,
-                TestTrains.REALISTIC_FAST_TRAIN.length.meters,
+                TestTrains.REALISTIC_FAST_TRAIN.length,
                 BlockLocation(blocks[0], Offset(0.meters)),
                 stepsFromLocations(
                     BlockLocation(blocks.last(), infra.getBlockLength(blocks.last())),
@@ -161,7 +161,7 @@ class InfraExplorerTests {
             initInfraExplorers(
                 infra,
                 infra,
-                TestTrains.REALISTIC_FAST_TRAIN.length.meters,
+                TestTrains.REALISTIC_FAST_TRAIN.length,
                 BlockLocation(blocks[0], Offset(0.meters)),
             )
         assertEquals(1, firstExplorers.size)
@@ -254,7 +254,7 @@ class InfraExplorerTests {
             initInfraExplorers(
                 infra,
                 infra,
-                TestTrains.FAST_ELECTRIC_TRAIN.length.meters,
+                TestTrains.FAST_ELECTRIC_TRAIN.length,
                 BlockLocation(blocks[0], Offset(0.meters)),
                 constraints = listOf(electrificationConstraints),
             )
@@ -305,7 +305,7 @@ class InfraExplorerTests {
             initInfraExplorers(
                 infra.rawInfra,
                 infra.blockInfra,
-                TestTrains.REALISTIC_FAST_TRAIN.length.meters,
+                TestTrains.REALISTIC_FAST_TRAIN.length,
                 BlockLocation(firstBlock, Offset(0.meters)),
             )
         assertEquals(2, firstExplorers.size) // There should be one instance per route
@@ -345,7 +345,7 @@ class InfraExplorerTests {
             initInfraExplorers(
                 infra.rawInfra,
                 infra.blockInfra,
-                TestTrains.REALISTIC_FAST_TRAIN.length.meters,
+                TestTrains.REALISTIC_FAST_TRAIN.length,
                 BlockLocation(block, Offset(0.meters)),
             )
         assertEquals(4, explorers.size) // There should be one instance per route
@@ -384,7 +384,7 @@ class InfraExplorerTests {
             initInfraExplorers(
                     infra.rawInfra,
                     infra.blockInfra,
-                    TestTrains.REALISTIC_FAST_TRAIN.length.meters,
+                    TestTrains.REALISTIC_FAST_TRAIN.length,
                     BlockLocation(block, Offset(0.meters)),
                 )
                 .toList()
@@ -413,7 +413,7 @@ class InfraExplorerTests {
             initInfraExplorers(
                     infra,
                     infra,
-                    TestTrains.REALISTIC_FAST_TRAIN.length.meters,
+                    TestTrains.REALISTIC_FAST_TRAIN.length,
                     BlockLocation(blocks[0], Offset(50.meters)),
                     stepsFromLocations(
                         BlockLocation(blocks[0], Offset(50.meters)),
@@ -452,7 +452,7 @@ class InfraExplorerTests {
             initInfraExplorers(
                     infra.rawInfra,
                     infra.blockInfra,
-                    TestTrains.REALISTIC_FAST_TRAIN.length.meters,
+                    TestTrains.REALISTIC_FAST_TRAIN.length,
                     BlockLocation(block, Offset(32.meters)),
                     stepsFromLocations(BlockLocation(block, Offset(42.meters)), stops = true),
                 )

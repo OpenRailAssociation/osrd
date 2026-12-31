@@ -1474,7 +1474,7 @@ class PathfindingTests {
                     constraints,
                     speedLimitTag,
                     rollingStock.maxSpeed,
-                    rollingStock.length.meters,
+                    rollingStock.length,
                 )
                 .runPathfinding()
         else
@@ -1484,7 +1484,7 @@ class PathfindingTests {
                     constraints,
                     speedLimitTag,
                     rollingStock.maxSpeed,
-                    rollingStock.length.meters,
+                    rollingStock.length,
                 )
                 .runPathfinding(timeout)
     }

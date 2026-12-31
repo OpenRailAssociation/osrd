@@ -37,7 +37,7 @@ fun parseRawRollingStock(
 
     return RollingStock(
         "placeholder_name",
-        rawPhysicsConsist.length.meters,
+        rawPhysicsConsist.length,
         rawPhysicsConsist.mass.toDouble(),
         rawPhysicsConsist.inertiaCoefficient,
         rollingResistance.A,
