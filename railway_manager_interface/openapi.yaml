@@ -129,6 +129,33 @@ paths:
                 $ref: '#/components/schemas/SendLastMinuteRequestResponse'
         '403':
           description: User is not authorized to send last minute requests.
+  /send_last_minute_request/{request_id}:
+    get:
+      tags:
+        - lmr
+      summary: Fetch and format an existing request for a given id, from the web service that processes last-minute requests.
+      parameters:
+        - name: request_id
+          in: path
+          description: The id of the last-minute request to fetch.
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Request successfully fetched from the web service and formatted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestFormItem"
+        "401":
+          description: User is not authenticated.
+        "403":
+          description: User is not authorized to fetch last-minute requests.
+        "404":
+          description: The request was not found.
+        "500":
+          description: Internal server error or the web service returned an error.
   /send_last_minute_request/statuses:
     post:
       tags:
@@ -540,3 +567,45 @@ components:
         - created_at
         - train_start
         - id
+    RequestFormItem:
+      type: object
+      properties:
+        rolling_stock:
+          type: string
+          title: Rolling Stock
+        towed_rolling_stock:
+          type:
+          - string
+          - 'null'
+          title: Towed Rolling Stock
+        loading_gauge_type:
+          $ref: '#/components/schemas/RmiLoadingGaugeType'
+        speed_limit_tags:
+          type: string
+          title: Speed Limit Tags
+        total_mass:
+          type: integer
+          title: Total Mass
+          description: Total mass of the train in kg
+        max_speed:
+          type: number
+          title: Max Speed
+          description: Maximum speed in m/s
+        total_length:
+          type: integer
+          title: Total Length
+          description: Total length of the train in m
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/RequestedStep"
+      required:
+        - rolling_stock
+        - loading_gauge_type
+        - speed_limit_tags
+        - total_mass
+        - max_speed
+        - total_length
+        - steps
+      title: RequestFormItem
+      description: Existing last-minute request item formatted for OSRD.

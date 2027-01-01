@@ -50,6 +50,15 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ["lmr"],
       }),
+      getSendLastMinuteRequestByRequestId: build.query<
+        GetSendLastMinuteRequestByRequestIdApiResponse,
+        GetSendLastMinuteRequestByRequestIdApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/send_last_minute_request/${queryArg.requestId}`,
+        }),
+        providesTags: ["lmr"],
+      }),
       postSendLastMinuteRequestStatuses: build.query<
         PostSendLastMinuteRequestStatusesApiResponse,
         PostSendLastMinuteRequestStatusesApiArg
@@ -95,6 +104,12 @@ export type PostSendLastMinuteRequestApiArg = {
     simulation_report: SimulationReport;
     simulation_report_sheet: Blob;
   };
+};
+export type GetSendLastMinuteRequestByRequestIdApiResponse =
+  /** status 200 Request successfully fetched from the web service and formatted. */ RequestFormItem;
+export type GetSendLastMinuteRequestByRequestIdApiArg = {
+  /** The id of the last-minute request to fetch. */
+  requestId: string;
 };
 export type PostSendLastMinuteRequestStatusesApiResponse =
   /** status 200 undefined */ {
@@ -440,6 +455,19 @@ export type SimulationReport = {
     /** The track section identifier. */
     track_section: string;
   }[];
+};
+export type RequestFormItem = {
+  rolling_stock: string;
+  towed_rolling_stock?: string | null;
+  loading_gauge_type: RmiLoadingGaugeType;
+  speed_limit_tags: string;
+  /** Total mass of the train in kg */
+  total_mass: number;
+  /** Maximum speed in m/s */
+  max_speed: number;
+  /** Total length of the train in m */
+  total_length: number;
+  steps: RequestedStep[];
 };
 export type RequestStatus =
   | "CREATED"
