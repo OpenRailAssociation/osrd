@@ -29,7 +29,7 @@
     "@rjsf/validator-ajv8": "^6.11.1",
     "@sdziadkowiec/react-datasheet-grid": "^4.12.3",
     "@tanstack/react-table": "^9.3.1",
-    "@tanstack/react-virtual": "^3.14.32",
+    "@tanstack/react-virtual": "^3.15.4",
     "@turf/along": "^7.5.1",
     "@turf/bbox": "^7.5.1",
     "@turf/bbox-clip": "^7.5.1",
