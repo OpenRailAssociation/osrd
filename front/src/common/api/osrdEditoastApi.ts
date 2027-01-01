@@ -349,6 +349,10 @@ const osrdEditoastApi = generatedEditoastApi
       deleteTimetableById: {
         invalidatesTags: ['scenarios'],
       },
+      getTimetableByIdConflicts: {
+        // Linkings add spacing requirements, so conflicts depend on them too
+        providesTags: ['timetable', 'linkings'],
+      },
       postTimetableByIdTrainScheduleException: {
         invalidatesTags: ['train_schedule_exceptions', 'train_schedule'],
       },
