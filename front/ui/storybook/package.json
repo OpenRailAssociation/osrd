@@ -10,7 +10,7 @@
     "storybook": "^10.6.2",
     "storybook-addon-run-script": "^0.1.4",
     "vite": "^8.4.4",
-    "vite-plugin-checker": "^1.1.0"
+    "vite-plugin-checker": "^1.2.0"
   },
   "scripts": {
     "clean": "rimraf storybook-static",
