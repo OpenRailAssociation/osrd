@@ -27,7 +27,7 @@
   "scripts": {
     "svgo": "svgo icons --config svgo.config.js",
     "clean": "rimraf dist",
-    "build": "tsdown --fail-on-warn",
+    "build": "tsdown --fail-on-warn --suppress-warnings 'TypeScript Go is experimental'",
     "prepublishOnly": "npm run clean && npm run build",
     "lint": "oxlint . --max-warnings 0  && oxfmt . --check",
     "lint:fix": "oxlint . --fix && oxfmt . --write"
