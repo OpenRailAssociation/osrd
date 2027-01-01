@@ -8,6 +8,7 @@ import {
   type StdcmSuccessResponse,
   StdcmStopTypes,
 } from 'applications/stdcm/types';
+import { stripFakeOvertakePrefix } from 'applications/stdcm/utils';
 import type {
   ForcedStopType,
   OperationalPointStop,
@@ -315,49 +316,6 @@ export function insertMissingStopsInOperationalPointsWithTimes(
   return formatedOpsWithAllStops;
 }
 
-const OVERTAKE_SECONDARY_CODE_LABEL = 'O';
-const OVERTAKE_NAME_REGEX = /OVERTAKE[^;]*;(.*)$/;
-
-// TODO : Remove this function as soon as fake takeover tracks cease to be used
-// It serves to consolidate steps of the form OVERTAKE_n_A;X, OVERTAKE_n_B;X in a single step X
-function consolidateOvertakesToSingleSteps(
-  steps: StdcmResultsOperationalPoint[]
-): StdcmResultsOperationalPoint[] {
-  const consolidatedSteps: StdcmResultsOperationalPoint[] = [];
-  for (let i = 0; i < steps.length - 1; i += 1) {
-    const [step, nextStep] = [steps[i], steps[i + 1]];
-    const overtakeName = step.name?.match(OVERTAKE_NAME_REGEX)?.[1];
-    // Next step should also match the overtake pattern with legacy infra
-    const nextStepMatch = nextStep.name?.match(OVERTAKE_NAME_REGEX);
-    if (overtakeName && nextStepMatch) {
-      const consolidatedStep: StdcmResultsOperationalPoint = {
-        ...step,
-        name: overtakeName,
-        stopDuration: Duration.subtractDate(nextStep.time, step.time),
-        stopEndTime: nextStep.time,
-        forcedStopType: 'OVERTAKE',
-        secondaryCodeLabel: OVERTAKE_SECONDARY_CODE_LABEL,
-      };
-      consolidatedSteps.push(consolidatedStep);
-      i += 1; // to skip the next step, as we consolidated two overtake steps in one
-    } else if (overtakeName) {
-      consolidatedSteps.push({
-        ...step,
-        name: overtakeName,
-        secondaryCodeLabel: OVERTAKE_SECONDARY_CODE_LABEL,
-      });
-    } else {
-      consolidatedSteps.push({
-        ...step,
-        secondaryCodeLabel: step.secondaryCode,
-      });
-    }
-  }
-  const lastStep = steps[steps.length - 1];
-  consolidatedSteps.push({ ...lastStep, secondaryCodeLabel: lastStep.secondaryCode });
-  return consolidatedSteps;
-}
-
 function consolidateBacktrackSteps(
   steps: StdcmResultsOperationalPoint[],
   pathfindingResult: StdcmSuccessResponse['pathfinding_result']
@@ -391,20 +349,25 @@ function normalizeStopsWithoutDuration(ops: StdcmResultsOperationalPoint[]) {
   }));
 }
 
-/**
- * Flags the intermediate OPs where the train stops and which are general stops or overtakes in the search environment.
- */
-function addForcedStopTypes(
+/** Formats display labels and flags actual intermediate forced stops. */
+function formatOperationalPointLabels(
   ops: StdcmResultsOperationalPoint[],
   forcedOpStops: OperationalPointStop[]
 ): StdcmResultsOperationalPoint[] {
-  if (!forcedOpStops.length) return ops;
   const forcedStopTypeByOpId = new Map(forcedOpStops.map(({ id, stop_type }) => [id, stop_type]));
 
   return ops.map((op, index) => {
     const isExtremity = index === 0 || index === ops.length - 1;
-    if (isExtremity || !op.opId || op.stopDuration === null) return op;
-    return { ...op, forcedStopType: op.forcedStopType ?? forcedStopTypeByOpId.get(op.opId) };
+    const forcedStopType =
+      !isExtremity && op.opId && op.stopDuration !== null
+        ? forcedStopTypeByOpId.get(op.opId)
+        : undefined;
+    return {
+      ...op,
+      forcedStopType,
+      name: op.name && stripFakeOvertakePrefix(op.name),
+      secondaryCodeLabel: forcedStopType === 'OVERTAKE' ? 'O' : op.secondaryCode,
+    };
   });
 }
 
@@ -477,12 +440,14 @@ export function getOperationalPointsWithTimes({
     forcedOpStops,
     trainLength
   );
-  const formattedConsolidatedOps = consolidateBacktrackSteps(
-    consolidateOvertakesToSingleSteps(formattedOpsWithAllStops),
+  const formattedOpsWithBacktracks = consolidateBacktrackSteps(
+    formattedOpsWithAllStops,
     pathfindingResult
   );
 
-  return normalizeStopsWithoutDuration(addForcedStopTypes(formattedConsolidatedOps, forcedOpStops));
+  return normalizeStopsWithoutDuration(
+    formatOperationalPointLabels(formattedOpsWithBacktracks, forcedOpStops)
+  );
 }
 
 export const getArrivalTimes = (
