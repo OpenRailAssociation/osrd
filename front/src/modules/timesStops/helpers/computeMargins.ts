@@ -211,7 +211,7 @@ export function computeMargins(
       provisionalLostTime !== undefined
         ? { value: provisionalLostTime, unit: MarginUnit.second }
         : undefined,
-    calculatedMargin:
+    computedMargin:
       finalLostTime !== undefined ? { value: finalLostTime, unit: MarginUnit.second } : undefined,
     diffMargins:
       diffMargins !== undefined ? { value: diffMargins, unit: MarginUnit.second } : undefined,

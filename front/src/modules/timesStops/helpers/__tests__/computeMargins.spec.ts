@@ -48,7 +48,7 @@ describe('computeMargins without pathItemTimes (reference_base_arrival based)', 
       theoreticalMargin: { value: 10, unit: MarginUnit.percent },
       isTheoreticalMarginBoundary: true,
       theoreticalMarginSeconds: { value: 60, unit: MarginUnit.second },
-      calculatedMargin: { value: 120, unit: MarginUnit.second },
+      computedMargin: { value: 120, unit: MarginUnit.second },
       diffMargins: { value: 60, unit: MarginUnit.second },
     });
   });
@@ -73,7 +73,7 @@ describe('computeMargins without pathItemTimes (reference_base_arrival based)', 
       theoreticalMargin: { value: 20, unit: MarginUnit.percent },
       isTheoreticalMarginBoundary: true,
       theoreticalMarginSeconds: { value: 180, unit: MarginUnit.second },
-      calculatedMargin: { value: 300, unit: MarginUnit.second },
+      computedMargin: { value: 300, unit: MarginUnit.second },
       diffMargins: { value: 120, unit: MarginUnit.second },
     });
   });
@@ -97,7 +97,7 @@ describe('computeMargins without pathItemTimes (reference_base_arrival based)', 
       theoreticalMargin: { value: 10, unit: MarginUnit.percent },
       isTheoreticalMarginBoundary: true,
       theoreticalMarginSeconds: undefined,
-      calculatedMargin: undefined,
+      computedMargin: undefined,
       diffMargins: undefined,
     });
   });
@@ -120,7 +120,7 @@ describe('computeMargins without pathItemTimes (reference_base_arrival based)', 
       theoreticalMargin: { value: 20, unit: MarginUnit.percent },
       isTheoreticalMarginBoundary: true,
       theoreticalMarginSeconds: { value: 120, unit: MarginUnit.second },
-      calculatedMargin: { value: 120, unit: MarginUnit.second },
+      computedMargin: { value: 120, unit: MarginUnit.second },
       diffMargins: { value: 0, unit: MarginUnit.second },
     });
   });

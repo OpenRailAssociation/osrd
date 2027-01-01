@@ -20,10 +20,10 @@ export type TimesStopsTableRow = {
   stationCh: string;
   trackName: string;
   requestedArrival: string;
-  calculatedArrival: string;
+  computedArrival: string;
   stopTime: string;
   requestedDeparture: string;
-  calculatedDeparture: string;
+  computedDeparture: string;
   signalReceptionClosed: boolean;
   shortSlipDistance: boolean;
   powerRestriction: string;
