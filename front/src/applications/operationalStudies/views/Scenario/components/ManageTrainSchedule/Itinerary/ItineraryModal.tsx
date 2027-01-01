@@ -18,6 +18,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import useCategoryColors from 'applications/operationalStudies/hooks/useCategoryColors';
+import { useCustomOps } from 'applications/operationalStudies/hooks/useCustomOps';
 import {
   useItineraryModalContext,
   type TrainScheduleToEditData,
@@ -65,6 +66,10 @@ import useModalFocusTrap from 'utils/hooks/useModalFocusTrap';
 import { msToKmh } from 'utils/physics';
 
 import {
+  buildCustomOpSuggestion,
+  buildOperationalPointSuggestionId,
+} from '../helpers/buildOpSuggestion';
+import {
   createEmptyPathStep,
   ensureTrailingEmptyStep,
   isEmptyStep,
@@ -81,6 +86,7 @@ import ItineraryModalFooter from './ItineraryModalFooter';
 import ItineraryModalFormHeader from './ItineraryModalFormHeader';
 import ItineraryModalMap from './ItineraryModalMap';
 import PathStepItem from './PathStepItem';
+import type { DomesticOperationalPointReference } from './PathStepSubForm';
 import { computePathStepCoordinates, formatOpLabel, getOpKey, isOpRefMetadata } from './utils';
 
 type ItineraryModalProps = {
@@ -217,7 +223,7 @@ const ItineraryModal = ({
   const { t } = useTranslation('operational-studies', {
     keyPrefix: 'manageTrainSchedule.itineraryModal',
   });
-  const { workerStatus, timetableType } = useScenarioContext();
+  const { workerStatus, timetableType, scenario } = useScenarioContext();
   const mapSettings = useMapSettings();
   const dispatch = useAppDispatch();
   const { updateViewport } = useMapSettingsActions();
@@ -295,12 +301,16 @@ const ItineraryModal = ({
     setSubmitAttempted(false);
   }, []);
 
+  const [subFormHasErrorsByStepKey, setSubFormHasErrorsByStepKey] = useState<Map<string, boolean>>(
+    new Map()
+  );
+
   const [categoryWarning, setCategoryWarning] = useState<string | undefined>(undefined);
   const [rollingStockMessage, setRollingStockMessage] = useState<string | undefined>(undefined);
   const [bannerWiggle, setBannerWiggle] = useState(0);
 
   const [hoveredGapIndex, setHoveredGapIndex] = useState<number | null>(null);
-  const [expandedStepKeys, setExpandedStepKeys] = useState<string[]>([]);
+  const [expandedStepKeys, setExpandedStepKeys] = useState<Set<string>>(new Set());
   const [mapSelectionStepKey, setMapSelectionStepKey] = useState<string | null>(null);
   const [customTracksByOpKey, setCustomTracksByOpKey] = useState<
     Map<string, { trackId: string; trackName: string }[]>
@@ -326,6 +336,24 @@ const ItineraryModal = ({
 
   useModalFocusTrap(modalRef, handleEscapeOrClose);
 
+  const { pathStepsMetadataByKey, setPathStepMetadata } = usePathStepsMetadata(
+    pathSteps,
+    pendingStepKeyRef
+  );
+
+  const {
+    customOpSuggestions,
+    upsertCustomOp,
+    isCreatedCustomOpLocation,
+    setUnknownOpName,
+    getCustomOpName,
+    findExistingOp,
+  } = useCustomOps({
+    scenarioId: scenario.id,
+    pathSteps,
+    pathStepsMetadataByKey,
+  });
+
   const {
     activeStepKey,
     setActiveStepKey,
@@ -337,12 +365,10 @@ const ItineraryModal = ({
     commitSelectionForStep,
     chooseSecondaryCodeForSuggestion,
     reopenSuggestionsForStep,
-  } = useOperationalPointSearch({});
-
-  const { pathStepsMetadataByKey, setPathStepMetadata } = usePathStepsMetadata(
-    pathSteps,
-    pendingStepKeyRef
-  );
+  } = useOperationalPointSearch({
+    scenarioId: scenario.id,
+    extraSuggestions: customOpSuggestions,
+  });
   const { launchPathfinding, resetPathfinding, pathProperties, pathfindingError } =
     usePathfinding();
   const { convertFeatureClickToLocation } = useMapTrackSelection(infraId);
@@ -377,6 +403,7 @@ const ItineraryModal = ({
     forcedCh?: string | null
   ) => {
     const chosenSecondaryCode = chooseSecondaryCodeForSuggestion(stepKey, suggestion, forcedCh);
+    setSubFormHasErrorsByStepKey((prev) => new Map(prev).set(stepKey, false));
     pendingStepKeyRef.current = stepKey;
     confirmedStepKeyRef.current = stepKey;
 
@@ -401,6 +428,67 @@ const ItineraryModal = ({
     commitSelectionForStep(stepKey, formatChosenValue(suggestion, chosenSecondaryCode));
     resetOpSuggestions();
   };
+
+  const handleCustomOpCreation = (
+    stepKey: string,
+    name: string,
+    opRef: DomesticOperationalPointReference
+  ) => {
+    // only custom ops can reach this point: ops from the infra or macro nodes with the same codes are rejected by the subform
+    const existingCustomOp = customOpSuggestions.find(
+      (op) => op.id === buildOperationalPointSuggestionId(opRef.country_code, opRef.main_code)
+    );
+    // the name of an existing custom op is kept, it is not synchronized with the subform for now
+    const customOp: OperationalPointSuggestion = existingCustomOp
+      ? {
+          ...existingCustomOp,
+          secondaryCodeList: [
+            ...existingCustomOp.secondaryCodeList,
+            { code: opRef.secondary_code ?? null, name: null, source: 'pending' },
+          ],
+        }
+      : buildCustomOpSuggestion(name, opRef);
+
+    const previousLocation = pathSteps.find((step) => step.key === stepKey)?.location;
+    const previousOpRef =
+      previousLocation?.type === 'operational_point_part_reference'
+        ? previousLocation.operational_point
+        : undefined;
+    // a new secondary code only creates a variant of the op for the edited step, the other steps
+    // are synchronized only when the country or main code changes
+    const hasOpIdChanged =
+      previousOpRef?.type === 'domestic' &&
+      (previousOpRef.country_code !== opRef.country_code ||
+        previousOpRef.main_code !== opRef.main_code);
+    if (
+      previousOpRef?.type === 'domestic' &&
+      hasOpIdChanged &&
+      isCreatedCustomOpLocation(previousLocation ?? null)
+    ) {
+      // the edited step shares a created custom op with other steps: keep them in sync
+      const { country_code, main_code } = previousOpRef;
+      const secondaryCode = previousOpRef.secondary_code ?? null;
+      setPathSteps((prev) =>
+        prev.map((step) => {
+          const loc = step.location;
+          // TODO computless modal: also handle non-domestic or track offset locations
+          if (loc?.type !== 'operational_point_part_reference') return step;
+          const ref = loc.operational_point;
+          if (ref.type !== 'domestic') return step;
+          if (
+            ref.country_code !== country_code ||
+            ref.main_code !== main_code ||
+            (ref.secondary_code ?? null) !== secondaryCode
+          )
+            return step;
+          return { ...step, location: { ...loc, operational_point: opRef } };
+        })
+      );
+    }
+    upsertCustomOp(customOp);
+    applyOperationalPointToStep(stepKey, customOp, opRef.secondary_code ?? null);
+  };
+
   const isOnlyStep = pathSteps.length === 1;
 
   const hasInvalidPathStep = pathSteps.some((step) => {
@@ -457,8 +545,9 @@ const ItineraryModal = ({
       // coordinates:
       const geometry = pathProperties?.geometry;
       const coordinates = geometry
-        ? along(lineString(geometry.coordinates), op.position, { units: 'millimeters' }).geometry
-            .coordinates
+        ? along(lineString(geometry.coordinates), op.position, {
+            units: 'millimeters',
+          }).geometry.coordinates
         : undefined;
 
       // Pre-fill the metadata so the new step shows its name right away and
@@ -547,7 +636,12 @@ const ItineraryModal = ({
       if (metadata) {
         const coordinates = computePathStepCoordinates(metadata);
         if (coordinates.length > 0) {
-          dispatch(updateViewport({ longitude: coordinates[0][0], latitude: coordinates[0][1] }));
+          dispatch(
+            updateViewport({
+              longitude: coordinates[0][0],
+              latitude: coordinates[0][1],
+            })
+          );
         }
       }
     },
@@ -625,7 +719,9 @@ const ItineraryModal = ({
         type: 'MultiPoint',
         coordinates: allMarkersCoordinates,
       });
-      const newViewport = computeBBoxViewport(box, mapSettings.viewport, { padding: 64 });
+      const newViewport = computeBBoxViewport(box, mapSettings.viewport, {
+        padding: 64,
+      });
       dispatch(updateViewport(newViewport));
     }
   };
@@ -739,6 +835,11 @@ const ItineraryModal = ({
   };
 
   const submitItinerary = async (trainType?: EditingTrainType) => {
+    const hasSubFormErrors = pathSteps.some(
+      ({ key }) => expandedStepKeys.has(key) && subFormHasErrorsByStepKey.get(key)
+    );
+    if (hasSubFormErrors) return;
+
     setSubmitAttempted(true);
     setBannerWiggle((c) => c + 1);
 
@@ -925,7 +1026,7 @@ const ItineraryModal = ({
                 const pathStepMetadata = pathStepsMetadataByKey.get(pathStep.key);
                 const isInvalid = isStepInvalid(pathStep, pathStepMetadata);
                 const isMapSelecting = mapSelectionStepKey === pathStep.key;
-                const isSubFormExpanded = expandedStepKeys.includes(pathStep.key);
+                const isSubFormExpanded = expandedStepKeys.has(pathStep.key);
 
                 const previousPathStepMetadata = pathStepsMetadataByKey.get(pathSteps[i - 1]?.key);
                 const isTrailingPlaceholder =
@@ -1002,6 +1103,7 @@ const ItineraryModal = ({
                       customTracks={customTracksByOpKey.get(opKey ?? '') ?? []}
                       onAddCustomTrack={(track) => {
                         if (!opKey) return;
+                        // TODO: maybe we don't need a state to handle that and a useMemo could be enough and react when pathSteps are changing
                         setCustomTracksByOpKey((prev) => {
                           const next = new Map(prev);
                           const existing = next.get(opKey) ?? [];
@@ -1023,6 +1125,27 @@ const ItineraryModal = ({
                               },
                             };
                           })
+                        );
+                      }}
+                      onAddCustomOp={() => {
+                        confirmedStepKeyRef.current = pathStep.key;
+                        setPathSteps((prev) =>
+                          prev.map((step) =>
+                            step.key === pathStep.key ? { ...step, location: null } : step
+                          )
+                        );
+                        setExpandedStepKeys((prev) => new Set(prev).add(pathStep.key));
+                      }}
+                      onCustomOpCreation={(name, opRef) =>
+                        handleCustomOpCreation(pathStep.key, name, opRef)
+                      }
+                      findExistingOp={findExistingOp}
+                      customOpName={getCustomOpName(pathStep.location)}
+                      isCustomOpStep={isCreatedCustomOpLocation(pathStep.location)}
+                      onSubFormNameChange={(name) => setUnknownOpName(pathStep.key, name)}
+                      onSubFormHasErrors={(hasErrors) => {
+                        setSubFormHasErrorsByStepKey((prev) =>
+                          new Map(prev).set(pathStep.key, hasErrors)
                         );
                       }}
                       onOpBlur={() => {
@@ -1076,14 +1199,16 @@ const ItineraryModal = ({
                       isInvalid={isInvalid}
                       isSubFormExpanded={isSubFormExpanded}
                       isPreviousSubFormExpanded={
-                        i === 0 ? false : expandedStepKeys.includes(pathSteps[i - 1].key)
+                        i === 0 ? false : expandedStepKeys.has(pathSteps[i - 1].key)
                       }
                       onSubFormToggled={() => {
-                        setExpandedStepKeys(
-                          isSubFormExpanded
-                            ? expandedStepKeys.filter((key) => key !== pathStep.key)
-                            : [...expandedStepKeys, pathStep.key]
-                        );
+                        if (isSubFormExpanded && subFormHasErrorsByStepKey.get(pathStep.key))
+                          return;
+                        setExpandedStepKeys((prev) => {
+                          const next = new Set(prev);
+                          if (!next.delete(pathStep.key)) next.add(pathStep.key);
+                          return next;
+                        });
                       }}
                       isMapSelectionMode={isMapSelecting}
                       isDestination={i === pathSteps.length - 2}

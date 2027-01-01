@@ -19,7 +19,7 @@ const Label = ({ htmlFor, text, required, hasHint, disabled, small = false }: La
         <RequiredInput />
       </span>
     )}
-    <label className={cx('label', { disabled: disabled })} htmlFor={htmlFor}>
+    <label className={cx('label', { disabled: disabled })} htmlFor={htmlFor} title={text}>
       {text}
     </label>
   </div>
