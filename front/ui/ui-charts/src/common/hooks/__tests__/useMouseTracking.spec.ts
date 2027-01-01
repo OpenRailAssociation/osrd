@@ -37,14 +37,17 @@ describe('useMouseTracking', () => {
 
   it.each([
     { name: 'inside the element', x: 30, y: 40, isHover: true },
-    { name: 'on the top-left edges', x: 0, y: 0, isHover: true },
-    { name: 'on the bottom-right edges', x: WIDTH, y: HEIGHT, isHover: true },
+    { name: 'onto the top-left edges', x: 0, y: 0, isHover: true },
+    { name: 'onto the bottom-right edges', x: WIDTH, y: HEIGHT, isHover: true },
     { name: 'past the right edge', x: WIDTH + 1, y: 40, isHover: false },
     { name: 'past the bottom edge', x: 30, y: HEIGHT + 1, isHover: false },
-    { name: 'before the left edge', x: -1, y: 40, isHover: false },
-    { name: 'above the top edge', x: 30, y: -1, isHover: false },
-  ])('should track the mouse when it is $name', ({ x, y, isHover }) => {
+    { name: 'past the left edge', x: -1, y: 40, isHover: false },
+    { name: 'past the top edge', x: 30, y: -1, isHover: false },
+  ])('should track the mouse when it moves $name', ({ x, y, isHover }) => {
     const { result } = renderHook(() => useMouseTracking(createDom()));
+
+    // start inside the element so that the mouse position is tracked
+    moveMouseTo(WIDTH / 2, HEIGHT / 2);
 
     moveMouseTo(x, y);
 

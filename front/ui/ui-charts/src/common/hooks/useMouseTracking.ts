@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getEventPosition } from '../helpers/utils';
 import { type MouseState } from '../types';
@@ -13,11 +13,15 @@ export function useMouseTracking(dom: HTMLElement | null) {
     position: { x: NaN, y: NaN },
   });
 
+  const isMouseDown = useRef(false); // whether the user pressed `dom` and is still pressing the mouse button
+  const wasHover = useRef(false); // whether the last mousemove event was in `dom`
+
   // Generate event handlers:
   const downHandler = useCallback(
     (e: MouseEvent) => {
       if (!dom) return;
 
+      isMouseDown.current = true;
       setMouseState((state) => ({
         ...state,
         down: { ctrl: e.ctrlKey, shift: e.shiftKey },
@@ -28,6 +32,7 @@ export function useMouseTracking(dom: HTMLElement | null) {
   const upHandler = useCallback(() => {
     if (!dom) return;
 
+    isMouseDown.current = false;
     setMouseState((state) => ({ ...state, down: undefined }));
   }, [dom]);
   const moveHandler = useCallback(
@@ -39,6 +44,15 @@ export function useMouseTracking(dom: HTMLElement | null) {
       const width = dom.offsetWidth;
       const height = dom.offsetHeight;
       const isHover = x >= 0 && x <= width && y >= 0 && y <= height;
+
+      // To prevent spurious component updates, only call setMouseState for relevant mouse moves:
+      // - when the user pressed the element and is still pressing the mouse button
+      // - when the mouse is over the element
+      // - when the mouse just left the element (isHover is false but wasHover is true)
+      if (!(isMouseDown.current || isHover || wasHover.current)) return;
+
+      wasHover.current = isHover;
+
       setMouseState((state) => ({
         ...state,
         position,
