@@ -19,7 +19,7 @@ networks:
 
 services:
   postgres:
-    image: ${OSRD_POSTGIS_IMAGE:-postgis/postgis:18-3.6-alpine}
+    image: ${OSRD_POSTGIS_IMAGE:-postgis/postgis:18-3.7-alpine}
     container_name: osrd-postgres-pr-tests
     user: postgres
     restart: unless-stopped
