@@ -59,6 +59,44 @@ export function drawAliasedRect(
   }
 }
 
+// Draws an image on a canvas context with a specified color.
+export const drawSvgImageWithColor = (
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  color: string
+) => {
+  const tempCanvas = document.createElement('canvas');
+  const tempCtx = tempCanvas.getContext('2d');
+
+  if (!tempCtx) return;
+
+  tempCanvas.width = width;
+  tempCanvas.height = height;
+
+  // Draw the image on the temporary canvas
+  tempCtx.drawImage(image, 0, 0, width, height);
+
+  // Set the composite mode to "source-in" to color the image
+  tempCtx.globalCompositeOperation = 'source-in';
+  tempCtx.fillStyle = color;
+  tempCtx.fillRect(0, 0, width, height);
+
+  // Draw the colored image back to the main canvas
+  ctx.drawImage(tempCanvas, x, y);
+};
+
+export const loadSvgImage = (svgUrl: string): Promise<HTMLImageElement> =>
+  new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = (error) => reject(error);
+    img.src = svgUrl;
+  });
+
 // ============= EVENTS ==============
 
 /**

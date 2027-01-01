@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 
+import { loadSvgImage } from '../../../common/helpers/utils';
 import type { Store, tooltipInfos } from '../../types';
 import Tooltip from '../common/Tooltip';
 import { LINEAR_LAYERS_HEIGHTS } from '../consts';
 import { drawSpeedLimitTags, computeTooltip } from '../helpers/drawElements/speedLimitTags';
-import { createSvgBlobUrl, loadSvgImage } from '../utils';
+import { createSvgBlobUrl } from '../utils';
 
 type SpeedLimitTagsLayerProps = {
   width: number;
